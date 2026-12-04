@@ -247,6 +247,43 @@ describe('Orbit', () => {
     expect(button('Show inactive players')).toBeUndefined();
   });
 
+  it('draws one circle per player, hidden from screen readers', async () => {
+    const { answer, page } = await open();
+    await answer();
+    const stage = page.querySelector('.stage')!;
+    expect(stage.getAttribute('aria-hidden')).toBe('true');
+    expect(stage.querySelector('.centre')!.textContent).toBe('Test Madeup');
+    expect(Array.from(stage.querySelectorAll('.player'), (p) => p.textContent)).toEqual(['1', '2']);
+    expect(stage.querySelectorAll('.ring')).toHaveLength(3);
+    expect(stage.querySelectorAll('a, button')).toHaveLength(0);
+  });
+
+  it('pauses the rings, and stays paused when the list reloads', async () => {
+    const { answer, page, button, settle, toggle, navigated } = await open();
+    await answer();
+    const paused = () => page.querySelector('.rings')!.classList.contains('paused');
+    expect(paused()).toBe(false);
+
+    button('Pause rings')!.click();
+    await settle();
+    expect(paused()).toBe(true);
+
+    toggle()!.click();
+    await navigated();
+    await answer();
+    expect(paused()).toBe(true);
+
+    button('Play rings')!.click();
+    await settle();
+    expect(paused()).toBe(false);
+  });
+
+  it('draws no orbit when there is nobody to compare', async () => {
+    const { answer, page } = await open();
+    await answer({ items: [] });
+    expect(page.querySelector('mx-orbit-stage')).toBeNull();
+  });
+
   it('opens from the Orbit button on the player profile', async () => {
     const { harness, http, navigated, router, request, page } = await open('/pro/players/1');
     TestBed.tick();

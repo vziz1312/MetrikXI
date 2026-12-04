@@ -1,0 +1,118 @@
+// Phones get the ranked list only: ten circles do not fit.
+:host {
+  display: none;
+}
+
+// The layout is checked from a 360px stage; this screen width leaves more.
+@media (min-width: 30rem) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--mx-space-4);
+  }
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 37.5rem;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+// A turning ring's corners reach past the stage: clip them, or the page scrolls sideways.
+.rings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+// Decoration only: the only thing that keeps moving.
+.ring {
+  position: absolute;
+  border: 2px dashed rgb(245 243 238 / 35%); // chalk, faded
+  border-radius: 50%;
+  animation: spin var(--mx-orbit-lap) linear infinite;
+}
+
+.ring--inner {
+  inset: 29%;
+}
+
+.ring--middle {
+  inset: 19%;
+}
+
+.ring--outer {
+  inset: 9%;
+}
+
+.paused .ring {
+  animation-play-state: paused;
+}
+
+.centre,
+.player {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--mx-navy);
+  font-family: var(--mx-font-headline);
+  font-weight: 900;
+}
+
+.centre {
+  top: 50%;
+  left: 50%;
+  width: var(--centre-size);
+  height: var(--centre-size);
+  padding: 0.25rem;
+  background: var(--mx-chalk);
+  // Normal size, or smaller when the longest word needs it to fit on one line.
+  font-size: min(clamp(0.875rem, 3.6cqw, 1.5rem), 48cqw / var(--longest-word));
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.player {
+  width: max(var(--player-min), var(--player-size));
+  height: max(var(--player-min), var(--player-size));
+  border: 2px solid var(--mx-chalk);
+  background: var(--mx-periwinkle);
+  font-size: max(1.125rem, 4.4cqw);
+  // Once, on arrival. Players then stay still.
+  animation: arrive var(--mx-motion-rise) var(--mx-ease-out) backwards;
+}
+
+.caption {
+  max-width: 65ch;
+  margin: var(--mx-space-2) 0 var(--mx-space-1);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+// The global rule already stops all motion, so there is nothing to pause.
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}

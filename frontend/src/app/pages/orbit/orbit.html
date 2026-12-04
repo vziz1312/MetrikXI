@@ -80,6 +80,11 @@
             }
           </mx-empty-state>
         } @else {
+          <mx-orbit-stage
+            [name]="found.player.name"
+            [players]="found.items"
+            [(paused)]="ringsPaused"
+          />
           <h2>Closest players</h2>
           <p>
             Same position only, ranked on goals and assists per appearance. Number 1 is the closest.

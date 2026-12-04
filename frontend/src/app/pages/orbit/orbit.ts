@@ -7,6 +7,7 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
@@ -16,13 +17,14 @@ import { CLUB_MATCHES_CUTOFF, ComparedPlayer, SimilarPlayers, label } from '../.
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { OrbitStage } from './orbit-stage';
 
 const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
 
 /** Orbit: the players whose numbers are closest to one player's. */
 @Component({
   selector: 'mx-orbit',
-  imports: [EmptyState, ErrorState, LoadingState, RouterLink],
+  imports: [EmptyState, ErrorState, LoadingState, OrbitStage, RouterLink],
   styleUrl: './orbit.scss',
   templateUrl: './orbit.html',
 })
@@ -35,6 +37,7 @@ export class Orbit {
   protected readonly label = label;
   protected readonly lastSearch = inject(LastSearch).params;
 
+  protected readonly ringsPaused = signal(false);
   protected readonly activeOnly = computed(() => this.active() === 'true');
   private readonly validId = computed(() => {
     const id = this.id();
