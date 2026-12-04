@@ -36,6 +36,8 @@ The repository says: "Updates are paused. The dataset is current to 6 July 2026.
 | `club_games` | no date column | Join to `games` on `game_id` |
 | `competitions`, `countries`, `version` | no date column | |
 
+**Club-match cut-off: 24 May 2026.** The imported database holds club matches only, and both `appearances` and `games` end on that date (checked read-only on 4 December 2026; first appearance 3 July 2012). The later appearances up to 28 June 2026 are World Cup matches, which are not imported. The app shows "Club matches up to 24 May 2026". The date is a constant (`CLUB_MATCHES_CUTOFF` in `frontend/src/app/pro/pro-api.ts`): check and update it after every new import.
+
 Dates that are **not** cut-offs:
 
 - `transfers.transfer_date` goes to 30 June 2030. These are future-dated entries. 520 rows are dated after 6 July 2026; the latest on or before it is 2 July 2026.

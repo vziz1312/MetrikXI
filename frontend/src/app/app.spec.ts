@@ -18,6 +18,9 @@ async function openApp() {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     http.match('/api/health').forEach((request) => request.flush({ status: 'ok' }));
+    http
+      .match((request) => request.url === '/api/players')
+      .forEach((request) => request.flush({ total: 0, items: [] }));
     await fixture.whenStable();
   };
   await go('/');
@@ -27,7 +30,7 @@ async function openApp() {
 describe('App routes', () => {
   const pages = [
     ['/', 'Scout the pros. Or get scouted.'],
-    ['/pro/players', 'Scout'],
+    ['/pro/players', 'Pick your next signing.'],
     ['/pro/players/7', 'Player profile'],
     ['/pro/players/7/similar', 'Orbit'],
     ['/pro/compare', 'Face-off'],
@@ -62,6 +65,18 @@ describe('App focus', () => {
 
     await go('/pro/players');
     expect(document.activeElement).toBe(main);
+    page.remove();
+  });
+
+  it('keeps focus where it is when only the query changes', async () => {
+    const { page, go } = await openApp();
+    document.body.appendChild(page);
+    await go('/pro/players');
+    const box = page.querySelector<HTMLInputElement>('input[name="name"]')!;
+    box.focus();
+
+    await go('/pro/players?name=test');
+    expect(document.activeElement).toBe(box);
     page.remove();
   });
 

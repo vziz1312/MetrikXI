@@ -1,0 +1,199 @@
+h1 {
+  margin-bottom: var(--mx-space-1);
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  text-wrap: balance;
+
+  span {
+    color: var(--mx-periwinkle);
+  }
+}
+
+.cutoff {
+  margin: 0 0 var(--mx-space-2);
+  font-weight: 700;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--mx-space-1) var(--mx-space-2);
+}
+
+.field {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.field--name {
+  flex: 3 1 16rem;
+}
+
+input[type='search'],
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--mx-space-2);
+  border: 2px solid var(--mx-periwinkle);
+  border-radius: var(--mx-radius-pill);
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+  font: 500 1rem var(--mx-font-body); // 16px: phones do not zoom in on focus
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-1);
+  min-height: 2.75rem;
+  font-weight: 700;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--mx-coral);
+  }
+}
+
+.summary {
+  min-height: 1.5em; // keeps its place while loading
+  margin: var(--mx-space-1) 0;
+  color: var(--mx-periwinkle);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--mx-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  border-top: 2px solid var(--mx-card);
+}
+
+a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-width: 0;
+  padding: var(--mx-space-1) 0;
+  color: var(--mx-chalk);
+  text-decoration: none;
+
+  &:hover .name {
+    text-decoration: underline;
+  }
+}
+
+svg {
+  flex: none;
+  width: 2.75rem;
+  color: var(--mx-periwinkle);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.name {
+  font: 900 1.5rem / 1.1 var(--mx-font-headline);
+  text-transform: uppercase;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 var(--mx-space-1);
+  border: 1px solid var(--mx-coral);
+  border-radius: var(--mx-radius-pill);
+  color: var(--mx-coral);
+  font: 700 0.75rem / 1.4 var(--mx-font-body);
+  vertical-align: middle;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mx-space-2);
+  margin-top: var(--mx-space-2);
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
+  }
+}
+
+// Desktop: two columns of five rows, sized to fit one screen. These are not
+// fixed heights, so long names or strong zoom scroll instead of being cut off.
+@media (min-width: 68rem) and (min-height: 37.5rem) {
+  .mx-page {
+    padding-block: clamp(0.25rem, 1dvh, 1.5rem);
+  }
+
+  // The cut-off label moves beside the headline to save a line.
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    column-gap: var(--mx-space-2);
+    margin-bottom: clamp(0.25rem, 1dvh, 1rem);
+  }
+
+  .mx-eyebrow {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 6dvh, 4rem);
+  }
+
+  .cutoff {
+    margin: 0;
+  }
+
+  .summary {
+    margin: 0.125rem 0;
+    font-size: 0.875rem;
+  }
+
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  a {
+    padding: clamp(0rem, 1.5dvh - 0.5rem, 0.75rem) 0;
+  }
+
+  .name {
+    font-size: clamp(1.25rem, 3.4dvh, 1.75rem);
+  }
+
+  .text {
+    font-size: clamp(0.8125rem, 2.1dvh, 0.9375rem);
+    line-height: 1.25;
+  }
+
+  .pager {
+    margin-top: clamp(0rem, 1.5dvh - 0.5rem, 1rem);
+  }
+}
