@@ -67,6 +67,7 @@ The database must be running. No sign-in yet: keep it local, because public use 
 |---|---|
 | `GET /players` | One page of players, sorted by name |
 | `GET /players/{player_id}` | Profile and club-match statistics |
+| `GET /players/{player_id}/similar` | Players with similar goal and assist rates |
 
 `GET /players` parameters, all optional:
 
@@ -82,6 +83,17 @@ The database must be running. No sign-in yet: keep it local, because public use 
 `null` means Unknown. Ages are whole years today; birth dates are not returned. Under-18s are never returned.
 
 Errors: 404 unknown player, 422 bad or misspelled parameter, 503 database unavailable.
+
+`GET /players/{player_id}/similar` parameters, both optional:
+
+| Name | Default | Values |
+|---|---|---|
+| `limit` | 10 | 1 to 50 |
+| `active_only` | `false` | `true` leaves inactive players out of the results |
+
+It compares goals and assists per club appearance (not scaled) within the same position, among adults with at least 100 club appearances. `similarity = 1 / (1 + distance)` is for ranking: show rank and raw rates, never a percentage match. The response lists the model's limits.
+
+Errors: 404 unknown player; 422 goalkeeper, unknown position, fewer than 100 club appearances, or a bad parameter.
 
 ## Run the tests
 

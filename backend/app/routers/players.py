@@ -9,7 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.database import get_connection
 from app.repositories import players as repository
-from app.schemas import PlayerList, PlayerProfile, Statistics
+from app.schemas import PlayerList, PlayerProfile, SimilarPlayers, Statistics
+from app.services import similarity
 
 router = APIRouter(prefix="/players", tags=["players"])
 
@@ -35,6 +36,16 @@ class PlayerFilters(BaseModel):
     page_size: int = Field(20, ge=1, le=100)
 
 
+PlayerId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+
+
+class SimilarFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(similarity.DEFAULT_LIMIT, ge=1, le=similarity.MAX_LIMIT)
+    active_only: bool = False
+
+
 @router.get("", response_model=PlayerList)
 def list_players(filters: Annotated[PlayerFilters, Query()], connection: Connection):
     items, total = repository.search_players(
@@ -51,12 +62,41 @@ def list_players(filters: Annotated[PlayerFilters, Query()], connection: Connect
 
 
 @router.get("/{player_id}", response_model=PlayerProfile)
-def player_profile(
-    player_id: Annotated[int, Path(ge=1, le=2_147_483_647)], connection: Connection
-):
+def player_profile(player_id: PlayerId, connection: Connection):
     row = repository.get_player(connection, today=date.today(), player_id=player_id)
     if row is None:
         # Same answer for "no such player" and "under 18".
         raise HTTPException(status_code=404, detail="Player not found")
     statistics = Statistics(**{k: row[k] for k in Statistics.model_fields if k != "scope"})
     return PlayerProfile(**row, statistics=statistics)
+
+
+@router.get("/{player_id}/similar", response_model=SimilarPlayers)
+def similar_players(
+    player_id: PlayerId,
+    filters: Annotated[SimilarFilters, Query()],
+    connection: Connection,
+):
+    today = date.today()
+    player = repository.get_player(connection, today=today, player_id=player_id)
+    if player is None:
+        raise HTTPException(status_code=404, detail="Player not found")
+    try:
+        similarity.check_comparable(player)
+    except similarity.NotComparable as reason:
+        raise HTTPException(status_code=422, detail=str(reason))
+
+    candidates = repository.similarity_candidates(
+        connection,
+        today=today,
+        player_id=player_id,
+        position=player["position"],
+        min_appearances=similarity.MIN_APPEARANCES,
+        active_only=filters.active_only,
+    )
+    return SimilarPlayers(
+        model=similarity.MODEL,
+        limitations=similarity.LIMITATIONS,
+        player=player,
+        items=similarity.rank_similar(player, candidates, filters.limit),
+    )
