@@ -1,6 +1,7 @@
 import { Route, Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
+import { Orbit } from './pages/orbit/orbit';
 import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
@@ -23,7 +24,7 @@ export const routes: Routes = [
 
   { path: 'pro/players', component: Scout, title: 'Scout · MetrikXI' },
   { path: 'pro/players/:id', component: Player, title: 'Player profile · MetrikXI' },
-  placeholder('pro/players/:id/similar', 'Orbit', 'Pro database', 'Players with similar numbers.'),
+  { path: 'pro/players/:id/similar', component: Orbit, title: 'Orbit · MetrikXI' },
   placeholder('pro/compare', 'Face-off', 'Pro database', 'Compare players side by side.'),
   placeholder('pro/shortlists', 'Shadow XI', 'Pro database', 'Your recruitment targets.'),
   placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),

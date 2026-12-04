@@ -1,0 +1,74 @@
+@if (selected(); as s) {
+  <!-- At the top, so the buttons stay put while the text below changes height. -->
+  <div class="steps">
+    <button
+      type="button"
+      class="mx-button step"
+      [attr.aria-disabled]="!previous()"
+      (click)="go(previous())"
+    >
+      Previous<span class="visually-hidden"> player</span>
+    </button>
+    <button
+      type="button"
+      class="mx-button step"
+      [attr.aria-disabled]="!next()"
+      (click)="go(next())"
+    >
+      Next<span class="visually-hidden"> player</span>
+    </button>
+  </div>
+  <div class="selected">
+    <h2>{{ s.name }}</h2>
+    <p>
+      <span class="key key--selected">Coral</span> Rank {{ s.rank }}
+      @if (!s.active) {
+        <span class="tag">Inactive</span>
+      }
+    </p>
+    <p>
+      Age: {{ s.age }} · {{ s.active ? 'Club' : 'Last known club' }}:
+      {{ s.current_club?.name ?? 'Unknown' }} · Appearances: {{ s.appearances }}
+    </p>
+    <a [routerLink]="['/pro/players', s.player_id]">
+      Profile<span class="visually-hidden"> of {{ s.name }}</span>
+    </a>
+  </div>
+}
+
+<div class="chosen">
+  @if (chosen(); as p) {
+    <h2>{{ p.name }}</h2>
+    <p>
+      <span class="key key--chosen">Navy</span> Chosen player
+      @if (!p.active) {
+        <span class="tag">Inactive</span>
+      }
+    </p>
+    <p>
+      {{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }} ·
+      {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }} ·
+      Appearances: {{ p.appearances }}
+    </p>
+    <a [routerLink]="['/pro/players', p.player_id]">Player profile</a>
+  }
+</div>
+
+<dl>
+  @for (metric of metrics(); track metric.title) {
+    <dt>{{ metric.title }}</dt>
+    <dd class="of-chosen">
+      <span>{{ metric.chosen.name }}</span>&ngsp;<b>{{ metric.chosen.value }}</b>
+      <span class="bar" aria-hidden="true" [style.width.%]="metric.chosen.width"></span>
+    </dd>
+    @if (metric.selected; as other) {
+      <dd class="of-selected">
+        <span>{{ other.name }}</span>&ngsp;<b>{{ other.value }}</b>
+        <span class="bar" aria-hidden="true" [style.width.%]="other.width"></span>
+      </dd>
+    }
+  }
+</dl>
+
+<p class="note">A full bar is the highest rate among the players on this page.</p>
+<p class="visually-hidden announce" role="status">{{ announcement() }}</p>

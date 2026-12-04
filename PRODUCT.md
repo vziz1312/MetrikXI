@@ -120,3 +120,5 @@ The interface uses these names. The module names above describe what each one do
 ## Accessibility & Inclusion
 
 Must work on phones. Motion is short and disabled when the user prefers reduced motion. Profiles of minors carry extra privacy protection.
+
+One motion exception (decided): on Orbit, the decorative dashed rings may spin very slowly. Players and text stay still, a pause button stops the spin, and it is off when the user prefers reduced motion.
