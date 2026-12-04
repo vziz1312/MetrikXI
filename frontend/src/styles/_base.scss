@@ -59,3 +59,18 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+// Shared page layout.
+.mx-page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--mx-space-4) var(--mx-space-2);
+}
+
+// Small label above a headline, naming the data pool.
+.mx-eyebrow {
+  margin: 0 0 var(--mx-space-1);
+  color: var(--mx-periwinkle);
+  font-weight: 700;
+  text-transform: uppercase;
+}

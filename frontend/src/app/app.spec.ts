@@ -1,15 +1,71 @@
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { App } from './app';
+import { appConfig } from './app.config';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+async function openApp() {
+  TestBed.configureTestingModule({ providers: appConfig.providers });
+  const fixture = TestBed.createComponent(App);
+  const router = TestBed.inject(Router);
+  const page = fixture.nativeElement as HTMLElement;
+  const go = async (url: string) => {
+    await router.navigateByUrl(url);
+    await fixture.whenStable();
+  };
+  await go('/');
+  return { page, go };
+}
+
+describe('App routes', () => {
+  const pages = [
+    ['/', 'MetrikXI'],
+    ['/pro/players', 'Scout'],
+    ['/pro/players/7', 'Player profile'],
+    ['/pro/players/7/similar', 'Orbit'],
+    ['/pro/compare', 'Face-off'],
+    ['/pro/shortlists', 'Shadow XI'],
+    ['/pro/reports', 'Reports'],
+    ['/open-talent', 'Talents'],
+    ['/open-talent/profile', 'Join as player'],
+    ['/login', 'Log in'],
+    ['/register', 'Sign up'],
+    ['/no-such-page', 'Offside'],
+  ];
+
+  it.each(pages)('%s shows "%s"', async (url, heading) => {
+    const { page, go } = await openApp();
+    await go(url);
+    expect(page.querySelector('main h1')?.textContent?.trim()).toBe(heading);
   });
 
-  it('shows the product name as the headline', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toContain('MetrikXI');
+  it('sets a title for each page', async () => {
+    const { go } = await openApp();
+    await go('/pro/compare');
+    expect(TestBed.inject(Title).getTitle()).toBe('Face-off · MetrikXI');
+  });
+});
+
+describe('App focus', () => {
+  it('leaves focus alone on first load and moves it to the content afterwards', async () => {
+    const { page, go } = await openApp();
+    document.body.appendChild(page);
+    const main = page.querySelector('main');
+    expect(document.activeElement).not.toBe(main);
+
+    await go('/pro/players');
+    expect(document.activeElement).toBe(main);
+    page.remove();
+  });
+
+  it('skip link focuses the content without leaving the page', async () => {
+    const { page } = await openApp();
+    document.body.appendChild(page);
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    page.querySelector('.skip')!.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(page.querySelector('main'));
+    page.remove();
   });
 });

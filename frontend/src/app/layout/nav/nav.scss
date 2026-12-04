@@ -1,0 +1,117 @@
+// Phone first: the menu is hidden until the button opens it.
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-2);
+  background: var(--mx-navy);
+}
+
+.brand {
+  color: var(--mx-chalk);
+  font: 900 1.75rem / 1 var(--mx-font-headline);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  width: 100%;
+}
+
+.menu--open {
+  display: flex;
+}
+
+// Two boxes keep the two data pools visibly apart:
+// solid edge for Pro database, dashed edge for self-reported Open talent.
+.group {
+  padding: var(--mx-space-1);
+  border: 2px solid var(--mx-periwinkle);
+  border-radius: var(--mx-radius-card);
+  background: var(--mx-card);
+}
+
+.group--talent {
+  border-style: dashed;
+}
+
+.group__label {
+  margin: 0;
+  padding: 0 var(--mx-space-1);
+  color: var(--mx-periwinkle);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--mx-space-1);
+  border-radius: var(--mx-radius-pill);
+  color: var(--mx-chalk);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.link--active {
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1);
+
+  .mx-button {
+    white-space: nowrap;
+  }
+}
+
+// Wide screens: everything in one row, no Menu button.
+@media (min-width: 68rem) {
+  // Line the bar up with the page content, which is at most 68rem wide.
+  .bar {
+    padding-inline: max(var(--mx-space-2), (100% - 68rem) / 2 + var(--mx-space-2));
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .menu {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+  }
+
+  ul {
+    flex-direction: row;
+  }
+
+  .account {
+    margin-left: auto; // pushes Log in and Sign up to the right
+  }
+}

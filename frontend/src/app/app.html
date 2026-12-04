@@ -1,9 +1,5 @@
-<!-- Temporary style preview. Step 2 replaces it with the nav and the pages. -->
-<main class="preview">
-  <h1>MetrikXI</h1>
-  <p>Clarity for every scouting decision.</p>
-  <div class="preview__buttons">
-    <button type="button" class="mx-button mx-button--primary">Coral pill</button>
-    <button type="button" class="mx-button">Outline pill</button>
-  </div>
+<a class="skip" href="#main" (click)="skipToContent($event)">Skip to content</a>
+<mx-nav />
+<main #main id="main" tabindex="-1">
+  <router-outlet />
 </main>
