@@ -69,6 +69,29 @@ def search_players(connection, *, today, name, position, foot, active_only, limi
     return [_with_club(row) for row in rows], total
 
 
+def similarity_candidates(connection, *, today, player_id, position, min_appearances,
+                          active_only):
+    """Return every adult the player may be compared with, in no particular order."""
+    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON, "player_id": player_id,
+              "position": position, "min_appearances": min_appearances,
+              "active_only": active_only}
+    query = sql.SQL("""
+        SELECT {columns},
+            s.appearances, s.goals_per_appearance, s.assists_per_appearance
+        {source}
+        JOIN player_stats s ON s.player_id = p.player_id
+        WHERE p.position = %(position)s
+            AND p.player_id <> %(player_id)s
+            AND s.appearances >= %(min_appearances)s
+            AND (NOT %(active_only)s OR p.last_season >= %(active_since)s)
+            AND {adult}
+    """).format(columns=sql.SQL(SUMMARY_COLUMNS), source=sql.SQL(FROM_PLAYERS),
+                adult=sql.SQL(IS_ADULT))
+    with connection.cursor(row_factory=dict_row) as cursor:
+        rows = cursor.execute(query, params).fetchall()
+    return [_with_club(row) for row in rows]
+
+
 def get_player(connection, *, today, player_id):
     """Return the profile with its statistics, or None."""
     params = {"today": today, "active_since": ACTIVE_SINCE_SEASON, "player_id": player_id}

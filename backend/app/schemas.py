@@ -54,3 +54,24 @@ class PlayerProfile(PlayerSummary):
     height_in_cm: int | None
     last_season: int
     statistics: Statistics
+
+
+class ComparedPlayer(PlayerSummary):
+    appearances: int
+    goals_per_appearance: float
+    assists_per_appearance: float
+
+
+class SimilarPlayer(ComparedPlayer):
+    rank: int
+    distance: float
+    similarity: float  # for ranking; never a percentage match
+
+
+class SimilarPlayers(BaseModel):
+    source: str = "Pro database"
+    scope: str = "Club matches only"
+    model: str
+    limitations: list[str]
+    player: ComparedPlayer
+    items: list[SimilarPlayer]

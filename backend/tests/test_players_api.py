@@ -279,3 +279,117 @@ def test_api_connection_is_read_only(monkeypatch, db):
     with pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
         connection.execute("INSERT INTO competitions (competition_id) VALUES ('NOPE')")
     request_connection.close()
+
+
+# --- Similar Players -------------------------------------------------------
+
+
+def add_stats(db, player_id, appearances, goals, assists):
+    db.execute(
+        "INSERT INTO player_stats (player_id, appearances, goals, assists) "
+        "VALUES (%s, %s, %s, %s)",
+        [player_id, appearances, goals, assists],
+    )
+
+
+@pytest.fixture
+def similar(client, players):
+    # (id, position, appearances, goals, assists, extra player details)
+    for player_id, position, appearances, goals, assists, details in [
+        (20, "Attack", 100, 50, 20, {}),                # the target: 0.50, 0.20
+        (21, "Attack", 200, 100, 40, {}),               # same rates
+        (22, "Attack", 100, 20, 20, {"season": 2020}),  # inactive, distance 0.30
+        (23, "Attack", 100, 10, 20, {}),                # distance 0.40
+        (24, "Attack", 99, 50, 20, {}),                 # too few appearances
+        (25, "Midfield", 100, 50, 20, {}),              # other position
+        (26, "Attack", 100, 50, 20,                     # under 18
+         {"born": ADULT_TODAY + timedelta(days=1)}),
+        (27, "Goalkeeper", 100, 0, 0, {}),
+        (28, None, 100, 50, 20, {}),                    # unknown position
+    ]:
+        add_player(players, player_id, f"Similar Madeup {player_id}",
+                   position=position, **details)
+        add_stats(players, player_id, appearances, goals, assists)
+    return client
+
+
+def test_similar_players(similar):
+    response = similar.get("/players/20/similar")
+    body = response.json()
+
+    assert response.status_code == 200, response.text
+    assert (body["source"], body["scope"]) == ("Pro database", "Club matches only")
+    assert "1 / (1 + Euclidean distance)" in body["model"]
+    assert any("not a probability" in line for line in body["limitations"])
+    assert body["player"]["player_id"] == 20
+    assert body["player"]["goals_per_appearance"] == 0.5
+    # No self, other position, under-18, goalkeeper or player under 100.
+    assert [(i["rank"], i["player_id"], i["active"]) for i in body["items"]] == [
+        (1, 21, True), (2, 22, False), (3, 23, True)]
+    assert [i["distance"] for i in body["items"]] == pytest.approx([0, 0.3, 0.4])
+    assert [i["similarity"] for i in body["items"]] == pytest.approx([1, 1 / 1.3, 1 / 1.4])
+    assert body["items"][0]["assists_per_appearance"] == 0.2
+    assert body["items"][0]["appearances"] == 200
+    assert "date_of_birth" not in response.text
+
+
+def test_similar_active_only_and_limit(similar):
+    def found(**params):
+        body = similar.get("/players/20/similar", params=params).json()
+        return [i["player_id"] for i in body["items"]]
+
+    assert found(active_only="true") == [21, 23]
+    assert found(limit=1) == [21]
+
+
+def test_similar_for_an_inactive_player(similar):
+    body = similar.get("/players/22/similar", params={"active_only": "true"}).json()
+
+    assert body["player"]["active"] is False
+    assert [i["player_id"] for i in body["items"]] == [23, 21, 20]
+
+
+def test_similar_default_and_maximum_limit(similar, players):
+    for player_id in range(2000, 2060):
+        add_player(players, player_id, f"Filler {player_id}")
+        add_stats(players, player_id, 100, 50, 20)
+
+    def count(query):
+        return len(similar.get("/players/20/similar" + query).json()["items"])
+
+    assert count("") == 10
+    assert count("?limit=50") == 50
+
+
+def test_similar_with_nobody_to_compare(similar):
+    response = similar.get("/players/25/similar")  # the only eligible midfielder
+
+    assert response.status_code == 200
+    assert response.json()["items"] == []
+
+
+@pytest.mark.parametrize("player_id, status, detail", [
+    (999999, 404, "Player not found"),
+    (26, 404, "Player not found"),  # under 18
+    (27, 422, "Similar Players does not cover goalkeepers"),
+    (28, 422, "Similar Players needs a known position"),
+    (24, 422, "Similar Players needs at least 100 club appearances; this player has 99"),
+    (5, 422, "Similar Players needs at least 100 club appearances; this player has 0"),
+])
+def test_similar_refusals(similar, player_id, status, detail):
+    response = similar.get(f"/players/{player_id}/similar")
+
+    assert response.status_code == status
+    assert response.json() == {"detail": detail}
+
+
+@pytest.mark.parametrize("url", [
+    "/players/1/similar?limit=0",
+    "/players/1/similar?limit=51",
+    "/players/1/similar?limit=abc",
+    "/players/1/similar?active_only=maybe",
+    "/players/1/similar?limt=5",
+    "/players/0/similar",
+])
+def test_similar_bad_input(client, url):
+    assert client.get(url).status_code == 422

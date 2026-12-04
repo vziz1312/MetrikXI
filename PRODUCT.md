@@ -47,11 +47,13 @@ Modules in scope:
 
 Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
-Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned. Goals and assists are not scaled for now.
+
+Similarity display (decided): the UI shows each result's rank and raw rates (goals and assists per appearance). It never shows the score as a percentage match.
 
 Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
 
-Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. Similar Players includes inactive players, with the label.
+Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. Similar Players includes inactive players by default, with the label (`active_only` is off; turning it on leaves them out).
 
 Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now. Players with no date of birth are excluded too, since they could be minors.
 
