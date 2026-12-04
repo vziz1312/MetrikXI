@@ -1,6 +1,6 @@
 # MetrikXI backend
 
-Minimal FastAPI app and a local PostgreSQL database. The app does not use the database yet.
+FastAPI app serving the Pro database from a local PostgreSQL database.
 
 You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, starting from the project root.
 
@@ -57,7 +57,31 @@ From `backend`:
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/health. Press Ctrl+C to stop.
+Open http://127.0.0.1:8000/health, or http://127.0.0.1:8000/docs to try the endpoints. Press Ctrl+C to stop.
+
+## Players API
+
+The database must be running. No sign-in yet: keep it local, because public use of the data is not verified.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /players` | One page of players, sorted by name |
+| `GET /players/{player_id}` | Profile and club-match statistics |
+
+`GET /players` parameters, all optional:
+
+| Name | Default | Values |
+|---|---|---|
+| `name` | | 2 to 100 characters; every word must match, any order, accents ignored |
+| `position` | | `Goalkeeper`, `Defender`, `Midfield`, `Attack` |
+| `foot` | | `right`, `left`, `both` |
+| `active_only` | `true` | Active means `last_season` 2025 or later |
+| `page` | 1 | 1 to 10,000 |
+| `page_size` | 20 | 1 to 100 |
+
+`null` means Unknown. Ages are whole years today; birth dates are not returned. Under-18s are never returned.
+
+Errors: 404 unknown player, 422 bad or misspelled parameter, 503 database unavailable.
 
 ## Run the tests
 

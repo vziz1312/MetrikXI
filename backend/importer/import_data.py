@@ -5,7 +5,6 @@ Run from backend/:  python -m importer.import_data
 
 import argparse
 import hashlib
-import os
 import time
 from datetime import date
 from pathlib import Path
@@ -15,9 +14,10 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from app.database import BACKEND, DatabaseNotConfigured, connect
+
 # --- 1. Settings -----------------------------------------------------------
 
-BACKEND = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = BACKEND.parent / "data" / "transfermarkt-datasets.duckdb"
 SCHEMA = BACKEND / "db" / "schema.sql"
 
@@ -145,28 +145,7 @@ def file_sha256(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-# --- 3. Connecting to PostgreSQL -------------------------------------------
-
-
-def read_password():
-    """Take the password from the environment or backend/.env. Never print it."""
-    password = os.environ.get("POSTGRES_PASSWORD")
-    env_file = BACKEND / ".env"
-    if not password and env_file.exists():
-        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-            key, _, value = line.partition("=")
-            if key.strip() == "POSTGRES_PASSWORD":
-                password = value.strip()
-    if not password:
-        raise SystemExit("POSTGRES_PASSWORD is not set. See backend/.env.example.")
-    return password
-
-
-def connect(database):
-    return psycopg.connect(
-        host="127.0.0.1", port=5433, user="metrikxi", password=read_password(),
-        dbname=database, autocommit=True,
-    )
+# --- 3. Preparing PostgreSQL (connection code is in app/database.py) --------
 
 
 def apply_schema(connection):
@@ -337,7 +316,11 @@ def main():
 
     started = time.perf_counter()
     today = date.today()
-    with connect("metrikxi") as connection:
+    try:
+        database = connect("metrikxi")
+    except DatabaseNotConfigured as error:
+        raise SystemExit(str(error))
+    with database as connection:
         result = run_import(args.source, connection, today)
         seconds = time.perf_counter() - started
         eligible = connection.execute(ELIGIBLE_SQL).fetchall()

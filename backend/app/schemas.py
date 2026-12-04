@@ -1,0 +1,56 @@
+"""What the API returns. A field that is not listed here is never sent.
+
+null means Unknown.
+"""
+
+from datetime import date
+
+from pydantic import BaseModel
+
+
+class Club(BaseModel):
+    club_id: int
+    name: str
+
+
+class PlayerSummary(BaseModel):
+    player_id: int
+    name: str
+    age: int
+    country_of_citizenship: str | None
+    position: str | None
+    sub_position: str | None
+    foot: str | None
+    current_club: Club | None
+    active: bool
+
+
+class PlayerList(BaseModel):
+    source: str = "Pro database"
+    page: int
+    page_size: int
+    total: int
+    items: list[PlayerSummary]
+
+
+class Statistics(BaseModel):
+    scope: str = "Club matches only"
+    appearances: int | None
+    goals: int | None
+    assists: int | None
+    goals_per_appearance: float | None
+    assists_per_appearance: float | None
+    minutes_played: int | None
+    yellow_cards: int | None
+    red_cards: int | None
+    first_match_date: date | None
+    last_match_date: date | None
+
+
+class PlayerProfile(PlayerSummary):
+    source: str = "Pro database"
+    first_name: str | None
+    last_name: str | None
+    height_in_cm: int | None
+    last_season: int
+    statistics: Statistics
