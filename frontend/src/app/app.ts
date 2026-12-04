@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, skip } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { Nav } from './layout/nav/nav';
 
 @Component({
@@ -15,10 +15,13 @@ export class App {
 
   constructor() {
     // After changing page, move keyboard and screen reader users to the new
-    // content. skip(1): leave focus alone on the first load.
+    // content. Only the path counts: a search that rewrites ?name=... must not
+    // pull focus out of the search box. skip(1): not on the first load.
     inject(Router)
       .events.pipe(
         filter((e) => e instanceof NavigationEnd),
+        map((e) => e.urlAfterRedirects.split(/[?#]/)[0]),
+        distinctUntilChanged(),
         skip(1),
         takeUntilDestroyed(),
       )

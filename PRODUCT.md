@@ -45,7 +45,7 @@ Modules in scope:
 - **Reports**: structured scouting reports.
 - **Open talent**: self-reported player profiles, separate from the Pro database.
 
-Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
+Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The imported club matches end on **24 May 2026**, and the app labels them with that date. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
 Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned. Goals and assists are not scaled for now.
 
