@@ -1,0 +1,86 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.md. The project was reset in commit 0ca0dc7; no application code exists yet. Only free tools; new dependencies need approval first.
+
+## Users
+
+Two sides of football recruitment:
+
+- **Scouts and recruiters** at clubs, who search, evaluate, compare and shortlist players and write scouting reports.
+- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Under-18 players are included, but only with guardian approval.
+
+## Product Purpose
+
+MetrikXI is a football scouting platform that helps scouts find, evaluate and compare players using real performance data and statistical similarity, and gives players outside the professional system a way to be discovered. Tagline: "Clarity for every scouting decision."
+
+Success: a scout can go from a name or a need to a defensible shortlist backed by real data, and an Open talent player can be seen without exposing their personal contacts.
+
+## Positioning
+
+Two clearly separated pools in one scouting workflow: a **Pro database** built from Transfermarkt data with a transparent similarity model, and **Open talent**, a self-reported pool of players outside the professional data. Scouts always know which kind of data they are looking at.
+
+## Operating Context
+
+- Scouts work in a search → profile → similar players → compare → shortlist → report loop.
+- Open talent players build and maintain their own profile; guardians approve under-18 profiles.
+- Users must be able to work on phones as well as desktop.
+
+## Capabilities and Constraints
+
+Modules in scope:
+
+- **Discover**: search and filter players (accent-insensitive name search).
+- **Player Profiles**: player information and performance statistics.
+- **Similar Players**: statistically comparable players.
+- **Compare**: several players side by side.
+- **Shortlists**: organise recruitment targets.
+- **Reports**: structured scouting reports.
+- **Open talent**: self-reported player profiles, separate from the Pro database.
+
+Pro database source: the `dcaribou/transfermarkt-datasets` dataset, current to 6 July 2026. Its updates are paused, so data after that date is missing. Its license has not been checked yet; check it before shipping or showing the data publicly.
+
+Similarity model: start from the old model (career goals per appearance and assists per appearance, minimum 100 appearances by default, filtered by main position when available, `similarity = 1 / (1 + Euclidean distance)`), to improve later. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+
+Sign-in (planned): email and password, with two roles, scout and player.
+
+Contact (decided): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.
+
+Rules:
+
+- Pro database data and self-reported Open talent data are stored and shown separately; never merged or presented as the same kind of evidence.
+- Under-18 Open talent profiles require guardian approval. Player contact details are never exposed.
+- Never invent player statistics.
+
+Open decisions: how scouts get verified; how Open talent data is verified; the dataset license; positional or tracking data (not available, so no heatmaps).
+
+## Brand Commitments
+
+- Name: MetrikXI. Tagline: "Clarity for every scouting decision."
+- The visual identity is defined in the `metrikxi-brand` skill (`.claude/skills/metrikxi-brand/SKILL.md`) and is binding. It replaces the older palette described in README.md.
+- "Pro database" and "Open talent" are fixed product terms and must stay visibly separate.
+- Football language: shirts, pitch, orbit. Not a generic analytics dashboard.
+
+## Evidence on Hand
+
+- `dcaribou/transfermarkt-datasets`, current to 6 July 2026 (updates paused, license not yet checked). The database is local only and not in the repository.
+- No real Open talent profiles, testimonials, club customers, partners, pricing or usage numbers exist. Future work must not fabricate any of them.
+
+## Product Principles
+
+1. Real data only: every number traces back to a source; missing data is shown as missing.
+2. Know the source: Pro database and Open talent are never blurred together.
+3. Explain the score: similarity results say what they measure and what they don't.
+4. Protect players: minors need guardian approval, and contacts stay private.
+5. Built for the scout's loop: search, profile, compare, shortlist and report flow into each other.
+
+## Accessibility & Inclusion
+
+Must work on phones. Motion is short and disabled when the user prefers reduced motion. Profiles of minors carry extra privacy protection.
