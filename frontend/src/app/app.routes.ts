@@ -2,6 +2,7 @@ import { Route, Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
 import { Placeholder } from './pages/placeholder/placeholder';
+import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
@@ -21,7 +22,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home, title: 'MetrikXI' },
 
   { path: 'pro/players', component: Scout, title: 'Scout · MetrikXI' },
-  placeholder('pro/players/:id', 'Player profile', 'Pro database', 'One player and their numbers.'),
+  { path: 'pro/players/:id', component: Player, title: 'Player profile · MetrikXI' },
   placeholder('pro/players/:id/similar', 'Orbit', 'Pro database', 'Players with similar numbers.'),
   placeholder('pro/compare', 'Face-off', 'Pro database', 'Compare players side by side.'),
   placeholder('pro/shortlists', 'Shadow XI', 'Pro database', 'Your recruitment targets.'),

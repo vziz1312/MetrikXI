@@ -21,6 +21,10 @@ async function openApp() {
     http
       .match((request) => request.url === '/api/players')
       .forEach((request) => request.flush({ total: 0, items: [] }));
+    // The profile page: answer "no such player".
+    http
+      .match('/api/players/7')
+      .forEach((request) => request.flush(null, { status: 404, statusText: 'Not Found' }));
     await fixture.whenStable();
   };
   await go('/');
@@ -31,7 +35,7 @@ describe('App routes', () => {
   const pages = [
     ['/', 'Scout the pros. Or get scouted.'],
     ['/pro/players', 'Pick your next signing.'],
-    ['/pro/players/7', 'Player profile'],
+    ['/pro/players/7', 'Player not found'],
     ['/pro/players/7/similar', 'Orbit'],
     ['/pro/compare', 'Face-off'],
     ['/pro/shortlists', 'Shadow XI'],

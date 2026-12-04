@@ -11,6 +11,10 @@ export const CLUB_MATCHES_CUTOFF = '24 May 2026';
 export const POSITIONS = ['Goalkeeper', 'Defender', 'Midfield', 'Attack'];
 export const FEET = ['right', 'left', 'both'];
 
+// Who Similar Players covers. Keep in step with backend/app/services/similarity.py.
+export const SIMILAR_MIN_APPEARANCES = 100;
+export const SIMILAR_POSITIONS = ['Defender', 'Midfield', 'Attack'];
+
 export interface Club {
   club_id: number;
   name: string;
@@ -36,7 +40,31 @@ export interface PlayerList {
   items: PlayerSummary[];
 }
 
-/** "right" -> "Right"; a missing value -> "Unknown". */
+/** Totals over the recorded club matches. All null when there are none. */
+export interface Statistics {
+  scope: string;
+  appearances: number | null;
+  goals: number | null;
+  assists: number | null;
+  goals_per_appearance: number | null;
+  assists_per_appearance: number | null;
+  minutes_played: number | null;
+  yellow_cards: number | null;
+  red_cards: number | null;
+  first_match_date: string | null; // "2024-08-17"
+  last_match_date: string | null;
+}
+
+export interface PlayerProfile extends PlayerSummary {
+  source: string;
+  first_name: string | null;
+  last_name: string | null;
+  height_in_cm: number | null;
+  last_season: number;
+  statistics: Statistics;
+}
+
+/** "right" -> "Right";a missing value -> "Unknown". */
 export function label(value: string | null): string {
   return value ? value[0].toUpperCase() + value.slice(1) : 'Unknown';
 }

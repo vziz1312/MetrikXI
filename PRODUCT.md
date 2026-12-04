@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.md. The project was reset in commit 0ca0dc7; no application code exists yet. Only free tools; new dependencies need approval first.
+Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.md. The application code is in `frontend/` and `backend/`. Only free tools; new dependencies need approval first.
 
 ## Users
 
