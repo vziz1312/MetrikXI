@@ -1,3 +1,16 @@
+// A column: nav on top, the page takes the rest of the window.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 // Off screen until a keyboard user tabs to it.
 .skip {
   position: absolute;

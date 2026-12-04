@@ -26,8 +26,12 @@
 
   // Shape
   --mx-radius-card: 1rem;
+  --mx-radius-door: 1.5rem;
   --mx-radius-pill: 999px;
 
   // Motion
-  --mx-motion-fast: 150ms;
+  --mx-motion-fast: 150ms; // hover and press
+  --mx-motion-rise: 600ms; // headline and doors arriving
+  --mx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mx-ticker-lap: 24s;
 }

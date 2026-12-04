@@ -1,3 +1,4 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -5,12 +6,18 @@ import { App } from './app';
 import { appConfig } from './app.config';
 
 async function openApp() {
-  TestBed.configureTestingModule({ providers: appConfig.providers });
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
   const fixture = TestBed.createComponent(App);
   const router = TestBed.inject(Router);
   const page = fixture.nativeElement as HTMLElement;
   const go = async (url: string) => {
     await router.navigateByUrl(url);
+    // Home asks the API for its health; answer it so the page can settle.
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.match('/api/health').forEach((request) => request.flush({ status: 'ok' }));
     await fixture.whenStable();
   };
   await go('/');
@@ -19,7 +26,7 @@ async function openApp() {
 
 describe('App routes', () => {
   const pages = [
-    ['/', 'MetrikXI'],
+    ['/', 'Scout the pros. Or get scouted.'],
     ['/pro/players', 'Scout'],
     ['/pro/players/7', 'Player profile'],
     ['/pro/players/7/similar', 'Orbit'],

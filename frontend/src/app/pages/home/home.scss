@@ -1,0 +1,226 @@
+.ticker {
+  display: flex;
+  align-items: center;
+  background: var(--mx-coral);
+  color: var(--mx-navy);
+}
+
+.ticker__window {
+  flex: 1;
+  overflow: hidden;
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  padding: var(--mx-space-1) 0;
+  font: 900 clamp(1.5rem, 5vw, 2.125rem) / 1.2 var(--mx-font-headline);
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: run var(--mx-ticker-lap) linear infinite;
+}
+
+.ticker__copy {
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
+
+  span {
+    padding: 0 var(--mx-space-3);
+  }
+}
+
+.ticker--paused .ticker__track {
+  animation-play-state: paused;
+}
+
+.ticker__pause {
+  min-height: 2.75rem;
+  margin: 0 var(--mx-space-1);
+  padding: 0 var(--mx-space-2);
+  border: 2px solid var(--mx-navy);
+  border-radius: var(--mx-radius-pill);
+  background: transparent;
+  color: var(--mx-navy);
+  font: 700 0.875rem var(--mx-font-body);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-color: var(--mx-navy);
+  }
+}
+
+h1 {
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  text-wrap: balance;
+  animation: rise var(--mx-motion-rise) var(--mx-ease-out) both;
+
+  span {
+    display: inline-block;
+    color: var(--mx-periwinkle);
+    animation: rise var(--mx-motion-rise) 150ms var(--mx-ease-out) both;
+  }
+}
+
+.lead {
+  max-width: 56ch;
+  font-size: 1.25rem;
+}
+
+.doors {
+  display: grid;
+  // Side by side when there is room, stacked on phones.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--mx-space-3);
+  margin: var(--mx-space-3) 0 var(--mx-space-4);
+}
+
+.door {
+  position: relative; // lets the link below cover the whole door
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--mx-space-2);
+  min-height: clamp(18rem, 40vw, 26rem);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border-radius: var(--mx-radius-door);
+  color: var(--mx-navy);
+  animation: rise var(--mx-motion-rise) 200ms var(--mx-ease-out) both;
+  transition: translate var(--mx-motion-fast) var(--mx-ease-out);
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2.75rem, 8vw, 3.5rem);
+  }
+
+  p {
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  &:hover {
+    translate: 0 -3px;
+  }
+
+  // Ring around the whole door for keyboard users.
+  &:has(:focus-visible) {
+    outline: 3px solid var(--mx-chalk);
+    outline-offset: 3px;
+  }
+}
+
+.door--scout {
+  background: var(--mx-coral);
+
+  .door__link {
+    color: var(--mx-coral);
+  }
+}
+
+.door--play {
+  background: var(--mx-periwinkle);
+
+  .door__link {
+    color: var(--mx-periwinkle);
+  }
+}
+
+.door__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--mx-space-3);
+  border-radius: var(--mx-radius-pill);
+  background: var(--mx-navy);
+  font-weight: 700;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(36px) skewY(3deg);
+    opacity: 0;
+  }
+}
+
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+// Desktop: fit Home into one screen. Only for windows that are wide AND tall
+// enough. Phones, short windows and strong zoom keep the normal, scrolling
+// layout above. These are minimum heights, so content is never cut off.
+@media (min-width: 68rem) and (min-height: 37.5rem) {
+  // Vertical rhythm that grows with the window's height.
+  :host {
+    --gap: clamp(0.5rem, 1.7dvh, 1.25rem);
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .ticker__track {
+    padding: 0.125rem 0;
+    font-size: clamp(1.5rem, 3.6dvh, 2.125rem);
+  }
+
+  .mx-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-block: var(--gap);
+  }
+
+  .mx-eyebrow {
+    margin: 0;
+  }
+
+  h1 {
+    margin: var(--gap) 0 0;
+    font-size: clamp(3rem, 10.5dvh, 6.5rem);
+  }
+
+  .lead {
+    max-width: none;
+    margin: var(--gap) 0 0;
+    font-size: clamp(1.0625rem, 2.1dvh, 1.25rem);
+  }
+
+  // The doors get whatever height is left.
+  .doors {
+    flex: 1 0 auto;
+    margin: var(--gap) 0;
+  }
+
+  .door {
+    gap: clamp(0.5rem, 1.4dvh, 1rem);
+    min-height: 0;
+    padding: clamp(1rem, 3dvh, 2.5rem) 2rem;
+
+    h2 {
+      font-size: clamp(2.25rem, 6.5dvh, 3.5rem);
+    }
+  }
+}
+
+// base.scss already stops the animations; a pause button would then do nothing.
+@media (prefers-reduced-motion: reduce) {
+  .ticker__pause {
+    display: none;
+  }
+}
