@@ -1,0 +1,284 @@
+import { HttpRequest } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { appConfig } from '../../app.config';
+import { ComparedPlayer, SimilarPlayer, SimilarPlayers } from '../../pro/pro-api';
+
+// Every player and number here is invented.
+const CHOSEN: ComparedPlayer = {
+  player_id: 1,
+  name: 'Test Madeup',
+  age: 25,
+  country_of_citizenship: 'Testland',
+  position: 'Attack',
+  sub_position: 'Centre-Forward',
+  foot: 'right',
+  current_club: { club_id: 1, name: 'Fictional FC' },
+  active: true,
+  appearances: 120,
+  goals_per_appearance: 0.25,
+  assists_per_appearance: 0.15,
+};
+
+const FIRST: SimilarPlayer = {
+  ...CHOSEN,
+  player_id: 2,
+  name: 'Near Invented',
+  appearances: 140,
+  goals_per_appearance: 0.2514,
+  rank: 1,
+  distance: 0.0014,
+  similarity: 0.9986,
+};
+
+const SECOND: SimilarPlayer = {
+  ...FIRST,
+  player_id: 3,
+  name: 'Far Invented',
+  active: false,
+  current_club: null,
+  rank: 2,
+  distance: 0.1,
+  similarity: 0.909,
+};
+
+const ANSWER: SimilarPlayers = {
+  source: 'Pro database',
+  scope: 'Club matches only',
+  model: 'A made-up model sentence.',
+  limitations: ['First made-up limit.', 'Second made-up limit.'],
+  player: CHOSEN,
+  items: [FIRST, SECOND],
+};
+
+const isSimilar = (request: HttpRequest<unknown>) => request.url.endsWith('/similar');
+
+async function open(url = '/pro/players/1/similar') {
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url);
+  harness.detectChanges();
+  const http = TestBed.inject(HttpTestingController);
+  const router = TestBed.inject(Router);
+  const page = harness.routeNativeElement!;
+
+  const request = () => {
+    TestBed.tick();
+    return http.expectOne(isSimilar);
+  };
+  const settle = async () => {
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+  };
+  const answer = async (changes: Partial<SimilarPlayers> = {}) => {
+    request().flush({ ...ANSWER, ...changes });
+    await settle();
+  };
+  const fail = async (status: number, detail: unknown = 'x') => {
+    request().flush({ detail }, { status, statusText: 'x' });
+    await settle();
+  };
+  // Wait for a navigation without waiting for the request it starts.
+  const navigated = async () => {
+    await new Promise((done) => setTimeout(done));
+    harness.detectChanges();
+  };
+  const text = () => page.textContent!.replace(/\s+/g, ' ');
+  const heading = () => page.querySelector('h1')!.textContent!.replace(/\s+/g, ' ').trim();
+  const toggle = () => page.querySelector<HTMLInputElement>('[name="active"]');
+  const button = (name: string) =>
+    Array.from(page.querySelectorAll('button')).find((b) => b.textContent?.trim() === name);
+
+  return {
+    harness,
+    http,
+    router,
+    page,
+    request,
+    settle,
+    answer,
+    fail,
+    navigated,
+    text,
+    heading,
+    toggle,
+    button,
+  };
+}
+
+describe('Orbit', () => {
+  it('includes inactive players by default and shows loading', async () => {
+    const { request, text, toggle } = await open();
+    expect(text()).toContain('Finding similar players…');
+    expect(toggle()!.checked).toBe(false);
+    const sent = request().request;
+    expect(sent.url).toBe('/api/players/1/similar');
+    expect(sent.params.get('active_only')).toBe('false');
+    expect(sent.params.keys()).toEqual(['active_only']);
+  });
+
+  it('lists players in rank order with raw rates to 3 decimals', async () => {
+    const { answer, text, heading, page } = await open();
+    await answer();
+    expect(heading()).toBe('Who orbits Test Madeup?');
+    expect(text()).toContain('Club matches only, up to 24 May 2026');
+    expect(TestBed.inject(Title).getTitle()).toBe('Orbit: Test Madeup · MetrikXI');
+
+    const rows = Array.from(page.querySelectorAll('ol li'), (li) =>
+      li.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain('Rank 1 Near Invented');
+    expect(rows[0]).toContain('Goals per appearance: 0.251');
+    expect(rows[0]).toContain('Assists per appearance: 0.150');
+    expect(rows[0]).not.toContain('Inactive');
+    expect(rows[1]).toContain('Rank 2 Far Invented');
+    expect(rows[1]).toContain('Inactive');
+    expect(rows[1]).toContain('Last known club: Unknown');
+    expect(page.querySelector('ol a')!.getAttribute('href')).toBe('/pro/players/2');
+  });
+
+  it('never shows the score or a percentage', async () => {
+    const { answer, text } = await open();
+    await answer();
+    expect(text()).not.toContain('%');
+    expect(text()).not.toMatch(/0\.99|0\.90|0\.001/);
+  });
+
+  it('shows the model and its limits as the API words them', async () => {
+    const { answer, page, text } = await open();
+    await answer();
+    expect(text()).toContain('A made-up model sentence.');
+    expect(Array.from(page.querySelectorAll('.limits li'), (li) => li.textContent)).toEqual(
+      ANSWER.limitations,
+    );
+  });
+
+  it('keeps the toggle in the address and the player on screen while reloading', async () => {
+    const { answer, toggle, router, navigated, request, heading, text } = await open();
+    await answer();
+
+    toggle()!.click();
+    await navigated();
+    expect(router.url).toBe('/pro/players/1/similar?active=true');
+    expect(request().request.params.get('active_only')).toBe('true');
+    expect(heading()).toBe('Who orbits Test Madeup?');
+    expect(text()).toContain('Finding similar players…');
+    expect(text()).not.toContain('Near Invented');
+  });
+
+  it('forgets the old player when you move to another orbit', async () => {
+    const { answer, page, router, navigated, request, heading } = await open(
+      '/pro/players/1/similar?active=true',
+    );
+    await answer();
+
+    page.querySelector<HTMLAnchorElement>('ol a[href^="/pro/players/2/similar"]')!.click();
+    await navigated();
+    expect(router.url).toBe('/pro/players/2/similar?active=true');
+    expect(request().request.url).toBe('/api/players/2/similar');
+    expect(heading()).toBe('Orbit');
+  });
+
+  it.each([
+    'Similar Players does not cover goalkeepers',
+    'Similar Players needs a known position',
+    'Similar Players needs at least 100 club appearances; this player has 99',
+  ])('shows the 422 reason "%s" without a retry', async (reason) => {
+    const { fail, text, button, toggle, page } = await open();
+    await fail(422, reason);
+    expect(text()).toContain(reason);
+    expect(button('Try again')).toBeUndefined();
+    expect(toggle()).toBeNull();
+    expect(page.querySelector('a.mx-button')!.getAttribute('href')).toBe('/pro/players');
+  });
+
+  it.each([
+    [404, 'Player not found'],
+    [422, [{ msg: 'unreadable' }]],
+  ])('says "not found" after %s', async (status, detail) => {
+    const { fail, heading, button } = await open();
+    await fail(status, detail);
+    expect(heading()).toBe('Player not found');
+    expect(button('Try again')).toBeUndefined();
+  });
+
+  it.each(['abc', '0', '-1', '2147483648', '1.5'])('sends nothing for the ID %s', async (id) => {
+    const { http, heading } = await open(`/pro/players/${id}/similar`);
+    TestBed.tick();
+    http.expectNone(isSimilar);
+    expect(heading()).toBe('Player not found');
+  });
+
+  it.each([
+    [503, 'The player database is not available.'],
+    [500, 'Could not load similar players.'],
+  ])('shows an error after %s and tries again', async (status, message) => {
+    const { fail, page, button, answer, text } = await open();
+    await fail(status);
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain(message);
+
+    button('Try again')!.click();
+    await answer();
+    expect(text()).toContain('Near Invented');
+  });
+
+  it('offers inactive players when there is nobody active', async () => {
+    const { answer, text, button, router, navigated, request } = await open(
+      '/pro/players/1/similar?active=true',
+    );
+    await answer({ items: [] });
+    expect(text()).toContain('No players to compare.');
+
+    button('Show inactive players')!.click();
+    await navigated();
+    expect(router.url).toBe('/pro/players/1/similar');
+    expect(request().request.params.get('active_only')).toBe('false');
+  });
+
+  it('offers no button when there is nobody at all', async () => {
+    const { answer, button } = await open();
+    await answer({ items: [] });
+    expect(button('Show inactive players')).toBeUndefined();
+  });
+
+  it('opens from the Orbit button on the player profile', async () => {
+    const { harness, http, navigated, router, request, page } = await open('/pro/players/1');
+    TestBed.tick();
+    http.expectOne('/api/players/1').flush({
+      ...CHOSEN,
+      source: 'Pro database',
+      first_name: 'Test',
+      last_name: 'Madeup',
+      height_in_cm: 180,
+      last_season: 2025,
+      statistics: {
+        ...CHOSEN,
+        scope: 'Club matches only',
+        goals: 30,
+        assists: 18,
+        minutes_played: 9000,
+        yellow_cards: 7,
+        red_cards: 0,
+        first_match_date: '2020-08-01',
+        last_match_date: '2026-05-24',
+      },
+    });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const link = Array.from(page.ownerDocument.querySelectorAll('a')).find(
+      (a) => a.textContent!.trim() === 'See who orbits this player',
+    )!;
+    link.click();
+    await navigated();
+    expect(router.url).toBe('/pro/players/1/similar');
+    expect(request().request.url).toBe('/api/players/1/similar');
+    expect(harness.routeNativeElement!.textContent).toContain('Pro database · Orbit');
+  });
+});

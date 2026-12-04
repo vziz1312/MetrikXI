@@ -1,0 +1,145 @@
+<div #page class="page" tabindex="-1">
+  <section class="mx-page">
+    <p class="mx-eyebrow">Pro database · Orbit</p>
+
+    @if (notFound()) {
+      <h1>Player not found</h1>
+      <p>There is no player at this address.</p>
+      <a class="mx-button mx-button--primary" routerLink="/pro/players" [queryParams]="lastSearch()"
+        >Back to Scout</a
+      >
+    } @else if (refusal()) {
+      <h1>Orbit</h1>
+      <mx-empty-state [message]="refusal()">
+        <a
+          class="mx-button mx-button--primary"
+          routerLink="/pro/players"
+          [queryParams]="lastSearch()"
+          >Back to Scout</a
+        >
+      </mx-empty-state>
+    } @else {
+      <h1>
+        @if (chosen(); as p) {
+          Who orbits <span>{{ p.name }}?</span>
+        } @else {
+          Orbit
+        }
+      </h1>
+      <p class="scope">Club matches only, up to {{ cutoff }}</p>
+
+      @if (chosen(); as p) {
+        <div class="chosen">
+          <p>
+            @if (!p.active) {
+              <span class="tag">Inactive</span>
+            }
+            {{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }} ·
+            {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }}
+          </p>
+          <dl>
+            <div>
+              <dt>Appearances</dt>
+              <dd>{{ p.appearances }}</dd>
+            </div>
+            <div>
+              <dt>Goals per appearance</dt>
+              <dd>{{ rate(p.goals_per_appearance) }}</dd>
+            </div>
+            <div>
+              <dt>Assists per appearance</dt>
+              <dd>{{ rate(p.assists_per_appearance) }}</dd>
+            </div>
+          </dl>
+          <a [routerLink]="['/pro/players', p.player_id]">Player profile</a>
+        </div>
+      }
+
+      <label class="toggle">
+        <input
+          #only
+          type="checkbox"
+          name="active"
+          [checked]="activeOnly()"
+          (change)="setActiveOnly(only.checked)"
+        />
+        Active players only
+      </label>
+
+      @if (similar.isLoading()) {
+        <mx-loading-state message="Finding similar players…" />
+      } @else if (similar.error()) {
+        <mx-error-state [message]="errorMessage()" (retry)="retry()" />
+      } @else if (result(); as found) {
+        @if (found.items.length === 0) {
+          <mx-empty-state message="No players to compare.">
+            @if (activeOnly()) {
+              <button type="button" class="mx-button" (click)="showInactive()">
+                Show inactive players
+              </button>
+            }
+          </mx-empty-state>
+        } @else {
+          <h2>Closest players</h2>
+          <p>
+            Same position only, ranked on goals and assists per appearance. Number 1 is the closest.
+          </p>
+          <ol>
+            @for (player of found.items; track player.player_id) {
+              <li>
+                <span class="rank">
+                  <span class="visually-hidden">Rank </span>{{ player.rank }}
+                </span>
+                <div class="who">
+                  <h3>{{ player.name }}</h3>
+                  <p>
+                    @if (!player.active) {
+                      <span class="tag">Inactive</span>
+                    }
+                    Age: {{ player.age }} · {{ player.active ? 'Club' : 'Last known club' }}:
+                    {{ player.current_club?.name ?? 'Unknown' }} · Appearances:
+                    {{ player.appearances }}
+                  </p>
+                  <p class="rates">
+                    <span
+                      >Goals per appearance: <b>{{ rate(player.goals_per_appearance) }}</b></span
+                    >
+                    <span
+                      >Assists per appearance:
+                      <b>{{ rate(player.assists_per_appearance) }}</b></span
+                    >
+                  </p>
+                  <p class="links">
+                    <a [routerLink]="['/pro/players', player.player_id]">
+                      Profile<span class="visually-hidden"> of {{ player.name }}</span>
+                    </a>
+                    <a
+                      [routerLink]="['/pro/players', player.player_id, 'similar']"
+                      queryParamsHandling="preserve"
+                    >
+                      Orbit<span class="visually-hidden"> of {{ player.name }}</span>
+                    </a>
+                  </p>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+
+        <section class="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">What this model can't tell you</h2>
+          <p>{{ found.model }}</p>
+          <ul>
+            @for (limit of found.limitations; track limit) {
+              <li>{{ limit }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <p>
+        <a class="back" routerLink="/pro/players" [queryParams]="lastSearch()">Back to Scout</a>
+      </p>
+    }
+  </section>
+</div>

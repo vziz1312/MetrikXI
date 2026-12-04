@@ -64,6 +64,28 @@ export interface PlayerProfile extends PlayerSummary {
   statistics: Statistics;
 }
 
+/** A player as Similar Players sends them: never without these numbers. */
+export interface ComparedPlayer extends PlayerSummary {
+  appearances: number;
+  goals_per_appearance: number;
+  assists_per_appearance: number;
+}
+
+export interface SimilarPlayer extends ComparedPlayer {
+  rank: number; // 1 is the closest
+  distance: number;
+  similarity: number; // for ranking only: never shown
+}
+
+export interface SimilarPlayers {
+  source: string;
+  scope: string;
+  model: string;
+  limitations: string[];
+  player: ComparedPlayer;
+  items: SimilarPlayer[];
+}
+
 /** "right" -> "Right";a missing value -> "Unknown". */
 export function label(value: string | null): string {
   return value ? value[0].toUpperCase() + value.slice(1) : 'Unknown';

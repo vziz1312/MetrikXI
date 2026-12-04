@@ -1,0 +1,124 @@
+// Focused by code after "Try again", so no ring around the whole page.
+.page:focus {
+  outline: none;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  text-wrap: balance;
+
+  span {
+    color: var(--mx-periwinkle);
+  }
+}
+
+.scope {
+  font-weight: 700;
+}
+
+.chosen p {
+  margin: 0 0 var(--mx-space-1);
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1) var(--mx-space-4);
+  margin: 0 0 var(--mx-space-1);
+}
+
+dd {
+  margin: 0;
+  font: 900 2rem / 1.1 var(--mx-font-headline);
+  font-variant-numeric: tabular-nums;
+}
+
+.chosen a,
+.links a,
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; // large enough to tap
+  font-weight: 700;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-1);
+  min-height: 2.75rem;
+  margin: var(--mx-space-2) 0;
+  font-weight: 700;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--mx-coral);
+  }
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol li {
+  display: flex;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-2) 0;
+  border-top: 2px solid var(--mx-card);
+}
+
+.rank {
+  flex: none;
+  width: 2.5rem;
+  color: var(--mx-periwinkle);
+  font: 900 2.5rem / 1 var(--mx-font-headline);
+  text-align: center;
+}
+
+.who {
+  min-width: 0;
+  overflow-wrap: break-word;
+
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.rates,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--mx-space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  display: inline-block;
+  margin-right: var(--mx-space-1);
+  padding: 0 var(--mx-space-1);
+  border: 1px solid var(--mx-coral);
+  border-radius: var(--mx-radius-pill);
+  color: var(--mx-coral);
+  font-weight: 700;
+}
+
+.limits {
+  margin: var(--mx-space-3) 0;
+  padding: var(--mx-space-3);
+  border-radius: var(--mx-radius-card);
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+
+  h2 {
+    font-size: 2rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+}
