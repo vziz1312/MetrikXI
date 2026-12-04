@@ -53,13 +53,17 @@ Sign-in (planned): email and password, with two roles, scout and player.
 
 Contact (decided): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.
 
+Scout verification (decided): an admin verifies each scout manually by checking their club, academy or agency. Only verified scouts can send contact requests.
+
+Open talent moderation (decided): Open talent data always stays marked as self-reported. Reported profiles are reviewed by an admin.
+
 Rules:
 
 - Pro database data and self-reported Open talent data are stored and shown separately; never merged or presented as the same kind of evidence.
 - Under-18 Open talent profiles require guardian approval. Player contact details are never exposed.
 - Never invent player statistics.
 
-Open decisions: how scouts get verified; how Open talent data is verified; the dataset license; positional or tracking data (not available, so no heatmaps).
+Open decisions: the dataset license; positional or tracking data (not available, so no heatmaps).
 
 ## Brand Commitments
 
