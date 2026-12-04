@@ -45,9 +45,17 @@ Modules in scope:
 - **Reports**: structured scouting reports.
 - **Open talent**: self-reported player profiles, separate from the Pro database.
 
-Pro database source: the `dcaribou/transfermarkt-datasets` dataset, current to 6 July 2026. Its updates are paused, so data after that date is missing. Its license has not been checked yet; check it before shipping or showing the data publicly.
+Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
-Similarity model: start from the old model (career goals per appearance and assists per appearance, minimum 100 appearances by default, filtered by main position when available, `similarity = 1 / (1 + Euclidean distance)`), to improve later. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+
+Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
+
+Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. Similar Players includes inactive players, with the label.
+
+Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now. Players with no date of birth are excluded too, since they could be minors.
+
+Missing data (decided): missing or impossible values show as "Unknown". Never guess them.
 
 Sign-in (planned): email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role manually.
 
@@ -63,7 +71,7 @@ Rules:
 - Under-18 Open talent profiles require guardian approval. Player contact details are never exposed.
 - Never invent player statistics.
 
-Open decisions: the dataset license; positional or tracking data (not available, so no heatmaps).
+Open decisions: whether the dataset may be used publicly; positional or tracking data (not available, so no heatmaps).
 
 ## Brand Commitments
 
@@ -74,7 +82,7 @@ Open decisions: the dataset license; positional or tracking data (not available,
 
 ## Evidence on Hand
 
-- `dcaribou/transfermarkt-datasets`, current to 6 July 2026 (updates paused, license not yet checked). The database is local only and not in the repository.
+- `dcaribou/transfermarkt-datasets`, games to 6 July 2026, appearances to 28 June 2026 (updates paused; stated license CC0-1.0, public use not yet verified). The database is local only and not in the repository.
 - No real Open talent profiles, testimonials, club customers, partners, pricing or usage numbers exist. Future work must not fabricate any of them.
 
 ## Product Principles

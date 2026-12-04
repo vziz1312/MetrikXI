@@ -12,6 +12,9 @@ __pycache__/
 *.db-shm
 *.db-wal
 
+# downloaded datasets
+/data/
+
 # local agent settings
 .claude/settings.local.json
 .agents/
