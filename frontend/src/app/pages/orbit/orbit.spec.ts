@@ -253,9 +253,99 @@ describe('Orbit', () => {
     const stage = page.querySelector('.stage')!;
     expect(stage.getAttribute('aria-hidden')).toBe('true');
     expect(stage.querySelector('.centre')!.textContent).toBe('Test Madeup');
-    expect(Array.from(stage.querySelectorAll('.player'), (p) => p.textContent)).toEqual(['1', '2']);
+    expect(Array.from(stage.querySelectorAll('.player'), (p) => p.textContent!.trim())).toEqual([
+      '1',
+      '2',
+    ]);
     expect(stage.querySelectorAll('.ring')).toHaveLength(3);
-    expect(stage.querySelectorAll('a, button')).toHaveLength(0);
+    // Nothing inside the hidden picture can be reached with the Tab key.
+    expect(stage.querySelectorAll('a, button:not([tabindex="-1"])')).toHaveLength(0);
+  });
+
+  it('selects rank 1 first, then whatever you click, in circles and list alike', async () => {
+    const { answer, page, settle } = await open();
+    await answer();
+    const circles = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.player'));
+    const picks = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.pick'));
+    const state = () => ({
+      circles: circles().map((c) => c.classList.contains('selected')),
+      list: picks().map((b) => b.getAttribute('aria-pressed')),
+      panel: page.querySelector('mx-head-to-head .selected h2')!.textContent,
+    });
+    expect(state()).toEqual({
+      circles: [true, false],
+      list: ['true', 'false'],
+      panel: 'Near Invented',
+    });
+
+    circles()[1].click();
+    await settle();
+    expect(state()).toEqual({
+      circles: [false, true],
+      list: ['false', 'true'],
+      panel: 'Far Invented',
+    });
+
+    picks()[0].click();
+    await settle();
+    expect(state().panel).toBe('Near Invented');
+    expect(picks()[1].textContent!.replace(/\s+/g, ' ').trim()).toBe('Compare Far Invented');
+  });
+
+  it('does not let a click move focus into the hidden picture', async () => {
+    const { answer, page } = await open();
+    await answer();
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    page.querySelector('.player')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+  });
+
+  it('compares both players in the panel, with bars and a spoken sentence', async () => {
+    const { answer, page } = await open();
+    await answer();
+    const panel = page.querySelector('mx-head-to-head')!;
+    const text = panel.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('Chosen player');
+    expect(text).toContain('Centre-Forward · Age: 25 · Club: Fictional FC · Appearances: 120');
+    expect(text).toContain('Test Madeup 0.250');
+    expect(text).toContain('Near Invented 0.251');
+
+    // Goals: 0.2514 is the highest of the three, so that bar is full.
+    const widths = Array.from(panel.querySelectorAll<HTMLElement>('.bar'), (bar) =>
+      parseFloat(bar.style.width),
+    );
+    expect(widths[0]).toBeCloseTo((0.25 / 0.2514) * 100, 3);
+    expect(widths.slice(1)).toEqual([100, 100, 100]);
+
+    expect(panel.querySelector('[role="status"]')!.textContent).toBe(
+      'Comparing Near Invented, rank 1, with Test Madeup. ' +
+        'Goals per appearance: 0.251, against 0.250. ' +
+        'Assists per appearance: 0.150, against 0.150.',
+    );
+  });
+
+  it('keeps the chosen numbers in the panel while reloading, then selects rank 1', async () => {
+    const { answer, page, toggle, navigated, settle } = await open();
+    await answer();
+    page.querySelectorAll<HTMLButtonElement>('.pick')[1].click();
+    await settle();
+
+    toggle()!.click();
+    await navigated();
+    const panel = () => page.querySelector('mx-head-to-head')!;
+    expect(panel().textContent).toContain('Test Madeup');
+    expect(panel().querySelector('.selected')).toBeNull();
+
+    await answer();
+    expect(panel().querySelector('.selected h2')!.textContent).toBe('Near Invented');
+  });
+
+  it('measures the longest word of the name, split at spaces and hyphens', async () => {
+    const { answer, page } = await open();
+    // "s" appears often here: only spaces and hyphens may split a word.
+    await answer({ player: { ...CHOSEN, name: 'Sassos Ssissipopoulos-Os' } });
+    const centre = page.querySelector<HTMLElement>('.centre')!;
+    expect(centre.style.getPropertyValue('--longest-word')).toBe('14');
   });
 
   it('pauses the rings, and stays paused when the list reloads', async () => {

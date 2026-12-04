@@ -10,6 +10,7 @@ export const SMALLEST_STAGE_PX = 360;
 export const CENTRE_SIZE = 24; // the chosen player's circle
 export const PLAYER_SIZE = 8.5; // every other circle...
 export const SMALLEST_PLAYER_PX = 44; // ...but never too small to tap
+export const SELECTED_SCALE = 1.18; // the selected circle grows by this much
 
 const FIRST_RADIUS = 22; // rank 1, closest to the centre
 const LAST_RADIUS = 41; // rank 10

@@ -2,6 +2,7 @@ import {
   CENTRE_SIZE,
   ORBIT_PLAYERS,
   PLAYER_SIZE,
+  SELECTED_SCALE,
   SMALLEST_PLAYER_PX,
   SMALLEST_STAGE_PX,
   orbitPosition,
@@ -36,6 +37,20 @@ describe.each([SMALLEST_STAGE_PX, 433, 600])('Orbit layout on a %ipx stage', (st
       for (const value of [a.x, a.y]) {
         expect(value - size / 2).toBeGreaterThanOrEqual(0);
         expect(value + size / 2).toBeLessThanOrEqual(stage);
+      }
+    });
+  });
+
+  it('has room for any one circle to grow when selected', () => {
+    const grown = size * SELECTED_SCALE;
+    circles.forEach((a, i) => {
+      circles.forEach((b, j) => {
+        if (i !== j) expect(between(a, b)).toBeGreaterThan((grown + size) / 2 + GAP_PX);
+      });
+      expect(between(a, centre)).toBeGreaterThan((CENTRE_SIZE / 200) * stage + grown / 2);
+      for (const value of [a.x, a.y]) {
+        expect(value - grown / 2).toBeGreaterThanOrEqual(0);
+        expect(value + grown / 2).toBeLessThanOrEqual(stage);
       }
     });
   });

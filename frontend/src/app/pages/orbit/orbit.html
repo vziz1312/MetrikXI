@@ -1,14 +1,14 @@
 <div #page class="page" tabindex="-1">
   <section class="mx-page">
-    <p class="mx-eyebrow">Pro database · Orbit</p>
-
     @if (notFound()) {
+      <p class="mx-eyebrow">Pro database · Orbit</p>
       <h1>Player not found</h1>
       <p>There is no player at this address.</p>
       <a class="mx-button mx-button--primary" routerLink="/pro/players" [queryParams]="lastSearch()"
         >Back to Scout</a
       >
     } @else if (refusal()) {
+      <p class="mx-eyebrow">Pro database · Orbit</p>
       <h1>Orbit</h1>
       <mx-empty-state [message]="refusal()">
         <a
@@ -19,72 +19,63 @@
         >
       </mx-empty-state>
     } @else {
-      <h1>
-        @if (chosen(); as p) {
-          Who orbits <span>{{ p.name }}?</span>
-        } @else {
-          Orbit
-        }
-      </h1>
-      <p class="scope">Club matches only, up to {{ cutoff }}</p>
-
-      @if (chosen(); as p) {
-        <div class="chosen">
-          <p>
-            @if (!p.active) {
-              <span class="tag">Inactive</span>
+      <!-- The first screen on a desktop: headline and orbit, with the panel beside them. -->
+      <div class="board">
+        <div class="field">
+          <p class="mx-eyebrow">Pro database · Orbit</p>
+          <h1>
+            @if (chosen(); as p) {
+              Who orbits <span>{{ p.name }}?</span>
+            } @else {
+              Orbit
             }
-            {{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }} ·
-            {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }}
-          </p>
-          <dl>
-            <div>
-              <dt>Appearances</dt>
-              <dd>{{ p.appearances }}</dd>
-            </div>
-            <div>
-              <dt>Goals per appearance</dt>
-              <dd>{{ rate(p.goals_per_appearance) }}</dd>
-            </div>
-            <div>
-              <dt>Assists per appearance</dt>
-              <dd>{{ rate(p.assists_per_appearance) }}</dd>
-            </div>
-          </dl>
-          <a [routerLink]="['/pro/players', p.player_id]">Player profile</a>
+          </h1>
+
+          <div class="controls">
+            <p class="scope">Club matches only, up to {{ cutoff }}</p>
+            <label class="toggle">
+              <input
+                #only
+                type="checkbox"
+                name="active"
+                [checked]="activeOnly()"
+                (change)="setActiveOnly(only.checked)"
+              />
+              Active players only
+            </label>
+          </div>
+
+          @if (similar.isLoading()) {
+            <mx-loading-state message="Finding similar players…" />
+          } @else if (similar.error()) {
+            <mx-error-state [message]="errorMessage()" (retry)="retry()" />
+          } @else if (result(); as found) {
+            @if (found.items.length === 0) {
+              <mx-empty-state message="No players to compare.">
+                @if (activeOnly()) {
+                  <button type="button" class="mx-button" (click)="showInactive()">
+                    Show inactive players
+                  </button>
+                }
+              </mx-empty-state>
+            } @else {
+              <mx-orbit-stage
+                [name]="found.player.name"
+                [players]="found.items"
+                [(selected)]="selectedId"
+                [(paused)]="ringsPaused"
+              />
+            }
+          }
         </div>
-      }
 
-      <label class="toggle">
-        <input
-          #only
-          type="checkbox"
-          name="active"
-          [checked]="activeOnly()"
-          (change)="setActiveOnly(only.checked)"
-        />
-        Active players only
-      </label>
+        @if (chosen(); as p) {
+          <mx-head-to-head [chosen]="p" [selected]="selected()" [players]="result()?.items ?? []" />
+        }
+      </div>
 
-      @if (similar.isLoading()) {
-        <mx-loading-state message="Finding similar players…" />
-      } @else if (similar.error()) {
-        <mx-error-state [message]="errorMessage()" (retry)="retry()" />
-      } @else if (result(); as found) {
-        @if (found.items.length === 0) {
-          <mx-empty-state message="No players to compare.">
-            @if (activeOnly()) {
-              <button type="button" class="mx-button" (click)="showInactive()">
-                Show inactive players
-              </button>
-            }
-          </mx-empty-state>
-        } @else {
-          <mx-orbit-stage
-            [name]="found.player.name"
-            [players]="found.items"
-            [(paused)]="ringsPaused"
-          />
+      @if (result(); as found) {
+        @if (found.items.length > 0) {
           <h2>Closest players</h2>
           <p>
             Same position only, ranked on goals and assists per appearance. Number 1 is the closest.
@@ -115,6 +106,14 @@
                     >
                   </p>
                   <p class="links">
+                    <button
+                      type="button"
+                      class="mx-button pick"
+                      [attr.aria-pressed]="player.player_id === selectedId()"
+                      (click)="selectedId.set(player.player_id)"
+                    >
+                      Compare<span class="visually-hidden"> {{ player.name }}</span>
+                    </button>
                     <a [routerLink]="['/pro/players', player.player_id]">
                       Profile<span class="visually-hidden"> of {{ player.name }}</span>
                     </a>

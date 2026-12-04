@@ -9,7 +9,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: var(--mx-space-4);
+    margin-bottom: var(--mx-space-3);
   }
 }
 
@@ -19,6 +19,18 @@
   max-width: 37.5rem;
   aspect-ratio: 1;
   container-type: inline-size;
+}
+
+// Desktop: shrink with the window's height, so it fits the first screen.
+// 21rem is the room taken by the nav, headline, toggle and pause button.
+@media (min-width: 68rem) {
+  :host {
+    margin-bottom: 0;
+  }
+
+  .stage {
+    max-width: clamp(22.5rem, 100dvh - 21rem, 37.5rem);
+  }
 }
 
 // A turning ring's corners reach past the stage: clip them, or the page scrolls sideways.
@@ -83,17 +95,41 @@
 .player {
   width: max(var(--player-min), var(--player-size));
   height: max(var(--player-min), var(--player-size));
+  padding: 0;
   border: 2px solid var(--mx-chalk);
   background: var(--mx-periwinkle);
   font-size: max(1.125rem, 4.4cqw);
+  cursor: pointer;
+  transition:
+    scale var(--mx-motion-fast) ease-out,
+    background-color var(--mx-motion-fast);
   // Once, on arrival. Players then stay still.
   animation: arrive var(--mx-motion-rise) var(--mx-ease-out) backwards;
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+// Bigger as well as coral, so colour is not the only sign.
+.selected {
+  background: var(--mx-coral);
+  scale: var(--selected-scale);
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mx-space-1) var(--mx-space-2);
 }
 
 .caption {
-  max-width: 65ch;
-  margin: var(--mx-space-2) 0 var(--mx-space-1);
+  flex: 1 1 14rem;
+  margin: 0;
   font-size: 0.875rem;
+  line-height: 1.35;
   text-align: center;
 }
 

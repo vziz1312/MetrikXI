@@ -17,6 +17,7 @@ import { CLUB_MATCHES_CUTOFF, ComparedPlayer, SimilarPlayers, label } from '../.
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { HeadToHead } from './head-to-head';
 import { OrbitStage } from './orbit-stage';
 
 const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
@@ -24,7 +25,7 @@ const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
 /** Orbit: the players whose numbers are closest to one player's. */
 @Component({
   selector: 'mx-orbit',
-  imports: [EmptyState, ErrorState, LoadingState, OrbitStage, RouterLink],
+  imports: [EmptyState, ErrorState, HeadToHead, LoadingState, OrbitStage, RouterLink],
   styleUrl: './orbit.scss',
   templateUrl: './orbit.html',
 })
@@ -70,6 +71,12 @@ export class Orbit {
     computation: ({ id, player }, previous) =>
       player ?? (previous?.source.id === id ? previous.value : undefined),
   });
+
+  // Rank 1 is selected whenever a new list arrives; clicking changes it.
+  protected readonly selectedId = linkedSignal(() => this.result()?.items[0]?.player_id);
+  protected readonly selected = computed(() =>
+    this.result()?.items.find((player) => player.player_id === this.selectedId()),
+  );
 
   private readonly error = computed(() => {
     const error = this.similar.error();
