@@ -47,7 +47,13 @@ Modules in scope:
 
 Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
-Similarity model: start from the old model (career goals per appearance and assists per appearance, minimum 100 appearances by default, filtered by main position when available, `similarity = 1 / (1 + Euclidean distance)`), to improve later. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
+
+Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive.
+
+Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now.
+
+Missing data (decided): missing or impossible values show as "Unknown". Never guess them.
 
 Sign-in (planned): email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role manually.
 

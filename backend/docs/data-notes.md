@@ -142,9 +142,15 @@ No nulls does not prove completeness: an unrecorded assist would look like 0.
 - With `last_season` 2025: 3,314. Earlier: 3,250.
 - 3,959 were born before July 1994, so part of their career may predate the data.
 
-## Open questions before import
+## Decisions (4 December 2026)
 
-1. Should similarity include national team matches?
-2. Should goalkeepers be excluded? Goals and assists say little about them.
-3. Should similarity include players who are no longer active?
-4. 305 players in the file are under 18 on 4 December 2026. How should the Pro database treat minors?
+- **Similarity:** club matches only, no goalkeepers, same position only, minimum 100 appearances.
+- **Search:** "active only" is the default. Inactive players can be shown, with a label.
+- **Minors:** players under 18 are excluded from the public Pro database for now.
+- **Missing or impossible values:** show as "Unknown". Never guess.
+
+### What the decisions mean in this file
+
+- National team competitions (`competitions.type = 'national_team_competition'`): AFAC, AFCN, COPA, EURO, FIWC. All other appearances are club matches, including the four IDs not listed in `competitions` (CGB, KLUB, POCP, UKRS; their games are between clubs).
+- 305 players are under 18 on 4 December 2026. Another 49 have no date of birth, so their age cannot be confirmed.
+- **6,116** players qualify for similarity: aged 18 or over, at least 100 club appearances, and position Defender (2,297), Midfield (2,003) or Attack (1,816).
