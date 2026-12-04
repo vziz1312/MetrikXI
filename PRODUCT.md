@@ -45,7 +45,7 @@ Modules in scope:
 - **Reports**: structured scouting reports.
 - **Open talent**: self-reported player profiles, separate from the Pro database.
 
-Pro database source: the `dcaribou/transfermarkt-datasets` dataset, current to 6 July 2026. Its updates are paused, so data after that date is missing. Its license has not been checked yet; check it before shipping or showing the data publicly.
+Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
 Similarity model: start from the old model (career goals per appearance and assists per appearance, minimum 100 appearances by default, filtered by main position when available, `similarity = 1 / (1 + Euclidean distance)`), to improve later. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
 
@@ -63,7 +63,7 @@ Rules:
 - Under-18 Open talent profiles require guardian approval. Player contact details are never exposed.
 - Never invent player statistics.
 
-Open decisions: the dataset license; positional or tracking data (not available, so no heatmaps).
+Open decisions: whether the dataset may be used publicly; positional or tracking data (not available, so no heatmaps).
 
 ## Brand Commitments
 
@@ -74,7 +74,7 @@ Open decisions: the dataset license; positional or tracking data (not available,
 
 ## Evidence on Hand
 
-- `dcaribou/transfermarkt-datasets`, current to 6 July 2026 (updates paused, license not yet checked). The database is local only and not in the repository.
+- `dcaribou/transfermarkt-datasets`, games to 6 July 2026, appearances to 28 June 2026 (updates paused; stated license CC0-1.0, public use not yet verified). The database is local only and not in the repository.
 - No real Open talent profiles, testimonials, club customers, partners, pricing or usage numbers exist. Future work must not fabricate any of them.
 
 ## Product Principles
