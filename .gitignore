@@ -11,3 +11,9 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+
+# local agent settings
+.claude/settings.local.json
+.agents/
+.codex/
+.impeccable/config.local.json
