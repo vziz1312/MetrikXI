@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ComparedPlayer, SimilarPlayer, label } from '../../pro/pro-api';
 
@@ -24,8 +24,22 @@ export class HeadToHead {
   readonly selected = input<SimilarPlayer>();
   /** Everyone in the list: they set how long a full bar is. */
   readonly players = input<SimilarPlayer[]>([]);
+  /** The player_id to select. The page owns the selection. */
+  readonly pick = output<number>();
 
   protected readonly label = label;
+
+  // Where the selected player sits in the list, which is in rank order.
+  private readonly position = computed(() =>
+    this.players().findIndex((p) => p.player_id === this.selected()?.player_id),
+  );
+  /** The neighbours by rank: undefined at either end. */
+  protected readonly previous = computed(() => this.players()[this.position() - 1]);
+  protected readonly next = computed(() => this.players()[this.position() + 1]);
+
+  protected go(player: SimilarPlayer | undefined): void {
+    if (player) this.pick.emit(player.player_id);
+  }
 
   protected readonly metrics = computed(() =>
     METRICS.map(({ key, title }) => {

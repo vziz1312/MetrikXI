@@ -70,7 +70,12 @@
         </div>
 
         @if (chosen(); as p) {
-          <mx-head-to-head [chosen]="p" [selected]="selected()" [players]="result()?.items ?? []" />
+          <mx-head-to-head
+            [chosen]="p"
+            [selected]="selected()"
+            [players]="result()?.items ?? []"
+            (pick)="selectedId.set($event)"
+          />
         }
       </div>
 

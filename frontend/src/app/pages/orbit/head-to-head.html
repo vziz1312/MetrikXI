@@ -1,4 +1,23 @@
 @if (selected(); as s) {
+  <!-- At the top, so the buttons stay put while the text below changes height. -->
+  <div class="steps">
+    <button
+      type="button"
+      class="mx-button step"
+      [attr.aria-disabled]="!previous()"
+      (click)="go(previous())"
+    >
+      Previous<span class="visually-hidden"> player</span>
+    </button>
+    <button
+      type="button"
+      class="mx-button step"
+      [attr.aria-disabled]="!next()"
+      (click)="go(next())"
+    >
+      Next<span class="visually-hidden"> player</span>
+    </button>
+  </div>
   <div class="selected">
     <h2>{{ s.name }}</h2>
     <p>

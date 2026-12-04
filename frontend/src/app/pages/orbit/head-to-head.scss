@@ -29,6 +29,27 @@ a {
   font-weight: 700;
 }
 
+.steps {
+  display: flex;
+  gap: var(--mx-space-1);
+}
+
+// The shared button is drawn for blue pages; this panel is chalk.
+.step {
+  flex: 1;
+  border-color: var(--mx-navy);
+  color: var(--mx-navy);
+
+  // First or last rank. Still focusable, so keyboard focus is not lost.
+  // Greyed by colour: opacity would fade the focus ring too.
+  &[aria-disabled='true'] {
+    border-color: var(--mx-muted-light);
+    color: var(--mx-muted);
+    cursor: default;
+    transform: none;
+  }
+}
+
 // The selected player leads, then the chosen one, then both sets of bars.
 .selected {
   border-bottom: 4px solid var(--mx-navy);
@@ -99,6 +120,7 @@ dd {
 
 // Phones: no selection, and a single bar would compare nothing.
 @media (max-width: 29.99rem) {
+  .steps,
   .selected,
   .of-selected,
   .bar,

@@ -340,6 +340,94 @@ describe('Orbit', () => {
     expect(panel().querySelector('.selected h2')!.textContent).toBe('Near Invented');
   });
 
+  describe('Previous and Next', () => {
+    const THIRD: SimilarPlayer = { ...FIRST, player_id: 4, name: 'Last Invented', rank: 3 };
+
+    async function ranked(items = [FIRST, SECOND, THIRD]) {
+      const orbit = await open();
+      await orbit.answer({ items });
+      const { page, settle } = orbit;
+      const step = (name: 'Previous' | 'Next') =>
+        Array.from(page.querySelectorAll<HTMLButtonElement>('.step')).find((b) =>
+          b.textContent!.trim().startsWith(name),
+        )!;
+      const press = async (name: 'Previous' | 'Next') => {
+        step(name).click();
+        await settle();
+      };
+      const off = () => [
+        step('Previous').getAttribute('aria-disabled') === 'true',
+        step('Next').getAttribute('aria-disabled') === 'true',
+      ];
+      const shown = () => page.querySelector('mx-head-to-head .selected h2')!.textContent;
+      return { ...orbit, step, press, off, shown };
+    }
+
+    it('walks the ranks and is disabled at the first and last', async () => {
+      const { press, off, shown } = await ranked();
+      expect([shown(), ...off()]).toEqual(['Near Invented', true, false]);
+
+      await press('Next');
+      expect([shown(), ...off()]).toEqual(['Far Invented', false, false]);
+      await press('Next');
+      expect([shown(), ...off()]).toEqual(['Last Invented', false, true]);
+      await press('Next'); // past the end: nothing happens
+      expect(shown()).toBe('Last Invented');
+
+      await press('Previous');
+      await press('Previous');
+      await press('Previous'); // past the start
+      expect([shown(), ...off()]).toEqual(['Near Invented', true, false]);
+    });
+
+    it('shares the selection with the circles and the list', async () => {
+      const { press, off, shown, page, settle } = await ranked();
+      const marked = () => [
+        Array.from(page.querySelectorAll('.player'), (c) => c.classList.contains('selected')),
+        Array.from(page.querySelectorAll('.pick'), (b) => b.getAttribute('aria-pressed')),
+      ];
+
+      await press('Next');
+      expect(marked()).toEqual([
+        [false, true, false],
+        ['false', 'true', 'false'],
+      ]);
+
+      page.querySelectorAll<HTMLButtonElement>('.player')[2].click();
+      await settle();
+      expect(off()).toEqual([false, true]);
+      await press('Previous');
+      expect(shown()).toBe('Far Invented');
+    });
+
+    it('announces each change in one place only', async () => {
+      const { press, page, step } = await ranked();
+      const live = page.querySelectorAll('mx-head-to-head :is([role="status"], [aria-live])');
+      expect(live).toHaveLength(1);
+      const label = step('Next').textContent;
+
+      await press('Next');
+      expect(live[0].textContent).toContain('Comparing Far Invented, rank 2');
+      // A button whose name changed would be read out a second time.
+      expect(step('Next').textContent).toBe(label);
+    });
+
+    it('keeps focus on the button when it reaches the end', async () => {
+      const { press, step, page } = await ranked([FIRST, SECOND]);
+      document.body.appendChild(page);
+      step('Next').focus();
+      await press('Next');
+      expect(step('Next').disabled).toBe(false);
+      expect(document.activeElement).toBe(step('Next'));
+      page.remove();
+    });
+
+    it('disables both when there is only one player', async () => {
+      const { off } = await ranked([FIRST]);
+      expect(off()).toEqual([true, true]);
+    });
+  });
+
   it('measures the longest word of the name, split at spaces and hyphens', async () => {
     const { answer, page } = await open();
     // "s" appears often here: only spaces and hyphens may split a word.
