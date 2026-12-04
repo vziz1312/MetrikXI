@@ -77,6 +77,26 @@ Rules:
 
 Open decisions: whether the dataset may be used publicly; positional or tracking data (not available, so no heatmaps).
 
+## Names and Navigation (decided)
+
+The interface uses these names. The module names above describe what each one does.
+
+| Group | Label in the app | Module | Route |
+|---|---|---|---|
+| Pro database | Scout | Discover | `/pro/players` |
+| Pro database | Face-off | Compare | `/pro/compare` |
+| Pro database | Shadow XI | Shortlists | `/pro/shortlists` |
+| Pro database | Reports | Reports | `/pro/reports` |
+| Pro database | Orbit (not in the nav) | Similar Players | `/pro/players/:id/similar` |
+| Open talent | Talents | Open talent browsing | `/open-talent` |
+| Open talent | Join as player | Own player profile | `/open-talent/profile` |
+| Account | Log in | Sign-in | `/login` |
+| Account | Sign up (coral) | Registration | `/register` |
+
+- Log in and Sign up sit on the right of the nav.
+- Shortlists and Reports sit under Pro database for now.
+- Home headline: bold, football-themed, uppercase. Two large entry points, "I scout" and "I play", both linking to `/register`.
+
 ## Brand Commitments
 
 - Name: MetrikXI. Tagline: "Clarity for every scouting decision."

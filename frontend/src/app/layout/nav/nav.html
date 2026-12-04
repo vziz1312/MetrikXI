@@ -1,0 +1,41 @@
+<header class="bar">
+  <a class="brand" routerLink="/">Metrik<span class="brand__xi">XI</span></a>
+
+  <button
+    #toggle
+    type="button"
+    class="mx-button toggle"
+    aria-controls="main-menu"
+    [attr.aria-expanded]="open()"
+    (click)="toggleMenu()"
+  >
+    {{ open() ? 'Close' : 'Menu' }}
+  </button>
+
+  <nav id="main-menu" class="menu" aria-label="Main" [class.menu--open]="open()">
+    @for (group of groups; track group.id) {
+      <div class="group" [class]="'group--' + group.id">
+        <p class="group__label" [id]="'nav-' + group.id">{{ group.label }}</p>
+        <ul [attr.aria-labelledby]="'nav-' + group.id">
+          @for (link of group.links; track link.path) {
+            <li>
+              <a
+                class="link"
+                [routerLink]="link.path"
+                routerLinkActive="link--active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: link.exact }"
+                >{{ link.label }}</a
+              >
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="account">
+      <a class="mx-button" routerLink="/login">Log in</a>
+      <a class="mx-button mx-button--primary" routerLink="/register">Sign up</a>
+    </div>
+  </nav>
+</header>

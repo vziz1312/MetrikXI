@@ -1,0 +1,87 @@
+// Page-wide defaults.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mx-blue);
+  color: var(--mx-chalk);
+  font-family: var(--mx-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--mx-space-2);
+  font-family: var(--mx-font-headline);
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+// clamp(smallest, grows with the screen, largest)
+h1 {
+  font-size: clamp(2.75rem, 11vw, 6rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+a {
+  color: var(--mx-periwinkle);
+}
+
+// A clear ring for keyboard users.
+:focus-visible {
+  outline: 3px solid var(--mx-coral);
+  outline-offset: 3px;
+}
+
+// Switch motion off for people who ask their system to reduce it.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Shared page layout.
+.mx-page {
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--mx-space-4) var(--mx-space-2);
+}
+
+// Small label above a headline, naming the data pool.
+.mx-eyebrow {
+  margin: 0 0 var(--mx-space-1);
+  color: var(--mx-periwinkle);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+// Read by screen readers, not shown.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

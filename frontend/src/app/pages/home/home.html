@@ -1,0 +1,43 @@
+<div class="ticker" [class.ticker--paused]="paused()">
+  <!-- Decoration only, so screen readers skip it. Listed twice so the loop has no gap. -->
+  <div class="ticker__window" aria-hidden="true">
+    <div class="ticker__track">
+      @for (copy of [1, 2]; track copy) {
+        <div class="ticker__copy">
+          @for (call of calls; track call) {
+            <span>{{ call }}</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <button type="button" class="ticker__pause" (click)="togglePause()">
+    {{ paused() ? 'Play' : 'Pause' }}<span class="visually-hidden"> moving banner</span>
+  </button>
+</div>
+
+<div class="mx-page">
+  <p class="mx-eyebrow">Clarity for every scouting decision.</p>
+  <h1>Scout the pros. <span>Or get scouted.</span></h1>
+  <p class="lead">
+    Scouts study the pros and discover new talent. Players build a profile and show how they play.
+  </p>
+
+  <div class="doors">
+    <section class="door door--scout">
+      <h2>I scout</h2>
+      <p>Search the Pro database, compare profiles and browse Open talent.</p>
+      <a class="door__link" routerLink="/register">Start scouting</a>
+    </section>
+    <section class="door door--play">
+      <h2>I play</h2>
+      <p>
+        Unsigned or amateur? Build a self-reported profile so scouts can find you. Under 18? A
+        guardian approves first.
+      </p>
+      <a class="door__link" routerLink="/register">Build my profile</a>
+    </section>
+  </div>
+
+  <mx-api-status />
+</div>

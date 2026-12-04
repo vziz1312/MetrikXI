@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  padding: var(--mx-space-3);
+  border: 2px dashed var(--mx-periwinkle);
+  border-radius: var(--mx-radius-card);
+}
+
+.message {
+  margin: 0;
+}

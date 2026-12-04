@@ -1,0 +1,11 @@
+// Global styles. Sass requires the @use lines to come first.
+@use './styles/tokens';
+@use './styles/base';
+@use './styles/buttons';
+
+// Fonts come from the installed packages, not from Google.
+// No ".css" at the end: the packages add it themselves.
+@import url('@fontsource/barlow/400');
+@import url('@fontsource/barlow/600');
+@import url('@fontsource/barlow/700');
+@import url('@fontsource/big-shoulders-display/900');

@@ -1,0 +1,34 @@
+// A column: nav on top, the page takes the rest of the window.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+// Off screen until a keyboard user tabs to it.
+.skip {
+  position: absolute;
+  top: var(--mx-space-1);
+  left: -100vw;
+  z-index: 1;
+  padding: var(--mx-space-1) var(--mx-space-2);
+  border-radius: var(--mx-radius-pill);
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+  font-weight: 700;
+
+  &:focus {
+    left: var(--mx-space-1);
+  }
+}
+
+// Focused by code after navigation, so no ring around the whole page.
+main:focus {
+  outline: none;
+}

@@ -1,0 +1,148 @@
+// Phone first: the menu is hidden until the button opens it.
+.bar {
+  // A faint chalk line, used for the bar's edge and the groups.
+  --line: color-mix(in srgb, var(--mx-chalk) 35%, transparent);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: var(--mx-chalk);
+  font: 900 2.125rem / 1 var(--mx-font-headline);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.brand__xi {
+  color: var(--mx-coral);
+}
+
+.menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  width: 100%;
+}
+
+.menu--open {
+  display: flex;
+}
+
+// Two outlines keep the two data pools visibly apart:
+// solid for Pro database, dashed for self-reported Open talent.
+.group {
+  padding: var(--mx-space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--mx-radius-card);
+}
+
+.group--talent {
+  border-style: dashed;
+}
+
+.group__label {
+  margin: 0;
+  padding: 0 var(--mx-space-1);
+  color: var(--mx-periwinkle);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--mx-radius-pill);
+  color: var(--mx-chalk);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.link--active {
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1);
+
+  .mx-button {
+    padding: 0 1.125rem;
+    white-space: nowrap;
+  }
+
+  .mx-button:not(.mx-button--primary) {
+    border-color: var(--mx-chalk);
+  }
+}
+
+// Wide screens: everything in one row, no Menu button.
+@media (min-width: 68rem) {
+  // Line the bar up with the page content, which is at most 68rem wide.
+  .bar {
+    gap: var(--mx-space-1);
+    padding: 0.875rem max(var(--mx-space-2), (100% - 68rem) / 2 + var(--mx-space-2));
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .menu {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--mx-space-1);
+    width: auto;
+  }
+
+  // Tight enough for the whole bar to stay on one row at 68rem.
+  .link {
+    padding: 0 var(--mx-space-1);
+  }
+
+  .group__label {
+    padding: 0 0.375rem;
+  }
+
+  // Thin pills, with the group name inside, before its links.
+  .group {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0.375rem 0.25rem 0.375rem;
+    border-radius: var(--mx-radius-pill);
+  }
+
+  ul {
+    flex-direction: row;
+  }
+
+  .account {
+    flex-wrap: nowrap;
+    margin-left: auto; // pushes Log in and Sign up to the right
+  }
+}
