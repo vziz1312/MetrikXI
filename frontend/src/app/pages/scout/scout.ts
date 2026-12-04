@@ -4,12 +4,14 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { LastSearch } from '../../pro/last-search';
 import { CLUB_MATCHES_CUTOFF, FEET, POSITIONS, PlayerList, label } from '../../pro/pro-api';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
@@ -109,6 +111,18 @@ export class Scout {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    // Remember the checked search, never the raw address, for "Back to Scout".
+    const lastSearch = inject(LastSearch);
+    effect(() => {
+      const params: Params = {};
+      if (this.term()) params['name'] = this.term();
+      if (this.chosenPosition()) params['position'] = this.chosenPosition();
+      if (this.chosenFoot()) params['foot'] = this.chosenFoot();
+      if (this.showInactive()) params['inactive'] = 'true';
+      if (this.pageNumber() > 1) params['page'] = this.pageNumber();
+      lastSearch.params.set(params);
+    });
+
     // Leaving the page must not let a pending search pull you back.
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
