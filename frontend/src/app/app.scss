@@ -1,0 +1,11 @@
+.preview {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--mx-space-4) var(--mx-space-2);
+}
+
+.preview__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-2);
+}

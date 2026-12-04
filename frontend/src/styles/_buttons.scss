@@ -1,0 +1,32 @@
+// Pill buttons. Use on <button> or <a>:
+//   class="mx-button"                     outline
+//   class="mx-button mx-button--primary"  coral
+.mx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; // large enough to tap on a phone
+  padding: 0 var(--mx-space-3);
+  border: 2px solid var(--mx-periwinkle);
+  border-radius: var(--mx-radius-pill);
+  background: transparent;
+  color: var(--mx-chalk);
+  font: 700 1rem var(--mx-font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--mx-motion-fast) ease-out;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.mx-button--primary {
+  border-color: var(--mx-coral);
+  background: var(--mx-coral);
+  color: var(--mx-navy); // navy on coral is readable, chalk on coral is not
+}

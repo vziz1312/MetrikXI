@@ -1,0 +1,33 @@
+// MetrikXI brand tokens. Change a colour, font or size here, nowhere else.
+:root {
+  // Surfaces
+  --mx-blue: #172260; // page background
+  --mx-navy: #0c1237; // darkest surface, and text on coral or chalk
+  --mx-card: #111a4c;
+
+  // Text and accents
+  --mx-chalk: #f5f3ee; // main text
+  --mx-periwinkle: #b7c0f2;
+  --mx-coral: #ff7a59; // the only accent
+  --mx-muted: #7c88c9; // on navy or card only: too faint for small text on blue
+  --mx-muted-light: #dee0ec;
+  --mx-error: #ad3b1f; // on chalk only
+
+  // Fonts
+  --mx-font-headline: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --mx-font-body: 'Barlow', system-ui, sans-serif;
+
+  // Spacing
+  --mx-space-1: 0.5rem;
+  --mx-space-2: 1rem;
+  --mx-space-3: 1.5rem;
+  --mx-space-4: 2.5rem;
+  --mx-space-5: 4rem;
+
+  // Shape
+  --mx-radius-card: 1rem;
+  --mx-radius-pill: 999px;
+
+  // Motion
+  --mx-motion-fast: 150ms;
+}
