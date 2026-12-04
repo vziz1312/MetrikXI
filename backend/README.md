@@ -9,7 +9,7 @@ You need [uv](https://docs.astral.sh/uv/). Run these in PowerShell, starting fro
 ```powershell
 cd backend
 uv venv --python 3.14 .venv
-uv pip install -r requirements.txt
+uv pip install -r requirements.txt -r requirements-import.txt
 ```
 
 ## Database
@@ -39,6 +39,16 @@ docker compose stop
 
 It listens on `127.0.0.1:5433`.
 
+## Import the Pro database
+
+Needs the database running and the dataset at `data/transfermarkt-datasets.duckdb` in the project root (see `docs/data-notes.md`). From `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m importer.import_data
+```
+
+It creates any missing tables and is safe to run again. Ages are checked against today's date.
+
 ## Run the server
 
 From `backend`:
@@ -50,6 +60,8 @@ From `backend`:
 Open http://127.0.0.1:8000/health. Press Ctrl+C to stop.
 
 ## Run the tests
+
+The importer tests need the database running. They use invented data and only the `metrikxi_test` database, which they reset.
 
 From `backend`:
 

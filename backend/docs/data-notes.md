@@ -1,6 +1,6 @@
 # Pro database: data notes
 
-Inspected on 4 December 2026, read-only. No data has been imported.
+Inspected on 4 December 2026, read-only, and imported into the local PostgreSQL database the same day (see "First import" at the end). The figures in the other sections describe the source file.
 
 ## Source
 
@@ -158,3 +158,22 @@ No nulls does not prove completeness: an unrecorded assist would look like 0.
 - National team competitions (`competitions.type = 'national_team_competition'`): AFAC, AFCN, COPA, EURO, FIWC. All other appearances are club matches, including the four IDs not listed in `competitions` (CGB, KLUB, POCP, UKRS; their games are between clubs).
 - 305 players are under 18 on 4 December 2026. Another 49 have no date of birth, so their age cannot be confirmed.
 - **6,116** players qualify for similarity: aged 18 or over, at least 100 club appearances, and position Defender (2,297), Midfield (2,003) or Attack (1,816).
+
+## First import (4 December 2026)
+
+| Table | Rows |
+|---|---:|
+| `competitions` | 64 |
+| `clubs` | 796 |
+| `players` | 49,795 |
+| `games` | 73,301 |
+| `appearances` | 1,890,175 |
+| `player_stats` | 29,246 |
+
+- Similarity-eligible: 6,116 (Defender 2,297, Midfield 2,003, Attack 1,816).
+- Database size: 216 MB. Appearances take 184 MB, including 74 MB of indexes.
+- Duration: 38.1 s the first time, 12.7 s the second (nothing written or deleted).
+- Players left out: 354 (305 under 18, 49 with no date of birth).
+- `games` holds only matches with an imported appearance: 14,915 other club games are left out.
+- Unknown values among imported players: position 558, height 4,214, foot 5,720, current club 2,974. Minutes are unknown in 3 appearances.
+- 20,549 imported players have no club appearances, so no statistics.
