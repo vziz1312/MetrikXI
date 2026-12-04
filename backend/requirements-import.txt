@@ -1,2 +1,2 @@
+-r requirements.txt
 duckdb==2.0.1
-psycopg[binary]==3.3.9

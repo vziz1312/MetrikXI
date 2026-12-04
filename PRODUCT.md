@@ -57,6 +57,8 @@ Minors in the Pro database (decided): players under 18 are excluded from the pub
 
 Missing data (decided): missing or impossible values show as "Unknown". Never guess them.
 
+Age (decided): the API and UI show age, never full birth date.
+
 Sign-in (planned): email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role manually.
 
 Contact (decided): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.

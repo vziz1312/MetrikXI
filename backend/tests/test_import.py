@@ -8,30 +8,12 @@ from datetime import date, timedelta
 
 import duckdb
 import pytest
+from conftest import TEST_DATABASE, require_test_database
 
+from app.database import connect
 from importer import import_data
 
-TEST_DATABASE = "metrikxi_test"
 TODAY = date(2030, 6, 15)
-
-
-def require_test_database(connection):
-    """Refuse to go on unless we are connected to the test database."""
-    name = connection.execute("SELECT current_database()").fetchone()[0]
-    if name != TEST_DATABASE:
-        raise RuntimeError(f"Refusing to run tests against database '{name}'.")
-
-
-@pytest.fixture
-def db():
-    with import_data.connect(TEST_DATABASE) as connection:
-        require_test_database(connection)  # before anything is dropped
-        connection.execute(
-            "DROP TABLE IF EXISTS import_runs, player_stats, appearances, games, "
-            "players, clubs, competitions CASCADE"
-        )
-        import_data.apply_schema(connection)
-        yield connection
 
 
 # --- Fictional source file -------------------------------------------------
@@ -268,7 +250,7 @@ def test_empty_source_does_not_wipe_data(source_path, db):
 
 
 def test_two_imports_cannot_run_at_once(source_path, db):
-    with import_data.connect(TEST_DATABASE) as other:
+    with connect(TEST_DATABASE) as other:
         require_test_database(other)
         with other.transaction():
             other.execute("SELECT pg_advisory_xact_lock(hashtext('metrikxi_import'))")
