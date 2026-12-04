@@ -148,6 +148,10 @@ No nulls does not prove completeness: an unrecorded assist would look like 0.
 - **Search:** "active only" is the default. Inactive players can be shown, with a label.
 - **Minors:** players under 18 are excluded from the public Pro database for now.
 - **Missing or impossible values:** show as "Unknown". Never guess.
+- **Profile statistics:** club matches only for now, labelled "Club matches only".
+- **Inactive:** `last_season` before 2025. Similar Players includes inactive players, with the label.
+- **Unknown date of birth:** excluded.
+- **Later step:** market values and transfers are not imported yet.
 
 ### What the decisions mean in this file
 

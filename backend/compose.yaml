@@ -1,0 +1,32 @@
+name: metrikxi
+
+services:
+  db:
+    image: postgres:17
+    container_name: metrikxi-db
+    environment:
+      POSTGRES_USER: metrikxi
+      POSTGRES_DB: metrikxi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/schema:ro
+    configs:
+      - source: create_test_db
+        target: /docker-entrypoint-initdb.d/create_test_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metrikxi -d metrikxi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+    name: metrikxi_pgdata
+
+configs:
+  create_test_db:
+    content: |
+      CREATE DATABASE metrikxi_test;

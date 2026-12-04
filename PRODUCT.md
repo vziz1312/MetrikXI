@@ -49,9 +49,11 @@ Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates 
 
 Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
 
-Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive.
+Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
 
-Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now.
+Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. Similar Players includes inactive players, with the label.
+
+Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now. Players with no date of birth are excluded too, since they could be minors.
 
 Missing data (decided): missing or impossible values show as "Unknown". Never guess them.
 
