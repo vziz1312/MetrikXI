@@ -49,7 +49,7 @@ Pro database source: the `dcaribou/transfermarkt-datasets` dataset, current to 6
 
 Similarity model: start from the old model (career goals per appearance and assists per appearance, minimum 100 appearances by default, filtered by main position when available, `similarity = 1 / (1 + Euclidean distance)`), to improve later. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned.
 
-Sign-in (planned): email and password, with two roles, scout and player.
+Sign-in (planned): email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role manually.
 
 Contact (decided): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.
 
