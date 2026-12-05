@@ -1,13 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NO_RECENT_MATCH_TAG, clubOf, listing } from '../../pro/format';
-import { PlayerSummary, label } from '../../pro/pro-api';
+import { BatchPlayer, label } from '../../pro/pro-api';
 
 /**
  * What we know about a saved ID right now. "unavailable": the API did not return
  * it. We do not know why, and do not say.
  */
-export type Entry = PlayerSummary | 'loading' | 'not-loaded' | 'unavailable';
+export type Entry = BatchPlayer | 'loading' | 'not-loaded' | 'unavailable';
 
 /** One player on the board, with every label the data needs. */
 @Component({

@@ -55,7 +55,10 @@
       <p class="notice" role="status">{{ notice() }}</p>
     </div>
 
-    @if (players.isLoading()) {
+    <!-- Actions on players are announced here. -->
+    <p class="visually-hidden said" role="status">{{ said() }}</p>
+
+    @if (players.isLoading() && waiting()) {
       <mx-loading-state message="Loading your players…" />
     } @else if (players.error()) {
       <mx-error-state [message]="errorMessage()" (retry)="retry()" />
@@ -79,23 +82,61 @@
       </div>
 
       <section #panel class="panel" aria-labelledby="slot-title">
-        <h2 id="slot-title">{{ slot()?.name ?? 'Your targets' }}</h2>
+        <h2 id="slot-title" tabindex="-1">{{ slot()?.name ?? 'Your targets' }}</h2>
         <p class="visually-hidden announce" role="status">
           @if (slot(); as s) {
             {{ s.name }}: {{ targets().length }} {{ targets().length === 1 ? 'player' : 'players' }}
           }
         </p>
+        @if (removed(); as gone) {
+          @if (gone.slot !== null) {
+            <p class="undo">
+              <span>Removed {{ gone.who }} from {{ gone.from }}.</span>
+              <button type="button" class="mx-button" data-undo (click)="undo()">
+                Undo<span class="visually-hidden">: put {{ gone.who }} back</span>
+              </button>
+            </p>
+          }
+        }
         @if (slot(); as s) {
           @if (targets().length) {
             <ol>
-              @for (target of targets(); track target.id) {
-                <li>
+              @for (target of targets(); track target.id; let first = $first, last = $last) {
+                <li [attr.data-player]="target.id">
                   <mx-xi-entry [entry]="target.entry" [order]="target.order" [note]="target.note" />
+                  <mx-xi-actions
+                    [who]="target.who"
+                    [places]="slotPlaces()"
+                    [ordered]="true"
+                    [first]="first"
+                    [last]="last"
+                    (up)="reorder(target.id, target.who, 'up')"
+                    (down)="reorder(target.id, target.who, 'down')"
+                    (firstChoice)="reorder(target.id, target.who, 'first')"
+                    (move)="moveTo(target.id, target.who, $event)"
+                    (remove)="remove(target.id, target.who)"
+                  />
                 </li>
               }
             </ol>
           } @else {
             <p>No targets here yet.</p>
+          }
+
+          @if (full()) {
+            <p>
+              <b>Your board is full ({{ most }} players).</b> Remove one to add another.
+            </p>
+          } @else {
+            <!-- A new search for each slot. -->
+            @for (key of [s.key]; track key) {
+              <mx-player-picker
+                [who]="'a player for ' + s.name"
+                [taken]="playerIds()"
+                takenTag="On your board"
+                (pick)="add($event, s)"
+              />
+            }
           }
           <a
             class="mx-button scout"
@@ -110,15 +151,36 @@
       </section>
     </div>
 
-    @if (unplaced().length) {
-      <section class="unplaced" aria-labelledby="unplaced-title">
-        <h2 id="unplaced-title">Unplaced</h2>
+    <!-- Always here, so there is somewhere to put focus after the last one goes. -->
+    <section class="unplaced" aria-labelledby="unplaced-title">
+      <h2 id="unplaced-title" tabindex="-1">Unplaced</h2>
+      @if (removed(); as gone) {
+        @if (gone.slot === null) {
+          <p class="undo">
+            <span>Removed {{ gone.who }} from Unplaced.</span>
+            <button type="button" class="mx-button" data-undo (click)="undo()">
+              Undo<span class="visually-hidden">: put {{ gone.who }} back</span>
+            </button>
+          </p>
+        }
+      }
+      @if (unplaced().length) {
         <ul>
           @for (target of unplaced(); track target.id) {
-            <li><mx-xi-entry [entry]="target.entry" /></li>
+            <li [attr.data-player]="target.id">
+              <mx-xi-entry [entry]="target.entry" />
+              <mx-xi-actions
+                [who]="target.who"
+                [places]="unplacedPlaces()"
+                (move)="moveTo(target.id, target.who, $event)"
+                (remove)="remove(target.id, target.who)"
+              />
+            </li>
           }
         </ul>
-      </section>
-    }
+      } @else {
+        <p>Nobody is waiting for a position.</p>
+      }
+    </section>
   }
 </div>

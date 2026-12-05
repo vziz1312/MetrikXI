@@ -2,10 +2,13 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -17,12 +20,14 @@ import {
   isFormationId,
   listedPositionNote,
 } from '../../pro/formations';
-import { PlayerBatch, PlayerSummary } from '../../pro/pro-api';
-import { ShadowXiStore } from '../../pro/shadow-xi-store';
+import { BatchPlayer, PlayerBatch, PlayerSummary } from '../../pro/pro-api';
+import { MOST_PLAYERS, Removed, ShadowXiStore } from '../../pro/shadow-xi-store';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { PlayerPicker } from '../face-off/player-picker';
 import { Pitch, Shirt } from './pitch';
+import { Place, UNPLACED, XiActions } from './xi-actions';
 import { Entry, XiEntry } from './xi-entry';
 
 const SCOUT_LINKS: Record<Slot['group'], string> = {
@@ -32,19 +37,29 @@ const SCOUT_LINKS: Record<Slot['group'], string> = {
   Attack: 'Scout attackers',
 };
 
-/**
- * The name without its first word, to fit under a shirt: "Test van Madeup" ->
- * "van Madeup". The full name is in the panel and in the button's label.
- */
-function shortName(name: string): string {
-  const space = name.indexOf(' ');
-  return space < 0 ? name : name.slice(space + 1);
+function orderIn(index: number): string {
+  return index === 0 ? 'First choice' : `Backup ${index}`;
+}
+
+/** What to call a player in a button's label, known by name or not. */
+function who(entry: Entry, place: string): string {
+  if (typeof entry !== 'string') return entry.name;
+  return `${entry === 'unavailable' ? 'unavailable player' : 'player'}, ${place}`;
 }
 
 /** Shadow XI: the board saved in this browser. */
 @Component({
   selector: 'mx-shadow-xi',
-  imports: [EmptyState, ErrorState, LoadingState, Pitch, RouterLink, XiEntry],
+  imports: [
+    EmptyState,
+    ErrorState,
+    LoadingState,
+    Pitch,
+    PlayerPicker,
+    RouterLink,
+    XiActions,
+    XiEntry,
+  ],
   styleUrl: './shadow-xi.scss',
   templateUrl: './shadow-xi.html',
 })
@@ -56,7 +71,10 @@ export class ShadowXi {
   protected readonly board = this.store.board;
   protected readonly problem = this.store.problem;
   protected readonly locked = this.store.locked;
-  protected readonly count = computed(() => this.store.playerIds().length);
+  protected readonly playerIds = this.store.playerIds;
+  protected readonly count = computed(() => this.playerIds().length);
+  protected readonly most = MOST_PLAYERS;
+  protected readonly full = computed(() => this.count() >= MOST_PLAYERS);
 
   // Sorted, so that moving a player does not ask the API again.
   private readonly ids = computed(() => [...this.store.playerIds()].sort((a, b) => a - b), {
@@ -69,10 +87,31 @@ export class ShadowXi {
     return ids.length ? { url: '/api/players/batch', params: { ids }, timeout: 10_000 } : undefined;
   });
 
-  private readonly found = computed(() => {
-    if (!this.players.hasValue()) return undefined;
-    return new Map(this.players.value().items.map((player) => [player.player_id, player]));
+  private readonly answer = computed(() =>
+    this.players.hasValue() ? this.players.value() : undefined,
+  );
+
+  /**
+   * Every answer so far; null: not returned. Kept while the API is asked again
+   * after an add or remove, so that the board does not blank out each time.
+   */
+  private readonly known = linkedSignal<
+    PlayerBatch | undefined,
+    ReadonlyMap<number, BatchPlayer | null>
+  >({
+    source: this.answer,
+    computation: (answer, previous) => {
+      const known = new Map(previous?.value);
+      if (answer) {
+        const items = new Map(answer.items.map((player) => [player.player_id, player]));
+        for (const id of untracked(this.ids)) known.set(id, items.get(id) ?? null);
+      }
+      return known;
+    },
   });
+
+  /** True while somebody on the board has not been answered for yet. */
+  protected readonly waiting = computed(() => this.ids().some((id) => !this.known().has(id)));
 
   protected readonly errorMessage = computed(() => {
     const error = this.players.error();
@@ -98,18 +137,39 @@ export class ShadowXi {
     if (!slot) return [];
     return (this.board().slots[slot.key] ?? []).map((id, index) => {
       const entry = this.entry(id);
+      const order = orderIn(index);
       return {
         id,
         entry,
-        order: index === 0 ? 'First choice' : `Backup ${index}`,
+        order,
+        who: who(entry, order.toLowerCase()),
         note: typeof entry === 'string' ? '' : listedPositionNote(slot, entry),
       };
     });
   });
 
   protected readonly unplaced = computed(() =>
-    this.board().unplaced.map((id) => ({ id, entry: this.entry(id) })),
+    this.board().unplaced.map((id, index) => {
+      const entry = this.entry(id);
+      return { id, entry, who: who(entry, `unplaced ${index + 1}`) };
+    }),
   );
+
+  /** Where a player in the open slot can go. */
+  protected readonly slotPlaces = computed<Place[]>(() => [
+    ...this.unplacedPlaces().filter((place) => place.value !== this.slot()?.key),
+    { value: UNPLACED, name: 'Unplaced' },
+  ]);
+
+  /** Where an unplaced player can go. */
+  protected readonly unplacedPlaces = computed<Place[]>(() =>
+    this.slots().map(({ key, name }) => ({ value: key, name })),
+  );
+
+  /** What the last action on a player did, for screen readers. */
+  protected readonly said = signal('');
+  /** The last removal, while it can still be undone. */
+  protected readonly removed = signal<(Removed & { who: string; from: string }) | null>(null);
 
   /** What the last formation change did. */
   protected readonly notice = signal('');
@@ -127,6 +187,7 @@ export class ShadowXi {
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly injector = inject(Injector);
 
   protected setFormation(value: string): void {
     if (!isFormationId(value)) return;
@@ -140,6 +201,69 @@ export class ShadowXi {
     this.chosenKey.set(key);
     // On a phone the panel is below the pitch. "nearest" does nothing if it shows.
     this.panel()?.nativeElement.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  /** A search result was chosen for the open slot. */
+  protected add(playerId: number, slot: Slot): void {
+    const result = this.store.add(playerId, slot.key);
+    if (result === 'added') {
+      this.say(`Added to ${slot.name}. ${this.count()} on your board.`);
+      // A full board takes the search away, and with it the focused button.
+      if (this.full()) this.focus('#slot-title');
+    } else if (result === 'full') {
+      this.say('Your board is full.');
+    }
+  }
+
+  protected moveTo(playerId: number, who: string, value: string): void {
+    const from = this.store.board().unplaced.includes(playerId) ? '#unplaced-title' : '#slot-title';
+    const slot = value === UNPLACED ? null : value;
+    if (!this.store.move(playerId, slot)) return;
+    this.say(`Moved ${who} to ${this.placeName(slot)}.`);
+    // The player has left this list. Stay with the list.
+    this.focus(from);
+  }
+
+  protected reorder(playerId: number, who: string, action: 'up' | 'down' | 'first'): void {
+    const done = {
+      up: () => this.store.moveUp(playerId),
+      down: () => this.store.moveDown(playerId),
+      first: () => this.store.makeFirstChoice(playerId),
+    }[action]();
+    if (!done) return;
+    const target = this.targets().find((player) => player.id === playerId);
+    this.say(`${who} is now ${target?.order.toLowerCase()}.`);
+    // Moving the row can drop focus, so put it back on the same button.
+    this.focus(`[data-player="${playerId}"] [data-action="${action}"]`);
+  }
+
+  protected remove(playerId: number, who: string): void {
+    const removed = this.store.remove(playerId);
+    if (!removed) return;
+    const from = this.placeName(removed.slot);
+    this.removed.set({ ...removed, who, from });
+    this.say(`Removed ${who} from ${from}.`);
+    this.focus('[data-undo]');
+  }
+
+  protected undo(): void {
+    const removed = this.removed();
+    if (!removed) return;
+    const { playerId, who } = removed;
+    if (this.store.undo(removed)) {
+      const board = this.store.board();
+      const slot = Object.keys(board.slots).find((key) => board.slots[key].includes(playerId));
+      this.say(`${who} is back in ${this.placeName(slot ?? null)}.`);
+    } else if (!this.store.has(playerId)) {
+      this.say(`Your board is full, so ${who} could not be put back.`);
+      return; // keep the offer: make room and try again
+    }
+    this.removed.set(null);
+    // Their Remove button, or the list's heading when they are not on screen.
+    this.focus(
+      `[data-player="${playerId}"] [data-action="remove"]`,
+      removed.slot === null ? '#unplaced-title' : '#slot-title',
+    );
   }
 
   protected retry(): void {
@@ -172,11 +296,31 @@ export class ShadowXi {
     this.page().nativeElement.focus({ preventScroll: true });
   }
 
+  /** Announce it. A message can start with "unavailable player". */
+  private say(message: string): void {
+    this.said.set(message[0].toUpperCase() + message.slice(1));
+  }
+
+  private placeName(key: string | null): string {
+    return this.slots().find((slot) => slot.key === key)?.name ?? 'Unplaced';
+  }
+
+  /** Focus the first of these that is on screen, once the change is drawn. */
+  private focus(...selectors: string[]): void {
+    afterNextRender(
+      () => {
+        const root = this.page().nativeElement;
+        const found = selectors.map((s) => root.querySelector<HTMLElement>(s)).find(Boolean);
+        (found ?? root).focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
   private entry(id: number): Entry {
-    if (this.players.error()) return 'not-loaded';
-    const found = this.found();
-    if (!found) return 'loading';
-    return found.get(id) ?? 'unavailable';
+    const known = this.known().get(id);
+    if (known !== undefined) return known ?? 'unavailable';
+    return this.players.error() ? 'not-loaded' : 'loading';
   }
 
   private shirt(slot: Slot): Shirt {
@@ -200,7 +344,7 @@ export class ShadowXi {
     const warnings = this.warnings(entry);
     return {
       ...shirt,
-      name: shortName(entry.name),
+      name: entry.last_name ?? entry.name,
       flagged: warnings.length > 0,
       label: [`${slot.name}: ${entry.name}, first choice${more}`, ...warnings].join('. '),
     };

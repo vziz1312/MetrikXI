@@ -1,0 +1,52 @@
+@if (ordered()) {
+  <!-- aria-disabled, not disabled: the button keeps focus when it reaches the end. -->
+  <div class="row">
+    <button
+      type="button"
+      data-action="up"
+      [attr.aria-disabled]="first() ? 'true' : null"
+      (click)="first() || up.emit()"
+    >
+      Move up<span class="visually-hidden">: {{ who() }}</span>
+    </button>
+    <button
+      type="button"
+      data-action="down"
+      [attr.aria-disabled]="last() ? 'true' : null"
+      (click)="last() || down.emit()"
+    >
+      Move down<span class="visually-hidden">: {{ who() }}</span>
+    </button>
+    <button
+      type="button"
+      data-action="first"
+      [attr.aria-disabled]="first() ? 'true' : null"
+      (click)="first() || firstChoice.emit()"
+    >
+      Make first choice<span class="visually-hidden">: {{ who() }}</span>
+    </button>
+  </div>
+}
+
+<form class="row" (submit)="submit($event)">
+  <label>
+    <span
+      >Move to<span class="visually-hidden">: {{ who() }}</span></span
+    >
+    <select #to data-action="to" (change)="chosen.set(to.value)">
+      <option value="" [selected]="!chosen()">Choose…</option>
+      @for (place of places(); track place.value) {
+        <option [value]="place.value" [selected]="chosen() === place.value">
+          {{ place.name }}
+        </option>
+      }
+    </select>
+  </label>
+  <button type="submit" data-action="move" [attr.aria-disabled]="chosen() ? null : 'true'">
+    Move<span class="visually-hidden">: {{ who() }}</span>
+  </button>
+</form>
+
+<button type="button" data-action="remove" (click)="remove.emit()">
+  Remove<span class="visually-hidden">: {{ who() }}</span>
+</button>

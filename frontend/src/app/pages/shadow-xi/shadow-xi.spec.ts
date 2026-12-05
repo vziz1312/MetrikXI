@@ -2,14 +2,15 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from '../../app.config';
-import { PlayerSummary } from '../../pro/pro-api';
+import { BatchPlayer, PlayerList } from '../../pro/pro-api';
 import { SHADOW_XI_STORAGE } from '../../pro/shadow-xi-store';
 
 // Every player and club here is invented.
-function invented(player_id: number, name: string, changes: Partial<PlayerSummary> = {}) {
-  const player: PlayerSummary = {
+function invented(player_id: number, name: string, changes: Partial<BatchPlayer> = {}) {
+  const player: BatchPlayer = {
     player_id,
     name,
+    last_name: null,
     age: 25,
     country_of_citizenship: 'Testland',
     position: 'Attack',
@@ -62,7 +63,7 @@ async function open(stored: string | null = null) {
     TestBed.tick();
     return http.expectOne((r) => r.url === '/api/players/batch');
   };
-  const answer = async (...items: PlayerSummary[]) => {
+  const answer = async (...items: BatchPlayer[]) => {
     request().flush({ source: 'Pro database', items });
     await settle();
   };
@@ -103,7 +104,7 @@ async function open(stored: string | null = null) {
   };
 }
 
-const striker = invented(1, 'Test van Madeup');
+const striker = invented(1, 'Test van Madeup', { last_name: 'van Madeup' });
 const backup = invented(2, 'Test Backup');
 const spare = invented(3, 'Test Spare');
 
@@ -117,7 +118,7 @@ describe('Shadow XI page', () => {
       expect(text()).toContain('No players on your board yet.');
       expect(text()).toContain('Saved only in this browser. Clearing browser data removes it.');
       expect(text()).toContain('Tap a shirt to see who could wear it next.');
-      expect(text()).not.toContain('Unplaced');
+      expect(text()).toContain('Nobody is waiting for a position.');
       noRequest();
       expect(storage.text).toBeNull();
     });
@@ -159,7 +160,14 @@ describe('Shadow XI page', () => {
       expect(request().request.params.getAll('ids')).toEqual(['1', '2', '3']);
     });
 
-    it('shows the short name and backups on the shirt, and the full name in words', async () => {
+    it('puts the whole name on the shirt when there is no last name', async () => {
+      const { answer, shirt } = await open(saved({ slots: { st: [1] } }));
+      await answer(invented(1, 'Test Du Fauxmont'));
+
+      expect(clean(shirt('st').querySelector('.name'))).toBe('Test Du Fauxmont');
+    });
+
+    it('shows the last name and backups on the shirt, and the full name in words', async () => {
       const { answer, shirt, text } = await open(board);
       await answer(striker, backup, spare);
 

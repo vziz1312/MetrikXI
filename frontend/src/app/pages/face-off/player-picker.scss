@@ -1,3 +1,4 @@
+// The colours suit a dark panel. A light one sets the --mx-picker-* properties.
 .field {
   display: flex;
   flex-direction: column;
@@ -8,7 +9,7 @@ input[type='search'] {
   width: 100%;
   min-height: 2.75rem;
   padding: 0 var(--mx-space-2);
-  border: 2px solid var(--mx-periwinkle);
+  border: 2px solid var(--mx-picker-field, var(--mx-periwinkle));
   border-radius: var(--mx-radius-pill);
   background: var(--mx-chalk);
   color: var(--mx-navy);
@@ -38,7 +39,7 @@ input::placeholder {
 .summary {
   min-height: 1.5em; // keeps its place between searches
   margin: 0;
-  color: var(--mx-periwinkle);
+  color: var(--mx-picker-quiet, var(--mx-periwinkle));
 }
 
 ul {
@@ -48,7 +49,7 @@ ul {
 }
 
 li {
-  border-top: 2px solid var(--mx-blue);
+  border-top: 2px solid var(--mx-picker-line, var(--mx-blue));
 }
 
 button {
@@ -60,7 +61,7 @@ button {
   padding: var(--mx-space-1) 0;
   border: 0;
   background: transparent;
-  color: var(--mx-chalk);
+  color: var(--mx-picker-text, var(--mx-chalk));
   font: 500 0.9375rem / 1.35 var(--mx-font-body);
   text-align: left;
   overflow-wrap: anywhere;
@@ -87,8 +88,8 @@ button {
 .tag {
   margin-top: 0.25rem;
   padding: 0 var(--mx-space-1);
-  border: 1px solid var(--mx-coral);
+  border: 1px solid var(--mx-picker-tag, var(--mx-coral));
   border-radius: var(--mx-radius-pill);
-  color: var(--mx-coral);
+  color: var(--mx-picker-tag, var(--mx-coral));
   font-weight: 700;
 }

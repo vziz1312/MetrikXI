@@ -1,10 +1,10 @@
 <form
   role="search"
-  [attr.aria-label]="'Search for player ' + slot()"
+  [attr.aria-label]="'Search for ' + who()"
   (submit)="$event.preventDefault(); searchNow()"
 >
   <label class="field">
-    <span>Name of player {{ slot() }}</span>
+    <span>Name of {{ who() }}</span>
     <input
       #box
       type="search"
@@ -29,13 +29,13 @@
   <mx-error-state [message]="errorMessage()" (retry)="retry()" />
 } @else if (result(); as found) {
   @if (found.items.length) {
-    <ul [attr.aria-label]="'Results for player ' + slot()">
+    <ul [attr.aria-label]="'Results for ' + who()">
       @for (player of found.items; track player.player_id) {
         <li>
           <!-- aria-disabled keeps it in the tab order, so its reason can be read. -->
           <button
             type="button"
-            [attr.aria-disabled]="player.player_id === taken() ? 'true' : null"
+            [attr.aria-disabled]="taken().includes(player.player_id) ? 'true' : null"
             (click)="choose(player)"
           >
             <span class="name">{{ player.name }}</span>
@@ -51,8 +51,8 @@
             @if (!player.active) {
               <span class="tag">{{ listing(player) }}</span>
             }
-            @if (player.player_id === taken()) {
-              <span class="tag">Already chosen</span>
+            @if (taken().includes(player.player_id)) {
+              <span class="tag">{{ takenTag() }}</span>
             }
           </button>
         </li>

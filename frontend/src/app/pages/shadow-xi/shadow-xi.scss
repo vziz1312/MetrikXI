@@ -91,9 +91,34 @@ select {
   background: var(--mx-chalk);
   color: var(--mx-navy);
   --mx-focus: var(--mx-navy);
+  // The search, made for dark panels, in colours that read on chalk.
+  --mx-picker-text: var(--mx-navy);
+  --mx-picker-quiet: var(--mx-blue);
+  --mx-picker-tag: var(--mx-navy);
+  --mx-picker-line: var(--mx-muted-light);
+  --mx-picker-field: var(--mx-navy);
 
   h2 {
     font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
+}
+
+mx-player-picker {
+  display: block;
+  margin-bottom: var(--mx-space-2);
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mx-space-1);
+  overflow-wrap: anywhere;
+  font-weight: 700;
+
+  .mx-button {
+    border-color: currentColor;
+    color: inherit;
   }
 }
 

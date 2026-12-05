@@ -42,10 +42,14 @@ export interface PlayerSummary {
   has_recent_match: boolean; // false: our data has no club match since 2024
 }
 
+export interface BatchPlayer extends PlayerSummary {
+  last_name: string | null; // as the source gives it, never worked out from name
+}
+
 /** GET /players/batch: only the requested players we may show. */
 export interface PlayerBatch {
   source: string;
-  items: PlayerSummary[];
+  items: BatchPlayer[];
 }
 
 export interface PlayerList {
