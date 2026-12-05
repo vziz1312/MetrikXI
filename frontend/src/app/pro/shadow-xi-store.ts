@@ -209,6 +209,13 @@ export class ShadowXiStore {
     });
   }
 
+  /** How many players setFormation() would move to Unplaced. Changes nothing. */
+  unplacedBy(formation: FormationId): number {
+    return Object.entries(this.current().slots)
+      .filter(([key]) => !hasSlot(formation, key))
+      .reduce((count, [, list]) => count + list.length, 0);
+  }
+
   /**
    * Players keep a slot the new formation also has. The others go to the end of
    * Unplaced: nobody is removed. Returns how many were moved there.

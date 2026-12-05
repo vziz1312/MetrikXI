@@ -46,6 +46,20 @@ mx-empty-state {
   margin-bottom: var(--mx-space-2);
 }
 
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mx-space-1);
+}
+
+.apply[aria-disabled='true'] {
+  border-style: dashed;
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
 label {
   display: flex;
   align-items: center;

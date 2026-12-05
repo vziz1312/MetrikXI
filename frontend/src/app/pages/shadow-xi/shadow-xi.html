@@ -43,16 +43,30 @@
     </section>
   } @else {
     <div class="controls">
-      <label>
-        <span>Formation</span>
-        <select #formation name="formation" (change)="setFormation(formation.value)">
-          @for (option of formations; track option) {
-            <option [value]="option" [selected]="board().formation === option">{{ option }}</option>
-          }
-        </select>
-      </label>
+      <!-- A button press applies, not a change of the list: arrow keys change a
+           closed list one step at a time, and that must not move anybody. -->
+      <form (submit)="applyFormation($event)">
+        <label>
+          <span>Formation</span>
+          <select #formation name="formation" (change)="pickFormation(formation.value)">
+            @for (option of formations; track option) {
+              <option [value]="option" [selected]="chosenFormation() === option">
+                {{ option }}
+              </option>
+            }
+          </select>
+        </label>
+        <!-- aria-disabled, not disabled: the button keeps focus after applying. -->
+        <button
+          type="submit"
+          class="mx-button apply"
+          [attr.aria-disabled]="pending() ? null : 'true'"
+        >
+          Apply<span class="visually-hidden"> formation</span>
+        </button>
+      </form>
       <!-- Always here, so screen readers notice when its text changes. -->
-      <p class="notice" role="status">{{ notice() }}</p>
+      <p class="notice" role="status">{{ preview() || notice() }}</p>
     </div>
 
     <!-- Actions on players are announced here. -->

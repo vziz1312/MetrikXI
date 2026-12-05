@@ -173,6 +173,10 @@ describe('ShadowXiStore', () => {
       store.add(3, 'st');
       store.add(4, 'dm');
 
+      const before = store.board();
+      expect(store.unplacedBy('4-4-2')).toBe(3);
+      expect(store.board()).toBe(before); // asking changes nothing
+
       expect(store.setFormation('4-4-2')).toBe(3);
 
       expect(store.board()).toEqual({

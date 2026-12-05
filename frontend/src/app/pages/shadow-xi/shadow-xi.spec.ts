@@ -87,6 +87,13 @@ async function open(stored: string | null = null) {
     select.dispatchEvent(new Event('change'));
     harness.detectChanges();
   };
+  const applyButton = () => page.querySelector<HTMLButtonElement>('.apply')!;
+  const apply = () => {
+    applyButton().focus();
+    applyButton().click();
+    harness.detectChanges();
+  };
+  const notice = () => clean(page.querySelector('.notice'));
   const panel = () => clean(page.querySelector('.panel'));
   return {
     storage,
@@ -100,6 +107,9 @@ async function open(stored: string | null = null) {
     tap,
     click,
     choose,
+    apply,
+    applyButton,
+    notice,
     panel,
   };
 }
@@ -282,15 +292,71 @@ describe('Shadow XI page', () => {
       expect(shirt('lwb')).not.toBeNull();
     });
 
-    it('changes it, saves it, says who moved and does not ask the API again', async () => {
-      const { answer, choose, page, storage, noRequest, tap, panel } = await open(
-        saved({ slots: { gk: [2], st: [1] } }),
+    it('changes nothing when only the list changes, and says who would move', async () => {
+      const stored = saved({ slots: { gk: [2], st: [1, 3] } });
+      const { answer, choose, notice, applyButton, shirt, storage, noRequest } = await open(stored);
+      await answer(striker, backup, spare);
+      expect(applyButton().getAttribute('aria-disabled')).toBe('true');
+      expect(notice()).toBe('');
+
+      choose('4-4-2');
+
+      expect(storage.text).toBe(stored);
+      expect(shirt('st')).not.toBeNull(); // still the 4-3-3 pitch
+      expect(shirt('lst')).toBeNull();
+      expect(notice()).toBe('Apply would move 2 players to Unplaced.'); // backups count
+      expect(applyButton().getAttribute('aria-disabled')).toBeNull();
+      noRequest();
+    });
+
+    it('says when nobody would move, and forgets a choice put back', async () => {
+      const { answer, choose, apply, notice, applyButton, storage } = await open(
+        saved({ slots: { gk: [2] } }),
       );
+      await answer(backup);
+
+      choose('3-5-2');
+      expect(notice()).toBe('Apply would move no players to Unplaced.');
+
+      choose('4-3-3');
+      expect(notice()).toBe('');
+      expect(applyButton().getAttribute('aria-disabled')).toBe('true');
+      apply();
+      expect(notice()).toBe('');
+      expect(storage.text).toBe(saved({ slots: { gk: [2] } }));
+
+      choose('4-4-2');
+      apply();
+      expect(notice()).toBe('Formation changed to 4-4-2.');
+    });
+
+    it('keeps the choice, and counts again, when a player is removed', async () => {
+      const { answer, choose, notice, tap, click, page, settle } = await open(
+        saved({ slots: { st: [1] } }),
+      );
+      await answer(striker);
+      tap('st');
+      choose('4-4-2');
+      expect(notice()).toBe('Apply would move 1 player to Unplaced.');
+
+      page.querySelector<HTMLButtonElement>('[data-action="remove"]')!.click();
+      await settle();
+
+      expect(page.querySelector('select')!.value).toBe('4-4-2');
+      expect(notice()).toBe('Apply would move no players to Unplaced.');
+    });
+
+    it('applies it, saves it, says who moved and does not ask the API again', async () => {
+      const { answer, choose, apply, applyButton, page, storage, noRequest, tap, panel } =
+        await open(saved({ slots: { gk: [2], st: [1] } }));
       await answer(striker, backup);
       tap('st');
 
       choose('4-4-2');
+      apply();
 
+      expect(document.activeElement).toBe(applyButton());
+      expect(applyButton().getAttribute('aria-disabled')).toBe('true');
       expect(JSON.parse(storage.text!).formation).toBe('4-4-2');
       expect(clean(page.querySelector('.notice'))).toBe('1 player moved to Unplaced.');
       expect(clean(page.querySelector('.unplaced'))).toContain('Test van Madeup');
@@ -351,10 +417,11 @@ describe('Shadow XI page', () => {
   });
 
   it('warns when changes are not being saved', async () => {
-    const { storage, choose, text } = await open();
+    const { storage, choose, apply, text } = await open();
     storage.full = true;
 
     choose('4-4-2');
+    apply();
 
     expect(text()).toContain('Changes are not being saved on this device.');
   });

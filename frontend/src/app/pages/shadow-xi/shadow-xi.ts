@@ -16,6 +16,7 @@ import { NO_RECENT_MATCH_TAG, listing } from '../../pro/format';
 import {
   FORMATIONS,
   FORMATION_IDS,
+  FormationId,
   Slot,
   isFormationId,
   listedPositionNote,
@@ -36,6 +37,10 @@ const SCOUT_LINKS: Record<Slot['group'], string> = {
   Midfield: 'Scout midfielders',
   Attack: 'Scout attackers',
 };
+
+function players(count: number): string {
+  return `${count} ${count === 1 ? 'player' : 'players'}`;
+}
 
 function orderIn(index: number): string {
   return index === 0 ? 'First choice' : `Backup ${index}`;
@@ -171,6 +176,19 @@ export class ShadowXi {
   /** The last removal, while it can still be undone. */
   protected readonly removed = signal<(Removed & { who: string; from: string }) | null>(null);
 
+  private readonly formation = computed(() => this.board().formation);
+  /** What the list says. Back to the board's formation when that changes. */
+  protected readonly chosenFormation = linkedSignal<FormationId>(() => this.formation());
+  /** True when there is something for Apply to do. */
+  protected readonly pending = computed(() => this.chosenFormation() !== this.formation());
+  /** What Apply would do, said before it is pressed. */
+  protected readonly preview = computed(() => {
+    if (!this.pending()) return '';
+    const moving = this.store.unplacedBy(this.chosenFormation());
+    return moving
+      ? `Apply would move ${players(moving)} to Unplaced.`
+      : 'Apply would move no players to Unplaced.';
+  });
   /** What the last formation change did. */
   protected readonly notice = signal('');
 
@@ -189,11 +207,22 @@ export class ShadowXi {
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly injector = inject(Injector);
 
-  protected setFormation(value: string): void {
+  /** Only remembers the choice. Nothing on the board changes. */
+  protected pickFormation(value: string): void {
     if (!isFormationId(value)) return;
-    const moved = this.store.setFormation(value);
+    this.chosenFormation.set(value);
+    this.notice.set(''); // it was about an earlier change
+  }
+
+  protected applyFormation(event: Event): void {
+    event.preventDefault();
+    if (!this.pending()) return;
+    const formation = this.chosenFormation();
+    const moved = this.store.setFormation(formation);
+    // Refused: the saved board has become unusable, and the page says so.
+    if (this.locked()) return;
     this.notice.set(
-      moved ? `${moved} ${moved === 1 ? 'player' : 'players'} moved to Unplaced.` : '',
+      moved ? `${players(moved)} moved to Unplaced.` : `Formation changed to ${formation}.`,
     );
   }
 

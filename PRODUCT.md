@@ -69,6 +69,7 @@ Shadow XI (decided, 5 December 2026): one board of Pro database targets at `/pro
 - It is saved in this browser only, and the page says so. Only the formation and player IDs are kept; details are fetched each time (`GET /players/batch`).
 - At most 50 players, each on the board once.
 - Formations: 4-3-3 (the default), 4-4-2, 4-2-3-1 and 3-5-2. On a change, players keep a slot the new formation also has; the others move to Unplaced. Nobody is removed.
+- Changing the Formation list alone changes nothing. The page says how many players would move to Unplaced, and "Apply" makes the change, so that arrow keys cannot move anybody.
 - A slot holds an ordered list: first choice, then backups.
 - Any player can go in any slot. A listed position that does not suit the slot gets a note.
 - No drag and drop: buttons and lists, for keyboard, touch and screen readers. The last removal can be undone.
