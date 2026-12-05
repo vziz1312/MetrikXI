@@ -340,6 +340,36 @@ describe('Orbit', () => {
     expect(panel().querySelector('.selected h2')!.textContent).toBe('Near Invented');
   });
 
+  describe('Face-off link', () => {
+    const faceOff = (page: Element) =>
+      page.querySelector('mx-head-to-head a[href^="/pro/compare"]');
+
+    it('puts the chosen player first and the selected one second', async () => {
+      const { answer, page, settle } = await open();
+      await answer();
+      expect(faceOff(page)!.getAttribute('href')).toBe('/pro/compare?a=1&b=2');
+      expect(faceOff(page)!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        'Face-off: Test Madeup and Near Invented',
+      );
+
+      page.querySelectorAll<HTMLButtonElement>('.pick')[1].click();
+      await settle();
+      expect(faceOff(page)!.getAttribute('href')).toBe('/pro/compare?a=1&b=3');
+    });
+
+    it('is in the part of the panel that phones hide', async () => {
+      const { answer, page } = await open();
+      await answer();
+      expect(faceOff(page)!.closest('.selected')).not.toBeNull();
+    });
+
+    it('is missing when nobody is selected', async () => {
+      const { answer, page } = await open();
+      await answer({ items: [] });
+      expect(faceOff(page)).toBeNull();
+    });
+  });
+
   describe('Previous and Next', () => {
     const THIRD: SimilarPlayer = { ...FIRST, player_id: 4, name: 'Last Invented', rank: 3 };
 

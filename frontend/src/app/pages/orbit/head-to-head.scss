@@ -29,6 +29,13 @@ a {
   font-weight: 700;
 }
 
+// On one line, so the panel grows no taller.
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--mx-space-3);
+}
+
 .steps {
   display: flex;
   gap: var(--mx-space-1);
