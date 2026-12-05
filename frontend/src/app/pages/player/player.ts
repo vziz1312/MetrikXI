@@ -2,6 +2,7 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { count, day, rate } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
   CLUB_MATCHES_CUTOFF,
@@ -14,26 +15,6 @@ import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
 
 const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
-
-const DATE = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC', // "2024-08-17" must not become the 16th west of London
-});
-
-/** A missing number is "Unknown", never 0. */
-function count(value: number | null): string {
-  return value === null ? 'Unknown' : value.toLocaleString('en-GB');
-}
-
-function rate(value: number | null): string {
-  return value === null ? 'Unknown' : value.toFixed(2);
-}
-
-function day(value: string | null): string {
-  return value ? DATE.format(new Date(value)) : 'Unknown';
-}
 
 /** One Pro database player and their club-match numbers. */
 @Component({

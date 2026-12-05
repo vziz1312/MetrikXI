@@ -1,0 +1,32 @@
+// How Pro database values are written on screen, and what counts as a name
+// search. Shared by the pages, so they all behave the same way.
+
+const DATE = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC', // "2024-08-17" must not become the 16th west of London
+});
+
+/** A missing number is "Unknown", never 0. */
+export function count(value: number | null): string {
+  return value === null ? 'Unknown' : value.toLocaleString('en-GB');
+}
+
+/** A per-appearance rate with two decimals. */
+export function rate(value: number | null): string {
+  return value === null ? 'Unknown' : value.toFixed(2);
+}
+
+/** "2024-08-17" -> "17 August 2024". */
+export function day(value: string | null): string {
+  return value ? DATE.format(new Date(value)) : 'Unknown';
+}
+
+/** The name to search for, or '' when the API would refuse it as too short or long. */
+export function searchTerm(typed: unknown): string {
+  if (typeof typed !== 'string') return '';
+  // Array.from counts characters the way the API does.
+  const characters = Array.from(typed.replaceAll('\0', '').trim()).slice(0, 100);
+  return characters.length < 2 ? '' : characters.join('').trim();
+}

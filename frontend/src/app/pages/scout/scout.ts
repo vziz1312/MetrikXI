@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { searchTerm } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import { CLUB_MATCHES_CUTOFF, FEET, POSITIONS, PlayerList, label } from '../../pro/pro-api';
 import { EmptyState } from '../../shared/empty-state/empty-state';
@@ -20,14 +21,6 @@ import { LoadingState } from '../../shared/loading-state/loading-state';
 const PAGE_SIZE = 10;
 const LAST_PAGE = 10_000; // the API refuses higher page numbers
 const TYPING_PAUSE_MS = 300;
-
-/** The name to search for, or '' when the API would refuse it as too short or long. */
-function searchTerm(typed: unknown): string {
-  if (typeof typed !== 'string') return '';
-  // Array.from counts characters the way the API does.
-  const characters = Array.from(typed.replaceAll('\0', '').trim()).slice(0, 100);
-  return characters.length < 2 ? '' : characters.join('').trim();
-}
 
 function oneOf(allowed: string[], value: unknown): string {
   return typeof value === 'string' && allowed.includes(value) ? value : '';
