@@ -1,6 +1,7 @@
 """Import the Pro database from the Transfermarkt DuckDB file into PostgreSQL.
 
 Run from backend/:  python -m importer.import_data
+To rehearse on a copy:  python -m importer.import_data --database NAME
 """
 
 import argparse
@@ -30,7 +31,7 @@ TABLES = {
         ["player_id"],
         ["player_id", "name", "first_name", "last_name", "search_name", "date_of_birth",
          "country_of_citizenship", "position", "sub_position", "foot", "height_in_cm",
-         "current_club_id", "last_season"],
+         "current_club_id", "last_season", "last_known_club_name"],
     ),
     "games": (
         ["game_id"],
@@ -42,7 +43,10 @@ TABLES = {
         ["player_id", "game_id", "club_id", "competition_id", "date", "goals", "assists",
          "minutes_played", "yellow_cards", "red_cards"],
     ),
-    "player_stats": (["player_id"], ["player_id", "appearances", "goals", "assists"]),
+    "player_stats": (
+        ["player_id"],
+        ["player_id", "appearances", "goals", "assists", "last_match_date"],
+    ),
 }
 
 ELIGIBLE_SQL = """
@@ -59,6 +63,61 @@ def text(column):
     """Trim a text column; an empty string becomes NULL (Unknown)."""
     return f"nullif(trim({column}), '')"
 
+
+# Words the source stores where a club name would be.
+NOT_CLUBS = ("without club", "retired", "unknown", "ban", "career break", "---")
+
+# A name for each player whose club ID is missing from the clubs table.
+# Anything doubtful gives no row, so the club stays Unknown.
+LAST_KNOWN_CLUBS = f"""
+    CREATE TEMP VIEW last_known_clubs AS
+    WITH names AS (
+        SELECT 'games' AS source, CAST(home_club_id AS INTEGER) AS club_id,
+            {text('home_club_name')} AS name FROM games
+        UNION ALL
+        SELECT 'games', CAST(away_club_id AS INTEGER), {text('away_club_name')} FROM games
+        UNION ALL
+        SELECT 'transfers', CAST(from_club_id AS INTEGER), {text('from_club_name')}
+        FROM transfers
+        UNION ALL
+        SELECT 'transfers', CAST(to_club_id AS INTEGER), {text('to_club_name')} FROM transfers
+    ),
+    spellings AS (
+        -- count() and any_value() skip the empty names.
+        SELECT club_id,
+            count(DISTINCT name) FILTER (WHERE source = 'games') AS in_games,
+            any_value(name) FILTER (WHERE source = 'games') AS games_name,
+            count(DISTINCT name) FILTER (WHERE source = 'transfers') AS in_transfers,
+            any_value(name) FILTER (WHERE source = 'transfers') AS transfers_name
+        FROM names GROUP BY club_id
+    ),
+    chosen AS (
+        -- games first; transfers only when games has no name. One spelling only.
+        SELECT club_id,
+            CASE WHEN in_games = 1 THEN games_name
+                 WHEN in_games = 0 AND in_transfers = 1 THEN transfers_name END AS club_name
+        FROM spellings
+    ),
+    latest_transfers AS (
+        -- rank() keeps every transfer made on the latest day. Dates after the
+        -- last game in the file are future entries.
+        SELECT player_id, CAST(to_club_id AS INTEGER) AS to_club_id,
+            rank() OVER (PARTITION BY player_id ORDER BY transfer_date DESC) AS newest
+        FROM transfers
+        WHERE transfer_date <= (SELECT max(date) FROM games)
+    )
+    SELECT p.player_id, c.club_name
+    FROM players p
+    JOIN chosen c ON c.club_id = CAST(p.current_club_id AS INTEGER)
+    WHERE c.club_id NOT IN (SELECT CAST(club_id AS INTEGER) FROM clubs)
+        AND lower(c.club_name) NOT IN {NOT_CLUBS}
+        -- The player's latest transfer must not point somewhere else.
+        AND NOT EXISTS (
+            SELECT 1 FROM latest_transfers t
+            WHERE t.player_id = p.player_id AND t.newest = 1
+                AND t.to_club_id IS DISTINCT FROM c.club_id
+        )
+"""
 
 # These temporary views exist only in memory. The source file is read-only.
 VIEWS = [
@@ -110,8 +169,10 @@ SOURCE_QUERIES = {
             CASE WHEN CAST(current_club_id AS INTEGER) IN
                       (SELECT CAST(club_id AS INTEGER) FROM clubs)
                  THEN CAST(current_club_id AS INTEGER) END,
-            CAST(last_season AS SMALLINT)
+            CAST(last_season AS SMALLINT),
+            k.club_name
         FROM adults
+        LEFT JOIN last_known_clubs k USING (player_id)
     """,
     "games": f"""
         SELECT
@@ -197,8 +258,9 @@ def add_staging_key(cursor, table):
 
 def build_player_stats(cursor):
     cursor.execute("""
-        INSERT INTO staging_player_stats (player_id, appearances, goals, assists)
-        SELECT player_id, count(*), sum(goals), sum(assists)
+        INSERT INTO staging_player_stats
+            (player_id, appearances, goals, assists, last_match_date)
+        SELECT player_id, count(*), sum(goals), sum(assists), max(date)
         FROM staging_appearances GROUP BY player_id
     """)
 
@@ -266,6 +328,7 @@ def run_import(source_path, connection, reference_date):
     with duckdb.connect(str(source_path), read_only=True) as source:
         for view in VIEWS:
             source.execute(view.format(cutoff=adult_cutoff(reference_date).isoformat()))
+        source.execute(LAST_KNOWN_CLUBS)
 
         with connection.transaction(), connection.cursor() as cursor:
             cursor.execute("SELECT pg_try_advisory_xact_lock(hashtext('metrikxi_import'))")
@@ -310,6 +373,7 @@ def run_import(source_path, connection, reference_date):
 def main():
     parser = argparse.ArgumentParser(description="Import the Pro database.")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--database", default="metrikxi")
     args = parser.parse_args()
     if not args.source.is_file():
         raise SystemExit(f"Source file not found: {args.source}")
@@ -317,23 +381,28 @@ def main():
     started = time.perf_counter()
     today = date.today()
     try:
-        database = connect("metrikxi")
+        database = connect(args.database)
     except DatabaseNotConfigured as error:
         raise SystemExit(str(error))
     with database as connection:
         result = run_import(args.source, connection, today)
         seconds = time.perf_counter() - started
         eligible = connection.execute(ELIGIBLE_SQL).fetchall()
+        recovered = connection.execute(
+            "SELECT count(last_known_club_name) FROM players"
+        ).fetchone()[0]
         size, pretty = connection.execute(
             "SELECT pg_database_size(current_database()), "
             "pg_size_pretty(pg_database_size(current_database()))"
         ).fetchone()
 
+    print(f"Database: {args.database}")
     print(f"Reference date for ages: {today}")
     print(f"{'table':<14}{'rows':>11}{'written':>11}{'deleted':>9}")
     for table in TABLES:
         print(f"{table:<14}{result['counts'][table]:>11,}"
               f"{result['written'][table]:>11,}{result['deleted'][table]:>9,}")
+    print(f"Last known club names recovered: {recovered:,}")
     print(f"Similarity-eligible players: {sum(n for _, n in eligible):,} "
           f"({', '.join(f'{position} {n:,}' for position, n in eligible)})")
     print(f"Database size: {pretty} ({size:,} bytes)")

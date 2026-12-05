@@ -23,13 +23,18 @@
     <p>
       <span class="key key--selected">Coral</span> Rank {{ s.rank }}
       @if (!s.active) {
-        <span class="tag">Inactive</span>
+        <span class="tag">{{ listing(s) }}</span>
       }
     </p>
     <p>
-      Age: {{ s.age }} · {{ s.active ? 'Club' : 'Last known club' }}:
-      {{ s.current_club?.name ?? 'Unknown' }} · Appearances: {{ s.appearances }}
+      @let club = clubOf(s);
+      Age: {{ s.age }} · {{ club.label }}: {{ club.name }} · Appearances: {{ s.appearances }}
     </p>
+    @if (!s.has_recent_match) {
+      <p>
+        <span class="mx-gap-tag">{{ gapTag }}</span>
+      </p>
+    }
     <div class="links">
       <a [routerLink]="['/pro/players', s.player_id]">
         Profile<span class="visually-hidden"> of {{ s.name }}</span>
@@ -47,14 +52,19 @@
     <p>
       <span class="key key--chosen">Navy</span> Chosen player
       @if (!p.active) {
-        <span class="tag">Inactive</span>
+        <span class="tag">{{ listing(p) }}</span>
       }
     </p>
     <p>
       {{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }} ·
-      {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }} ·
-      Appearances: {{ p.appearances }}
+      @let club = clubOf(p);
+      {{ club.label }}: {{ club.name }} · Appearances: {{ p.appearances }}
     </p>
+    @if (!p.has_recent_match) {
+      <p>
+        <span class="mx-gap-tag">{{ gapTag }}</span>
+      </p>
+    }
     <a [routerLink]="['/pro/players', p.player_id]">Player profile</a>
   }
 </div>

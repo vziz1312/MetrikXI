@@ -1,4 +1,5 @@
-import { count, day, longestPart, rate, searchTerm } from './format';
+import { clubOf, count, day, listing, longestPart, rate, searchTerm } from './format';
+import { PlayerSummary } from './pro-api';
 
 // Every number and name here is invented.
 describe('count', () => {
@@ -74,5 +75,43 @@ describe('searchTerm', () => {
     expect(searchTerm(['ab', 'cd'])).toBe('');
     expect(searchTerm(undefined)).toBe('');
     expect(searchTerm(42)).toBe('');
+  });
+});
+
+describe('listing', () => {
+  const player = (active: boolean, last_season: number) =>
+    ({ active, last_season }) as PlayerSummary;
+
+  it('names the season, without claiming the player is playing', () => {
+    expect(listing(player(true, 2025))).toBe('Listed season: 2025');
+    expect(listing(player(false, 2022))).toBe('Last listed: 2022');
+  });
+});
+
+describe('clubOf', () => {
+  const listed = { club_id: 1, name: 'Fictional FC' };
+  const player = (
+    active: boolean,
+    current_club: PlayerSummary['current_club'],
+    last_known_club_name: string | null = null,
+  ) => ({ active, current_club, last_known_club_name }) as PlayerSummary;
+
+  it.each([
+    ['a listed club', player(true, listed), 'Listed club', 'Fictional FC'],
+    ['an inactive player', player(false, listed), 'Last known club', 'Fictional FC'],
+    [
+      'a recovered name',
+      player(true, null, 'Pretend Athletic'),
+      'Last known club',
+      'Pretend Athletic',
+    ],
+    ['neither', player(true, null), 'Club', 'Unknown'],
+    ['neither, inactive', player(false, null), 'Club', 'Unknown'],
+  ])('labels %s', (_, given, label, name) => {
+    expect(clubOf(given)).toEqual({ label, name });
+  });
+
+  it('never lets a recovered name replace a listed club', () => {
+    expect(clubOf(player(true, listed, 'Pretend Athletic')).name).toBe('Fictional FC');
   });
 });

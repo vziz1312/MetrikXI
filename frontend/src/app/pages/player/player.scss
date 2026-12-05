@@ -160,3 +160,11 @@ dd {
     column-gap: 0.75rem;
   }
 }
+
+// Above the numbers, so it is read before them.
+.gap {
+  padding: var(--mx-space-2);
+  border: 2px dashed var(--mx-navy);
+  border-radius: var(--mx-radius-card);
+  font-weight: 700;
+}

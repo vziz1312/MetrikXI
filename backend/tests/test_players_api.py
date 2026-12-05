@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import database
 from app.main import app
+from app.repositories import players as repository
 from importer.import_data import adult_cutoff
 
 TODAY = date.today()
@@ -165,7 +166,8 @@ def test_list_item_shape(client):
         "items": [{
             "player_id": 2, "name": "Blank Madeup", "age": 25,
             "country_of_citizenship": None, "position": None, "sub_position": None,
-            "foot": None, "current_club": None, "active": True,
+            "foot": None, "current_club": None, "last_known_club_name": None,
+            "active": True, "last_season": 2025, "has_recent_match": False,
         }],
     }
 
@@ -179,8 +181,9 @@ def test_profile_with_statistics(client):
         "player_id": 1, "name": "Zéphyrin Du Fauxmont", "age": 25,
         "country_of_citizenship": None, "position": "Attack", "sub_position": None,
         "foot": "right", "current_club": {"club_id": 10, "name": "Fictional FC"},
-        "active": True, "first_name": None, "last_name": None,
-        "height_in_cm": 181, "last_season": 2025,
+        "last_known_club_name": None, "active": True, "last_season": 2025,
+        "has_recent_match": False,  # this fixture stores no last_match_date
+        "first_name": None, "last_name": None, "height_in_cm": 181,
         "statistics": {
             "scope": "Club matches only",
             "appearances": 4, "goals": 3, "assists": 2,
@@ -373,8 +376,8 @@ def test_similar_with_nobody_to_compare(similar):
     (26, 404, "Player not found"),  # under 18
     (27, 422, "Similar Players does not cover goalkeepers"),
     (28, 422, "Similar Players needs a known position"),
-    (24, 422, "Similar Players needs at least 100 club appearances; this player has 99"),
-    (5, 422, "Similar Players needs at least 100 club appearances; this player has 0"),
+    (24, 422, "Similar Players needs at least 100 recorded club appearances; this player has 99"),
+    (5, 422, "Similar Players needs at least 100 recorded club appearances; this player has 0"),
 ])
 def test_similar_refusals(similar, player_id, status, detail):
     response = similar.get(f"/players/{player_id}/similar")
@@ -393,3 +396,98 @@ def test_similar_refusals(similar, player_id, status, detail):
 ])
 def test_similar_bad_input(client, url):
     assert client.get(url).status_code == 422
+
+
+# --- Gaps in the data ------------------------------------------------------
+
+
+def summaries(client, player_id):
+    """The player as search, profile and similar players each send them."""
+    search = client.get("/players", params={"active_only": "false", "page_size": 100})
+    listed = {i["player_id"]: i for i in search.json()["items"]}
+    similar = client.get("/players/20/similar", params={"limit": 50}).json()
+    compared = {i["player_id"]: i for i in similar["items"]}
+    compared[similar["player"]["player_id"]] = similar["player"]
+    return [listed[player_id], client.get(f"/players/{player_id}").json(),
+            compared[player_id]]
+
+
+NEW_FIELDS = ("last_known_club_name", "last_season", "has_recent_match")
+
+
+def new_fields(item):
+    return tuple(item[field] for field in NEW_FIELDS)
+
+
+def set_last_match(db, player_id, day):
+    db.execute("UPDATE player_stats SET last_match_date = %s WHERE player_id = %s",
+               [day, player_id])
+
+
+def test_the_recent_rule_starts_on_1_january_2024():
+    assert repository.RECENT_SINCE == date(2024, 1, 1)
+
+
+@pytest.mark.parametrize("last_match, recent", [
+    (date(2023, 12, 31), False),
+    (date(2024, 1, 1), True),
+    (date(2026, 5, 24), True),
+    (None, False),  # not filled in
+])
+def test_has_recent_match(similar, players, last_match, recent):
+    set_last_match(players, 21, last_match)
+
+    for item in summaries(similar, 21):
+        assert item["has_recent_match"] is recent
+
+
+def test_the_target_of_similar_players_has_the_new_fields(similar, players):
+    set_last_match(players, 20, date(2025, 1, 1))
+
+    for item in summaries(similar, 20):
+        assert new_fields(item) == (None, 2025, True)
+
+
+def test_no_appearances_means_no_recent_match(client):
+    # Player 2 has no statistics row at all.
+    listed = client.get("/players", params={"name": "blank"}).json()["items"][0]
+    for item in (listed, client.get("/players/2").json()):
+        assert item["has_recent_match"] is False
+
+
+def test_last_known_club_name(similar, players):
+    players.execute("UPDATE players SET current_club_id = NULL, "
+                    "last_known_club_name = 'Pretend Athletic' WHERE player_id IN (20, 22)")
+
+    for player_id, season in [(20, 2025), (22, 2020)]:
+        for item in summaries(similar, player_id):
+            assert item["current_club"] is None  # still not a listed club
+            assert item["last_known_club_name"] == "Pretend Athletic"
+            assert item["last_season"] == season
+
+
+def test_a_listed_club_hides_the_last_known_name(similar, players):
+    # The importer never stores both; the API does not rely on that.
+    players.execute("UPDATE players SET last_known_club_name = 'Pretend Athletic' "
+                    "WHERE player_id = 21")
+
+    for item in summaries(similar, 21):
+        assert item["current_club"] == {"club_id": 10, "name": "Fictional FC"}
+        assert item["last_known_club_name"] is None
+
+
+def test_under_18s_stay_hidden(similar, players):
+    # 4 and 26 are under 18, even with a recent match and a club name.
+    players.execute("UPDATE players SET current_club_id = NULL, "
+                    "last_known_club_name = 'Pretend Athletic' WHERE player_id IN (4, 26)")
+    for player_id in (4, 26):
+        set_last_match(players, player_id, date(2025, 1, 1))
+
+    searched = similar.get("/players", params={"active_only": "false", "page_size": 100})
+    compared = similar.get("/players/20/similar", params={"limit": 50})
+
+    for response in (searched, compared):
+        assert {4, 26}.isdisjoint(i["player_id"] for i in response.json()["items"])
+        assert "Pretend Athletic" not in response.text
+    for url in ("/players/4", "/players/26", "/players/4/similar", "/players/26/similar"):
+        assert similar.get(url).status_code == 404

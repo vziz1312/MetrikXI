@@ -24,7 +24,7 @@
         </h1>
         @if (!p.active) {
           <p class="inactive">
-            <span class="tag">Inactive</span> Last season in the data: {{ p.last_season }}.
+            <span class="tag">{{ listing(p) }}</span>
           </p>
         }
 
@@ -46,8 +46,9 @@
             <dd>{{ p.height_in_cm ? p.height_in_cm + ' cm' : 'Unknown' }}</dd>
           </div>
           <div>
-            <dt>{{ p.active ? 'Club' : 'Last known club' }}</dt>
-            <dd>{{ p.current_club?.name ?? 'Unknown' }}</dd>
+            @let club = clubOf(p);
+            <dt>{{ club.label }}</dt>
+            <dd>{{ club.name }}</dd>
           </div>
           <div>
             <dt>Country</dt>
@@ -73,6 +74,9 @@
       <section class="numbers" aria-labelledby="numbers-title">
         <h2 id="numbers-title">Club numbers</h2>
         <p class="scope">Club matches only, up to {{ cutoff }}</p>
+        @if (!p.has_recent_match) {
+          <p class="gap">{{ gapWarning }}</p>
+        }
 
         @if (p.statistics.appearances === null) {
           <p class="none">No club matches are recorded for this player.</p>

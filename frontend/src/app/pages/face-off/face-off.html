@@ -76,13 +76,17 @@
                   <h3>{{ p.name }}</h3>
                   <p>{{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }}</p>
                   <p>
-                    {{ p.active ? 'Club' : 'Last known club' }}:
-                    {{ p.current_club?.name ?? 'Unknown' }}
+                    @let club = clubOf(p);
+                    {{ club.label }}: {{ club.name }}
                   </p>
                   @if (!p.active) {
                     <p>
-                      <span class="tag">Inactive</span> Last season in the data:
-                      {{ p.last_season }}.
+                      <span class="tag">{{ listing(p) }}</span>
+                    </p>
+                  }
+                  @if (!p.has_recent_match) {
+                    <p>
+                      <span class="mx-gap-tag">{{ gapTag }}</span>
                     </p>
                   }
                   <div class="actions">

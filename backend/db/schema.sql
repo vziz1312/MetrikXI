@@ -76,6 +76,12 @@ CREATE TABLE IF NOT EXISTS player_stats (
         GENERATED ALWAYS AS (assists::double precision / appearances) STORED
 );
 
+-- Columns added after the first import. ADD COLUMN also updates an existing table.
+-- Only filled when current_club_id is unknown: a name for "Last known club".
+ALTER TABLE players ADD COLUMN IF NOT EXISTS last_known_club_name text;
+-- Date of the latest recorded club match.
+ALTER TABLE player_stats ADD COLUMN IF NOT EXISTS last_match_date date;
+
 CREATE TABLE IF NOT EXISTS import_runs (
     import_run_id  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     imported_at    timestamptz NOT NULL DEFAULT now(),

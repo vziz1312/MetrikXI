@@ -11,9 +11,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
-import { searchTerm } from '../../pro/format';
+import { NO_RECENT_MATCH_TAG, clubOf, listing, searchTerm } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
-import { CLUB_MATCHES_CUTOFF, FEET, POSITIONS, PlayerList, label } from '../../pro/pro-api';
+import {
+  CLUB_MATCHES_CUTOFF,
+  FEET,
+  LISTED_SEASON,
+  POSITIONS,
+  PlayerList,
+  label,
+} from '../../pro/pro-api';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
@@ -46,6 +53,10 @@ export class Scout {
   protected readonly feet = FEET;
   protected readonly cutoff = CLUB_MATCHES_CUTOFF;
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
+  protected readonly listing = listing;
+  protected readonly gapTag = NO_RECENT_MATCH_TAG;
+  protected readonly season = LISTED_SEASON;
 
   protected readonly term = computed(() => searchTerm(this.name()));
   protected readonly chosenPosition = computed(() => oneOf(POSITIONS, this.position()));

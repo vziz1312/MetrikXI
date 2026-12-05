@@ -11,8 +11,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { searchTerm } from '../../pro/format';
-import { PlayerList, PlayerSummary, label } from '../../pro/pro-api';
+import { NO_RECENT_MATCH_TAG, clubOf, listing, searchTerm } from '../../pro/format';
+import { LISTED_SEASON, PlayerList, PlayerSummary, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 
 const RESULTS = 8;
@@ -36,6 +36,10 @@ export class PlayerPicker {
   readonly focused = output<void>();
 
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
+  protected readonly listing = listing;
+  protected readonly gapTag = NO_RECENT_MATCH_TAG;
+  protected readonly season = LISTED_SEASON;
   protected readonly typed = signal(''); // what is in the box now
   private readonly term = signal(''); // what was last searched for
   protected readonly inactive = signal(false);

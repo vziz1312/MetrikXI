@@ -30,17 +30,34 @@ def add_player(source, player_id, name, born, position="Attack", height=181,
 
 
 def add_appearance(source, player_id, game_id, goals=0, assists=0, minutes=90,
-                   competition="XL1"):
+                   competition="XL1", on=date(2025, 1, 1)):
     source.execute(
-        "INSERT INTO appearances VALUES (?, ?, 10, ?, DATE '2025-01-01', ?, ?, ?, 0, 0)",
-        [player_id, game_id, competition, goals, assists, minutes],
+        "INSERT INTO appearances VALUES (?, ?, 10, ?, ?, ?, ?, ?, 0, 0)",
+        [player_id, game_id, competition, on, goals, assists, minutes],
     )
     if not source.execute("SELECT 1 FROM games WHERE game_id = ?", [str(game_id)]).fetchone():
         source.execute(
-            "INSERT INTO games VALUES (?, ?, '2024', DATE '2025-01-01', 10, 11, "
+            "INSERT INTO games VALUES (?, ?, '2024', ?, 10, 11, "
             "'Fictional FC', 'Imaginary United', 2, 1)",
-            [str(game_id), competition],
+            [str(game_id), competition, on],
         )
+
+
+def add_game_name(source, game_id, club_id, name):
+    """A game nobody here played in; it only tells us what a club is called."""
+    source.execute(
+        "INSERT INTO games VALUES (?, 'XL1', '2024', DATE '2025-06-01', ?, 11, "
+        "?, 'Imaginary United', 0, 0)",
+        [str(game_id), club_id, name],
+    )
+
+
+def add_transfer(source, player_id, on, from_club=(10, "Fictional FC"),
+                 to_club=(11, "Imaginary United")):
+    source.execute(
+        "INSERT INTO transfers VALUES (?, ?, ?, ?, ?, ?)",
+        [player_id, on, from_club[0], to_club[0], from_club[1], to_club[1]],
+    )
 
 
 @pytest.fixture
@@ -65,6 +82,9 @@ def source_path(tmp_path):
                 player_club_id INTEGER, competition_id VARCHAR, date DATE,
                 goals INTEGER, assists INTEGER, minutes_played INTEGER,
                 yellow_cards INTEGER, red_cards INTEGER);
+            CREATE TABLE transfers (player_id INTEGER, transfer_date DATE,
+                from_club_id INTEGER, to_club_id INTEGER, from_club_name VARCHAR,
+                to_club_name VARCHAR);
             INSERT INTO competitions VALUES
                 ('XL1', 'invented-league', 'domestic_league', 'Nowhereland'),
                 ('XNAT', 'invented-nations-cup', 'national_team_competition', NULL);
@@ -270,3 +290,165 @@ def test_similarity_eligibility(source_path, db):
     run(source_path, db)
 
     assert rows(db, import_data.ELIGIBLE_SQL) == [("Midfield", 1)]
+
+
+# --- Last known club names -------------------------------------------------
+
+# Invented clubs that are missing from the source's clubs table. Other players'
+# transfers (player_id 900) only tell us what a club is called.
+ADULT = date(2000, 1, 1)
+
+
+def last_known(db, player_id):
+    return rows(db, "SELECT current_club_id, last_known_club_name FROM players "
+                    f"WHERE player_id = {int(player_id)}")[0]
+
+
+def import_with(source_path, db, build):
+    """Add player 30 at the unlisted club 500, let build() add evidence, import."""
+    with duckdb.connect(str(source_path)) as source:
+        add_player(source, 30, "Clubless Madeup", ADULT, club="500")
+        build(source)
+    run(source_path, db)
+    return last_known(db, 30)
+
+
+def named_in_games_and_transfers(source):
+    add_game_name(source, 500, 500, "Pretend Athletic")
+    add_transfer(source, 900, date(2020, 1, 1), from_club=(500, "Pretend"))
+
+
+def named_in_transfers_as_origin(source):
+    add_transfer(source, 900, date(2020, 1, 1), from_club=(500, "Pretend Athletic"))
+
+
+def named_in_transfers_as_destination(source):
+    add_transfer(source, 900, date(2020, 1, 1), to_club=(500, "Pretend Athletic"))
+
+
+@pytest.mark.parametrize("build", [
+    named_in_games_and_transfers,  # games wins over the short spelling
+    named_in_transfers_as_origin,
+    named_in_transfers_as_destination,
+])
+def test_a_missing_club_gets_a_last_known_name(source_path, db, build):
+    # current_club_id stays NULL: this is not a verified club.
+    assert import_with(source_path, db, build) == (None, "Pretend Athletic")
+    assert rows(db, "SELECT 1 FROM clubs WHERE club_id = 500") == []
+
+
+def two_spellings_in_games(source):
+    add_game_name(source, 500, 500, "Pretend Athletic")
+    add_game_name(source, 501, 500, "Pretend City")
+    add_transfer(source, 900, date(2020, 1, 1), from_club=(500, "Pretend Athletic"))
+
+
+def two_spellings_in_transfers(source):
+    add_transfer(source, 900, date(2020, 1, 1), from_club=(500, "Pretend Athletic"))
+    add_transfer(source, 901, date(2020, 1, 1), from_club=(500, "Pretend"))
+
+
+def no_name_anywhere(source):
+    add_game_name(source, 500, 500, "  ")
+
+
+@pytest.mark.parametrize("build", [
+    two_spellings_in_games, two_spellings_in_transfers, no_name_anywhere,
+])
+def test_a_doubtful_name_stays_unknown(source_path, db, build):
+    assert import_with(source_path, db, build) == (None, None)
+
+
+@pytest.mark.parametrize("word", ["Without Club", "Retired", "Unknown", "Ban",
+                                  "Career break", "---"])
+def test_a_status_is_not_a_club(source_path, db, word):
+    def build(source):
+        add_transfer(source, 900, date(2020, 1, 1), from_club=(500, word))
+
+    assert import_with(source_path, db, build) == (None, None)
+
+
+# The games in the fictional file end on 1 June 2025.
+AT_500 = (500, "Pretend Athletic")
+ELSEWHERE = (11, "Imaginary United")
+
+
+@pytest.mark.parametrize("transfers, name", [
+    # (date, destination)
+    ([(date(2024, 1, 1), AT_500)], "Pretend Athletic"),
+    ([(date(2023, 1, 1), ELSEWHERE), (date(2024, 1, 1), AT_500)], "Pretend Athletic"),
+    ([(date(2023, 1, 1), AT_500), (date(2024, 1, 1), ELSEWHERE)], None),
+    ([(date(2024, 1, 1), AT_500), (date(2024, 1, 1), ELSEWHERE)], None),  # same day
+    ([(date(2024, 1, 1), (None, None))], None),  # to no recorded club
+    # A future-dated entry does not count.
+    ([(date(2024, 1, 1), AT_500), (date(2030, 1, 1), ELSEWHERE)], "Pretend Athletic"),
+])
+def test_the_latest_transfer_must_agree(source_path, db, transfers, name):
+    def build(source):
+        add_game_name(source, 500, *AT_500)
+        for on, destination in transfers:
+            add_transfer(source, 30, on, to_club=destination)
+
+    assert import_with(source_path, db, build) == (None, name)
+
+
+def test_a_listed_club_needs_no_last_known_name(source_path, db):
+    run(source_path, db)
+
+    assert last_known(db, 1) == (10, None)
+
+
+def test_the_name_is_dropped_once_the_club_is_listed(source_path, db):
+    assert import_with(source_path, db, named_in_games_and_transfers)[1] == "Pretend Athletic"
+    with duckdb.connect(str(source_path)) as source:
+        source.execute("INSERT INTO clubs VALUES ('500', 'Pretend Athletic', 'XL1')")
+
+    run(source_path, db)
+
+    assert last_known(db, 30) == (500, None)
+
+
+def test_last_match_date_is_the_latest_club_match(source_path, db):
+    with duckdb.connect(str(source_path)) as source:
+        add_appearance(source, 1, 110, on=date(2025, 3, 9))
+        add_appearance(source, 1, 111, on=date(2023, 8, 1))
+        add_appearance(source, 1, 210, competition="XNAT", on=date(2025, 5, 20))
+
+    run(source_path, db)
+
+    assert rows(db, "SELECT last_match_date FROM player_stats WHERE player_id = 1") == [
+        (date(2025, 3, 9),)]
+
+
+def test_an_older_database_gets_the_new_columns(source_path, db):
+    run(source_path, db)
+    # As the tables were before these columns existed.
+    db.execute("ALTER TABLE players DROP COLUMN last_known_club_name")
+    db.execute("ALTER TABLE player_stats DROP COLUMN last_match_date")
+
+    result = run(source_path, db)
+
+    assert result["written"]["player_stats"] == 3  # each gained its date
+    assert result["written"]["appearances"] == 0
+    assert set(result["deleted"].values()) == {0}
+    assert rows(db, "SELECT count(*) FROM player_stats WHERE last_match_date IS NULL") == [(0,)]
+
+
+@pytest.mark.parametrize("arguments, expected", [
+    ([], "metrikxi"),
+    (["--database", "metrikxi_rehearsal"], "metrikxi_rehearsal"),
+])
+def test_the_database_can_be_chosen(source_path, monkeypatch, arguments, expected):
+    asked = []
+
+    def refuse(name):  # no connection is made
+        asked.append(name)
+        raise import_data.DatabaseNotConfigured("stop here")
+
+    monkeypatch.setattr(import_data, "connect", refuse)
+    monkeypatch.setattr("sys.argv", ["import_data", "--source", str(source_path), *arguments])
+
+    with pytest.raises(SystemExit, match="stop here"):
+        import_data.main()
+
+    assert asked == [expected]

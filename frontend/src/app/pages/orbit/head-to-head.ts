@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NO_RECENT_MATCH_TAG, clubOf, listing } from '../../pro/format';
 import { ComparedPlayer, SimilarPlayer, label } from '../../pro/pro-api';
 
 type Metric = 'goals_per_appearance' | 'assists_per_appearance';
@@ -28,6 +29,9 @@ export class HeadToHead {
   readonly pick = output<number>();
 
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
+  protected readonly listing = listing;
+  protected readonly gapTag = NO_RECENT_MATCH_TAG;
 
   // Where the selected player sits in the list, which is in rank order.
   private readonly position = computed(() =>

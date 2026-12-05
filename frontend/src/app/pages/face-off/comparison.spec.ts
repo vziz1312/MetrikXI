@@ -48,8 +48,10 @@ function invented(name: string, changes: Changes = {}): PlayerProfile {
     foot: 'right',
     height_in_cm: 180,
     current_club: { club_id: 1, name: 'Fictional FC' },
+    last_known_club_name: null,
     active: true,
     last_season: 2025,
+    has_recent_match: true,
     statistics: { ...STATISTICS, ...statistics },
     ...facts,
   };
@@ -88,7 +90,7 @@ describe('Face-off table', () => {
       'Age',
       'Foot',
       'Height',
-      'Club',
+      'Listed club',
       'Country',
       'Status',
       'Appearances',
@@ -116,7 +118,7 @@ describe('Face-off table', () => {
     const { values } = await show({}, { foot: 'both', statistics: { minutes_played: 12345 } });
     expect(values('Foot')).toEqual(['Right', 'Both']);
     expect(values('Height')).toEqual(['180 cm', '180 cm']);
-    expect(values('Status')).toEqual(['Active', 'Active']);
+    expect(values('Status')).toEqual(['Listed season: 2025', 'Listed season: 2025']);
     expect(values('Minutes played')).toEqual(['9,000', '12,345']);
     expect(values('First recorded match')).toEqual(['1 August 2020', '1 August 2020']);
   });
@@ -124,8 +126,11 @@ describe('Face-off table', () => {
   it('labels the club of an inactive player', async () => {
     const inactive = { active: false, last_season: 2022 };
     const mixed = await show({}, inactive);
-    expect(mixed.values('Club')).toEqual(['Fictional FC', 'Last known club: Fictional FC']);
-    expect(mixed.values('Status')).toEqual(['Active', 'Inactive, last season 2022']);
+    expect(mixed.values('Club')).toEqual([
+      'Listed club: Fictional FC',
+      'Last known club: Fictional FC',
+    ]);
+    expect(mixed.values('Status')).toEqual(['Listed season: 2025', 'Last listed: 2022']);
 
     const both = await show(inactive, inactive);
     expect(both.values('Last known club')).toEqual(['Fictional FC', 'Fictional FC']);
@@ -183,7 +188,7 @@ describe('Face-off table', () => {
       'Position',
       'Foot',
       'Height',
-      'Club',
+      'Listed club', // titled for the other player, whose club is known
       'Country',
       'Appearances',
       'Minutes played',
@@ -249,5 +254,60 @@ describe('Face-off notes', () => {
   it('has no score, percentage or winner', async () => {
     const { page } = await show({ statistics: { goals_per_appearance: 0.9 } });
     expect(page.textContent).not.toMatch(/%|score|match(es)? rating|similar|winner|better/i);
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record warning', () => {
+  it('names each player it applies to, inactive ones too', async () => {
+    const { warnings } = await show(
+      { has_recent_match: false },
+      { has_recent_match: false, active: false, last_season: 2022 },
+    );
+    expect(warnings()).toEqual([`Test Alpha: ${WARNING}`, `Test Beta: ${WARNING}`]);
+  });
+
+  it('is left out for a player with a recent match', async () => {
+    const { warnings } = await show({}, { has_recent_match: false });
+    expect(warnings()).toEqual([`Test Beta: ${WARNING}`]);
+  });
+
+  it('follows the note that no club matches are recorded', async () => {
+    const { warnings } = await show({ has_recent_match: false, statistics: NOTHING });
+    expect(warnings()).toEqual([
+      'Test Alpha: No club matches are recorded for this player.',
+      `Test Alpha: ${WARNING}`,
+    ]);
+  });
+});
+
+describe('Club row', () => {
+  const recovered = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+  const none = { current_club: null };
+
+  it('is titled "Last known club" when that fits both', async () => {
+    const { values } = await show(recovered, { active: false, last_season: 2022 });
+    expect(values('Last known club')).toEqual(['Pretend Athletic', 'Fictional FC']);
+  });
+
+  it('labels each cell when the two differ', async () => {
+    const { values } = await show({}, recovered);
+    expect(values('Club')).toEqual([
+      'Listed club: Fictional FC',
+      'Last known club: Pretend Athletic',
+    ]);
+  });
+
+  it('keeps the known label beside an unknown club', async () => {
+    const { values } = await show({}, none);
+    expect(values('Listed club')).toEqual(['Fictional FC', 'Unknown']);
+  });
+
+  it('is just "Club" when neither is known', async () => {
+    const { values } = await show(none, none);
+    expect(values('Club')).toEqual(['Unknown', 'Unknown']);
   });
 });

@@ -75,6 +75,7 @@ Coverage starts: `appearances` 3 July 2012, `game_lineups` 2 July 2013, `games` 
 | Profile (statistics) | `appearances` | appearance_id, player_id, game_id, date, competition_id, goals, assists, minutes_played, yellow_cards, red_cards |
 | Similarity | `appearances` | player_id, goals, assists (one row = one appearance) |
 | Similarity filter | `players` | player_id, position |
+| Last known club name | `games`, `transfers` | club IDs and names, transfer_date |
 
 Per player: goals per appearance = `sum(goals) / count(*)`; assists per appearance = `sum(assists) / count(*)`.
 
@@ -184,6 +185,8 @@ No nulls does not prove completeness: an unrecorded assist would look like 0.
 
 Read-only queries on the same source file (SHA-256 above), the PostgreSQL database from the first import, and the API. It started from players 569961 and 175014: both show "Active" with an Unknown club.
 
+This section records the state **before** the changes in "Closing the data gaps" below.
+
 **Result: gaps in the source, not an import bug.** For all 49,795 imported players, the number of club appearances, goals, assists, first date and last date match the source (0 mismatches). Current club matches the importer's rule (0 mismatches). Minutes and cards were not compared.
 
 ### What "Active" really means
@@ -209,7 +212,7 @@ Adults on 5 December 2026. "Since 2024" means a recorded club appearance dated 1
 - All 2,974 imported players without a club have a `current_club_id` in the source that is not in the source's `clubs` table (796 clubs). None is missing the ID. The importer then stores the club as Unknown.
 - Some other tables name such clubs. ID 819 is Club Africain (`transfers`, `player_valuations`). ID 3342 is Espérance Tunis (`games`, `transfers`).
 - Names in `player_valuations` are not safe for this: rows with ID 3342 also carry the names of other clubs.
-- Not checked: how many of the missing clubs could be named from `games` or `transfers`.
+- How many of the missing clubs can be named from `games` or `transfers` was counted afterwards: see below.
 
 ### Missing appearances
 
@@ -229,3 +232,136 @@ Adults on 5 December 2026. "Since 2024" means a recorded club appearance dated 1
 | Match events | None | Up to 20 June 2025 |
 
 175014 started for Espérance Tunis on 17 and 20 June 2025 (competition `KLUB`) and has a goal event on 20 June. Neither game has an appearance row for this player.
+
+## Closing the data gaps (5 December 2026)
+
+The screen wording is in `PRODUCT.md`; the API fields are in `backend/README.md`.
+
+### What the import now adds
+
+| Column | Content |
+|---|---|
+| `players.last_known_club_name` | A recovered club name, only for players whose club ID is not in `clubs` |
+| `player_stats.last_match_date` | Date of the latest recorded club match |
+
+Recovered names are not added to `clubs`, and `current_club_id` stays empty for those players. Matches are not rebuilt from lineups.
+
+### Which names are recovered
+
+A name is taken from `games` when it has exactly one spelling for the club ID there. When `games` has no name, it is taken from `transfers`, again only with exactly one spelling. It is left Unknown when:
+
+- the name is a status word: "Without Club", "Retired", "Unknown", "Ban", "Career break" or "---";
+- the player's latest transfer goes anywhere else. All transfers on the latest day count, and transfers dated after the last game in the file are ignored.
+
+`player_valuations` is not used.
+
+For the 2,974 players without a listed club (all listed for 2025):
+
+| Result | Players |
+|---|---:|
+| Recovered from `games` | 642 |
+| Recovered from `transfers` | 1,545 |
+| **Recovered in total** | **2,187** |
+| Unknown: several spellings | 311 |
+| Unknown: latest transfer goes elsewhere | 222 |
+| Unknown: no name in `games` or `transfers` | 200 |
+| Unknown: status word | 54 |
+
+Each player is counted once, under the first reason that applies in this order: no name, status word, several spellings, transfer. Players 175014 (Esperance Tunis, from `games`) and 569961 (Club Africain, from `transfers`) are both recovered.
+
+How far to trust the names:
+
+- `games`: for 793 clubs in `clubs`, every one with a single spelling in `games` has exactly the `clubs` name.
+- `transfers`: often shorter forms than `clubs` uses. There is no reference to check these names against.
+- The club ID in `players` carries no date, so the app only ever says "Last known club".
+
+### Club names that carry years
+
+Some source names include years in brackets, written in several ways, for example "Desportivo Aves (- 2020)", "Anzhi Makhachkala ( -2022)" and "ASFC Buzau (2016-2025)". They are stored and shown unchanged. In the imported data, 25 names in `clubs` have them (1,078 players), and so does 1 recovered name.
+
+### Import of 5 December 2026
+
+Same source file (SHA-256 above). Rehearsed on a copy first, then run on `metrikxi`, twice.
+
+| Table | Rows | Written, first run | Written, second run | Deleted |
+|---|---:|---:|---:|---:|
+| `competitions` | 64 | 0 | 0 | 0 |
+| `clubs` | 796 | 0 | 0 | 0 |
+| `players` | 49,796 | 2,188 | 0 | 0 |
+| `games` | 73,301 | 0 | 0 | 0 |
+| `appearances` | 1,890,175 | 0 | 0 | 0 |
+| `player_stats` | 29,246 | 29,246 | 0 | 0 |
+
+- Every column that existed before kept its values. The one new player had turned 18 since the first import; the other 2,187 writes are the recovered names.
+- Last match dates match the appearances table and the source file for all 29,246 players.
+- Database size afterwards: 219 MB.
+
+| Players, 5 December 2026 | Listed for 2025 | Not listed for 2025 |
+|---|---:|---:|
+| All imported | 22,026 | 27,770 |
+| No recorded club match since 1 January 2024 | 12,195 | 24,852 |
+
+20,550 players have no recorded club match at all.
+
+## Backup, rehearsal and rollback
+
+All commands are PowerShell, from the project root, with the database container running. A backup holds players' birth dates: keep it in `data/` (ignored by Git) and do not share it.
+
+### Make a backup
+
+```powershell
+$file = "metrikxi-before-$(Get-Date -Format yyyy-MM-dd-HHmm).dump"
+docker exec metrikxi-db pg_dump -U metrikxi -d metrikxi -Fc -f /tmp/backup.dump
+docker cp metrikxi-db:/tmp/backup.dump "data/$file"
+docker exec metrikxi-db rm /tmp/backup.dump
+(Get-FileHash "data\$file" -Algorithm SHA256).Hash   # note it down
+```
+
+Tested with another destination folder in place of `data`.
+
+### Rehearse on a copy
+
+Create the copy and restore the backup into it:
+
+```powershell
+docker exec metrikxi-db createdb -U metrikxi metrikxi_rehearsal
+docker cp "data/$file" metrikxi-db:/tmp/restore.dump
+docker exec metrikxi-db pg_restore -U metrikxi -d metrikxi_rehearsal --exit-on-error /tmp/restore.dump
+docker exec metrikxi-db rm /tmp/restore.dump
+```
+
+These `docker` commands were run on 5 December 2026 from Git Bash, not from PowerShell.
+
+Then, from `backend`, run the importer twice with `--database metrikxi_rehearsal` (see `README.md`). Expect no deleted rows, unchanged existing values, and nothing written the second time. Stop if anything else differs.
+
+`createdb` fails if the database already exists. In that case use the rollback commands below with `$db = 'metrikxi_rehearsal'` to put the backup back into it.
+
+### Roll back
+
+This replaces the database with the backup: anything written after the backup is lost. Stop the API server first.
+
+These are the commands for the backup made before the 5 December import, `data/metrikxi-before-2026-12-05.dump`:
+
+```powershell
+$db = 'metrikxi'
+
+# 1. Must print b299a967a53f428b4c9bfa4ba7e03bed7ee8852b325cd8777123c2d864669511
+(Get-FileHash data\metrikxi-before-2026-12-05.dump -Algorithm SHA256).Hash.ToLower()
+
+# 2. Restore
+docker cp data/metrikxi-before-2026-12-05.dump metrikxi-db:/tmp/rollback.dump
+docker exec metrikxi-db pg_restore -U metrikxi -d $db --clean --if-exists --single-transaction --exit-on-error /tmp/rollback.dump
+"pg_restore exit: $LASTEXITCODE"    # must be 0
+docker exec metrikxi-db rm /tmp/rollback.dump
+
+# 3. Must show: players 49795, import_runs 2, new_columns 0
+docker exec metrikxi-db psql -U metrikxi -d $db -c "select (select count(*) from players) as players, (select count(*) from import_runs) as import_runs, (select count(*) from information_schema.columns where column_name in ('last_known_club_name','last_match_date')) as new_columns"
+```
+
+What was tested, and what was not:
+
+- Tested on 5 December 2026 with `$db = 'metrikxi_rehearsal'`, over the upgraded copy. Afterwards all rows and values, columns, indexes, constraints, extensions and the sequence matched the original.
+- Not run on `metrikxi` itself; only the `$db` line differs.
+- Not tested with the API connected, or with a restore that fails part way.
+- That backup is from before the new columns. The current API needs them, so after this rollback either run the older code, or add the columns again (empty) with `backend/db/schema.sql`, or import again.
+- For a later backup, change the file name, the hash and the expected numbers.

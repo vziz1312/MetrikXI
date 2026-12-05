@@ -47,7 +47,23 @@ Needs the database running and the dataset at `data/transfermarkt-datasets.duckd
 .\.venv\Scripts\python.exe -m importer.import_data
 ```
 
-It creates any missing tables and is safe to run again. Ages are checked against today's date.
+It creates any missing tables and columns and is safe to run again. Ages are checked against today's date.
+
+`--database NAME` imports into another database in the same container instead of `metrikxi`, for a rehearsal:
+
+```powershell
+.\.venv\Scripts\python.exe -m importer.import_data --database metrikxi_rehearsal
+```
+
+Before importing into `metrikxi`, make a backup and rehearse on a copy of it: see "Backup, rehearsal and rollback" in `docs/data-notes.md`.
+
+After an import, check these values, which are written in the code:
+
+| Value | Where | Change together with |
+|---|---|---|
+| `CLUB_MATCHES_CUTOFF` | `frontend/src/app/pro/pro-api.ts` | the last imported club match |
+| `ACTIVE_SINCE_SEASON` | `backend/app/repositories/players.py` | `LISTED_SEASON` in `frontend/src/app/pro/pro-api.ts`: **always both** |
+| `RECENT_SINCE` | `backend/app/repositories/players.py` | `NO_RECENT_MATCH_WARNING` and `NO_RECENT_MATCH_TAG` in `frontend/src/app/pro/format.ts`, which spell out the date |
 
 ## Run the server
 
@@ -76,9 +92,19 @@ The database must be running. No sign-in yet: keep it local, because public use 
 | `name` | | 2 to 100 characters; every word must match, any order, accents ignored |
 | `position` | | `Goalkeeper`, `Defender`, `Midfield`, `Attack` |
 | `foot` | | `right`, `left`, `both` |
-| `active_only` | `true` | Active means `last_season` 2025 or later |
+| `active_only` | `true` | Active means listed for the 2025 season or later (`last_season`); it says nothing about matches |
 | `page` | 1 | 1 to 10,000 |
 | `page_size` | 20 | 1 to 100 |
+
+Every player in a response has, among others:
+
+| Field | Meaning |
+|---|---|
+| `current_club` | The club the source lists, or `null` |
+| `last_known_club_name` | A recovered name, only when `current_club` is `null`; otherwise `null` |
+| `active` | `last_season` is 2025 or later |
+| `last_season` | The season the source last lists the player for |
+| `has_recent_match` | `true` when a club match on or after 1 January 2024 is recorded. `false` means only that our data has none |
 
 `null` means Unknown. Ages are whole years today; birth dates are not returned. Under-18s are never returned.
 
@@ -89,11 +115,11 @@ Errors: 404 unknown player, 422 bad or misspelled parameter, 503 database unavai
 | Name | Default | Values |
 |---|---|---|
 | `limit` | 10 | 1 to 50 |
-| `active_only` | `false` | `true` leaves inactive players out of the results |
+| `active_only` | `false` | `true` leaves out players not listed for 2025 |
 
-It compares goals and assists per club appearance (not scaled) within the same position, among adults with at least 100 club appearances. `similarity = 1 / (1 + distance)` is for ranking: show rank and raw rates, never a percentage match. The response lists the model's limits.
+It compares goals and assists per club appearance (not scaled) within the same position, among adults with at least 100 recorded club appearances. `similarity = 1 / (1 + distance)` is for ranking: show rank and raw rates, never a percentage match. The response lists the model's limits.
 
-Errors: 404 unknown player; 422 goalkeeper, unknown position, fewer than 100 club appearances, or a bad parameter.
+Errors: 404 unknown player; 422 goalkeeper, unknown position, fewer than 100 recorded club appearances, or a bad parameter.
 
 ## Run the tests
 

@@ -1,5 +1,12 @@
 import { Component, computed, input } from '@angular/core';
-import { count, day, longestPart } from '../../pro/format';
+import {
+  NO_RECENT_MATCH_WARNING,
+  clubOf,
+  count,
+  day,
+  listing,
+  longestPart,
+} from '../../pro/format';
 import { PlayerProfile, label } from '../../pro/pro-api';
 
 /** Below this, a few matches can move a rate a lot. A warning only. */
@@ -50,11 +57,15 @@ export class Comparison {
       return { title, values: values.map(perAppearance), bars: bars(values) };
     };
 
-    // One row serves both, so a mixed pair is labelled inside the cell.
-    const bothInactive = players.every((player) => !player.active);
-    const club = (player: PlayerProfile) => {
-      const name = player.current_club?.name ?? 'Unknown';
-      return player.active || bothInactive ? name : `Last known club: ${name}`;
+    // One row serves both. If their labels differ, each cell carries its own.
+    // 'Club' means unknown, which fits under either label.
+    const clubs = players.map(clubOf);
+    const labels = [...new Set(clubs.map((club) => club.label))].filter((l) => l !== 'Club');
+    const clubRow: Row = {
+      title: labels.length === 1 ? labels[0] : 'Club',
+      values: clubs.map(({ label, name }) =>
+        labels.length > 1 && label !== 'Club' ? `${label}: ${name}` : name,
+      ),
     };
 
     return [
@@ -65,9 +76,9 @@ export class Comparison {
           row('Age', (p) => String(p.age)),
           row('Foot', (p) => label(p.foot)),
           row('Height', (p) => (p.height_in_cm === null ? 'Unknown' : `${p.height_in_cm} cm`)),
-          row(bothInactive ? 'Last known club' : 'Club', club),
+          clubRow,
           row('Country', (p) => p.country_of_citizenship ?? 'Unknown'),
-          row('Status', (p) => (p.active ? 'Active' : `Inactive, last season ${p.last_season}`)),
+          row('Status', listing),
         ],
       },
       {
@@ -102,12 +113,13 @@ export class Comparison {
     if (players.some((player) => player.position === 'Goalkeeper')) {
       warnings.push('Saves, clean sheets and goals conceded are not shown.');
     }
-    for (const { name, statistics } of players) {
+    for (const { name, statistics, has_recent_match } of players) {
       if (statistics.appearances === null) {
         warnings.push(`${name}: No club matches are recorded for this player.`);
       } else if (statistics.appearances < FEW_APPEARANCES) {
         warnings.push(`${name}: Few appearances: rates can change a lot.`);
       }
+      if (!has_recent_match) warnings.push(`${name}: ${NO_RECENT_MATCH_WARNING}`);
     }
     return warnings;
   });

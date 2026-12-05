@@ -33,8 +33,10 @@ const PLAYER: PlayerProfile = {
   foot: 'right',
   height_in_cm: 180,
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
   last_season: 2025,
+  has_recent_match: true,
   statistics: STATISTICS,
 };
 
@@ -198,7 +200,7 @@ describe('Player', () => {
     expect(fact('Age')).toBe('25');
     expect(fact('Foot')).toBe('Right');
     expect(fact('Height')).toBe('180 cm');
-    expect(fact('Club')).toBe('Fictional FC');
+    expect(fact('Listed club')).toBe('Fictional FC');
     expect(fact('Country')).toBe('Testland');
     expect(text()).toContain('Club matches only, up to 24 May 2026');
     expect(text()).toContain('from 1 August 2020 to 24 May 2026');
@@ -210,7 +212,7 @@ describe('Player', () => {
     expect(fact('Assists per appearance')).toBe('0.15');
     expect(fact('Yellow cards')).toBe('7');
     expect(fact('Red cards')).toBe('0');
-    expect(text()).not.toContain('Inactive');
+    expect(text()).not.toContain('Last listed');
     expect(orbit()!.getAttribute('href')).toBe('/pro/players/1/similar');
     expect(TestBed.inject(Title).getTitle()).toBe('Test Madeup · MetrikXI');
   });
@@ -251,10 +253,11 @@ describe('Player', () => {
     expect(fact('Minutes played')).toBe('Unknown');
   });
 
-  it('labels an inactive player', async () => {
-    const { answer, text, fact } = await open();
+  it('says which season an inactive player was last listed', async () => {
+    const { answer, page, text, fact } = await open();
     await answer({ active: false, last_season: 2022 });
-    expect(text()).toContain('Inactive Last season in the data: 2022.');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
+    expect(text()).not.toContain('Inactive');
     expect(fact('Last known club')).toBe('Fictional FC');
   });
 
@@ -311,5 +314,52 @@ describe('Player', () => {
     next.flush({ ...PLAYER, player_id: 2, name: 'Other Invented', last_name: 'Invented' });
     await settle();
     expect(text()).toContain('Other Invented');
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record warning', () => {
+  const warning = (page: Element) => page.querySelector('.numbers .gap');
+
+  it.each([
+    ['an active player', {}],
+    ['an inactive player', { active: false, last_season: 2022 }],
+    ['a player with no club matches at all', { statistics: NOTHING }],
+  ])('warns about %s, above the numbers', async (_, changes) => {
+    const { page, answer, text } = await open();
+    await answer({ ...changes, has_recent_match: false });
+    expect(warning(page)!.textContent!.trim()).toBe(WARNING);
+    const after = text().includes('Appearances') ? 'Appearances' : 'No club matches are recorded';
+    expect(text().indexOf(WARNING)).toBeLessThan(text().indexOf(after));
+  });
+
+  it('says nothing when there is a recent match', async () => {
+    const { page, answer, text } = await open();
+    await answer({ active: false, last_season: 2024 });
+    expect(warning(page)).toBeNull();
+    expect(text()).not.toContain('since 1 January 2024');
+  });
+
+  it('says Orbit counts recorded appearances', async () => {
+    const { answer, text } = await open();
+    await answer({ statistics: { ...STATISTICS, appearances: 99 } });
+    expect(text()).toContain('Orbit needs at least 100 recorded club appearances.');
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown as the last known club', async () => {
+    const { answer, fact } = await open();
+    await answer(RECOVERED);
+    expect(fact('Last known club')).toBe('Pretend Athletic');
+    expect(fact('Listed club')).toBeUndefined();
+    expect(SHOWN).toContain(fact('Last known club'));
   });
 });

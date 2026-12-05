@@ -1,10 +1,16 @@
 """SQL for Pro database players. Values are always passed as parameters."""
 
+from datetime import date
+
 from psycopg import sql
 from psycopg.rows import dict_row
 
 # Inactive means last_season before this (see PRODUCT.md).
 ACTIVE_SINCE_SEASON = 2025
+
+# has_recent_match: a recorded club match on or after this day. False means only
+# that our data has none, not that the player did not play.
+RECENT_SINCE = date(2024, 1, 1)
 
 # Checked on every query, even though the importer already leaves minors out.
 IS_ADULT = "p.date_of_birth <= (%(today)s::date - interval '18 years')"
@@ -14,10 +20,19 @@ SUMMARY_COLUMNS = """
     date_part('year', age(%(today)s::date, p.date_of_birth))::int AS age,
     p.country_of_citizenship, p.position, p.sub_position, p.foot,
     c.club_id, c.name AS club_name,
-    p.last_season >= %(active_since)s AS active
+    -- Only a stand-in: never sent beside a listed club.
+    CASE WHEN c.club_id IS NULL THEN p.last_known_club_name END AS last_known_club_name,
+    p.last_season >= %(active_since)s AS active,
+    p.last_season,
+    -- No statistics row, so no matches, gives false rather than NULL.
+    COALESCE(s.last_match_date >= %(recent_since)s, false) AS has_recent_match
 """
 
-FROM_PLAYERS = "FROM players p LEFT JOIN clubs c ON c.club_id = p.current_club_id"
+FROM_PLAYERS = """
+    FROM players p
+    LEFT JOIN clubs c ON c.club_id = p.current_club_id
+    LEFT JOIN player_stats s ON s.player_id = p.player_id
+"""
 
 # One word of a name search. The word is lowercased and unaccented like
 # search_name, then \ % _ are escaped so they are ordinary characters.
@@ -37,7 +52,7 @@ def _with_club(row):
 def search_players(connection, *, today, name, position, foot, active_only, limit, offset):
     """Return (players on this page, total number of matches)."""
     params = {"today": today, "active_since": ACTIVE_SINCE_SEASON,
-              "limit": limit, "offset": offset}
+              "recent_since": RECENT_SINCE, "limit": limit, "offset": offset}
     conditions = [sql.SQL(IS_ADULT)]
 
     # Every word must match, in any order.
@@ -72,14 +87,15 @@ def search_players(connection, *, today, name, position, foot, active_only, limi
 def similarity_candidates(connection, *, today, player_id, position, min_appearances,
                           active_only):
     """Return every adult the player may be compared with, in no particular order."""
-    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON, "player_id": player_id,
+    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON,
+              "recent_since": RECENT_SINCE, "player_id": player_id,
               "position": position, "min_appearances": min_appearances,
               "active_only": active_only}
     query = sql.SQL("""
         SELECT {columns},
             s.appearances, s.goals_per_appearance, s.assists_per_appearance
         {source}
-        JOIN player_stats s ON s.player_id = p.player_id
+        -- A player with no statistics has NULL appearances, so is left out here.
         WHERE p.position = %(position)s
             AND p.player_id <> %(player_id)s
             AND s.appearances >= %(min_appearances)s
@@ -94,16 +110,16 @@ def similarity_candidates(connection, *, today, player_id, position, min_appeara
 
 def get_player(connection, *, today, player_id):
     """Return the profile with its statistics, or None."""
-    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON, "player_id": player_id}
+    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON,
+              "recent_since": RECENT_SINCE, "player_id": player_id}
     query = sql.SQL("""
         SELECT {columns},
-            p.first_name, p.last_name, p.height_in_cm, p.last_season,
+            p.first_name, p.last_name, p.height_in_cm,
             s.appearances, s.goals, s.assists,
             s.goals_per_appearance, s.assists_per_appearance,
             m.minutes_played, m.yellow_cards, m.red_cards,
             m.first_match_date, m.last_match_date
         {source}
-        LEFT JOIN player_stats s ON s.player_id = p.player_id
         CROSS JOIN LATERAL (
             SELECT
                 -- A total with an unknown match in it would be too low.

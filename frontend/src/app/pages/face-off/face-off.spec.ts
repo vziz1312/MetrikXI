@@ -21,8 +21,10 @@ function invented(player_id: number, last_name: string, changes: Partial<PlayerP
     foot: 'right',
     height_in_cm: 180,
     current_club: { club_id: 1, name: 'Fictional FC' },
+    last_known_club_name: null,
     active: true,
     last_season: 2025,
+    has_recent_match: true,
     statistics: {
       scope: 'Club matches only',
       appearances: 120,
@@ -112,7 +114,7 @@ describe('Face-off players', () => {
     expect(announced()).toBe('');
     expect(panel(1)).toContain('No player chosen yet.');
     expect(panel(2)).toContain('Test Beta');
-    expect(panel(2)).toContain('Centre-Forward · Age: 25 Club: Fictional FC');
+    expect(panel(2)).toContain('Centre-Forward · Age: 25 Listed club: Fictional FC');
     quiet();
   });
 
@@ -135,20 +137,21 @@ describe('Face-off players', () => {
     expect(heading()).toBe('One Alpha versus Two Alpha');
   });
 
-  it('says Unknown, and labels an inactive player', async () => {
+  it('says Unknown, and when a player was last listed', async () => {
     const { answer, panel } = await open('/pro/compare?a=1');
     await answer(
       invented(1, 'Alpha', {
         position: null,
         sub_position: null,
         current_club: null,
+        last_known_club_name: null,
         active: false,
         last_season: 2022,
       }),
     );
     expect(panel(1)).toContain('Unknown · Age: 25');
-    expect(panel(1)).toContain('Last known club: Unknown');
-    expect(panel(1)).toContain('Inactive Last season in the data: 2022.');
+    expect(panel(1)).toContain('Club: Unknown');
+    expect(panel(1)).toContain('Last listed: 2022');
   });
 
   it('follows the address when it changes', async () => {
@@ -327,10 +330,12 @@ describe('Face-off search', () => {
     await settle();
     const request = sent();
     expect(request.request.params.get('active_only')).toBe('false');
-    request.flush(found(invented(1, 'Alpha', { active: false, current_club: null })));
+    request.flush(
+      found(invented(1, 'Alpha', { active: false, last_season: 2022, current_club: null })),
+    );
     await settle();
-    expect(results(1)[0].textContent).toContain('Inactive');
-    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Last known club: Unknown');
+    expect(results(1)[0].textContent).toContain('Last listed: 2022');
+    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Club: Unknown');
   });
 
   it('hides the old results as soon as the name changes', async () => {
@@ -474,5 +479,45 @@ describe('Face-off choosing', () => {
     await settle();
     expect(address()).toBe('/pro/compare');
     expect(box(1)).not.toBeNull();
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  it('marks a panel, even while the other side is empty', async () => {
+    const { answer, page } = await open('/pro/compare?a=1');
+    await answer(invented(1, 'Alpha', { has_recent_match: false }));
+    const panels = Array.from(page.querySelectorAll('.panel'), (panel) =>
+      panel.querySelector('.player .mx-gap-tag')?.textContent!.trim(),
+    );
+    expect(panels).toEqual([TAG, undefined]);
+  });
+
+  it('marks search results without a recent match', async () => {
+    const { search, results } = await searching('/pro/compare');
+    await search(1, 'al', invented(1, 'Alpha', { has_recent_match: false }), invented(2, 'Beta'));
+    expect(results(1)[0].textContent).toContain(TAG);
+    expect(results(1)[1].textContent).not.toContain(TAG);
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown on a panel', async () => {
+    const { answer, panel } = await open('/pro/compare?a=1');
+    await answer(invented(1, 'Alpha', RECOVERED));
+    expect(panel(1)).toContain(SHOWN);
+  });
+
+  it('is shown in the search results', async () => {
+    const { search, results } = await searching('/pro/compare');
+    await search(1, 'al', invented(1, 'Alpha', RECOVERED));
+    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
   });
 });

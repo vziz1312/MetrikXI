@@ -17,7 +17,10 @@ const CHOSEN: ComparedPlayer = {
   sub_position: 'Centre-Forward',
   foot: 'right',
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
+  last_season: 2025,
+  has_recent_match: true,
   appearances: 120,
   goals_per_appearance: 0.25,
   assists_per_appearance: 0.15,
@@ -39,6 +42,7 @@ const SECOND: SimilarPlayer = {
   player_id: 3,
   name: 'Far Invented',
   active: false,
+  last_season: 2022,
   current_club: null,
   rank: 2,
   distance: 0.1,
@@ -136,10 +140,10 @@ describe('Orbit', () => {
     expect(rows[0]).toContain('Rank 1 Near Invented');
     expect(rows[0]).toContain('Goals per appearance: 0.251');
     expect(rows[0]).toContain('Assists per appearance: 0.150');
-    expect(rows[0]).not.toContain('Inactive');
+    expect(rows[0]).not.toContain('Last listed');
     expect(rows[1]).toContain('Rank 2 Far Invented');
-    expect(rows[1]).toContain('Inactive');
-    expect(rows[1]).toContain('Last known club: Unknown');
+    expect(rows[1]).toContain('Last listed: 2022');
+    expect(rows[1]).toContain('Club: Unknown');
     expect(page.querySelector('ol a')!.getAttribute('href')).toBe('/pro/players/2');
   });
 
@@ -188,7 +192,7 @@ describe('Orbit', () => {
   it.each([
     'Similar Players does not cover goalkeepers',
     'Similar Players needs a known position',
-    'Similar Players needs at least 100 club appearances; this player has 99',
+    'Similar Players needs at least 100 recorded club appearances; this player has 99',
   ])('shows the 422 reason "%s" without a retry', async (reason) => {
     const { fail, text, button, toggle, page } = await open();
     await fail(422, reason);
@@ -235,7 +239,7 @@ describe('Orbit', () => {
     await answer({ items: [] });
     expect(text()).toContain('No players to compare.');
 
-    button('Show inactive players')!.click();
+    button('Include players not listed for 2025')!.click();
     await navigated();
     expect(router.url).toBe('/pro/players/1/similar');
     expect(request().request.params.get('active_only')).toBe('false');
@@ -244,7 +248,7 @@ describe('Orbit', () => {
   it('offers no button when there is nobody at all', async () => {
     const { answer, button } = await open();
     await answer({ items: [] });
-    expect(button('Show inactive players')).toBeUndefined();
+    expect(button('Include players not listed for 2025')).toBeUndefined();
   });
 
   it('draws one circle per player, hidden from screen readers', async () => {
@@ -306,7 +310,9 @@ describe('Orbit', () => {
     const panel = page.querySelector('mx-head-to-head')!;
     const text = panel.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Chosen player');
-    expect(text).toContain('Centre-Forward · Age: 25 · Club: Fictional FC · Appearances: 120');
+    expect(text).toContain(
+      'Centre-Forward · Age: 25 · Listed club: Fictional FC · Appearances: 120',
+    );
     expect(text).toContain('Test Madeup 0.250');
     expect(text).toContain('Near Invented 0.251');
 
@@ -501,7 +507,6 @@ describe('Orbit', () => {
       first_name: 'Test',
       last_name: 'Madeup',
       height_in_cm: 180,
-      last_season: 2025,
       statistics: {
         ...CHOSEN,
         scope: 'Club matches only',
@@ -525,5 +530,50 @@ describe('Orbit', () => {
     expect(router.url).toBe('/pro/players/1/similar');
     expect(request().request.url).toBe('/api/players/1/similar');
     expect(harness.routeNativeElement!.textContent).toContain('Pro database · Orbit');
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  const tagged = (element: Element | null) =>
+    element!.querySelector('.mx-gap-tag')?.textContent!.trim();
+
+  it('marks the ranked list and both players in the panel', async () => {
+    const { answer, page } = await open();
+    await answer({
+      player: { ...CHOSEN, has_recent_match: false },
+      items: [{ ...FIRST, has_recent_match: false }, SECOND],
+    });
+    expect(Array.from(page.querySelectorAll('ol li'), tagged)).toEqual([TAG, undefined]);
+    expect(tagged(page.querySelector('mx-head-to-head .chosen'))).toBe(TAG);
+    expect(tagged(page.querySelector('mx-head-to-head .selected'))).toBe(TAG);
+  });
+
+  it('marks an inactive player, and nobody with a recent match', async () => {
+    const { answer, page } = await open();
+    await answer({ items: [FIRST, { ...SECOND, has_recent_match: false }] });
+    expect(Array.from(page.querySelectorAll('ol li'), tagged)).toEqual([undefined, TAG]);
+    expect(tagged(page.querySelector('mx-head-to-head .chosen'))).toBeUndefined();
+    expect(tagged(page.querySelector('mx-head-to-head .selected'))).toBeUndefined();
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown in the ranked list and for both players in the panel', async () => {
+    const { answer, page } = await open();
+    await answer({
+      player: { ...CHOSEN, ...RECOVERED },
+      items: [{ ...FIRST, ...RECOVERED }],
+    });
+    for (const selector of ['ol li', 'mx-head-to-head .chosen', 'mx-head-to-head .selected']) {
+      expect(page.querySelector(selector)!.textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
+    }
   });
 });

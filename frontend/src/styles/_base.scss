@@ -86,3 +86,15 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// "Our data has a gap here". Dashed, in the colour of the text around it, so it
+// reads on blue, card, chalk, periwinkle and coral alike.
+.mx-gap-tag {
+  display: inline-block;
+  padding: 0 var(--mx-space-1);
+  border: 1px dashed currentColor;
+  // A full pill on one line, and still a tidy box if the words wrap.
+  border-radius: 0.875rem;
+  font: 700 0.875rem / 1.5 var(--mx-font-body);
+  text-transform: none;
+}

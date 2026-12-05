@@ -1,3 +1,5 @@
+import { PlayerSummary } from './pro-api';
+
 // How Pro database values are written on screen, and what counts as a name
 // search. Shared by the pages, so they all behave the same way.
 
@@ -22,6 +24,33 @@ export function rate(value: number | null): string {
 export function day(value: string | null): string {
   return value ? DATE.format(new Date(value)) : 'Unknown';
 }
+
+/**
+ * The club to show, with the label that says how far to trust it. "Listed" is
+ * what the source lists now; "Last known" is older or recovered information.
+ */
+export function clubOf({ active, current_club, last_known_club_name }: PlayerSummary): {
+  label: 'Listed club' | 'Last known club' | 'Club';
+  name: string;
+} {
+  const name = current_club?.name ?? last_known_club_name;
+  if (!name) return { label: 'Club', name: 'Unknown' };
+  return { label: current_club && active ? 'Listed club' : 'Last known club', name };
+}
+
+/**
+ * What "active" really means: the season the source lists the player for.
+ * It is not a claim that the player is playing.
+ */
+export function listing({ active, last_season }: PlayerSummary): string {
+  return `${active ? 'Listed season' : 'Last listed'}: ${last_season}`;
+}
+
+// For has_recent_match: false. Both speak about our data only, never about
+// whether the player played. The date is RECENT_SINCE in the backend.
+export const NO_RECENT_MATCH_WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+export const NO_RECENT_MATCH_TAG = 'No match on record since 2024';
 
 /**
  * Characters in the longest part of a name that cannot wrap. A line may end after

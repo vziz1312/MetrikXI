@@ -16,7 +16,10 @@ const PLAYER: PlayerSummary = {
   sub_position: 'Centre-Forward',
   foot: 'right',
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
+  last_season: 2025,
+  has_recent_match: true,
 };
 
 const isPlayers = (request: HttpRequest<unknown>) => request.url === '/api/players';
@@ -101,9 +104,9 @@ describe('Scout', () => {
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('25 players, sorted by name');
     expect(text).toContain('Position: Centre-Forward · Foot: Right · Age: 25');
-    expect(text).toContain('Club: Fictional FC · Country: Testland');
+    expect(text).toContain('Listed club: Fictional FC · Country: Testland');
     expect(text).toContain('Page 1 of 3');
-    expect(text).not.toContain('Inactive');
+    expect(text).not.toContain('Last listed');
     expect(page.querySelector('li a')!.getAttribute('href')).toBe('/pro/players/1');
   });
 
@@ -117,13 +120,15 @@ describe('Scout', () => {
         sub_position: null,
         foot: null,
         current_club: null,
+        last_known_club_name: null,
         active: false,
+        last_season: 2022,
       },
     ]);
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Position: Unknown · Foot: Unknown');
-    expect(text).toContain('Last known club: Unknown · Country: Unknown');
-    expect(page.querySelector('.tag')!.textContent).toBe('Inactive');
+    expect(text).toContain('Club: Unknown · Country: Unknown');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
   });
 
   it('reads the search from the URL', async () => {
@@ -237,5 +242,37 @@ describe('Scout', () => {
     await harness.navigateByUrl('/pro/compare');
     await pause();
     expect(router.url).toBe('/pro/compare');
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  it('marks only the players without a recent match, inactive ones too', async () => {
+    const { answer, page } = await open();
+    await answer([
+      PLAYER,
+      { ...PLAYER, player_id: 2, has_recent_match: false },
+      { ...PLAYER, player_id: 3, has_recent_match: false, active: false, last_season: 2022 },
+      { ...PLAYER, player_id: 4, active: false, last_season: 2024 },
+    ]);
+    const marked = Array.from(page.querySelectorAll('li'), (row) =>
+      row.querySelector('.mx-gap-tag')?.textContent!.trim(),
+    );
+    expect(marked).toEqual([undefined, TAG, TAG, undefined]);
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown as the last known club', async () => {
+    const { answer, page } = await open();
+    await answer([{ ...PLAYER, ...RECOVERED }]);
+    expect(page.querySelector('li')!.textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
   });
 });

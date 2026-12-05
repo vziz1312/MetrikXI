@@ -47,14 +47,14 @@ Modules in scope:
 
 Pro database source: the `dcaribou/transfermarkt-datasets` dataset. Its updates are paused. Cut-off dates differ: games 6 July 2026; appearances 28 June 2026 (World Cup only after 24 May 2026); market valuations 12 June 2026. Coverage before those dates is not complete. The imported club matches end on **24 May 2026**, and the app labels them with that date. The repository states CC0-1.0, but the data is scraped from Transfermarkt; verify that public use is allowed before shipping or showing the data publicly. Details: `backend/docs/data-notes.md`.
 
-Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned. Goals and assists are not scaled for now.
+Similarity model: start from the old model (goals per appearance and assists per appearance, `similarity = 1 / (1 + Euclidean distance)`), to improve later. Decided: only club matches count (no national team matches); goalkeepers are excluded; players are compared only within the same position; a player needs at least 100 recorded club appearances. It is a ranking measure, not a probability or a full assessment of playing style; richer, position-specific features are planned. Goals and assists are not scaled for now.
 
 Similarity display (decided): the UI shows each result's rank and raw rates (goals and assists per appearance). It never shows the score as a percentage match.
 
 Face-off (decided, 5 December 2026): compares Pro database players at `/pro/compare`.
 
 - Two players for now; more can be added later. The address holds the choice (`?a=` and `?b=`), and a player cannot be compared with themselves.
-- Players are chosen by name search. Inactive players are left out unless ticked. "Change" removes that player from the address.
+- Players are chosen by name search. Players not listed for 2025 are left out unless ticked. "Change" removes that player from the address.
 - Different positions and goalkeepers are allowed, with a note. The same-position and minimum-appearance rules belong to similarity, not to Face-off.
 - Under 100 club appearances shows a "few appearances" warning. It blocks nothing.
 - It shows facts and club-match numbers, with goals and assists per appearance to three decimals. No per-90 rates.
@@ -66,7 +66,27 @@ Face-off (decided, 5 December 2026): compares Pro database players at `/pro/comp
 
 Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
 
-Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. "Active" therefore does not mean the player has a recent recorded match (see "Data investigation" in `backend/docs/data-notes.md`). Similar Players includes inactive players by default, with the label (`active_only` is off; turning it on leaves them out).
+Search (decided): by default only players listed for the 2025 season are shown. Others can be included, and are tagged with the season they were last listed. Similar Players includes them by default (`active_only` is off; turning it on leaves them out).
+
+Listed season (decided, 5 December 2026): the data and the API call a player "active" when the source's `last_season` is 2025 or later. The app never shows "Active" or "Inactive", because that says nothing about matches or the current club.
+
+- Face-off's Status row reads "Listed season: 2025" or, for example, "Last listed: 2022". Elsewhere only players not listed for 2025 are tagged "Last listed: …".
+- The toggles read "Include players not listed for 2025" and, on Orbit, "Only players listed for 2025".
+- Address parameters keep their old names (`inactive`, `active`), so old links still work.
+
+Missing match records (decided, 5 December 2026): a player with no recorded club match since 1 January 2024 is flagged, whether or not they are listed for 2025.
+
+- Profiles and the Face-off comparison say: "No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played."
+- Scout, Orbit's list and panel, Face-off's panels and its search results show the tag "No match on record since 2024".
+- Matches are never rebuilt from lineups.
+
+Club (decided, 5 December 2026):
+
+- "Listed club": the source lists the club and the player is listed for 2025.
+- "Last known club": the source lists the club but the player is not listed for 2025, or the name was recovered from other source tables.
+- "Club: Unknown": neither.
+- In the Face-off table, one title serves both players when their labels allow it; otherwise the row is titled "Club" and each cell carries its own label.
+- A name is recovered only when it is unambiguous (rule in `backend/docs/data-notes.md`). Source names are shown as they are, including notes such as "(- 2020)".
 
 Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now. Players with no date of birth are excluded too, since they could be minors.
 
