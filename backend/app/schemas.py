@@ -22,7 +22,10 @@ class PlayerSummary(BaseModel):
     sub_position: str | None
     foot: str | None
     current_club: Club | None
+    last_known_club_name: str | None  # only when current_club is null
     active: bool
+    last_season: int
+    has_recent_match: bool  # false: our data has no club match since 2024
 
 
 class PlayerList(BaseModel):
@@ -52,7 +55,6 @@ class PlayerProfile(PlayerSummary):
     first_name: str | None
     last_name: str | None
     height_in_cm: int | None
-    last_season: int
     statistics: Statistics
 
 
