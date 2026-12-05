@@ -12,8 +12,15 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { listing } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
-import { CLUB_MATCHES_CUTOFF, ComparedPlayer, SimilarPlayers, label } from '../../pro/pro-api';
+import {
+  CLUB_MATCHES_CUTOFF,
+  ComparedPlayer,
+  LISTED_SEASON,
+  SimilarPlayers,
+  label,
+} from '../../pro/pro-api';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
@@ -36,6 +43,8 @@ export class Orbit {
 
   protected readonly cutoff = CLUB_MATCHES_CUTOFF;
   protected readonly label = label;
+  protected readonly listing = listing;
+  protected readonly season = LISTED_SEASON;
   protected readonly lastSearch = inject(LastSearch).params;
 
   protected readonly ringsPaused = signal(false);

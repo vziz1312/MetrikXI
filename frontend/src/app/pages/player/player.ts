@@ -2,7 +2,7 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { count, day, rate } from '../../pro/format';
+import { count, day, listing, rate } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
   CLUB_MATCHES_CUTOFF,
@@ -34,6 +34,7 @@ export class Player {
   protected readonly count = count;
   protected readonly rate = rate;
   protected readonly day = day;
+  protected readonly listing = listing;
 
   private readonly validId = computed(() => {
     const id = this.id();

@@ -7,6 +7,13 @@
  */
 export const CLUB_MATCHES_CUTOFF = '24 May 2026';
 
+/**
+ * The season behind "active": the source lists the player for it. That says
+ * nothing about matches. Keep in step with ACTIVE_SINCE_SEASON in
+ * backend/app/repositories/players.py.
+ */
+export const LISTED_SEASON = 2025;
+
 // The only values the API accepts as filters.
 export const POSITIONS = ['Goalkeeper', 'Defender', 'Midfield', 'Attack'];
 export const FEET = ['right', 'left', 'both'];
@@ -29,7 +36,10 @@ export interface PlayerSummary {
   sub_position: string | null;
   foot: string | null;
   current_club: Club | null;
-  active: boolean;
+  last_known_club_name: string | null; // only when current_club is null
+  active: boolean; // listed for LISTED_SEASON
+  last_season: number;
+  has_recent_match: boolean; // false: our data has no club match since 2024
 }
 
 export interface PlayerList {
@@ -60,7 +70,6 @@ export interface PlayerProfile extends PlayerSummary {
   first_name: string | null;
   last_name: string | null;
   height_in_cm: number | null;
-  last_season: number;
   statistics: Statistics;
 }
 

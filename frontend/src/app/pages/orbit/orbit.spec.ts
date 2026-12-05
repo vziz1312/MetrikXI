@@ -17,7 +17,10 @@ const CHOSEN: ComparedPlayer = {
   sub_position: 'Centre-Forward',
   foot: 'right',
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
+  last_season: 2025,
+  has_recent_match: true,
   appearances: 120,
   goals_per_appearance: 0.25,
   assists_per_appearance: 0.15,
@@ -39,6 +42,7 @@ const SECOND: SimilarPlayer = {
   player_id: 3,
   name: 'Far Invented',
   active: false,
+  last_season: 2022,
   current_club: null,
   rank: 2,
   distance: 0.1,
@@ -136,9 +140,9 @@ describe('Orbit', () => {
     expect(rows[0]).toContain('Rank 1 Near Invented');
     expect(rows[0]).toContain('Goals per appearance: 0.251');
     expect(rows[0]).toContain('Assists per appearance: 0.150');
-    expect(rows[0]).not.toContain('Inactive');
+    expect(rows[0]).not.toContain('Last listed');
     expect(rows[1]).toContain('Rank 2 Far Invented');
-    expect(rows[1]).toContain('Inactive');
+    expect(rows[1]).toContain('Last listed: 2022');
     expect(rows[1]).toContain('Last known club: Unknown');
     expect(page.querySelector('ol a')!.getAttribute('href')).toBe('/pro/players/2');
   });
@@ -235,7 +239,7 @@ describe('Orbit', () => {
     await answer({ items: [] });
     expect(text()).toContain('No players to compare.');
 
-    button('Show inactive players')!.click();
+    button('Include players not listed for 2025')!.click();
     await navigated();
     expect(router.url).toBe('/pro/players/1/similar');
     expect(request().request.params.get('active_only')).toBe('false');
@@ -244,7 +248,7 @@ describe('Orbit', () => {
   it('offers no button when there is nobody at all', async () => {
     const { answer, button } = await open();
     await answer({ items: [] });
-    expect(button('Show inactive players')).toBeUndefined();
+    expect(button('Include players not listed for 2025')).toBeUndefined();
   });
 
   it('draws one circle per player, hidden from screen readers', async () => {
@@ -501,7 +505,6 @@ describe('Orbit', () => {
       first_name: 'Test',
       last_name: 'Madeup',
       height_in_cm: 180,
-      last_season: 2025,
       statistics: {
         ...CHOSEN,
         scope: 'Club matches only',

@@ -23,7 +23,7 @@
     <p>
       <span class="key key--selected">Coral</span> Rank {{ s.rank }}
       @if (!s.active) {
-        <span class="tag">Inactive</span>
+        <span class="tag">{{ listing(s) }}</span>
       }
     </p>
     <p>
@@ -47,7 +47,7 @@
     <p>
       <span class="key key--chosen">Navy</span> Chosen player
       @if (!p.active) {
-        <span class="tag">Inactive</span>
+        <span class="tag">{{ listing(p) }}</span>
       }
     </p>
     <p>

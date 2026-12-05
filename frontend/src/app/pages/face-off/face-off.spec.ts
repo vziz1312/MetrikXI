@@ -21,8 +21,10 @@ function invented(player_id: number, last_name: string, changes: Partial<PlayerP
     foot: 'right',
     height_in_cm: 180,
     current_club: { club_id: 1, name: 'Fictional FC' },
+    last_known_club_name: null,
     active: true,
     last_season: 2025,
+    has_recent_match: true,
     statistics: {
       scope: 'Club matches only',
       appearances: 120,
@@ -135,20 +137,21 @@ describe('Face-off players', () => {
     expect(heading()).toBe('One Alpha versus Two Alpha');
   });
 
-  it('says Unknown, and labels an inactive player', async () => {
+  it('says Unknown, and when a player was last listed', async () => {
     const { answer, panel } = await open('/pro/compare?a=1');
     await answer(
       invented(1, 'Alpha', {
         position: null,
         sub_position: null,
         current_club: null,
+        last_known_club_name: null,
         active: false,
         last_season: 2022,
       }),
     );
     expect(panel(1)).toContain('Unknown · Age: 25');
     expect(panel(1)).toContain('Last known club: Unknown');
-    expect(panel(1)).toContain('Inactive Last season in the data: 2022.');
+    expect(panel(1)).toContain('Last listed: 2022');
   });
 
   it('follows the address when it changes', async () => {
@@ -327,9 +330,11 @@ describe('Face-off search', () => {
     await settle();
     const request = sent();
     expect(request.request.params.get('active_only')).toBe('false');
-    request.flush(found(invented(1, 'Alpha', { active: false, current_club: null })));
+    request.flush(
+      found(invented(1, 'Alpha', { active: false, last_season: 2022, current_club: null })),
+    );
     await settle();
-    expect(results(1)[0].textContent).toContain('Inactive');
+    expect(results(1)[0].textContent).toContain('Last listed: 2022');
     expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Last known club: Unknown');
   });
 

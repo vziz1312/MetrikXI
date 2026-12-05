@@ -48,8 +48,10 @@ function invented(name: string, changes: Changes = {}): PlayerProfile {
     foot: 'right',
     height_in_cm: 180,
     current_club: { club_id: 1, name: 'Fictional FC' },
+    last_known_club_name: null,
     active: true,
     last_season: 2025,
+    has_recent_match: true,
     statistics: { ...STATISTICS, ...statistics },
     ...facts,
   };
@@ -116,7 +118,7 @@ describe('Face-off table', () => {
     const { values } = await show({}, { foot: 'both', statistics: { minutes_played: 12345 } });
     expect(values('Foot')).toEqual(['Right', 'Both']);
     expect(values('Height')).toEqual(['180 cm', '180 cm']);
-    expect(values('Status')).toEqual(['Active', 'Active']);
+    expect(values('Status')).toEqual(['Listed season: 2025', 'Listed season: 2025']);
     expect(values('Minutes played')).toEqual(['9,000', '12,345']);
     expect(values('First recorded match')).toEqual(['1 August 2020', '1 August 2020']);
   });
@@ -125,7 +127,7 @@ describe('Face-off table', () => {
     const inactive = { active: false, last_season: 2022 };
     const mixed = await show({}, inactive);
     expect(mixed.values('Club')).toEqual(['Fictional FC', 'Last known club: Fictional FC']);
-    expect(mixed.values('Status')).toEqual(['Active', 'Inactive, last season 2022']);
+    expect(mixed.values('Status')).toEqual(['Listed season: 2025', 'Last listed: 2022']);
 
     const both = await show(inactive, inactive);
     expect(both.values('Last known club')).toEqual(['Fictional FC', 'Fictional FC']);

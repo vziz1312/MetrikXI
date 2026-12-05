@@ -41,7 +41,7 @@
                 [checked]="activeOnly()"
                 (change)="setActiveOnly(only.checked)"
               />
-              Active players only
+              Only players listed for {{ season }}
             </label>
           </div>
 
@@ -54,7 +54,7 @@
               <mx-empty-state message="No players to compare.">
                 @if (activeOnly()) {
                   <button type="button" class="mx-button" (click)="showInactive()">
-                    Show inactive players
+                    Include players not listed for {{ season }}
                   </button>
                 }
               </mx-empty-state>
@@ -95,7 +95,7 @@
                   <h3>{{ player.name }}</h3>
                   <p>
                     @if (!player.active) {
-                      <span class="tag">Inactive</span>
+                      <span class="tag">{{ listing(player) }}</span>
                     }
                     Age: {{ player.age }} · {{ player.active ? 'Club' : 'Last known club' }}:
                     {{ player.current_club?.name ?? 'Unknown' }} · Appearances:

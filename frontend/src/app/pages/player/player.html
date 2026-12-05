@@ -24,7 +24,7 @@
         </h1>
         @if (!p.active) {
           <p class="inactive">
-            <span class="tag">Inactive</span> Last season in the data: {{ p.last_season }}.
+            <span class="tag">{{ listing(p) }}</span>
           </p>
         }
 

@@ -1,3 +1,5 @@
+import { PlayerSummary } from './pro-api';
+
 // How Pro database values are written on screen, and what counts as a name
 // search. Shared by the pages, so they all behave the same way.
 
@@ -21,6 +23,14 @@ export function rate(value: number | null): string {
 /** "2024-08-17" -> "17 August 2024". */
 export function day(value: string | null): string {
   return value ? DATE.format(new Date(value)) : 'Unknown';
+}
+
+/**
+ * What "active" really means: the season the source lists the player for.
+ * It is not a claim that the player is playing.
+ */
+export function listing({ active, last_season }: PlayerSummary): string {
+  return `${active ? 'Listed season' : 'Last listed'}: ${last_season}`;
 }
 
 /**

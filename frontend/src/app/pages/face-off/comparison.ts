@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { count, day, longestPart } from '../../pro/format';
+import { count, day, listing, longestPart } from '../../pro/format';
 import { PlayerProfile, label } from '../../pro/pro-api';
 
 /** Below this, a few matches can move a rate a lot. A warning only. */
@@ -67,7 +67,7 @@ export class Comparison {
           row('Height', (p) => (p.height_in_cm === null ? 'Unknown' : `${p.height_in_cm} cm`)),
           row(bothInactive ? 'Last known club' : 'Club', club),
           row('Country', (p) => p.country_of_citizenship ?? 'Unknown'),
-          row('Status', (p) => (p.active ? 'Active' : `Inactive, last season ${p.last_season}`)),
+          row('Status', listing),
         ],
       },
       {

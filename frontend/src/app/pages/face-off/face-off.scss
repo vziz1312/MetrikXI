@@ -109,7 +109,8 @@ mx-error-state + .change {
 }
 
 .who {
-  flex: 1 1 max(8rem, var(--letters) * 0.6rem);
+  // At least wide enough for "Last listed: 2024" on one line.
+  flex: 1 1 max(9.5rem, var(--letters) * 0.6rem);
   min-width: 0;
   container-type: inline-size;
 }

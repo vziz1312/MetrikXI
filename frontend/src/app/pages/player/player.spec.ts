@@ -33,8 +33,10 @@ const PLAYER: PlayerProfile = {
   foot: 'right',
   height_in_cm: 180,
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
   last_season: 2025,
+  has_recent_match: true,
   statistics: STATISTICS,
 };
 
@@ -210,7 +212,7 @@ describe('Player', () => {
     expect(fact('Assists per appearance')).toBe('0.15');
     expect(fact('Yellow cards')).toBe('7');
     expect(fact('Red cards')).toBe('0');
-    expect(text()).not.toContain('Inactive');
+    expect(text()).not.toContain('Last listed');
     expect(orbit()!.getAttribute('href')).toBe('/pro/players/1/similar');
     expect(TestBed.inject(Title).getTitle()).toBe('Test Madeup · MetrikXI');
   });
@@ -251,10 +253,11 @@ describe('Player', () => {
     expect(fact('Minutes played')).toBe('Unknown');
   });
 
-  it('labels an inactive player', async () => {
-    const { answer, text, fact } = await open();
+  it('says which season an inactive player was last listed', async () => {
+    const { answer, page, text, fact } = await open();
     await answer({ active: false, last_season: 2022 });
-    expect(text()).toContain('Inactive Last season in the data: 2022.');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
+    expect(text()).not.toContain('Inactive');
     expect(fact('Last known club')).toBe('Fictional FC');
   });
 

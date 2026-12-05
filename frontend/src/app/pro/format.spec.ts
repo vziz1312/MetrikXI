@@ -1,4 +1,5 @@
-import { count, day, longestPart, rate, searchTerm } from './format';
+import { count, day, listing, longestPart, rate, searchTerm } from './format';
+import { PlayerSummary } from './pro-api';
 
 // Every number and name here is invented.
 describe('count', () => {
@@ -74,5 +75,15 @@ describe('searchTerm', () => {
     expect(searchTerm(['ab', 'cd'])).toBe('');
     expect(searchTerm(undefined)).toBe('');
     expect(searchTerm(42)).toBe('');
+  });
+});
+
+describe('listing', () => {
+  const player = (active: boolean, last_season: number) =>
+    ({ active, last_season }) as PlayerSummary;
+
+  it('names the season, without claiming the player is playing', () => {
+    expect(listing(player(true, 2025))).toBe('Listed season: 2025');
+    expect(listing(player(false, 2022))).toBe('Last listed: 2022');
   });
 });

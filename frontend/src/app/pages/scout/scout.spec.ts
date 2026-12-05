@@ -16,7 +16,10 @@ const PLAYER: PlayerSummary = {
   sub_position: 'Centre-Forward',
   foot: 'right',
   current_club: { club_id: 1, name: 'Fictional FC' },
+  last_known_club_name: null,
   active: true,
+  last_season: 2025,
+  has_recent_match: true,
 };
 
 const isPlayers = (request: HttpRequest<unknown>) => request.url === '/api/players';
@@ -103,7 +106,7 @@ describe('Scout', () => {
     expect(text).toContain('Position: Centre-Forward · Foot: Right · Age: 25');
     expect(text).toContain('Club: Fictional FC · Country: Testland');
     expect(text).toContain('Page 1 of 3');
-    expect(text).not.toContain('Inactive');
+    expect(text).not.toContain('Last listed');
     expect(page.querySelector('li a')!.getAttribute('href')).toBe('/pro/players/1');
   });
 
@@ -117,13 +120,15 @@ describe('Scout', () => {
         sub_position: null,
         foot: null,
         current_club: null,
+        last_known_club_name: null,
         active: false,
+        last_season: 2022,
       },
     ]);
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Position: Unknown · Foot: Unknown');
     expect(text).toContain('Last known club: Unknown · Country: Unknown');
-    expect(page.querySelector('.tag')!.textContent).toBe('Inactive');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
   });
 
   it('reads the search from the URL', async () => {

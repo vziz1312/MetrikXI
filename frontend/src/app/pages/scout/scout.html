@@ -48,7 +48,7 @@
         [checked]="showInactive()"
         (change)="setInactive(old.checked)"
       />
-      Show inactive players
+      Include players not listed for {{ season }}
     </label>
 
     @if (filtered()) {
@@ -85,7 +85,7 @@
                   <span class="name">
                     {{ player.name }}
                     @if (!player.active) {
-                      <span class="tag">Inactive</span>
+                      <span class="tag">{{ listing(player) }}</span>
                     }
                   </span>
                   <span>
