@@ -43,9 +43,10 @@ a {
   color: var(--mx-periwinkle);
 }
 
-// A clear ring for keyboard users.
+// A clear ring for keyboard users. Coral is too faint on chalk (2.3:1), so every
+// chalk surface sets --mx-focus to navy, and everything inside it inherits that.
 :focus-visible {
-  outline: 3px solid var(--mx-coral);
+  outline: 3px solid var(--mx-focus, var(--mx-coral));
   outline-offset: 3px;
 }
 
