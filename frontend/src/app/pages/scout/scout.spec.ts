@@ -104,7 +104,7 @@ describe('Scout', () => {
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('25 players, sorted by name');
     expect(text).toContain('Position: Centre-Forward · Foot: Right · Age: 25');
-    expect(text).toContain('Club: Fictional FC · Country: Testland');
+    expect(text).toContain('Listed club: Fictional FC · Country: Testland');
     expect(text).toContain('Page 1 of 3');
     expect(text).not.toContain('Last listed');
     expect(page.querySelector('li a')!.getAttribute('href')).toBe('/pro/players/1');
@@ -127,7 +127,7 @@ describe('Scout', () => {
     ]);
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Position: Unknown · Foot: Unknown');
-    expect(text).toContain('Last known club: Unknown · Country: Unknown');
+    expect(text).toContain('Club: Unknown · Country: Unknown');
     expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
   });
 
@@ -262,5 +262,17 @@ describe('Missing record tag', () => {
       row.querySelector('.mx-gap-tag')?.textContent!.trim(),
     );
     expect(marked).toEqual([undefined, TAG, TAG, undefined]);
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown as the last known club', async () => {
+    const { answer, page } = await open();
+    await answer([{ ...PLAYER, ...RECOVERED }]);
+    expect(page.querySelector('li')!.textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
   });
 });

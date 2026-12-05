@@ -46,8 +46,9 @@
             <dd>{{ p.height_in_cm ? p.height_in_cm + ' cm' : 'Unknown' }}</dd>
           </div>
           <div>
-            <dt>{{ p.active ? 'Club' : 'Last known club' }}</dt>
-            <dd>{{ p.current_club?.name ?? 'Unknown' }}</dd>
+            @let club = clubOf(p);
+            <dt>{{ club.label }}</dt>
+            <dd>{{ club.name }}</dd>
           </div>
           <div>
             <dt>Country</dt>

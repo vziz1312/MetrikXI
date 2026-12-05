@@ -114,7 +114,7 @@ describe('Face-off players', () => {
     expect(announced()).toBe('');
     expect(panel(1)).toContain('No player chosen yet.');
     expect(panel(2)).toContain('Test Beta');
-    expect(panel(2)).toContain('Centre-Forward · Age: 25 Club: Fictional FC');
+    expect(panel(2)).toContain('Centre-Forward · Age: 25 Listed club: Fictional FC');
     quiet();
   });
 
@@ -150,7 +150,7 @@ describe('Face-off players', () => {
       }),
     );
     expect(panel(1)).toContain('Unknown · Age: 25');
-    expect(panel(1)).toContain('Last known club: Unknown');
+    expect(panel(1)).toContain('Club: Unknown');
     expect(panel(1)).toContain('Last listed: 2022');
   });
 
@@ -335,7 +335,7 @@ describe('Face-off search', () => {
     );
     await settle();
     expect(results(1)[0].textContent).toContain('Last listed: 2022');
-    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Last known club: Unknown');
+    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Club: Unknown');
   });
 
   it('hides the old results as soon as the name changes', async () => {
@@ -501,5 +501,23 @@ describe('Missing record tag', () => {
     await search(1, 'al', invented(1, 'Alpha', { has_recent_match: false }), invented(2, 'Beta'));
     expect(results(1)[0].textContent).toContain(TAG);
     expect(results(1)[1].textContent).not.toContain(TAG);
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown on a panel', async () => {
+    const { answer, panel } = await open('/pro/compare?a=1');
+    await answer(invented(1, 'Alpha', RECOVERED));
+    expect(panel(1)).toContain(SHOWN);
+  });
+
+  it('is shown in the search results', async () => {
+    const { search, results } = await searching('/pro/compare');
+    await search(1, 'al', invented(1, 'Alpha', RECOVERED));
+    expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
   });
 });

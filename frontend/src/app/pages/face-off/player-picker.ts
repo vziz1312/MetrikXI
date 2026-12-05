@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NO_RECENT_MATCH_TAG, listing, searchTerm } from '../../pro/format';
+import { NO_RECENT_MATCH_TAG, clubOf, listing, searchTerm } from '../../pro/format';
 import { LISTED_SEASON, PlayerList, PlayerSummary, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 
@@ -36,6 +36,7 @@ export class PlayerPicker {
   readonly focused = output<void>();
 
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
   protected readonly listing = listing;
   protected readonly gapTag = NO_RECENT_MATCH_TAG;
   protected readonly season = LISTED_SEASON;

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NO_RECENT_MATCH_TAG, listing } from '../../pro/format';
+import { NO_RECENT_MATCH_TAG, clubOf, listing } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
   CLUB_MATCHES_CUTOFF,
@@ -43,6 +43,7 @@ export class Orbit {
 
   protected readonly cutoff = CLUB_MATCHES_CUTOFF;
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
   protected readonly listing = listing;
   protected readonly gapTag = NO_RECENT_MATCH_TAG;
   protected readonly season = LISTED_SEASON;

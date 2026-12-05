@@ -97,8 +97,8 @@
                     @if (!player.active) {
                       <span class="tag">{{ listing(player) }}</span>
                     }
-                    Age: {{ player.age }} · {{ player.active ? 'Club' : 'Last known club' }}:
-                    {{ player.current_club?.name ?? 'Unknown' }} · Appearances:
+                    @let club = clubOf(player);
+                    Age: {{ player.age }} · {{ club.label }}: {{ club.name }} · Appearances:
                     {{ player.appearances }}
                   </p>
                   @if (!player.has_recent_match) {

@@ -41,8 +41,8 @@
             <span class="name">{{ player.name }}</span>
             <span>
               {{ label(player.sub_position ?? player.position) }} · Age: {{ player.age }} ·
-              {{ player.active ? 'Club' : 'Last known club' }}:
-              {{ player.current_club?.name ?? 'Unknown' }} · Country:
+              @let club = clubOf(player);
+              {{ club.label }}: {{ club.name }} · Country:
               {{ player.country_of_citizenship ?? 'Unknown' }}
             </span>
             @if (!player.has_recent_match) {

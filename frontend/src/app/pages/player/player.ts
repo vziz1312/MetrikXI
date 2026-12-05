@@ -2,7 +2,7 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { NO_RECENT_MATCH_WARNING, count, day, listing, rate } from '../../pro/format';
+import { NO_RECENT_MATCH_WARNING, clubOf, count, day, listing, rate } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
   CLUB_MATCHES_CUTOFF,
@@ -30,6 +30,7 @@ export class Player {
   protected readonly cutoff = CLUB_MATCHES_CUTOFF;
   protected readonly minimum = SIMILAR_MIN_APPEARANCES;
   protected readonly label = label;
+  protected readonly clubOf = clubOf;
   protected readonly lastSearch = inject(LastSearch).params;
   protected readonly count = count;
   protected readonly rate = rate;

@@ -76,8 +76,8 @@
                   <h3>{{ p.name }}</h3>
                   <p>{{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }}</p>
                   <p>
-                    {{ p.active ? 'Club' : 'Last known club' }}:
-                    {{ p.current_club?.name ?? 'Unknown' }}
+                    @let club = clubOf(p);
+                    {{ club.label }}: {{ club.name }}
                   </p>
                   @if (!p.active) {
                     <p>

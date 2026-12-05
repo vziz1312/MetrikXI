@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NO_RECENT_MATCH_TAG, listing, longestPart } from '../../pro/format';
+import { NO_RECENT_MATCH_TAG, clubOf, listing, longestPart } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import { CLUB_MATCHES_CUTOFF, PlayerProfile, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
@@ -86,6 +86,7 @@ export class FaceOff {
   protected readonly label = label;
   protected readonly longestPart = longestPart;
   protected readonly listing = listing;
+  protected readonly clubOf = clubOf;
   protected readonly gapTag = NO_RECENT_MATCH_TAG;
   protected readonly lastSearch = inject(LastSearch).params;
 

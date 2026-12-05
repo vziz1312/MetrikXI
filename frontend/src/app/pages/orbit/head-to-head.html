@@ -27,8 +27,8 @@
       }
     </p>
     <p>
-      Age: {{ s.age }} · {{ s.active ? 'Club' : 'Last known club' }}:
-      {{ s.current_club?.name ?? 'Unknown' }} · Appearances: {{ s.appearances }}
+      @let club = clubOf(s);
+      Age: {{ s.age }} · {{ club.label }}: {{ club.name }} · Appearances: {{ s.appearances }}
     </p>
     @if (!s.has_recent_match) {
       <p>
@@ -57,8 +57,8 @@
     </p>
     <p>
       {{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }} ·
-      {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }} ·
-      Appearances: {{ p.appearances }}
+      @let club = clubOf(p);
+      {{ club.label }}: {{ club.name }} · Appearances: {{ p.appearances }}
     </p>
     @if (!p.has_recent_match) {
       <p>

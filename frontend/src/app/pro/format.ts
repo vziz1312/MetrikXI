@@ -26,6 +26,19 @@ export function day(value: string | null): string {
 }
 
 /**
+ * The club to show, with the label that says how far to trust it. "Listed" is
+ * what the source lists now; "Last known" is older or recovered information.
+ */
+export function clubOf({ active, current_club, last_known_club_name }: PlayerSummary): {
+  label: 'Listed club' | 'Last known club' | 'Club';
+  name: string;
+} {
+  const name = current_club?.name ?? last_known_club_name;
+  if (!name) return { label: 'Club', name: 'Unknown' };
+  return { label: current_club && active ? 'Listed club' : 'Last known club', name };
+}
+
+/**
  * What "active" really means: the season the source lists the player for.
  * It is not a claim that the player is playing.
  */

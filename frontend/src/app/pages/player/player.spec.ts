@@ -200,7 +200,7 @@ describe('Player', () => {
     expect(fact('Age')).toBe('25');
     expect(fact('Foot')).toBe('Right');
     expect(fact('Height')).toBe('180 cm');
-    expect(fact('Club')).toBe('Fictional FC');
+    expect(fact('Listed club')).toBe('Fictional FC');
     expect(fact('Country')).toBe('Testland');
     expect(text()).toContain('Club matches only, up to 24 May 2026');
     expect(text()).toContain('from 1 August 2020 to 24 May 2026');
@@ -347,5 +347,19 @@ describe('Missing record warning', () => {
     const { answer, text } = await open();
     await answer({ statistics: { ...STATISTICS, appearances: 99 } });
     expect(text()).toContain('Orbit needs at least 100 recorded club appearances.');
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown as the last known club', async () => {
+    const { answer, fact } = await open();
+    await answer(RECOVERED);
+    expect(fact('Last known club')).toBe('Pretend Athletic');
+    expect(fact('Listed club')).toBeUndefined();
+    expect(SHOWN).toContain(fact('Last known club'));
   });
 });

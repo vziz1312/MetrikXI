@@ -143,7 +143,7 @@ describe('Orbit', () => {
     expect(rows[0]).not.toContain('Last listed');
     expect(rows[1]).toContain('Rank 2 Far Invented');
     expect(rows[1]).toContain('Last listed: 2022');
-    expect(rows[1]).toContain('Last known club: Unknown');
+    expect(rows[1]).toContain('Club: Unknown');
     expect(page.querySelector('ol a')!.getAttribute('href')).toBe('/pro/players/2');
   });
 
@@ -310,7 +310,9 @@ describe('Orbit', () => {
     const panel = page.querySelector('mx-head-to-head')!;
     const text = panel.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Chosen player');
-    expect(text).toContain('Centre-Forward · Age: 25 · Club: Fictional FC · Appearances: 120');
+    expect(text).toContain(
+      'Centre-Forward · Age: 25 · Listed club: Fictional FC · Appearances: 120',
+    );
     expect(text).toContain('Test Madeup 0.250');
     expect(text).toContain('Near Invented 0.251');
 
@@ -556,5 +558,22 @@ describe('Missing record tag', () => {
     expect(Array.from(page.querySelectorAll('ol li'), tagged)).toEqual([undefined, TAG]);
     expect(tagged(page.querySelector('mx-head-to-head .chosen'))).toBeUndefined();
     expect(tagged(page.querySelector('mx-head-to-head .selected'))).toBeUndefined();
+  });
+});
+
+// A club missing from the source's club list, with a name recovered elsewhere.
+const RECOVERED = { current_club: null, last_known_club_name: 'Pretend Athletic' };
+const SHOWN = 'Last known club: Pretend Athletic';
+
+describe('Recovered club name', () => {
+  it('is shown in the ranked list and for both players in the panel', async () => {
+    const { answer, page } = await open();
+    await answer({
+      player: { ...CHOSEN, ...RECOVERED },
+      items: [{ ...FIRST, ...RECOVERED }],
+    });
+    for (const selector of ['ol li', 'mx-head-to-head .chosen', 'mx-head-to-head .selected']) {
+      expect(page.querySelector(selector)!.textContent!.replace(/\s+/g, ' ')).toContain(SHOWN);
+    }
   });
 });
