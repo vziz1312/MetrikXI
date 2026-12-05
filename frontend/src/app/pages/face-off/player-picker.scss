@@ -15,6 +15,12 @@ input[type='search'] {
   font: 500 1rem var(--mx-font-body); // 16px: phones do not zoom in on focus
 }
 
+// The browser's grey is too faint on chalk. Lighter weight marks it as a hint.
+input::placeholder {
+  color: var(--mx-blue);
+  font-weight: 400;
+}
+
 .check {
   display: flex;
   align-items: center;

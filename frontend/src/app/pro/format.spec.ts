@@ -1,4 +1,4 @@
-import { count, day, rate, searchTerm } from './format';
+import { count, day, longestPart, rate, searchTerm } from './format';
 
 // Every number and name here is invented.
 describe('count', () => {
@@ -33,6 +33,17 @@ describe('day', () => {
   it('says Unknown for a missing date', () => {
     expect(day(null)).toBe('Unknown');
     expect(day('')).toBe('Unknown');
+  });
+});
+
+describe('longestPart', () => {
+  it.each([
+    ['Alpha', 5],
+    ['Test Longername', 10],
+    ['Madeup-Ab', 7], // "Madeup-", the hyphen stays on the first line
+    ['', 0],
+  ])('of "%s" is %s', (text, length) => {
+    expect(longestPart(text)).toBe(length);
   });
 });
 

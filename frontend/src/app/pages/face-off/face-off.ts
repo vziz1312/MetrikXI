@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { longestPart } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import { CLUB_MATCHES_CUTOFF, PlayerProfile, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
@@ -83,6 +84,7 @@ export class FaceOff {
 
   protected readonly cutoff = CLUB_MATCHES_CUTOFF;
   protected readonly label = label;
+  protected readonly longestPart = longestPart;
   protected readonly lastSearch = inject(LastSearch).params;
 
   private readonly first = computed(() => playerId(this.a()));

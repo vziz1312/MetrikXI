@@ -104,6 +104,14 @@ describe('Face-off table', () => {
     ]);
   });
 
+  it('tells each heading how long its longest part is, so it can shrink', async () => {
+    const { page } = await show();
+    const letters = Array.from(page.querySelectorAll<HTMLElement>('thead .who'), (who) =>
+      who.style.getPropertyValue('--letters'),
+    );
+    expect(letters).toEqual(['5', '4']); // Alpha, Beta
+  });
+
   it('shows the facts and numbers of each player', async () => {
     const { values } = await show({}, { foot: 'both', statistics: { minutes_played: 12345 } });
     expect(values('Foot')).toEqual(['Right', 'Both']);

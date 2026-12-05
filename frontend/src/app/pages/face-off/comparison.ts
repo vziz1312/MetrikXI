@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { count, day } from '../../pro/format';
+import { count, day, longestPart } from '../../pro/format';
 import { PlayerProfile, label } from '../../pro/pro-api';
 
 /** Below this, a few matches can move a rate a lot. A warning only. */
@@ -36,6 +36,8 @@ export class Comparison {
   readonly players = input.required<PlayerProfile[]>();
   /** The column headings, in the same order. */
   readonly headings = input.required<string[]>();
+
+  protected readonly longestPart = longestPart;
 
   protected readonly groups = computed(() => {
     const players = this.players();

@@ -23,6 +23,15 @@ export function day(value: string | null): string {
   return value ? DATE.format(new Date(value)) : 'Unknown';
 }
 
+/**
+ * Characters in the longest part of a name that cannot wrap. A line may end after
+ * a space or a hyphen. Headings use this to shrink long names until they fit.
+ */
+export function longestPart(text: string): number {
+  const parts = text.split(/(?<=-)|\s+/);
+  return Math.max(...parts.map((part) => Array.from(part).length));
+}
+
 /** The name to search for, or '' when the API would refuse it as too short or long. */
 export function searchTerm(typed: unknown): string {
   if (typeof typed !== 'string') return '';

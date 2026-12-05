@@ -1,7 +1,11 @@
 <div class="mx-page">
   <header>
     <p class="mx-eyebrow">Pro database · Face-off</p>
-    <h1>
+    <h1
+      [style.--letters]="
+        longestPart(versus() ? versus()!.first + ' ' + versus()!.second : 'Face-off')
+      "
+    >
       @if (versus(); as v) {
         {{ v.first }} <span>versus {{ v.second }}</span>
       } @else {
@@ -68,7 +72,7 @@
                     {{ shirtName(p) }}
                   </text>
                 </svg>
-                <div class="who">
+                <div class="who" [style.--letters]="longestPart(p.name)">
                   <h3>{{ p.name }}</h3>
                   <p>{{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }}</p>
                   <p>

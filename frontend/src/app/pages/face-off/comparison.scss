@@ -1,5 +1,6 @@
 :host {
   display: block;
+  overflow-wrap: anywhere; // long names in the notes, or very large text
   margin-bottom: var(--mx-space-3);
 }
 
@@ -48,10 +49,17 @@ thead th {
   font-size: 0.875rem;
 }
 
+// The surname shrinks until its longest part fits the column (see --letters).
 .who {
   display: block;
-  font: 900 clamp(1.25rem, 4vw, 2rem) / 1 var(--mx-font-headline);
-  text-transform: uppercase;
+  container-type: inline-size;
+
+  span {
+    display: block;
+    font: 900 max(0.875rem, min(clamp(1.25rem, 4vw, 2rem), 100cqi / (var(--letters) * 0.52))) / 1
+      var(--mx-font-headline);
+    text-transform: uppercase;
+  }
 }
 
 // The same colours as the panels above; the headings name them too.
@@ -122,5 +130,10 @@ td:nth-child(3) .bar span {
   th,
   td {
     padding-inline: 0.25rem;
+  }
+
+  // More room for the two players.
+  thead th:first-child {
+    width: 32%;
   }
 }

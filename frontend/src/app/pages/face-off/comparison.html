@@ -18,7 +18,9 @@
       @for (heading of headings(); track $index) {
         <th scope="col">
           <span class="number">Player {{ $index + 1 }}</span>
-          <span class="who">{{ heading }}</span>
+          <span class="who" [style.--letters]="longestPart(heading)">
+            <span>{{ heading }}</span>
+          </span>
         </th>
       }
     </tr>
