@@ -89,7 +89,7 @@ def get_players(connection, *, today, player_ids):
     params = {"today": today, "active_since": ACTIVE_SINCE_SEASON,
               "recent_since": RECENT_SINCE, "player_ids": player_ids}
     query = sql.SQL("""
-        SELECT {columns}
+        SELECT {columns}, p.last_name
         {source}
         WHERE p.player_id = ANY(%(player_ids)s) AND {adult}
         ORDER BY p.search_name, p.player_id

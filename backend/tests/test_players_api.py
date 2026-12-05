@@ -242,8 +242,23 @@ def test_batch_item_shape(client):
             "country_of_citizenship": None, "position": None, "sub_position": None,
             "foot": None, "current_club": None, "last_known_club_name": None,
             "active": True, "last_season": 2025, "has_recent_match": False,
+            "last_name": None,
         }],
     }
+
+
+def test_batch_sends_the_stored_last_name_and_never_guesses_one(client, players):
+    players.execute("UPDATE players SET last_name = 'Du Fauxmont' WHERE player_id = 1")
+
+    items = batch(client, 1, 5).json()["items"]
+
+    # 5 is called "Birthday Madeup", but has no stored last name.
+    assert {i["player_id"]: i["last_name"] for i in items} == {1: "Du Fauxmont", 5: None}
+
+
+def test_search_items_have_no_last_name(client):
+    for item in client.get("/players").json()["items"]:
+        assert "last_name" not in item
 
 
 def test_batch_is_sorted_by_name_whatever_the_order_asked(client):

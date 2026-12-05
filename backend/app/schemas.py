@@ -36,9 +36,13 @@ class PlayerList(BaseModel):
     items: list[PlayerSummary]
 
 
+class BatchPlayer(PlayerSummary):
+    last_name: str | None  # never guessed from name
+
+
 class PlayerBatch(BaseModel):
     source: str = "Pro database"
-    items: list[PlayerSummary]  # only the requested players we may show
+    items: list[BatchPlayer]  # only the requested players we may show
 
 
 class Statistics(BaseModel):

@@ -117,7 +117,7 @@ Errors: 404 unknown player, 422 bad or misspelled parameter, 503 database unavai
 |---|---|
 | `ids` | Required. 1 to 50 player IDs; repeats count towards the 50 |
 
-It returns `source` and `items`, with the same player fields as search, sorted by name. Each player appears once. Players not listed for 2025 are included. An ID that is unknown or belongs to an under-18 is left out, with no way to tell which; if none can be shown, `items` is empty. Errors: 422 bad or misspelled parameter, 503 database unavailable.
+It returns `source` and `items`, with the same player fields as search plus `last_name` (the source's surname, or `null`; it is never worked out from `name`), sorted by name. Each player appears once. Players not listed for 2025 are included. An ID that is unknown or belongs to an under-18 is left out, with no way to tell which; if none can be shown, `items` is empty. Errors: 422 bad or misspelled parameter, 503 database unavailable.
 
 `GET /players/{player_id}/similar` parameters, both optional:
 
