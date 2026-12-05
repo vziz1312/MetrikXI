@@ -13,3 +13,6 @@ description: Workflow and safety rules. Use for every task in MetrikXI.
 - Keep pro data and self-reported talent data separate.
 - Under-18 players need guardian approval. Never expose contacts.
 - Never commit secrets, .env files or database files.
+- Never add Claude, AI or co-author references to commit messages
+  or pull requests: no "Co-Authored-By", session links or
+  "Generated with" lines. This applies to suggested git commands too.

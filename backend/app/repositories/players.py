@@ -84,6 +84,22 @@ def search_players(connection, *, today, name, position, foot, active_only, limi
     return [_with_club(row) for row in rows], total
 
 
+def get_players(connection, *, today, player_ids):
+    """Return the adults among these IDs, sorted by name. Others are left out."""
+    params = {"today": today, "active_since": ACTIVE_SINCE_SEASON,
+              "recent_since": RECENT_SINCE, "player_ids": player_ids}
+    query = sql.SQL("""
+        SELECT {columns}
+        {source}
+        WHERE p.player_id = ANY(%(player_ids)s) AND {adult}
+        ORDER BY p.search_name, p.player_id
+    """).format(columns=sql.SQL(SUMMARY_COLUMNS), source=sql.SQL(FROM_PLAYERS),
+                adult=sql.SQL(IS_ADULT))
+    with connection.cursor(row_factory=dict_row) as cursor:
+        rows = cursor.execute(query, params).fetchall()
+    return [_with_club(row) for row in rows]
+
+
 def similarity_candidates(connection, *, today, player_id, position, min_appearances,
                           active_only):
     """Return every adult the player may be compared with, in no particular order."""

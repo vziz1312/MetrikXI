@@ -36,6 +36,11 @@ class PlayerList(BaseModel):
     items: list[PlayerSummary]
 
 
+class PlayerBatch(BaseModel):
+    source: str = "Pro database"
+    items: list[PlayerSummary]  # only the requested players we may show
+
+
 class Statistics(BaseModel):
     scope: str = "Club matches only"
     appearances: int | None
