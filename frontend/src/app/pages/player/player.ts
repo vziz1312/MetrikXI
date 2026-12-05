@@ -13,13 +13,14 @@ import {
 } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { AddToXi } from '../../shared/add-to-xi/add-to-xi';
 
 const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
 
 /** One Pro database player and their club-match numbers. */
 @Component({
   selector: 'mx-player',
-  imports: [ErrorState, LoadingState, RouterLink],
+  imports: [AddToXi, ErrorState, LoadingState, RouterLink],
   styleUrl: './player.scss',
   templateUrl: './player.html',
 })

@@ -1,0 +1,23 @@
+@if (state() === 'add') {
+  <button type="button" class="mx-button" (click)="add()">
+    Add to Shadow XI<span class="visually-hidden">: {{ name() }}</span>
+  </button>
+} @else {
+  <!-- All three lead to the page that shows the board, or explains why not. -->
+  <a #link routerLink="/pro/shortlists">
+    @switch (state()) {
+      @case ('on') {
+        {{ unsaved() ? 'Added, not saved' : 'On your Shadow XI' }}
+      }
+      @case ('full') {
+        Shadow XI full ({{ most }})
+      }
+      @case ('locked') {
+        Shadow XI locked
+      }
+    }
+    <span class="visually-hidden">: {{ name() }}</span>
+  </a>
+}
+<!-- Always here, so screen readers notice when its text changes. -->
+<span class="visually-hidden said" role="status">{{ said() }}</span>
