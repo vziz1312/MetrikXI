@@ -179,3 +179,53 @@ No nulls does not prove completeness: an unrecorded assist would look like 0.
 - `games` holds only matches with an imported appearance: 14,915 other club games are left out.
 - Unknown values among imported players: position 558, height 4,214, foot 5,720, current club 2,974. Minutes are unknown in 3 appearances.
 - 20,549 imported players have no club appearances, so no statistics.
+
+## Data investigation (5 December 2026)
+
+Read-only queries on the same source file (SHA-256 above), the PostgreSQL database from the first import, and the API. It started from players 569961 and 175014: both show "Active" with an Unknown club.
+
+**Result: gaps in the source, not an import bug.** For all 49,795 imported players, the number of club appearances, goals, assists, first date and last date match the source (0 mismatches). Current club matches the importer's rule (0 mismatches). Minutes and cards were not compared.
+
+### What "Active" really means
+
+The app calls a player active when `last_season` is 2025 or later. It does not look at matches or at the current club. How the source sets `last_season` was not checked.
+
+### Counts
+
+Adults on 5 December 2026. "Since 2024" means a recorded club appearance dated 1 January 2024 or later.
+
+| Active players | Number |
+|---|---:|
+| All | 22,025 |
+| No current club | 2,974 |
+| No club appearance since 2024 | 12,194 |
+| of which no club appearance at all | 11,139 |
+| of which the last one is before 2024 | 1,055 |
+| Both: no club and none since 2024 | 2,465 |
+| Either | 12,703 |
+
+### Missing clubs
+
+- All 2,974 imported players without a club have a `current_club_id` in the source that is not in the source's `clubs` table (796 clubs). None is missing the ID. The importer then stores the club as Unknown.
+- Some other tables name such clubs. ID 819 is Club Africain (`transfers`, `player_valuations`). ID 3342 is Espérance Tunis (`games`, `transfers`).
+- Names in `player_valuations` are not safe for this: rows with ID 3342 also carry the names of other clubs.
+- Not checked: how many of the missing clubs could be named from `games` or `transfers`.
+
+### Missing appearances
+
+- Of the 12,194 active players with no club appearance since 2024, 6,252 are in a starting lineup of a club match in that period (`game_lineups`). Their appearance rows are missing.
+- Of 21,034 club games since 2024 that have lineups, 7,884 have no appearance rows and another 1,793 have fewer rows than starters.
+- The source's `competitions` table lists no Tunisian competition.
+- Lineups are not imported.
+
+### The two players
+
+| | 569961 | 175014 |
+|---|---|---|
+| Source club ID | 819, not in `clubs` | 3342, not in `clubs` |
+| `last_season` | 2025 | 2025 |
+| Club appearances | None | 36, from 6 February 2022 to 23 April 2023 |
+| Lineups | None | Up to 20 June 2025 |
+| Match events | None | Up to 20 June 2025 |
+
+175014 started for Espérance Tunis on 17 and 20 June 2025 (competition `KLUB`) and has a goal event on 20 June. Neither game has an appearance row for this player.
