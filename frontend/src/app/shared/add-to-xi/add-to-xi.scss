@@ -1,0 +1,31 @@
+// The page around it can set --mx-add-color (for a chalk panel), and
+// --mx-add-width and --mx-add-size (for a tight row).
+:host {
+  position: relative; // keeps the hidden text from stretching the page
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.mx-button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mx-add-width, auto);
+  min-height: 2.75rem; // large enough to tap on a phone
+  padding: 0 var(--mx-space-2);
+  font: 700 var(--mx-add-size, 1rem) / 1.15 var(--mx-font-body);
+  text-align: center;
+}
+
+.mx-button {
+  border-color: var(--mx-add-color, var(--mx-periwinkle));
+  color: var(--mx-add-color, var(--mx-chalk));
+}
+
+a {
+  gap: 0.25em;
+  color: var(--mx-add-color, var(--mx-periwinkle));
+}

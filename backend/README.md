@@ -82,6 +82,7 @@ The database must be running. No sign-in yet: keep it local, because public use 
 | Endpoint | Returns |
 |---|---|
 | `GET /players` | One page of players, sorted by name |
+| `GET /players/batch` | Several players by ID, without statistics |
 | `GET /players/{player_id}` | Profile and club-match statistics |
 | `GET /players/{player_id}/similar` | Players with similar goal and assist rates |
 
@@ -109,6 +110,14 @@ Every player in a response has, among others:
 `null` means Unknown. Ages are whole years today; birth dates are not returned. Under-18s are never returned.
 
 Errors: 404 unknown player, 422 bad or misspelled parameter, 503 database unavailable.
+
+`GET /players/batch` takes one parameter, repeated once per player: `/players/batch?ids=1&ids=2`.
+
+| Name | Values |
+|---|---|
+| `ids` | Required. 1 to 50 player IDs; repeats count towards the 50 |
+
+It returns `source` and `items`, with the same player fields as search plus `last_name` (the source's surname, or `null`; it is never worked out from `name`), sorted by name. Each player appears once. Players not listed for 2025 are included. An ID that is unknown or belongs to an under-18 is left out, with no way to tell which; if none can be shown, `items` is empty. Errors: 422 bad or misspelled parameter, 503 database unavailable.
 
 `GET /players/{player_id}/similar` parameters, both optional:
 

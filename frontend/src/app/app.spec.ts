@@ -38,7 +38,7 @@ describe('App routes', () => {
     ['/pro/players/7', 'Player not found'],
     ['/pro/players/7/similar', 'Player not found'],
     ['/pro/compare', 'Face-off'],
-    ['/pro/shortlists', 'Shadow XI'],
+    ['/pro/shortlists', 'Build your shadow XI.'],
     ['/pro/reports', 'Reports'],
     ['/open-talent', 'Talents'],
     ['/open-talent/profile', 'Join as player'],

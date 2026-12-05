@@ -153,6 +153,7 @@
           >
             Face-off<span class="visually-hidden"> with {{ p.name }}</span>
           </a>
+          <mx-add-to-xi [playerId]="p.player_id" [name]="p.name" />
           <a class="back" routerLink="/pro/players" [queryParams]="lastSearch()">Back to Scout</a>
         </div>
       </section>

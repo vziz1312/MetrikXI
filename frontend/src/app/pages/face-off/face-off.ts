@@ -104,6 +104,14 @@ export class FaceOff {
     createSlot(2, this.second, this.same),
   ];
 
+  /** For each side, the other side's player_id, which cannot be chosen again. */
+  protected readonly taken = [this.second, this.first].map((other) =>
+    computed(() => {
+      const id = other();
+      return id ? [id] : [];
+    }),
+  );
+
   /** The two surnames, or full names when they share one. Undefined until both load. */
   protected readonly versus = computed(() => {
     const [one, two] = this.slots.map((slot) => slot.player());
@@ -132,11 +140,6 @@ export class FaceOff {
 
   protected shirtName(player: PlayerProfile): string {
     return player.last_name ?? player.name;
-  }
-
-  /** The other side's player_id, if the address gives a usable one. */
-  protected otherId(index: number): number | null | undefined {
-    return this.slots[1 - index].id();
   }
 
   protected pick(index: number, id: number): void {

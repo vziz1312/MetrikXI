@@ -18,7 +18,7 @@ import { ErrorState } from '../../shared/error-state/error-state';
 const RESULTS = 8;
 const TYPING_PAUSE_MS = 300;
 
-/** A name search for one side of the Face-off. The page owns the choice. */
+/** A name search that offers players. The page owns the choice. */
 @Component({
   selector: 'mx-player-picker',
   imports: [ErrorState],
@@ -26,9 +26,11 @@ const TYPING_PAUSE_MS = 300;
   templateUrl: './player-picker.html',
 })
 export class PlayerPicker {
-  readonly slot = input.required<number>();
-  /** The other side's player_id, which cannot be chosen again. */
-  readonly taken = input<number | null>();
+  /** Who is being searched for, for the labels: "player 1". */
+  readonly who = input.required<string>();
+  /** player_ids that cannot be chosen, and the words that say why. */
+  readonly taken = input<readonly number[]>([]);
+  readonly takenTag = input('Already chosen');
   /** True when this search appeared because "Change" was pressed. */
   readonly takeFocus = input(false);
 
@@ -113,7 +115,7 @@ export class PlayerPicker {
   }
 
   protected choose(player: PlayerSummary): void {
-    if (player.player_id !== this.taken()) this.pick.emit(player.player_id);
+    if (!this.taken().includes(player.player_id)) this.pick.emit(player.player_id);
   }
 
   protected retry(): void {

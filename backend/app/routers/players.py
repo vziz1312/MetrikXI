@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.database import get_connection
 from app.repositories import players as repository
-from app.schemas import PlayerList, PlayerProfile, SimilarPlayers, Statistics
+from app.schemas import PlayerBatch, PlayerList, PlayerProfile, SimilarPlayers, Statistics
 from app.services import similarity
 
 router = APIRouter(prefix="/players", tags=["players"])
@@ -36,7 +36,18 @@ class PlayerFilters(BaseModel):
     page_size: int = Field(20, ge=1, le=100)
 
 
-PlayerId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+LARGEST_ID = 2_147_483_647  # the largest number the column can hold
+MOST_IDS = 50  # in one batch
+
+PlayerId = Annotated[int, Path(ge=1, le=LARGEST_ID)]
+
+
+class BatchFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Written as ?ids=1&ids=2. Repeats count towards the maximum.
+    ids: list[Annotated[int, Field(ge=1, le=LARGEST_ID)]] = Field(
+        min_length=1, max_length=MOST_IDS)
 
 
 class SimilarFilters(BaseModel):
@@ -59,6 +70,15 @@ def list_players(filters: Annotated[PlayerFilters, Query()], connection: Connect
         offset=(filters.page - 1) * filters.page_size,
     )
     return PlayerList(page=filters.page, page_size=filters.page_size, total=total, items=items)
+
+
+# Must stay above "/{player_id}": the first route that fits wins, and that one
+# would read "batch" as a player ID.
+@router.get("/batch", response_model=PlayerBatch)
+def player_batch(filters: Annotated[BatchFilters, Query()], connection: Connection):
+    # No 404: an unknown ID and an under-18 are both simply left out.
+    items = repository.get_players(connection, today=date.today(), player_ids=filters.ids)
+    return PlayerBatch(items=items)
 
 
 @router.get("/{player_id}", response_model=PlayerProfile)

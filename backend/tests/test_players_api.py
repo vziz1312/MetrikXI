@@ -215,10 +215,98 @@ def test_age_on_the_eighteenth_birthday(client):
 
 
 def test_birth_date_is_never_returned(client):
-    for url in ("/players?active_only=false", "/players/1"):
+    for url in ("/players?active_only=false", "/players/1", "/players/batch?ids=1&ids=2"):
         body = client.get(url).text
         assert "date_of_birth" not in body
         assert born_years_ago(25).isoformat() not in body
+
+
+# --- Batch -----------------------------------------------------------------
+
+
+def batch(client, *player_ids):
+    return client.get("/players/batch", params={"ids": list(player_ids)})
+
+
+def batch_ids(client, *player_ids):
+    response = batch(client, *player_ids)
+    assert response.status_code == 200, response.text
+    return [item["player_id"] for item in response.json()["items"]]
+
+
+def test_batch_item_shape(client):
+    assert batch(client, 2).json() == {
+        "source": "Pro database",
+        "items": [{
+            "player_id": 2, "name": "Blank Madeup", "age": 25,
+            "country_of_citizenship": None, "position": None, "sub_position": None,
+            "foot": None, "current_club": None, "last_known_club_name": None,
+            "active": True, "last_season": 2025, "has_recent_match": False,
+            "last_name": None,
+        }],
+    }
+
+
+def test_batch_sends_the_stored_last_name_and_never_guesses_one(client, players):
+    players.execute("UPDATE players SET last_name = 'Du Fauxmont' WHERE player_id = 1")
+
+    items = batch(client, 1, 5).json()["items"]
+
+    # 5 is called "Birthday Madeup", but has no stored last name.
+    assert {i["player_id"]: i["last_name"] for i in items} == {1: "Du Fauxmont", 5: None}
+
+
+def test_search_items_have_no_last_name(client):
+    for item in client.get("/players").json()["items"]:
+        assert "last_name" not in item
+
+
+def test_batch_is_sorted_by_name_whatever_the_order_asked(client):
+    assert batch_ids(client, 1, 5, 2) == [5, 2, 1]
+
+
+def test_batch_includes_players_not_listed_for_2025(client):
+    response = batch(client, 3)
+
+    assert [(i["player_id"], i["active"], i["last_season"])
+            for i in response.json()["items"]] == [(3, False, 2020)]
+
+
+def test_batch_returns_a_repeated_id_once(client):
+    assert batch_ids(client, 1, 1, 1) == [1]
+
+
+def test_batch_leaves_out_minors_and_unknown_ids_alike(client):
+    # 4 is under 18; 999999 is nobody. 5 turns 18 today.
+    assert batch_ids(client, 1, 4, 5, 999999) == [5, 1]
+    assert batch(client, 4).json() == batch(client, 999999).json() == {
+        "source": "Pro database", "items": []}
+    assert "Minor" not in batch(client, 1, 4).text
+
+
+def test_batch_accepts_the_most_ids(client, players):
+    player_ids = list(range(3000, 3050))
+    for player_id in player_ids:
+        add_player(players, player_id, f"Filler {player_id}")
+
+    assert batch_ids(client, *player_ids) == player_ids
+
+
+@pytest.mark.parametrize("query", [
+    "",
+    "?ids=",
+    "?ids=abc",
+    "?ids=1,2",
+    "?ids=0",
+    "?ids=-1",
+    "?ids=2147483648",
+    "?ids=1&ids=abc",
+    "?ids=1&limit=5",
+    "?id=1",
+    "?" + "&".join(["ids=1"] * 51),
+])
+def test_batch_bad_input(client, query):
+    assert client.get("/players/batch" + query).status_code == 422
 
 
 # --- Errors ----------------------------------------------------------------
@@ -254,7 +342,7 @@ def test_bad_input(client, url):
     assert client.get(url).status_code == 422
 
 
-@pytest.mark.parametrize("url", ["/players", "/players/1"])
+@pytest.mark.parametrize("url", ["/players", "/players/1", "/players/batch?ids=1"])
 def test_database_down(monkeypatch, url):
     monkeypatch.setattr(database, "DATABASE", TEST_DATABASE)
     monkeypatch.setattr(database, "PORT", 1)  # nothing listens here

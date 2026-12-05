@@ -106,8 +106,8 @@
         <!-- Outside the @switch, so what you typed survives a change of state. -->
         @if (slot.searchable()) {
           <mx-player-picker
-            [slot]="slot.number"
-            [taken]="otherId($index)"
+            [who]="'player ' + slot.number"
+            [taken]="taken[$index]()"
             [takeFocus]="searchWanted() === $index"
             (focused)="searchWanted.set(null)"
             (pick)="pick($index, $event)"

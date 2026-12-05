@@ -24,6 +24,7 @@ import {
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { AddToXi } from '../../shared/add-to-xi/add-to-xi';
 
 const PAGE_SIZE = 10;
 const LAST_PAGE = 10_000; // the API refuses higher page numbers
@@ -36,7 +37,7 @@ function oneOf(allowed: string[], value: unknown): string {
 /** Scout: search and filter the Pro database. The URL holds the whole search. */
 @Component({
   selector: 'mx-scout',
-  imports: [EmptyState, ErrorState, LoadingState, RouterLink],
+  imports: [AddToXi, EmptyState, ErrorState, LoadingState, RouterLink],
   styleUrl: './scout.scss',
   templateUrl: './scout.html',
 })

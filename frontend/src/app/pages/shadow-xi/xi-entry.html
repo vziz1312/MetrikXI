@@ -1,0 +1,40 @@
+@if (order()) {
+  <p class="order">{{ order() }}</p>
+}
+@if (player(); as p) {
+  <h3>
+    <a [routerLink]="['/pro/players', p.player_id]">{{ p.name }}</a>
+  </h3>
+  <p>{{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }}</p>
+  <p>
+    @let club = clubOf(p);
+    {{ club.label }}: {{ club.name }}
+  </p>
+  @if (note()) {
+    <p>{{ note() }}</p>
+  }
+  @if (!p.active) {
+    <p>
+      <span class="tag">{{ listing(p) }}</span>
+    </p>
+  }
+  @if (!p.has_recent_match) {
+    <p>
+      <span class="mx-gap-tag">{{ gapTag }}</span>
+    </p>
+  }
+} @else {
+  <p>
+    @switch (entry()) {
+      @case ('loading') {
+        Loading player…
+      }
+      @case ('not-loaded') {
+        Player details not loaded.
+      }
+      @case ('unavailable') {
+        This player is no longer available.
+      }
+    }
+  </p>
+}
