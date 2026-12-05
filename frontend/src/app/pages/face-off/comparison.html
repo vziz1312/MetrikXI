@@ -1,0 +1,66 @@
+@if (warnings().length) {
+  <ul class="warnings">
+    @for (warning of warnings(); track $index) {
+      <li>{{ warning }}</li>
+    }
+  </ul>
+}
+
+<table>
+  <caption>
+    Side by side<span class="visually-hidden"
+      >: {{ players()[0].name }} and {{ players()[1].name }}</span
+    >
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Measure</th>
+      @for (heading of headings(); track $index) {
+        <th scope="col">
+          <span class="number">Player {{ $index + 1 }}</span>
+          <span class="who" [style.--letters]="longestPart(heading)">
+            <span>{{ heading }}</span>
+          </span>
+        </th>
+      }
+    </tr>
+  </thead>
+  @for (group of groups(); track group.title) {
+    <tbody>
+      <tr class="group">
+        <th scope="colgroup" colspan="3">{{ group.title }}</th>
+      </tr>
+      @for (row of group.rows; track row.title) {
+        <tr>
+          <th scope="row">{{ row.title }}</th>
+          @for (value of row.values; track $index) {
+            <td>
+              {{ value }}
+              @if (row.bars; as bars) {
+                <span class="bar" aria-hidden="true">
+                  <span [style.width.%]="bars[$index]"></span>
+                </span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  }
+</table>
+
+<p>A full bar is the higher of the two rates.</p>
+
+<section class="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">Before you decide</h2>
+  <p>
+    National team matches are not included. Recorded matches start in July 2012, so this may not be
+    a whole career.
+  </p>
+  <ul>
+    <li>A short appearance counts like a full match.</li>
+    <li>League strength is ignored.</li>
+    <li>Coverage is incomplete.</li>
+    <li>Defending and pressing are not in this data.</li>
+  </ul>
+</section>

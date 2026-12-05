@@ -142,6 +142,13 @@
               See who orbits this player
             </a>
           }
+          <a
+            class="mx-button face-off"
+            routerLink="/pro/compare"
+            [queryParams]="{ a: p.player_id }"
+          >
+            Face-off<span class="visually-hidden"> with {{ p.name }}</span>
+          </a>
           <a class="back" routerLink="/pro/players" [queryParams]="lastSearch()">Back to Scout</a>
         </div>
       </section>

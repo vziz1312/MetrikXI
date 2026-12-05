@@ -133,6 +133,12 @@ dd {
   }
 }
 
+// The shared button is drawn for blue pages; this panel is chalk.
+.face-off {
+  border-color: var(--mx-navy);
+  color: var(--mx-navy);
+}
+
 .back {
   display: inline-flex;
   align-items: center;

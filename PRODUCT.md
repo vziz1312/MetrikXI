@@ -51,9 +51,22 @@ Similarity model: start from the old model (goals per appearance and assists per
 
 Similarity display (decided): the UI shows each result's rank and raw rates (goals and assists per appearance). It never shows the score as a percentage match.
 
+Face-off (decided, 5 December 2026): compares Pro database players at `/pro/compare`.
+
+- Two players for now; more can be added later. The address holds the choice (`?a=` and `?b=`), and a player cannot be compared with themselves.
+- Players are chosen by name search. Inactive players are left out unless ticked. "Change" removes that player from the address.
+- Different positions and goalkeepers are allowed, with a note. The same-position and minimum-appearance rules belong to similarity, not to Face-off.
+- Under 100 club appearances shows a "few appearances" warning. It blocks nothing.
+- It shows facts and club-match numbers, with goals and assists per appearance to three decimals. No per-90 rates.
+- No similarity score, percentage match, total score or winner highlight.
+- Only the two rates have bars, and a full bar is the higher of the two. If either rate is Unknown, that row has no bars. A real 0 stays 0.
+- It is labelled "Club matches only" with the cut-off date, and says what the numbers leave out.
+- It is reached from the navigation, from a player profile (fills the first player) and from the Orbit comparison panel (fills both). The Orbit panel link is not shown on phones.
+- It uses the existing player and search endpoints; no API change.
+
 Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
 
-Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. Similar Players includes inactive players by default, with the label (`active_only` is off; turning it on leaves them out).
+Search (decided): "active only" is the default. Inactive players can also be shown, and are labelled as inactive. Inactive means `last_season` before 2025. "Active" therefore does not mean the player has a recent recorded match (see "Data investigation" in `backend/docs/data-notes.md`). Similar Players includes inactive players by default, with the label (`active_only` is off; turning it on leaves them out).
 
 Minors in the Pro database (decided): players under 18 are excluded from the public Pro database for now. Players with no date of birth are excluded too, since they could be minors.
 

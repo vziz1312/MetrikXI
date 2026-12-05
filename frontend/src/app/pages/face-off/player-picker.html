@@ -1,0 +1,59 @@
+<form
+  role="search"
+  [attr.aria-label]="'Search for player ' + slot()"
+  (submit)="$event.preventDefault(); searchNow()"
+>
+  <label class="field">
+    <span>Name of player {{ slot() }}</span>
+    <input
+      #box
+      type="search"
+      name="name"
+      maxlength="100"
+      autocomplete="off"
+      placeholder="At least 2 letters"
+      [value]="typed()"
+      (input)="type(box.value)"
+    />
+  </label>
+
+  <label class="check">
+    <input #old type="checkbox" [checked]="inactive()" (change)="inactive.set(old.checked)" />
+    Include inactive players
+  </label>
+</form>
+
+<p class="summary" role="status">{{ status() }}</p>
+
+@if (failed()) {
+  <mx-error-state [message]="errorMessage()" (retry)="retry()" />
+} @else if (result(); as found) {
+  @if (found.items.length) {
+    <ul [attr.aria-label]="'Results for player ' + slot()">
+      @for (player of found.items; track player.player_id) {
+        <li>
+          <!-- aria-disabled keeps it in the tab order, so its reason can be read. -->
+          <button
+            type="button"
+            [attr.aria-disabled]="player.player_id === taken() ? 'true' : null"
+            (click)="choose(player)"
+          >
+            <span class="name">{{ player.name }}</span>
+            <span>
+              {{ label(player.sub_position ?? player.position) }} · Age: {{ player.age }} ·
+              {{ player.active ? 'Club' : 'Last known club' }}:
+              {{ player.current_club?.name ?? 'Unknown' }} · Country:
+              {{ player.country_of_citizenship ?? 'Unknown' }}
+            </span>
+            @if (!player.active) {
+              <span class="tag">Inactive</span>
+            }
+            @if (player.player_id === taken()) {
+              <span class="tag">Already chosen</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+}

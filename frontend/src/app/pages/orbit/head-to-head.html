@@ -30,9 +30,14 @@
       Age: {{ s.age }} · {{ s.active ? 'Club' : 'Last known club' }}:
       {{ s.current_club?.name ?? 'Unknown' }} · Appearances: {{ s.appearances }}
     </p>
-    <a [routerLink]="['/pro/players', s.player_id]">
-      Profile<span class="visually-hidden"> of {{ s.name }}</span>
-    </a>
+    <div class="links">
+      <a [routerLink]="['/pro/players', s.player_id]">
+        Profile<span class="visually-hidden"> of {{ s.name }}</span>
+      </a>
+      <a routerLink="/pro/compare" [queryParams]="{ a: chosen().player_id, b: s.player_id }">
+        Face-off<span class="visually-hidden">: {{ chosen().name }} and {{ s.name }}</span>
+      </a>
+    </div>
   </div>
 }
 

@@ -87,6 +87,27 @@ async function open(url = '/pro/players/1') {
   return { harness, http, page, answer, fail, request, settle, text, orbit, fact };
 }
 
+describe('Face-off link', () => {
+  const faceOff = (page: Element) => page.querySelector('a.face-off');
+
+  it('puts this player on the first side', async () => {
+    const { page, answer } = await open();
+    await answer();
+    expect(faceOff(page)!.getAttribute('href')).toBe('/pro/compare?a=1');
+    expect(faceOff(page)!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Face-off with Test Madeup',
+    );
+  });
+
+  // Unlike Orbit, Face-off takes any player.
+  it('is offered when Orbit is not', async () => {
+    const { page, answer, orbit } = await open();
+    await answer({ position: 'Goalkeeper', statistics: NOTHING });
+    expect(orbit()).toBeNull();
+    expect(faceOff(page)!.getAttribute('href')).toBe('/pro/compare?a=1');
+  });
+});
+
 describe('Back to Scout', () => {
   const back = (page: Element) =>
     Array.from(page.querySelectorAll('a'))

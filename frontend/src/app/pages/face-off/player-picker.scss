@@ -1,0 +1,94 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+}
+
+input[type='search'] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--mx-space-2);
+  border: 2px solid var(--mx-periwinkle);
+  border-radius: var(--mx-radius-pill);
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+  font: 500 1rem var(--mx-font-body); // 16px: phones do not zoom in on focus
+}
+
+// The browser's grey is too faint on chalk. Lighter weight marks it as a hint.
+input::placeholder {
+  color: var(--mx-blue);
+  font-weight: 400;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-1);
+  min-height: 2.75rem;
+  font-weight: 700;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--mx-coral);
+  }
+}
+
+.summary {
+  min-height: 1.5em; // keeps its place between searches
+  margin: 0;
+  color: var(--mx-periwinkle);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-top: 2px solid var(--mx-blue);
+}
+
+button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--mx-space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--mx-chalk);
+  font: 500 0.9375rem / 1.35 var(--mx-font-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover .name {
+    text-decoration: underline;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+
+    .name {
+      text-decoration: none;
+    }
+  }
+}
+
+.name {
+  font: 900 1.5rem / 1.1 var(--mx-font-headline);
+  text-transform: uppercase;
+}
+
+.tag {
+  margin-top: 0.25rem;
+  padding: 0 var(--mx-space-1);
+  border: 1px solid var(--mx-coral);
+  border-radius: var(--mx-radius-pill);
+  color: var(--mx-coral);
+  font-weight: 700;
+}
