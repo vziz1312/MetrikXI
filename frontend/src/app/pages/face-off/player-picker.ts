@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { listing, searchTerm } from '../../pro/format';
+import { NO_RECENT_MATCH_TAG, listing, searchTerm } from '../../pro/format';
 import { LISTED_SEASON, PlayerList, PlayerSummary, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 
@@ -37,6 +37,7 @@ export class PlayerPicker {
 
   protected readonly label = label;
   protected readonly listing = listing;
+  protected readonly gapTag = NO_RECENT_MATCH_TAG;
   protected readonly season = LISTED_SEASON;
   protected readonly typed = signal(''); // what is in the box now
   private readonly term = signal(''); // what was last searched for

@@ -244,3 +244,23 @@ describe('Scout', () => {
     expect(router.url).toBe('/pro/compare');
   });
 });
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  it('marks only the players without a recent match, inactive ones too', async () => {
+    const { answer, page } = await open();
+    await answer([
+      PLAYER,
+      { ...PLAYER, player_id: 2, has_recent_match: false },
+      { ...PLAYER, player_id: 3, has_recent_match: false, active: false, last_season: 2022 },
+      { ...PLAYER, player_id: 4, active: false, last_season: 2024 },
+    ]);
+    const marked = Array.from(page.querySelectorAll('li'), (row) =>
+      row.querySelector('.mx-gap-tag')?.textContent!.trim(),
+    );
+    expect(marked).toEqual([undefined, TAG, TAG, undefined]);
+  });
+});

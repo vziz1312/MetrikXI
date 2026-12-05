@@ -73,6 +73,9 @@
       <section class="numbers" aria-labelledby="numbers-title">
         <h2 id="numbers-title">Club numbers</h2>
         <p class="scope">Club matches only, up to {{ cutoff }}</p>
+        @if (!p.has_recent_match) {
+          <p class="gap">{{ gapWarning }}</p>
+        }
 
         @if (p.statistics.appearances === null) {
           <p class="none">No club matches are recorded for this player.</p>

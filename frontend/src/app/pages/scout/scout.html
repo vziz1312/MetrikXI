@@ -97,6 +97,11 @@
                     {{ player.current_club?.name ?? 'Unknown' }} · Country:
                     {{ player.country_of_citizenship ?? 'Unknown' }}
                   </span>
+                  @if (!player.has_recent_match) {
+                    <span
+                      ><span class="mx-gap-tag">{{ gapTag }}</span></span
+                    >
+                  }
                 </span>
               </a>
             </li>

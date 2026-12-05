@@ -84,6 +84,11 @@
                       <span class="tag">{{ listing(p) }}</span>
                     </p>
                   }
+                  @if (!p.has_recent_match) {
+                    <p>
+                      <span class="mx-gap-tag">{{ gapTag }}</span>
+                    </p>
+                  }
                   <div class="actions">
                     <button type="button" class="mx-button change" (click)="change($index)">
                       Change<span class="visually-hidden"> player {{ slot.number }}</span>

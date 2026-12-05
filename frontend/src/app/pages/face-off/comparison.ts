@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { count, day, listing, longestPart } from '../../pro/format';
+import { NO_RECENT_MATCH_WARNING, count, day, listing, longestPart } from '../../pro/format';
 import { PlayerProfile, label } from '../../pro/pro-api';
 
 /** Below this, a few matches can move a rate a lot. A warning only. */
@@ -102,12 +102,13 @@ export class Comparison {
     if (players.some((player) => player.position === 'Goalkeeper')) {
       warnings.push('Saves, clean sheets and goals conceded are not shown.');
     }
-    for (const { name, statistics } of players) {
+    for (const { name, statistics, has_recent_match } of players) {
       if (statistics.appearances === null) {
         warnings.push(`${name}: No club matches are recorded for this player.`);
       } else if (statistics.appearances < FEW_APPEARANCES) {
         warnings.push(`${name}: Few appearances: rates can change a lot.`);
       }
+      if (!has_recent_match) warnings.push(`${name}: ${NO_RECENT_MATCH_WARNING}`);
     }
     return warnings;
   });

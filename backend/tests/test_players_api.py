@@ -376,8 +376,8 @@ def test_similar_with_nobody_to_compare(similar):
     (26, 404, "Player not found"),  # under 18
     (27, 422, "Similar Players does not cover goalkeepers"),
     (28, 422, "Similar Players needs a known position"),
-    (24, 422, "Similar Players needs at least 100 club appearances; this player has 99"),
-    (5, 422, "Similar Players needs at least 100 club appearances; this player has 0"),
+    (24, 422, "Similar Players needs at least 100 recorded club appearances; this player has 99"),
+    (5, 422, "Similar Players needs at least 100 recorded club appearances; this player has 0"),
 ])
 def test_similar_refusals(similar, player_id, status, detail):
     response = similar.get(f"/players/{player_id}/similar")

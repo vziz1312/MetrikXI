@@ -2,7 +2,7 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { count, day, listing, rate } from '../../pro/format';
+import { NO_RECENT_MATCH_WARNING, count, day, listing, rate } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
   CLUB_MATCHES_CUTOFF,
@@ -35,6 +35,7 @@ export class Player {
   protected readonly rate = rate;
   protected readonly day = day;
   protected readonly listing = listing;
+  protected readonly gapWarning = NO_RECENT_MATCH_WARNING;
 
   private readonly validId = computed(() => {
     const id = this.id();
@@ -86,7 +87,7 @@ export class Player {
     }
     const appearances = player.statistics.appearances ?? 0;
     return appearances < SIMILAR_MIN_APPEARANCES
-      ? `Orbit needs at least ${SIMILAR_MIN_APPEARANCES} club appearances.`
+      ? `Orbit needs at least ${SIMILAR_MIN_APPEARANCES} recorded club appearances.`
       : '';
   });
 

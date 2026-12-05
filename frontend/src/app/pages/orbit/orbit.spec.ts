@@ -192,7 +192,7 @@ describe('Orbit', () => {
   it.each([
     'Similar Players does not cover goalkeepers',
     'Similar Players needs a known position',
-    'Similar Players needs at least 100 club appearances; this player has 99',
+    'Similar Players needs at least 100 recorded club appearances; this player has 99',
   ])('shows the 422 reason "%s" without a retry', async (reason) => {
     const { fail, text, button, toggle, page } = await open();
     await fail(422, reason);
@@ -528,5 +528,33 @@ describe('Orbit', () => {
     expect(router.url).toBe('/pro/players/1/similar');
     expect(request().request.url).toBe('/api/players/1/similar');
     expect(harness.routeNativeElement!.textContent).toContain('Pro database · Orbit');
+  });
+});
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  const tagged = (element: Element | null) =>
+    element!.querySelector('.mx-gap-tag')?.textContent!.trim();
+
+  it('marks the ranked list and both players in the panel', async () => {
+    const { answer, page } = await open();
+    await answer({
+      player: { ...CHOSEN, has_recent_match: false },
+      items: [{ ...FIRST, has_recent_match: false }, SECOND],
+    });
+    expect(Array.from(page.querySelectorAll('ol li'), tagged)).toEqual([TAG, undefined]);
+    expect(tagged(page.querySelector('mx-head-to-head .chosen'))).toBe(TAG);
+    expect(tagged(page.querySelector('mx-head-to-head .selected'))).toBe(TAG);
+  });
+
+  it('marks an inactive player, and nobody with a recent match', async () => {
+    const { answer, page } = await open();
+    await answer({ items: [FIRST, { ...SECOND, has_recent_match: false }] });
+    expect(Array.from(page.querySelectorAll('ol li'), tagged)).toEqual([undefined, TAG]);
+    expect(tagged(page.querySelector('mx-head-to-head .chosen'))).toBeUndefined();
+    expect(tagged(page.querySelector('mx-head-to-head .selected'))).toBeUndefined();
   });
 });

@@ -316,3 +316,36 @@ describe('Player', () => {
     expect(text()).toContain('Other Invented');
   });
 });
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record warning', () => {
+  const warning = (page: Element) => page.querySelector('.numbers .gap');
+
+  it.each([
+    ['an active player', {}],
+    ['an inactive player', { active: false, last_season: 2022 }],
+    ['a player with no club matches at all', { statistics: NOTHING }],
+  ])('warns about %s, above the numbers', async (_, changes) => {
+    const { page, answer, text } = await open();
+    await answer({ ...changes, has_recent_match: false });
+    expect(warning(page)!.textContent!.trim()).toBe(WARNING);
+    const after = text().includes('Appearances') ? 'Appearances' : 'No club matches are recorded';
+    expect(text().indexOf(WARNING)).toBeLessThan(text().indexOf(after));
+  });
+
+  it('says nothing when there is a recent match', async () => {
+    const { page, answer, text } = await open();
+    await answer({ active: false, last_season: 2024 });
+    expect(warning(page)).toBeNull();
+    expect(text()).not.toContain('since 1 January 2024');
+  });
+
+  it('says Orbit counts recorded appearances', async () => {
+    const { answer, text } = await open();
+    await answer({ statistics: { ...STATISTICS, appearances: 99 } });
+    expect(text()).toContain('Orbit needs at least 100 recorded club appearances.');
+  });
+});

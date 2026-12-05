@@ -101,6 +101,11 @@
                     {{ player.current_club?.name ?? 'Unknown' }} · Appearances:
                     {{ player.appearances }}
                   </p>
+                  @if (!player.has_recent_match) {
+                    <p>
+                      <span class="mx-gap-tag">{{ gapTag }}</span>
+                    </p>
+                  }
                   <p class="rates">
                     <span
                       >Goals per appearance: <b>{{ rate(player.goals_per_appearance) }}</b></span

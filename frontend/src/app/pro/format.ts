@@ -33,6 +33,12 @@ export function listing({ active, last_season }: PlayerSummary): string {
   return `${active ? 'Listed season' : 'Last listed'}: ${last_season}`;
 }
 
+// For has_recent_match: false. Both speak about our data only, never about
+// whether the player played. The date is RECENT_SINCE in the backend.
+export const NO_RECENT_MATCH_WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+export const NO_RECENT_MATCH_TAG = 'No match on record since 2024';
+
 /**
  * Characters in the longest part of a name that cannot wrap. A line may end after
  * a space or a hyphen. Headings use this to shrink long names until they fit.

@@ -30,6 +30,11 @@
       Age: {{ s.age }} · {{ s.active ? 'Club' : 'Last known club' }}:
       {{ s.current_club?.name ?? 'Unknown' }} · Appearances: {{ s.appearances }}
     </p>
+    @if (!s.has_recent_match) {
+      <p>
+        <span class="mx-gap-tag">{{ gapTag }}</span>
+      </p>
+    }
     <div class="links">
       <a [routerLink]="['/pro/players', s.player_id]">
         Profile<span class="visually-hidden"> of {{ s.name }}</span>
@@ -55,6 +60,11 @@
       {{ p.active ? 'Club' : 'Last known club' }}: {{ p.current_club?.name ?? 'Unknown' }} ·
       Appearances: {{ p.appearances }}
     </p>
+    @if (!p.has_recent_match) {
+      <p>
+        <span class="mx-gap-tag">{{ gapTag }}</span>
+      </p>
+    }
     <a [routerLink]="['/pro/players', p.player_id]">Player profile</a>
   }
 </div>

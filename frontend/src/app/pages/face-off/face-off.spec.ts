@@ -481,3 +481,25 @@ describe('Face-off choosing', () => {
     expect(box(1)).not.toBeNull();
   });
 });
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record tag', () => {
+  it('marks a panel, even while the other side is empty', async () => {
+    const { answer, page } = await open('/pro/compare?a=1');
+    await answer(invented(1, 'Alpha', { has_recent_match: false }));
+    const panels = Array.from(page.querySelectorAll('.panel'), (panel) =>
+      panel.querySelector('.player .mx-gap-tag')?.textContent!.trim(),
+    );
+    expect(panels).toEqual([TAG, undefined]);
+  });
+
+  it('marks search results without a recent match', async () => {
+    const { search, results } = await searching('/pro/compare');
+    await search(1, 'al', invented(1, 'Alpha', { has_recent_match: false }), invented(2, 'Beta'));
+    expect(results(1)[0].textContent).toContain(TAG);
+    expect(results(1)[1].textContent).not.toContain(TAG);
+  });
+});

@@ -39,7 +39,7 @@ def check_comparable(player):
     appearances = player["appearances"] or 0  # None means no recorded matches
     if appearances < MIN_APPEARANCES:
         raise NotComparable(
-            f"Similar Players needs at least {MIN_APPEARANCES} club appearances; "
+            f"Similar Players needs at least {MIN_APPEARANCES} recorded club appearances; "
             f"this player has {appearances}"
         )
 

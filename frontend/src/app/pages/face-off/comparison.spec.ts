@@ -253,3 +253,30 @@ describe('Face-off notes', () => {
     expect(page.textContent).not.toMatch(/%|score|match(es)? rating|similar|winner|better/i);
   });
 });
+
+const WARNING =
+  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+const TAG = 'No match on record since 2024';
+
+describe('Missing record warning', () => {
+  it('names each player it applies to, inactive ones too', async () => {
+    const { warnings } = await show(
+      { has_recent_match: false },
+      { has_recent_match: false, active: false, last_season: 2022 },
+    );
+    expect(warnings()).toEqual([`Test Alpha: ${WARNING}`, `Test Beta: ${WARNING}`]);
+  });
+
+  it('is left out for a player with a recent match', async () => {
+    const { warnings } = await show({}, { has_recent_match: false });
+    expect(warnings()).toEqual([`Test Beta: ${WARNING}`]);
+  });
+
+  it('follows the note that no club matches are recorded', async () => {
+    const { warnings } = await show({ has_recent_match: false, statistics: NOTHING });
+    expect(warnings()).toEqual([
+      'Test Alpha: No club matches are recorded for this player.',
+      `Test Alpha: ${WARNING}`,
+    ]);
+  });
+});
