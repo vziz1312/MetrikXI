@@ -6,6 +6,7 @@ import { Orbit } from './pages/orbit/orbit';
 import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
+import { ShadowXi } from './pages/shadow-xi/shadow-xi';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
 
@@ -27,7 +28,7 @@ export const routes: Routes = [
   { path: 'pro/players/:id', component: Player, title: 'Player profile · MetrikXI' },
   { path: 'pro/players/:id/similar', component: Orbit, title: 'Orbit · MetrikXI' },
   { path: 'pro/compare', component: FaceOff, title: 'Face-off · MetrikXI' },
-  placeholder('pro/shortlists', 'Shadow XI', 'Pro database', 'Your recruitment targets.'),
+  { path: 'pro/shortlists', component: ShadowXi, title: 'Shadow XI · MetrikXI' },
   placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),
 
   placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),

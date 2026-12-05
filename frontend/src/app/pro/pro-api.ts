@@ -42,6 +42,12 @@ export interface PlayerSummary {
   has_recent_match: boolean; // false: our data has no club match since 2024
 }
 
+/** GET /players/batch: only the requested players we may show. */
+export interface PlayerBatch {
+  source: string;
+  items: PlayerSummary[];
+}
+
 export interface PlayerList {
   source: string;
   page: number;

@@ -27,6 +27,22 @@ describe('formations', () => {
     }
   });
 
+  it('knows which Scout filter covers each slot', () => {
+    expect(FORMATIONS['4-3-3'].map((slot) => `${slot.code} ${slot.group}`)).toEqual([
+      'GK Goalkeeper',
+      'LB Defender',
+      'CB Defender',
+      'CB Defender',
+      'RB Defender',
+      'DM Midfield',
+      'CM Midfield',
+      'CM Midfield',
+      'LW Attack',
+      'ST Attack',
+      'RW Attack',
+    ]);
+  });
+
   it('gives a slot key the same role in every formation', () => {
     const roles = new Map<string, string>();
     for (const slot of FORMATION_IDS.flatMap((id) => FORMATIONS[id])) {

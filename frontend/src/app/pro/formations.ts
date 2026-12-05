@@ -11,32 +11,34 @@ export interface Slot {
   y: number;
   /** The source's sub_position values that suit this slot. Others are allowed, with a note. */
   fits: readonly string[];
+  /** The broad position Scout can filter by. */
+  group: 'Goalkeeper' | 'Defender' | 'Midfield' | 'Attack';
 }
 
 export type FormationId = '4-3-3' | '4-4-2' | '4-2-3-1' | '3-5-2';
 
 export const DEFAULT_FORMATION: FormationId = '4-3-3';
 
-type Role = Pick<Slot, 'code' | 'name' | 'fits'>;
+type Role = Pick<Slot, 'code' | 'name' | 'fits' | 'group'>;
 
-function role(code: string, name: string, ...fits: string[]): Role {
-  return { code, name, fits };
+function role(group: Slot['group'], code: string, name: string, ...fits: string[]): Role {
+  return { group, code, name, fits };
 }
 
-const GK = role('GK', 'Goalkeeper', 'Goalkeeper');
-const LB = role('LB', 'Left back', 'Left-Back');
-const RB = role('RB', 'Right back', 'Right-Back');
-const CB = role('CB', 'Centre back', 'Centre-Back');
-const LWB = role('LWB', 'Left wing-back', 'Left-Back');
-const RWB = role('RWB', 'Right wing-back', 'Right-Back');
-const DM = role('DM', 'Defensive midfielder', 'Defensive Midfield');
-const CM = role('CM', 'Central midfielder', 'Central Midfield');
-const AM = role('AM', 'Attacking midfielder', 'Attacking Midfield');
-const LM = role('LM', 'Left midfielder', 'Left Midfield', 'Left Winger');
-const RM = role('RM', 'Right midfielder', 'Right Midfield', 'Right Winger');
-const LW = role('LW', 'Left winger', 'Left Winger');
-const RW = role('RW', 'Right winger', 'Right Winger');
-const ST = role('ST', 'Striker', 'Centre-Forward', 'Second Striker');
+const GK = role('Goalkeeper', 'GK', 'Goalkeeper', 'Goalkeeper');
+const LB = role('Defender', 'LB', 'Left back', 'Left-Back');
+const RB = role('Defender', 'RB', 'Right back', 'Right-Back');
+const CB = role('Defender', 'CB', 'Centre back', 'Centre-Back');
+const LWB = role('Defender', 'LWB', 'Left wing-back', 'Left-Back');
+const RWB = role('Defender', 'RWB', 'Right wing-back', 'Right-Back');
+const DM = role('Midfield', 'DM', 'Defensive midfielder', 'Defensive Midfield');
+const CM = role('Midfield', 'CM', 'Central midfielder', 'Central Midfield');
+const AM = role('Midfield', 'AM', 'Attacking midfielder', 'Attacking Midfield');
+const LM = role('Midfield', 'LM', 'Left midfielder', 'Left Midfield', 'Left Winger');
+const RM = role('Midfield', 'RM', 'Right midfielder', 'Right Midfield', 'Right Winger');
+const LW = role('Attack', 'LW', 'Left winger', 'Left Winger');
+const RW = role('Attack', 'RW', 'Right winger', 'Right Winger');
+const ST = role('Attack', 'ST', 'Striker', 'Centre-Forward', 'Second Striker');
 
 function slot(key: string, of: Role, x: number, y: number, name = of.name): Slot {
   return { ...of, key, name, x, y };
