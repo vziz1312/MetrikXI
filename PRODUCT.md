@@ -64,6 +64,20 @@ Face-off (decided, 5 December 2026): compares Pro database players at `/pro/comp
 - It is reached from the navigation, from a player profile (fills the first player) and from the Orbit comparison panel (fills both). The Orbit panel link is not shown on phones.
 - It uses the existing player and search endpoints; no API change.
 
+Shadow XI (decided, 5 December 2026): one board of Pro database targets at `/pro/shortlists`.
+
+- It is saved in this browser only, and the page says so. Only the formation and player IDs are kept; details are fetched each time (`GET /players/batch`).
+- At most 50 players, each on the board once.
+- Formations: 4-3-3 (the default), 4-4-2, 4-2-3-1 and 3-5-2. On a change, players keep a slot the new formation also has; the others move to Unplaced. Nobody is removed.
+- A slot holds an ordered list: first choice, then backups.
+- Any player can go in any slot. A listed position that does not suit the slot gets a note.
+- No drag and drop: buttons and lists, for keyboard, touch and screen readers. The last removal can be undone.
+- A saved board that cannot be read, or comes from a newer version, is locked and not overwritten until the person confirms deleting it. If the browser will not save, the page says so.
+- A saved player the API no longer returns shows "This player is no longer available", with no reason given.
+- Players are added on the Shadow XI page (search within a slot), or with "Add to Shadow XI" on Scout and player profiles, which always adds to Unplaced.
+- On short desktop windows (600 to 664px tall), Scout's rows get extra room so that the add button does not cover text, at the cost of more scrolling.
+- Deferred: add buttons on Orbit and Face-off.
+
 Profile statistics (decided): for now they cover club matches only and are labelled "Club matches only", because national team matches are not imported.
 
 Search (decided): by default only players listed for the 2025 season are shown. Others can be included, and are tagged with the season they were last listed. Similar Players includes them by default (`active_only` is off; turning it on leaves them out).
