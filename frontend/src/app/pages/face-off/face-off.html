@@ -1,0 +1,113 @@
+<div class="mx-page">
+  <header>
+    <p class="mx-eyebrow">Pro database · Face-off</p>
+    <h1>
+      @if (versus(); as v) {
+        {{ v.first }} <span>versus {{ v.second }}</span>
+      } @else {
+        Face-off
+      }
+    </h1>
+    <p class="cutoff">Club matches only, up to {{ cutoff }}</p>
+  </header>
+
+  <!-- Always here, so screen readers notice when its text changes. -->
+  <p class="visually-hidden announce" role="status">
+    @if (versus(); as v) {
+      Comparing {{ v.names[0] }} with {{ v.names[1] }}.
+    }
+  </p>
+
+  <div class="slots">
+    @for (slot of slots; track slot.number) {
+      <section
+        class="panel"
+        [class.panel--player]="slot.state() === 'player'"
+        [attr.aria-labelledby]="'player-' + slot.number"
+      >
+        <h2 #heading class="number" tabindex="-1" [id]="'player-' + slot.number">
+          Player {{ slot.number }}
+        </h2>
+
+        @switch (slot.state()) {
+          @case ('empty') {
+            <p>No player chosen yet.</p>
+          }
+          @case ('duplicate') {
+            <h3>Choose a different player</h3>
+            <p>This is the same player as Player 1.</p>
+          }
+          @case ('not-found') {
+            <h3>Player not found</h3>
+            <p>There is no player profile for this choice.</p>
+          }
+          @case ('error') {
+            <mx-error-state [message]="slot.errorMessage()" (retry)="retry($index)" />
+            <button type="button" class="mx-button change" (click)="change($index)">
+              Change<span class="visually-hidden"> player {{ slot.number }}</span>
+            </button>
+          }
+          @case ('loading') {
+            <mx-loading-state message="Loading player…" />
+          }
+          @case ('player') {
+            @if (slot.player(); as p) {
+              <div class="player">
+                <svg class="shirt" aria-hidden="true" viewBox="0 0 400 420">
+                  <path
+                    d="M115 20H160Q200 52 240 20H285L390 95 345 175 305 152V405H95V152L55 175 10 95Z"
+                  />
+                  <!-- High on the chest, where the shirt is widest. Only long names are squeezed. -->
+                  <text
+                    x="200"
+                    y="140"
+                    text-anchor="middle"
+                    [attr.textLength]="shirtName(p).length > 10 ? 290 : null"
+                    lengthAdjust="spacingAndGlyphs"
+                  >
+                    {{ shirtName(p) }}
+                  </text>
+                </svg>
+                <div class="who">
+                  <h3>{{ p.name }}</h3>
+                  <p>{{ label(p.sub_position ?? p.position) }} · Age: {{ p.age }}</p>
+                  <p>
+                    {{ p.active ? 'Club' : 'Last known club' }}:
+                    {{ p.current_club?.name ?? 'Unknown' }}
+                  </p>
+                  @if (!p.active) {
+                    <p>
+                      <span class="tag">Inactive</span> Last season in the data:
+                      {{ p.last_season }}.
+                    </p>
+                  }
+                  <div class="actions">
+                    <button type="button" class="mx-button change" (click)="change($index)">
+                      Change<span class="visually-hidden"> player {{ slot.number }}</span>
+                    </button>
+                    <a [routerLink]="['/pro/players', p.player_id]">
+                      Profile<span class="visually-hidden"> of {{ p.name }}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        }
+
+        <!-- Outside the @switch, so what you typed survives a change of state. -->
+        @if (slot.searchable()) {
+          <mx-player-picker
+            [slot]="slot.number"
+            [taken]="otherId($index)"
+            [takeFocus]="searchWanted() === $index"
+            (focused)="searchWanted.set(null)"
+            (pick)="pick($index, $event)"
+          />
+        }
+      </section>
+    }
+  </div>
+
+  <a class="back" routerLink="/pro/players" [queryParams]="lastSearch()">Back to Scout</a>
+</div>
