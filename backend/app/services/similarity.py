@@ -18,8 +18,10 @@ LIMITATIONS = [
     "League and opponent strength are ignored.",
     "Rates cover all recorded club matches since July 2012, not current form, "
     "and coverage is incomplete.",
-    "The score is for ranking only. It is not a probability or a percentage match.",
-    "Scores sit close to 1, so small differences are normal.",
+    "The rank only orders players by how close their goals and assists per appearance "
+    "are. It is not a probability or a percentage match.",
+    "Neighbouring ranks can have almost or exactly the same rates, so one place higher "
+    "may mean very little.",
     "Goals and assists are not scaled, so their influence differs by position.",
 ]
 
