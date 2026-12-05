@@ -109,5 +109,9 @@
     }
   </div>
 
+  @if (versus(); as v) {
+    <mx-comparison [players]="v.players" [headings]="[v.first, v.second]" />
+  }
+
   <a class="back" routerLink="/pro/players" [queryParams]="lastSearch()">Back to Scout</a>
 </div>

@@ -170,6 +170,19 @@ describe('Face-off players', () => {
   });
 });
 
+describe('Face-off table on the page', () => {
+  it('appears only when both players have loaded', async () => {
+    const { answer, go, page } = await open('/pro/compare?a=1&b=2');
+    await answer(invented(1, 'Alpha'));
+    expect(page.querySelector('table')).toBeNull();
+    await answer(invented(2, 'Beta'));
+    expect(page.querySelector('table')!.textContent).toContain('0.250');
+
+    await go('/pro/compare?a=1');
+    expect(page.querySelector('table')).toBeNull();
+  });
+});
+
 describe('Face-off problems', () => {
   it('shows a loading state in each panel', async () => {
     const { panel, request } = await open('/pro/compare?a=1&b=2');

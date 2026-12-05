@@ -16,6 +16,7 @@ import { LastSearch } from '../../pro/last-search';
 import { CLUB_MATCHES_CUTOFF, PlayerProfile, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { Comparison } from './comparison';
 import { PlayerPicker } from './player-picker';
 
 const LARGEST_ID = 2_147_483_647; // the API refuses larger numbers
@@ -71,7 +72,7 @@ function createSlot(
 /** Face-off: two Pro database players, chosen by "?a=" and "?b=". */
 @Component({
   selector: 'mx-face-off',
-  imports: [ErrorState, LoadingState, PlayerPicker, RouterLink],
+  imports: [Comparison, ErrorState, LoadingState, PlayerPicker, RouterLink],
   styleUrl: './face-off.scss',
   templateUrl: './face-off.html',
 })
@@ -104,7 +105,7 @@ export class FaceOff {
     if (!one || !two) return undefined;
     const short = [one.last_name ?? one.name, two.last_name ?? two.name];
     const [first, second] = short[0] === short[1] ? [one.name, two.name] : short;
-    return { first, second, names: [one.name, two.name] };
+    return { first, second, names: [one.name, two.name], players: [one, two] };
   });
 
   /** The side whose search should take focus when it appears. */
