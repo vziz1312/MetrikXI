@@ -187,7 +187,7 @@ describe('Shadow XI page', () => {
         'Striker: Test van Madeup, first choice, 1 backup',
       );
       expect(shirt('st').querySelector('.flag')).toBeNull();
-      expect(text()).not.toContain('Select the shirt to see which');
+      expect(text()).not.toContain('Check the data: no match on record since 2024, or outside Season 2025');
       expect(text()).not.toContain('Loading');
     });
 
@@ -222,11 +222,11 @@ describe('Shadow XI page', () => {
 
       expect(shirt('lb').querySelector('.flag')).not.toBeNull();
       expect(shirt('lb').getAttribute('aria-label')).toBe(
-        'Left back: Test Old, first choice. No match on record since 2024. Last listed: 2022',
+        'Left back: Test Old, first choice. No match on record since 2024. Last listed 2022',
       );
-      expect(text()).toContain('Select the shirt to see which');
+      expect(text()).toContain('Check the data: no match on record since 2024, or outside Season 2025');
       expect(panel()).toContain('Last known club: Pretend Athletic');
-      expect(panel()).toContain('Last listed: 2022');
+      expect(panel()).toContain('Last listed 2022');
       expect(panel()).toContain('No match on record since 2024');
       expect(panel()).toContain('Listed position: Centre-Back');
     });

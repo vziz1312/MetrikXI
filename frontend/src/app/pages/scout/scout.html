@@ -1,7 +1,7 @@
 <section class="mx-page">
   <header>
     <p class="mx-eyebrow">Pro database · Scout</p>
-    <h1>Pick your next <span>signing.</span></h1>
+    <h1>Find <span>players.</span></h1>
     <p class="cutoff">Club matches up to {{ cutoff }}</p>
   </header>
 
@@ -48,7 +48,7 @@
         [checked]="showInactive()"
         (change)="setInactive(old.checked)"
       />
-      Include players not listed for {{ season }}
+      Include players outside Season {{ season }}
     </label>
 
     @if (filtered()) {

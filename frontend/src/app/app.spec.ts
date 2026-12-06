@@ -40,12 +40,13 @@ async function openApp() {
 describe('App routes', () => {
   const pages = [
     ['/', 'Get seen. Take the pitch.'],
-    ['/pro/players', 'Pick your next signing.'],
+    ['/pro/players', 'Find players.'],
     ['/pro/players/7', 'Player not found'],
     ['/pro/players/7/similar', 'Player not found'],
     ['/pro/compare', 'Face-off'],
     ['/pro/shortlists', 'Build your shadow XI.'],
     ['/pro/reports', 'Reports'],
+    ['/about-data', 'About this data.'],
     ['/open-talent', 'Talents'],
     ['/open-talent/profile', 'Join as player'],
     ['/login', 'Back in the tunnel.'],

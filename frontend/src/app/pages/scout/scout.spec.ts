@@ -128,7 +128,7 @@ describe('Scout', () => {
     const text = page.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Position: Unknown · Foot: Unknown');
     expect(text).toContain('Club: Unknown · Country: Unknown');
-    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed 2022');
   });
 
   it('reads the search from the URL', async () => {

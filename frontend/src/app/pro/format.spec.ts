@@ -83,8 +83,8 @@ describe('listing', () => {
     ({ active, last_season }) as PlayerSummary;
 
   it('names the season, without claiming the player is playing', () => {
-    expect(listing(player(true, 2025))).toBe('Listed season: 2025');
-    expect(listing(player(false, 2022))).toBe('Last listed: 2022');
+    expect(listing(player(true, 2025))).toBe('Season 2025');
+    expect(listing(player(false, 2022))).toBe('Last listed 2022');
   });
 });
 

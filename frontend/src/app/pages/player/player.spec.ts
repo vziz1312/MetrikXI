@@ -256,7 +256,7 @@ describe('Player', () => {
   it('says which season an inactive player was last listed', async () => {
     const { answer, page, text, fact } = await open();
     await answer({ active: false, last_season: 2022 });
-    expect(page.querySelector('.tag')!.textContent).toBe('Last listed: 2022');
+    expect(page.querySelector('.tag')!.textContent).toBe('Last listed 2022');
     expect(text()).not.toContain('Inactive');
     expect(fact('Last known club')).toBe('Fictional FC');
   });

@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   NO_RECENT_MATCH_WARNING,
   clubOf,
@@ -36,6 +37,7 @@ function bars(values: (number | null)[]): number[] | undefined {
 /** Two players side by side: facts, club-match numbers and what they leave out. */
 @Component({
   selector: 'mx-comparison',
+  imports: [RouterLink],
   styleUrl: './comparison.scss',
   templateUrl: './comparison.html',
 })

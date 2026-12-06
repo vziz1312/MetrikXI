@@ -43,7 +43,7 @@ export function clubOf({ active, current_club, last_known_club_name }: PlayerSum
  * It is not a claim that the player is playing.
  */
 export function listing({ active, last_season }: PlayerSummary): string {
-  return `${active ? 'Listed season' : 'Last listed'}: ${last_season}`;
+  return active ? `Season ${last_season}` : `Last listed ${last_season}`;
 }
 
 // For has_recent_match: false. Both speak about our data only, never about

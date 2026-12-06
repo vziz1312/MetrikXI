@@ -1,0 +1,102 @@
+<article class="mx-page">
+  <header>
+    <p class="mx-eyebrow">Data notes</p>
+    <h1>About this <span>data.</span></h1>
+    <p class="lead">
+      What the numbers cover, how they are worked out and what they leave out. Pro database and Open
+      talent come from different sources and are never merged.
+    </p>
+  </header>
+
+  <section class="pool pool--pro" aria-labelledby="pro-title">
+    <p class="mx-eyebrow">Club-match data</p>
+    <h2 id="pro-title">Pro database</h2>
+
+    <h3>Source and coverage</h3>
+    <p>
+      Club matches come from Transfermarkt data, through the open transfermarkt-datasets collection.
+      Recorded matches run from July 2012 to {{ cutoff }}. Coverage is incomplete, so a record may
+      not show a whole career.
+    </p>
+    <p>
+      National team matches are not included. Players under 18, and players with no date of birth,
+      are left out. Age is shown, never a birth date.
+    </p>
+
+    <h3>Season {{ season }}</h3>
+    <p>
+      “Season {{ season }}” means the source lists the player for that season. It does not say the
+      player is playing, or is at that club now. Players last listed earlier are tagged “Last
+      listed” with their final season, and Scout leaves them out unless you include them.
+    </p>
+    <p>
+      “Listed club” is the club the source lists for a player in Season {{ season }}. “Last known
+      club” is older, or was recovered from other source tables. With neither, the club is
+      “Unknown”.
+    </p>
+
+    <h3>Missing data</h3>
+    <p>
+      A missing or impossible value reads “Unknown”, never zero. A player with no club match on
+      record since 1 January 2024 is tagged “No match on record since 2024”. That describes our
+      data only: the player may still have played.
+    </p>
+
+    <h3>Rates, minutes and leagues</h3>
+    <ul>
+      <li>Rates are goals and assists per appearance, not per 90 minutes.</li>
+      <li>A short substitute appearance counts the same as a full match.</li>
+      <li>League and opponent strength are ignored.</li>
+      <li>Defending, pressing and off-ball movement are not in this data.</li>
+      <li>
+        For goalkeepers, saves, clean sheets, goals conceded and distribution are not shown.
+      </li>
+      <li>
+        Under {{ fewAppearances }} club appearances, Face-off warns that rates can change a lot.
+      </li>
+    </ul>
+
+    <h3>How Orbit ranks players</h3>
+    <p>
+      Orbit compares each player’s goals per appearance and assists per appearance. The similarity
+      is 1 ÷ (1 + distance), where distance is the straight-line (Euclidean) distance between two
+      players’ pair of rates. A closer pair ranks higher.
+    </p>
+    <ul>
+      <li>Only players in the same position are compared. Goalkeepers are not covered.</li>
+      <li>A player needs at least {{ minAppearances }} recorded club appearances.</li>
+      <li>Orbit shows the rank and the raw rates. It never shows a percentage match.</li>
+      <li>Neighbouring ranks can have almost the same rates, so one place higher may mean little.</li>
+      <li>Goals and assists are not scaled, so their pull differs by position.</li>
+      <li>Rates cover all recorded matches. They are not current form.</li>
+    </ul>
+
+    <h3>How the bars are scaled</h3>
+    <ul>
+      <li>Orbit: a full bar is the highest rate among the players shown.</li>
+      <li>Face-off: a full bar is the higher of the two. Only the two rates have bars.</li>
+      <li>If either rate is Unknown, that row has no bars. A real 0 stays 0.</li>
+    </ul>
+  </section>
+
+  <section class="pool pool--talent" aria-labelledby="talent-title">
+    <p class="mx-eyebrow">Self-reported</p>
+    <h2 id="talent-title">Open talent</h2>
+
+    <p>
+      Open talent profiles are written by the players themselves. MetrikXI does not check them
+      against match data.
+    </p>
+    <p>
+      They are kept apart from the Pro database. A player’s own claims are never merged with
+      club-match numbers or shown as the same kind of evidence.
+    </p>
+    <p>Talents is opening soon, so there are no profiles to browse yet.</p>
+    <p>
+      Contact details are never shown in the app. For now MetrikXI is for people aged 18 and over.
+      Under-18 profiles will need guardian approval.
+    </p>
+  </section>
+
+  <p><a class="back" routerLink="/pro/players">Back to Scout</a></p>
+</article>

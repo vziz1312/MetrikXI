@@ -151,9 +151,19 @@ ol li {
   border-radius: var(--mx-radius-card);
   background: var(--mx-chalk);
   color: var(--mx-navy);
+  --mx-focus: var(--mx-navy);
 
   h2 {
     font-size: 2rem;
+  }
+
+  // Periwinkle is too faint on chalk.
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--mx-navy);
+    font-weight: 700;
   }
 
   ul {

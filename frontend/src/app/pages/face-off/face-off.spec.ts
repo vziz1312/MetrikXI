@@ -151,7 +151,7 @@ describe('Face-off players', () => {
     );
     expect(panel(1)).toContain('Unknown · Age: 25');
     expect(panel(1)).toContain('Club: Unknown');
-    expect(panel(1)).toContain('Last listed: 2022');
+    expect(panel(1)).toContain('Last listed 2022');
   });
 
   it('follows the address when it changes', async () => {
@@ -334,7 +334,7 @@ describe('Face-off search', () => {
       found(invented(1, 'Alpha', { active: false, last_season: 2022, current_club: null })),
     );
     await settle();
-    expect(results(1)[0].textContent).toContain('Last listed: 2022');
+    expect(results(1)[0].textContent).toContain('Last listed 2022');
     expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Club: Unknown');
   });
 

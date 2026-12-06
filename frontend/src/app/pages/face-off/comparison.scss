@@ -116,9 +116,11 @@ td:nth-child(3) .bar span {
     font-size: 2rem;
   }
 
-  ul {
-    margin: 0;
-    padding-left: var(--mx-space-3);
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
   }
 }
 
