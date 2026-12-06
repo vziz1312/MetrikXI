@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.database import DatabaseNotConfigured
+from app.problems import code_for
 from app.routers import auth, players, recovery
 from app.services.passwords import TooBusy
 from app.talents import router as talents
@@ -24,7 +25,8 @@ def invalid_request(request: Request, error: RequestValidationError):
     # FastAPI's own answer repeats the value that was sent, which could be a
     # password. Say where the problem is and what it is, never what was sent.
     problems = [
-        {"loc": list(problem["loc"]), "msg": problem["msg"], "type": problem["type"]}
+        {"loc": list(problem["loc"]), "msg": problem["msg"], "type": problem["type"],
+         "code": code_for(problem["type"])}
         for problem in error.errors()
     ]
     return JSONResponse(status_code=422, content={"detail": problems})
