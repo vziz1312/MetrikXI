@@ -68,7 +68,7 @@ function createSlot(
 
   const errorMessage = computed(() =>
     errorStatus() === 503
-      ? 'The player database is not available.'
+      ? 'Player data is unavailable right now.'
       : `Could not load player ${number}.`,
   );
 

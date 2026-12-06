@@ -111,7 +111,7 @@ export class Scout {
   protected readonly errorMessage = computed(() => {
     const error = this.players.error();
     return error instanceof HttpErrorResponse && error.status === 503
-      ? 'The player database is not available.'
+      ? 'Player data is unavailable right now.'
       : 'Could not load players.';
   });
 

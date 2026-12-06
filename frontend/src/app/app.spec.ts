@@ -63,6 +63,28 @@ describe('App routes', () => {
     expect(page.querySelector('main h1')?.textContent?.trim()).toBe(heading);
   });
 
+  // A themed headline always has a plain sentence under it.
+  it.each([
+    ['/login', 'Log in to continue.'],
+    ['/register', 'Create your account.'],
+    ['/forgot-password', 'Reset your password.'],
+    ['/reset-password', 'Choose a new password.'],
+    ['/verify-email', 'Confirm your email address.'],
+  ])('%s has the plain line "%s" under its headline', async (url, line) => {
+    const { page, go } = await openApp();
+    await go(url);
+    expect(page.querySelector('.art__line')?.textContent?.trim()).toBe(line);
+  });
+
+  it('says exactly what the Log in button and the sign-up link do', async () => {
+    const { page, go } = await openApp();
+    await go('/login');
+    expect(page.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('Log in');
+    expect(page.querySelector('.panel a[href="/register"]')?.textContent?.trim()).toBe(
+      'Create an account',
+    );
+  });
+
   it('sets a title for each page', async () => {
     const { go } = await openApp();
     await go('/pro/compare');

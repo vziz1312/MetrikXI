@@ -56,7 +56,7 @@
           @if (accountOpen()) {
             <div id="account-panel" class="me__panel" role="group" aria-label="Account">
               <p class="me__who">
-                Signed in as <strong>{{ roleLabel() }}</strong>
+                <strong>{{ roleLabel() }}</strong> account
               </p>
               @if (!user.email_verified) {
                 <a class="me__item" routerLink="/verify-email">Confirm your email</a>

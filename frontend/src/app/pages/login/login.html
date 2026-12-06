@@ -1,4 +1,4 @@
-<mx-account-shell headA="Back in the" headB="tunnel." shirtTop="WELCOME">
+<mx-account-shell headA="Back in the" headB="tunnel." line="Log in to continue." shirtTop="WELCOME">
   <form class="mx-form" novalidate (submit)="onSubmit($event)">
     <h2>Log in</h2>
 
@@ -54,9 +54,9 @@
 
     <div class="mx-form__actions">
       <button type="submit" class="mx-button mx-button--primary" [disabled]="busy()">
-        {{ busy() ? 'Working…' : 'Walk out' }}
+        {{ busy() ? 'Working…' : 'Log in' }}
       </button>
-      <a class="mx-link mx-link--chalk" routerLink="/register">New here? Pick your side</a>
+      <a class="mx-link mx-link--chalk" routerLink="/register">Create an account</a>
       <a class="mx-link" routerLink="/forgot-password">Forgot password?</a>
     </div>
   </form>

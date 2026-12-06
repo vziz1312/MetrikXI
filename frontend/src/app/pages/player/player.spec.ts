@@ -293,7 +293,7 @@ describe('Player', () => {
   });
 
   it.each([
-    [503, 'The player database is not available.'],
+    [503, 'Player data is unavailable right now.'],
     [500, 'Could not load this player.'],
   ])('shows an error after %s and tries again', async (status, message) => {
     const { fail, page, answer, text } = await open();

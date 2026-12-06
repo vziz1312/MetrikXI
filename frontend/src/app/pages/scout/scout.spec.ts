@@ -222,7 +222,7 @@ describe('Scout', () => {
   });
 
   it.each([
-    [503, 'The player database is not available.'],
+    [503, 'Player data is unavailable right now.'],
     [500, 'Could not load players.'],
   ])('shows an error after %s and tries again', async (status, message) => {
     const { sent, settle, page, button, answer } = await open();

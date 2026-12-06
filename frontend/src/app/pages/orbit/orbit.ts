@@ -105,7 +105,7 @@ export class Orbit {
   });
   protected readonly errorMessage = computed(() =>
     this.error()?.status === 503
-      ? 'The player database is not available.'
+      ? 'Player data is unavailable right now.'
       : 'Could not load similar players.',
   );
 

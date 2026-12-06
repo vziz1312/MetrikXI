@@ -227,7 +227,7 @@ describe('Orbit', () => {
   });
 
   it.each([
-    [503, 'The player database is not available.'],
+    [503, 'Player data is unavailable right now.'],
     [500, 'Could not load similar players.'],
   ])('shows an error after %s and tries again', async (status, message) => {
     const { fail, page, button, answer, text } = await open();

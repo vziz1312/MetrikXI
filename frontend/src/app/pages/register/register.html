@@ -1,4 +1,4 @@
-<mx-account-shell headA="Pick your" headB="side." shirtTop="SQUAD">
+<mx-account-shell headA="Pick your" headB="side." line="Create your account." shirtTop="SQUAD">
   <form class="mx-form" novalidate (submit)="onSubmit($event)">
     <h2>Sign up</h2>
     <p class="intro">For people aged 18 and over, for now.</p>
@@ -96,7 +96,7 @@
     <mx-form-field
       label="Date of birth"
       inputId="register-birth"
-      hint="Kept private and never shown. It is only used to check your age."
+      hint="Private. Used only to confirm your age."
       [error]="error('date_of_birth')"
     >
       <input

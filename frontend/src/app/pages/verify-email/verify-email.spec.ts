@@ -58,7 +58,7 @@ describe('Verify email page', () => {
 
   it('with no link at all, asks signed-out visitors to log in', async () => {
     const t = await openPage('/verify-email');
-    expect(t.page.textContent).toContain('We emailed you a link');
+    expect(t.page.textContent).toContain('Check your inbox to confirm your email');
     expect(t.q('a[href="/login"]')).not.toBeNull();
     expect(t.q('button')).toBeNull();
   });

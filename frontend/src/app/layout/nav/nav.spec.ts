@@ -160,7 +160,7 @@ describe('Nav account area', () => {
 
     const panel = page.querySelector('#account-panel')!;
     expect(panel.querySelector('.me__who')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      `Signed in as ${role}`,
+      `${role} account`,
     );
     expect(panel.querySelector<HTMLButtonElement>('.me__logout')?.textContent?.trim()).toBe(
       'Log out',

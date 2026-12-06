@@ -70,7 +70,7 @@ export class Player {
   );
   protected readonly errorMessage = computed(() =>
     this.errorStatus() === 503
-      ? 'The player database is not available.'
+      ? 'Player data is unavailable right now.'
       : 'Could not load this player.',
   );
 

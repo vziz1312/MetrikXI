@@ -41,7 +41,7 @@ export class Login {
   protected readonly notice = computed(() => {
     const query = this.query();
     if (query.has('registered')) {
-      return 'Account request received. If the address can be used, we have emailed it a link to confirm it. Log in to continue.';
+      return 'Check your inbox to confirm your email, then log in.';
     }
     if (query.has('reset')) return 'Password changed. Log in with your new password.';
     if (query.has('expired')) return 'You were signed out. Log in again to continue.';

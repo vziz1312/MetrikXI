@@ -260,7 +260,7 @@ describe('Shadow XI page', () => {
     });
 
     it.each([
-      [503, 'The player database is not available.'],
+      [503, 'Player data is unavailable right now.'],
       [500, 'Could not load your players.'],
     ])('keeps the board and offers a retry on error %i', async (status, message) => {
       const { request, settle, text, shirt, tap, panel, click, answer, storage } =
