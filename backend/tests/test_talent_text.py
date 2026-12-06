@@ -209,6 +209,15 @@ NUMBERS = [
     "1234567890123",
     "2026-12-06", "06.12.2026", "born 2005.06.15",  # a date of birth is private
     "Number: 20123456.", "ab20123456cd",
+    # Gap 1: a dash with spaces round it, and the other separators, are still one gap.
+    "+216 20 - 123 - 456", "+216 (20) 123-456", "20 / 123 / 456", "20 -- 123 -- 456",
+    "(+216) 20.123.456", "20 – 123 – 456",
+    # Gap 2: dates written with slashes.
+    "06/12/2026", "2026/12/06", "born 06/12/2005 in Sfax",
+    # A season is taken out, but nothing hides behind it.
+    "2019-2024 20123456", "20123456 2019-2024", "12019-2024", "2019-20245",
+    "1949-2024", "2024-2101", "2019/2024", "2019--2024", "2019 2024",
+    "2012-2013-2014-2015", "2019-2024-12", "98-2019-2024",
 ]
 
 
@@ -260,6 +269,19 @@ ALLOWED_TEXT = [
     "Plays for FC.Sfax",  # "FC.Sfax": no common ending after the dot
     "version 2.0 of my game",
     "my goal.community helps",  # "community" is not an ending we know
+    # Gap 3: a season is not a number.
+    "AS Sfax 2019-2024",
+    "AS Sfax 2019 - 2024",
+    "AS Sfax 2019–2024",  # an en dash
+    "Tunis 1950-1999",
+    "Sfax 2000-2100",
+    "Sfax 2024-2019",
+    "Sfax 2019-2024, Tunis 2024-2026",
+    "Sfax 2019-2024 12 goals",
+    "Sfax 2019-2024 (12 goals)",
+    "2019-24",
+    "Sfax (2019-2024) and Tunis (2024-2026)",
+    "ab2019-2024cd",
 ]
 
 
@@ -281,15 +303,44 @@ def test_eight_digits_is_the_edge():
     assert error("bio", "1 2 3 4 5 6 7 8") == text.CONTACT_DETAILS
 
 
-def test_only_one_separator_is_allowed_between_digits():
-    assert error("bio", "20-123-456") == text.CONTACT_DETAILS
-    assert ok("bio", "20, 123, 456") == "20, 123, 456"  # a comma ends the run
+def test_a_run_of_separators_between_digits_is_one_gap():  # gap 1
+    for number in ["20-123-456", "20 - 123 - 456", "+216 20 - 123 - 456", "20 / 123 / 456",
+                   "20 (123) 456", "20.-.123.-.456"]:
+        assert error("bio", number) == text.CONTACT_DETAILS, number
 
 
-def test_a_season_range_counts_as_digits_for_now():
-    # "2019-2024" is eight digits with one dash, so the rule as decided refuses it.
-    # If the rule is ever relaxed for year ranges, change this test with it.
-    assert error("bio", "AS Sfax 2019-2024") == text.CONTACT_DETAILS
+def test_a_comma_or_a_letter_ends_a_run():
+    assert ok("bio", "20, 123, 456") == "20, 123, 456"
+    assert ok("bio", "20 123 abc 456") == "20 123 abc 456"
+    assert ok("bio", "180 cm 75 kg 19") == "180 cm 75 kg 19"
+
+
+def test_a_date_with_slashes_is_refused_like_one_with_dashes():  # gap 2
+    for date_text in ["06/12/2026", "2026/12/06", "06-12-2026", "06.12.2026", "2026-12-06"]:
+        assert error("bio", date_text) == text.CONTACT_DETAILS, date_text
+
+
+def test_a_date_without_leading_zeros_is_under_the_threshold():
+    # Known limit of an 8-digit rule: "6/12/2005" has 7 digits, "6/1/2005" has 6.
+    assert ok("bio", "born 6/12/2005") == "born 6/12/2005"
+    assert ok("bio", "born 6/1/2005") == "born 6/1/2005"
+
+
+def test_a_season_range_is_not_a_phone_number():  # gap 3
+    assert ok("bio", "AS Sfax 2019-2024") == "AS Sfax 2019-2024"
+    assert ok("bio", "AS Sfax 2019 - 2024") == "AS Sfax 2019 - 2024"
+
+
+def test_the_year_range_runs_from_1950_to_2100():
+    assert ok("bio", "1950-2100") == "1950-2100"
+    assert error("bio", "1949-2100") == text.CONTACT_DETAILS
+    assert error("bio", "1950-2101") == text.CONTACT_DETAILS
+
+
+def test_a_season_is_taken_out_but_the_numbers_beside_it_still_count():
+    assert error("bio", "20123456 AS Sfax 2019-2024") == text.CONTACT_DETAILS
+    assert ok("bio", "AS Sfax 2019-2024 and 5 goals 3 assists") is not None
+    assert error("bio", "2019-2024 1234 5678") == text.CONTACT_DETAILS
 
 
 @pytest.mark.parametrize("field", ["city", "report_note"])

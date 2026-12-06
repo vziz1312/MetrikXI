@@ -51,12 +51,23 @@ LINK = re.compile(
     r"[a-z][a-z0-9+.-]*://|\bwww\.|\b(?:wa\.me|t\.me|bit\.ly)\b"
     r"|\b[a-z0-9-]+\.(?:com|net|org|info|io|me|tv|co|app|link|ly|gl|tn|fr|de|uk|ae|sa|qa)\b"
 )
-# A run of 8 digits or more, with at most one separator between two digits:
-# a space, a dash or a dot. \d also matches digits written in other scripts, such
-# as the Arabic-Indic ones. Letters and other signs end the run, so
-# "180 cm 75 kg 19" is fine. Dates written with dashes or dots count: a date of
-# birth in a bio is private.
-DIGIT_RUN = re.compile(r"\d(?:[ .\-‐-―−]?\d){7,}")
+# A run of 8 digits or more. Between two digits, any number of these signs counts
+# as ONE gap: a space, a dash, a dot, a slash, a bracket or a plus. So
+# "+216 20 - 123 - 456" and "06/12/2026" are runs, and a date of birth in a bio
+# (private) is caught. \d also matches digits written in other scripts, such as
+# the Arabic-Indic ones. Letters, commas and every other sign end the run, so
+# "180 cm 75 kg 19" is fine.
+SEPARATORS = r"[ .\-‐-―−/()+]"
+DIGIT_RUN = re.compile(rf"\d(?:{SEPARATORS}*\d){{7,}}")
+
+# Two years from 1950 to 2100 joined by one dash or en dash ("2019-2024",
+# "2019 - 2024") are a season, not a number, and are taken out before counting.
+# Not taken out: a range touching another digit, or chained to another number by
+# a dash ("2012-2013-2014-2015"), so a phone number cannot hide in year-like groups.
+YEAR = r"(?:19[5-9]\d|20\d\d|2100)"
+YEAR_RANGE = re.compile(
+    rf"(?<!\d)(?<!\d[-–]){YEAR} *[-–] *{YEAR}(?!\d)(?![-–]\d)"
+)
 
 MESSAGES = {
     NOT_TEXT: "Enter text.",
@@ -83,8 +94,11 @@ def has_contact_details(text):
     # NFKC turns full-width letters, digits and signs into plain ones, so
     # "ａ＠ｂ．ｃｏｍ" is read as the address it is.
     plain = unicodedata.normalize("NFKC", text).lower()
-    plain = re.sub(r" {2,}", " ", plain)  # two spaces between digits are still one gap
-    return bool(EMAIL.search(plain) or LINK.search(plain) or DIGIT_RUN.search(plain))
+    plain = re.sub(r" {2,}", " ", plain)
+    if EMAIL.search(plain) or LINK.search(plain):
+        return True
+    # "|" ends any run of digits, so what stood next to a season cannot join up.
+    return bool(DIGIT_RUN.search(YEAR_RANGE.sub("|", plain)))
 
 
 def _hidden(character, multiline):
