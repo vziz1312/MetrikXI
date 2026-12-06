@@ -65,6 +65,20 @@ After an import, check these values, which are written in the code:
 | `ACTIVE_SINCE_SEASON` | `backend/app/repositories/players.py` | `LISTED_SEASON` in `frontend/src/app/pro/pro-api.ts`: **always both** |
 | `RECENT_SINCE` | `backend/app/repositories/players.py` | `NO_RECENT_MATCH_WARNING` and `NO_RECENT_MATCH_TAG` in `frontend/src/app/pro/format.ts`, which spell out the date |
 
+## Accounts database
+
+Accounts live in their own `accounts` schema, apart from the Pro tables, and a Pro import never touches them. Numbered SQL files in `db/migrations` build it. Each file is applied once, in order, in its own transaction, and a file that was already applied must not be edited: add a new numbered file instead.
+
+With the database running, from `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.migrations
+```
+
+It is safe to run again and prints what it applied. `--database NAME` uses another database. The Pro tables come from `schema.sql` and the importer; the migrations do not create them.
+
+The API's normal connection is read-only. Code that changes accounts uses `get_write_connection` in `app/database.py`.
+
 ## Run the server
 
 From `backend`:

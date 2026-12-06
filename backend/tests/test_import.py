@@ -214,6 +214,20 @@ def test_second_run_changes_nothing(source_path, db):
     assert rows(db, "SELECT count(*) FROM import_runs") == [(2,)]
 
 
+def test_an_import_keeps_the_accounts(source_path, migrated):
+    migrated.execute(
+        "INSERT INTO accounts.users (email, password_hash, role, display_name, date_of_birth) "
+        "VALUES ('ana@example.com', 'not-a-real-hash', 'player', 'Ana Invented', DATE '1990-01-01')"
+    )
+    before = rows(migrated, "SELECT xmin::text, * FROM accounts.users")
+
+    run(source_path, migrated)
+    run(source_path, migrated)  # a re-import, as well as a first import
+
+    assert rows(migrated, "SELECT xmin::text, * FROM accounts.users") == before
+    assert rows(migrated, "SELECT version FROM schema_migrations") == [("001_accounts.sql",)]
+
+
 def test_source_changes_are_applied(source_path, db):
     run(source_path, db)
     with duckdb.connect(str(source_path)) as source:
