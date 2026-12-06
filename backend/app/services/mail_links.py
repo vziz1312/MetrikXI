@@ -10,17 +10,27 @@ KINDS = {
 }
 
 
-def queue_link_email(connection, background, sender, *, user_id, to, purpose):
-    """Make a one-time link for this person and email it after the reply has gone.
+def create_link(connection, *, user_id, purpose):
+    """Make a one-time link for this person and return it. Only its hash is saved.
 
-    Sending happens in the background, so how long it takes (or whether it
-    fails) cannot show in the reply. A new link replaces any older one.
+    A new link replaces any older one of the same kind.
     """
-    page, write = KINDS[purpose]
+    page, _ = KINDS[purpose]
     token = auth.new_email_token()
-    mail = write(to, mailer.link(page, token))  # before saving: a bad APP_BASE_URL stops here
+    link = mailer.link(page, token)  # before saving: a bad APP_BASE_URL stops here
     repository.replace_email_token(
         connection, token_hash=auth.hash_token(token), user_id=user_id, purpose=purpose,
         lifetime=auth.EMAIL_TOKEN_LIFETIME,
     )
+    return link
+
+
+def queue_link_email(connection, background, sender, *, user_id, to, purpose):
+    """Make a one-time link and email it after the reply has gone.
+
+    Sending happens in the background, so how long it takes (or whether it
+    fails) cannot show in the reply.
+    """
+    link = create_link(connection, user_id=user_id, purpose=purpose)
+    mail = KINDS[purpose][1](to, link)
     background.add_task(mailer.send_safely, sender, mail, purpose)

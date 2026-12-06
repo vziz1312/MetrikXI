@@ -323,15 +323,52 @@ def test_a_weak_new_password_is_refused_and_the_link_still_works(client, db, mai
     assert reset(client, token).status_code == 200  # and the link was not used up
 
 
-def test_a_reset_changes_nothing_but_the_password(client, db, mailbox):
+def test_a_reset_changes_only_the_password_and_the_confirmation(client, db, mailbox):
     token = start_reset(client, mailbox)
-    before = db.execute("SELECT email, role, display_name, date_of_birth, email_verified_at, "
-                        "disabled_at FROM accounts.users").fetchone()
+    columns = "email, role, display_name, date_of_birth, disabled_at"
+    before = db.execute(f"SELECT {columns} FROM accounts.users").fetchone()
 
     reset(client, token)
 
-    assert db.execute("SELECT email, role, display_name, date_of_birth, email_verified_at, "
-                      "disabled_at FROM accounts.users").fetchone() == before
+    assert db.execute(f"SELECT {columns} FROM accounts.users").fetchone() == before
+
+
+def test_a_reset_confirms_the_address(client, db, mailbox):
+    token = start_reset(client, mailbox)
+    assert db.execute("SELECT email_verified_at FROM accounts.users").fetchone() == (None,)
+
+    reset(client, token)
+
+    assert db.execute("SELECT email_verified_at IS NOT NULL FROM accounts.users").fetchone() == (True,)
+    log_in(client, password=NEW)
+    assert client.get("/auth/me").json()["email_verified"] is True
+
+
+def test_a_reset_keeps_an_earlier_confirmation_date_and_drops_the_unused_confirmation_link(
+        client, db, mailbox):
+    token = start_reset(client, mailbox)
+    unused_confirmation = last_token(mailbox, "confirm")
+    db.execute("UPDATE accounts.users SET email_verified_at = now() - interval '3 days'")
+    earlier = db.execute("SELECT email_verified_at FROM accounts.users").fetchone()[0]
+
+    reset(client, token)
+
+    assert db.execute("SELECT email_verified_at FROM accounts.users").fetchone()[0] == earlier
+    assert token_rows(db, "email_verification") == []
+    assert confirm(client, unused_confirmation).status_code == 400
+
+
+@pytest.mark.parametrize("how", ["weak password", "unknown link", "expired link"])
+def test_a_reset_that_fails_confirms_nothing(client, db, mailbox, how):
+    token = start_reset(client, mailbox)
+    if how == "unknown link":
+        token = auth.new_email_token()
+    elif how == "expired link":
+        expire_tokens(db)
+
+    reset(client, token, "short" if how == "weak password" else NEW)
+
+    assert db.execute("SELECT email_verified_at FROM accounts.users").fetchone() == (None,)
 
 
 def test_two_requests_with_one_link_cannot_both_succeed(client, db, mailbox):

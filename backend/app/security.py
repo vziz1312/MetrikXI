@@ -12,6 +12,7 @@ from app.repositories import accounts as repository
 from app.services import auth
 
 COOKIE_NAME = "mx_session"
+ROLES = {"scout", "player", "admin"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 LARGEST_BODY = 16 * 1024  # bytes; no account request comes near this
 
@@ -88,3 +89,24 @@ def current_user(request: Request, connection: Connection):
     if user is None:
         raise HTTPException(status_code=401, detail="Not signed in.")
     return user
+
+
+def require_role(*roles):
+    """A dependency that lets only these roles through: 401 if not signed in, 403 if not allowed.
+
+    The role is read from the database on every request, never from the cookie
+    or anything the caller sends, so a change of role takes effect at once and
+    nobody can claim one.
+    """
+    if not roles or not set(roles) <= ROLES:
+        raise ValueError(f"Roles must be some of {sorted(ROLES)}.")
+
+    def check(user: Annotated[dict, Depends(current_user)]):
+        if user["role"] not in roles:
+            raise HTTPException(status_code=403, detail="You do not have access to this.")
+        return user
+
+    return check
+
+
+require_admin = require_role("admin")

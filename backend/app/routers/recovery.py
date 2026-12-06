@@ -110,6 +110,10 @@ def confirm_password_reset(body: ConfirmResetRequest, request: Request, connecti
         repository.replace_password_hash(connection, user_id, new_hash)
         repository.delete_user_sessions(connection, user_id)  # everyone is logged out
         repository.delete_email_tokens(connection, user_id, "password_reset")
+        # The link reached the inbox, so this person controls the address. An
+        # unused confirmation link is no longer needed.
+        repository.mark_email_verified(connection, user_id)
+        repository.delete_email_tokens(connection, user_id, "email_verification")
     return Message(message=PASSWORD_CHANGED)
 
 

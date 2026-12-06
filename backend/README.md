@@ -111,7 +111,7 @@ Both use a link sent by email. The secret in it is 256 random bits, only its has
 | Endpoint | Does |
 |---|---|
 | `POST /auth/password-reset/request` | Body `{"email"}`. Always 202 with the same words, whether or not there is an account (a disabled account gets no email). |
-| `POST /auth/password-reset/confirm` | Body `{"token", "password"}`. Sets the new password, ends every session of that person, and deletes their other reset links. A weak password is a 422 and does not use the link up. |
+| `POST /auth/password-reset/confirm` | Body `{"token", "password"}`. Sets the new password, ends every session of that person, deletes their other reset links, and confirms their email address (the link reached their inbox). A weak password is a 422 and does not use the link up. |
 | `POST /auth/email-verification/request` | For the person signed in: sends the link again. 202 even if already confirmed (then nothing is sent). |
 | `POST /auth/email-verification/confirm` | Body `{"token"}`. Needs no login, so the link works from any browser. |
 
@@ -127,6 +127,28 @@ Emails are sent after the reply has gone, so a slow or broken mail server cannot
 | Links that did not work, per network address | 10 per hour (a link that works gives its attempt back) |
 
 Settings (see `.env.example`): `APP_BASE_URL` (default `http://localhost:4200`; plain http only for this computer), and `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (default: the local Mailpit). A wrong value stops the API with an error rather than a guess. A mail server on any host but this computer must offer STARTTLS, which is required before anything is sent.
+
+### Admins, and the owner's commands
+
+There is **no endpoint that changes a role**: sign-up accepts only `scout` and `player`, and nothing else in the API accepts a role. An admin is made only on this computer, by the project owner. The role is read from the database on every request, so a change takes effect at once.
+
+Routes that are for admins only use `require_admin` from `app/security.py`: 401 if not signed in, 403 if signed in as anyone else. (`require_role("scout", "player")` does the same for other roles.) No admin page exists yet.
+
+From `backend`, with the database running:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.cli make_admin ana@example.com
+.\.venv\Scripts\python.exe -m app.cli reset_link ana@example.com
+.\.venv\Scripts\python.exe -m app.cli verify_link ana@example.com
+```
+
+| Command | Does |
+|---|---|
+| `make_admin <email>` | Makes an existing, enabled account an admin. It never creates an account. |
+| `reset_link <email>` | Prints a password reset link, for when no email can be sent. |
+| `verify_link <email>` | Prints an address confirmation link. |
+
+All three use the `metrikxi` database unless you add `--database NAME` before the command. The two link commands print the link on the screen only, never to a log, with a reminder that it works once, lasts 30 minutes and is a secret: send it only to that person, by a private route. A new link replaces any older one. They refuse when a mail server has been chosen (`SMTP_HOST` is set), because then people get their links by email; `--force` overrides that.
 
 ### Reading the emails in development
 

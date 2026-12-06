@@ -1,0 +1,301 @@
+"""The owner's command line tool. Every person here is invented.
+
+They need the local database (docker compose up -d --wait) and run only
+against metrikxi_test. The real metrikxi is never opened: the tool's connection
+is replaced by one to metrikxi_test, and the test fails if it is asked for any other.
+"""
+
+import logging
+import re
+from contextlib import contextmanager
+
+import pytest
+from auth_helpers import OTHER, add_user, sign_up
+from conftest import TEST_DATABASE, require_test_database
+
+from app import cli, database
+from app.services import auth
+
+NEW = "Mn4$rT8!new-phrase"
+LINK = re.compile(r"^(http://localhost:4200/(reset-password|verify-email)#token=([A-Za-z0-9_-]{43}))$")
+
+
+@pytest.fixture
+def tool(migrated, monkeypatch):
+    """Runs cli.main against metrikxi_test and says which database it was asked for."""
+    asked = []
+
+    @contextmanager
+    def test_connection(name):
+        asked.append(name)
+        with database.connect(TEST_DATABASE) as connection:
+            require_test_database(connection)
+            yield connection
+
+    monkeypatch.setattr(cli, "connect", test_connection)
+    # An empty value beats anything in backend/.env: no mail server chosen, default address.
+    monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("APP_BASE_URL", "http://localhost:4200")
+
+    def run(*arguments):
+        cli.main(list(arguments))
+        return asked
+
+    run.asked = asked
+    return run
+
+
+def role(db, email="ana@example.com"):
+    return db.execute("SELECT role FROM accounts.users WHERE email = %s", (email,)).fetchone()[0]
+
+
+# --- make_admin ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("before", ["player", "scout"])
+def test_make_admin_promotes_an_existing_account(tool, db, capsys, before):
+    add_user(db, role=before)
+    add_user(db, email="bob@example.com", role="player")
+
+    tool("make_admin", "ana@example.com")
+
+    assert capsys.readouterr().out == "ana@example.com is now an admin.\n"
+    assert role(db) == "admin"
+    assert role(db, "bob@example.com") == "player"  # nobody else changes
+
+
+def test_make_admin_finds_the_address_however_it_is_typed(tool, db):
+    add_user(db)
+
+    tool("make_admin", "  ANA@Example.com ")
+
+    assert role(db) == "admin"
+
+
+def test_make_admin_twice_is_fine(tool, db, capsys):
+    add_user(db, role="admin")
+    before = db.execute("SELECT xmin::text FROM accounts.users").fetchone()
+
+    tool("make_admin", "ana@example.com")
+
+    assert capsys.readouterr().out == "ana@example.com is already an admin.\n"
+    assert db.execute("SELECT xmin::text FROM accounts.users").fetchone() == before
+
+
+@pytest.mark.parametrize("email, message", [
+    ("nobody@example.com", "No account has that address."),
+    ("not an address", "That is not a valid email address."),
+    ("", "That is not a valid email address."),
+])
+def test_make_admin_says_when_there_is_no_such_account(tool, db, email, message):
+    add_user(db)
+
+    with pytest.raises(SystemExit, match=re.escape(message)):
+        tool("make_admin", email)
+
+    assert role(db) == "player"
+
+
+def test_make_admin_will_not_promote_a_disabled_account(tool, db):
+    add_user(db, disabled=True)
+
+    with pytest.raises(SystemExit, match="disabled"):
+        tool("make_admin", "ana@example.com")
+
+    assert role(db) == "player"
+
+
+def test_make_admin_never_creates_an_account(tool, db):
+    with pytest.raises(SystemExit):
+        tool("make_admin", "new@example.com")
+
+    assert db.execute("SELECT count(*) FROM accounts.users").fetchone() == (0,)
+
+
+def test_a_new_admin_is_an_admin_for_a_session_they_already_have(tool, db, client):
+    sign_up(client)
+    client.post("/auth/login", json={"email": "ana@example.com", "password": "kV9#xQ2$pL-fish"})
+    assert client.get("/auth/me").json()["role"] == "player"
+
+    tool("make_admin", "ana@example.com")
+
+    assert client.get("/auth/me").json()["role"] == "admin"
+
+
+def test_the_database_defaults_to_the_real_one_and_can_be_chosen(tool, db):
+    add_user(db)
+
+    tool("make_admin", "ana@example.com")
+    tool("--database", "metrikxi_rehearsal", "make_admin", "ana@example.com")
+
+    assert tool.asked == ["metrikxi", "metrikxi_rehearsal"]
+
+
+def test_a_missing_database_password_is_a_plain_message(monkeypatch):
+    def refuse(name):
+        raise database.DatabaseNotConfigured("POSTGRES_PASSWORD is not set.")
+
+    monkeypatch.setattr(cli, "connect", refuse)
+
+    with pytest.raises(SystemExit, match="POSTGRES_PASSWORD is not set"):
+        cli.main(["make_admin", "ana@example.com"])
+
+
+@pytest.mark.parametrize("arguments", [[], ["make_admin"], ["unknown", "a@example.com"],
+                                       ["make_admin", "a@example.com", "extra"]])
+def test_wrong_commands_are_refused(arguments):
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(arguments)
+
+    assert stopped.value.code == 2  # the usual code for a command typed wrongly
+
+
+def test_the_tool_never_takes_or_shows_a_password(tool, db, capsys, caplog):
+    add_user(db)
+    caplog.set_level(logging.DEBUG)
+
+    tool("make_admin", "ana@example.com")
+
+    output = capsys.readouterr()
+    shown = output.out + output.err + caplog.text
+    assert "password" not in shown.lower() and "not-a-real-hash" not in shown
+
+
+# --- reset_link and verify_link --------------------------------------------
+
+
+@pytest.mark.parametrize("command, page, purpose", [
+    ("reset_link", "reset-password", "password_reset"),
+    ("verify_link", "verify-email", "email_verification"),
+])
+def test_a_link_is_printed_and_saved_only_as_a_hash(tool, db, capsys, command, page, purpose):
+    add_user(db)
+
+    tool(command, "ana@example.com")
+
+    notice, link = capsys.readouterr().out.strip().split("\n")
+    match = LINK.match(link)
+    assert match and match.group(2) == page
+    assert "works once" in notice and "30 minutes" in notice and "like a password" in notice
+    [(kind, stored, lifetime)] = db.execute(
+        "SELECT purpose, token_hash, expires_at - created_at FROM accounts.email_tokens").fetchall()
+    assert kind == purpose and lifetime == auth.EMAIL_TOKEN_LIFETIME
+    assert bytes(stored) == auth.hash_token(match.group(3))
+
+
+@pytest.mark.parametrize("command", ["reset_link", "verify_link"])
+def test_a_link_goes_to_the_screen_and_never_to_a_log(tool, db, capsys, caplog, command):
+    add_user(db)
+    caplog.set_level(logging.DEBUG)
+
+    tool(command, "ana@example.com")
+
+    out = capsys.readouterr()
+    token = LINK.match(out.out.strip().split("\n")[1]).group(3)
+    assert token in out.out
+    assert token not in out.err  # not on the error stream, which is often captured
+    assert token not in caplog.text and "token" not in caplog.text.lower()
+
+
+def test_the_link_is_built_from_the_configured_address(tool, db, capsys, monkeypatch):
+    add_user(db)
+    monkeypatch.setenv("APP_BASE_URL", "https://metrikxi.example")
+
+    tool("reset_link", "ana@example.com")
+
+    assert capsys.readouterr().out.strip().split("\n")[1].startswith(
+        "https://metrikxi.example/reset-password#token=")
+
+
+def test_a_printed_reset_link_really_resets_the_password(tool, db, capsys, client):
+    sign_up(client)
+    tool("reset_link", "ana@example.com")
+    token = LINK.match(capsys.readouterr().out.strip().split("\n")[1]).group(3)
+
+    response = client.post("/auth/password-reset/confirm", json={"token": token, "password": NEW})
+
+    assert response.status_code == 200
+    assert client.post("/auth/login", json={"email": "ana@example.com", "password": NEW}
+                       ).status_code == 200
+
+
+def test_a_printed_verification_link_really_confirms_the_address(tool, db, capsys, client):
+    sign_up(client)
+    tool("verify_link", "ana@example.com")
+    token = LINK.match(capsys.readouterr().out.strip().split("\n")[1]).group(3)
+
+    response = client.post("/auth/email-verification/confirm", json={"token": token})
+
+    assert response.status_code == 200
+    assert db.execute("SELECT email_verified_at IS NOT NULL FROM accounts.users").fetchone() == (True,)
+
+
+def test_a_new_link_replaces_the_one_sent_by_email(tool, db, capsys, client, mailbox):
+    sign_up(client)
+    emailed = re.search(r"#token=([A-Za-z0-9_-]+)", mailbox.outbox[0].body).group(1)
+
+    tool("verify_link", "ana@example.com")
+
+    printed = LINK.match(capsys.readouterr().out.strip().split("\n")[1]).group(3)
+    assert client.post("/auth/email-verification/confirm", json={"token": emailed}).status_code == 400
+    assert client.post("/auth/email-verification/confirm", json={"token": printed}).status_code == 200
+
+
+def test_no_verification_link_for_an_address_already_confirmed(tool, db):
+    add_user(db)
+    db.execute("UPDATE accounts.users SET email_verified_at = now()")
+
+    with pytest.raises(SystemExit, match="already confirmed"):
+        tool("verify_link", "ana@example.com")
+
+    assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)
+
+
+@pytest.mark.parametrize("command", ["reset_link", "verify_link"])
+@pytest.mark.parametrize("email, message", [
+    ("nobody@example.com", "No account has that address."),
+    ("not an address", "not a valid email"),
+])
+def test_no_link_for_an_unknown_address(tool, db, command, email, message):
+    add_user(db)
+
+    with pytest.raises(SystemExit, match=message):
+        tool(command, email)
+
+    assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)
+
+
+def test_no_link_for_a_disabled_account(tool, db):
+    add_user(db, disabled=True)
+
+    with pytest.raises(SystemExit, match="disabled"):
+        tool("reset_link", "ana@example.com")
+
+
+def test_with_a_mail_server_configured_the_tool_refuses_unless_forced(tool, db, capsys, monkeypatch):
+    add_user(db)
+    monkeypatch.setenv("SMTP_HOST", "smtp.provider.example")
+
+    with pytest.raises(SystemExit, match="mail server is configured"):
+        tool("reset_link", "ana@example.com")
+    assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)
+
+    tool("reset_link", "ana@example.com", "--force")
+    assert "#token=" in capsys.readouterr().out
+
+
+def test_the_local_inbox_alone_does_not_count_as_a_configured_mail_server(tool, db, monkeypatch):
+    add_user(db)
+    monkeypatch.setenv("SMTP_PORT", "1025")  # the default setting, written out
+
+    tool("reset_link", "ana@example.com")
+
+
+def test_a_bad_base_address_stops_the_tool_with_a_message_and_saves_nothing(tool, db, monkeypatch):
+    add_user(db)
+    monkeypatch.setenv("APP_BASE_URL", "http://metrikxi.example")
+
+    with pytest.raises(SystemExit, match="APP_BASE_URL"):
+        tool("reset_link", "ana@example.com")
+
+    assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)

@@ -45,3 +45,15 @@ def signed_in(client, db):
     assert sign_up(client).status_code == 202
     assert log_in(client).status_code == 200
     return client.cookies.get("mx_session")
+
+
+def add_user(db, email="ana@example.com", role="player", name="Ana Invented", disabled=False):
+    """A row straight into the database, for tests that do not need a real sign-up.
+
+    The password hash is not real: nobody can log in as this person."""
+    return db.execute(
+        "INSERT INTO accounts.users (email, password_hash, role, display_name, date_of_birth, "
+        "disabled_at) VALUES (%s, 'not-a-real-hash', %s, %s, DATE '1990-01-01', "
+        "CASE WHEN %s THEN now() END) RETURNING user_id",
+        (email, role, name, disabled),
+    ).fetchone()[0]

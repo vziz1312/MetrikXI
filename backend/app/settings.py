@@ -83,3 +83,9 @@ def mail_settings():
         "username": read_setting("SMTP_USER", "") or None,
         "password": read_setting("SMTP_PASSWORD", "") or None,
     }
+
+
+def mail_configured():
+    """True if someone chose a mail server. Using only the built-in default (the local
+    development inbox) does not count."""
+    return bool(read_setting("SMTP_HOST", "").strip())
