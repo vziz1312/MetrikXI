@@ -14,18 +14,42 @@ Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.m
 
 Two sides of football recruitment:
 
+- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Under-18 players are planned, but only with guardian approval; until then, adults only (see Build order).
 - **Scouts and recruiters** at clubs, who search, evaluate, compare and shortlist players and write scouting reports.
-- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Under-18 players are included, but only with guardian approval.
 
 ## Product Purpose
 
-MetrikXI is a football scouting platform that helps scouts find, evaluate and compare players using real performance data and statistical similarity, and gives players outside the professional system a way to be discovered. Tagline: "Clarity for every scouting decision."
+MetrikXI is a football scouting platform that gives players outside the professional system a way to be discovered, and helps scouts find, evaluate and compare players. Open talent is the main focus (decided, 6 December 2026). The Pro database, with real performance data and statistical similarity, supports it. Tagline: "Clarity for every scouting decision."
 
 Success: a scout can go from a name or a need to a defensible shortlist backed by real data, and an Open talent player can be seen without exposing their personal contacts.
 
 ## Positioning
 
-Two clearly separated pools in one scouting workflow: a **Pro database** built from Transfermarkt data with a transparent similarity model, and **Open talent**, a self-reported pool of players outside the professional data. Scouts always know which kind of data they are looking at.
+Two clearly separated pools in one scouting workflow: **Open talent**, a self-reported pool of players outside the professional data (the main focus), and a **Pro database** built from Transfermarkt data with a transparent similarity model (supporting). Scouts always know which kind of data they are looking at.
+
+## Build order (decided, 6 December 2026)
+
+| Phase | Focus |
+|---|---|
+| Done, now supporting | Pro database: import, Scout, Player profile, Orbit, Face-off, Shadow XI. Maintenance only. |
+| 1. Accounts | Sign-up, log-in, sessions, password reset, roles. Adults only. |
+| 2. Open talent profiles | Adult self-reported profile, publish and unpublish, Talents list and profile. Always labelled self-reported; contacts never exposed. |
+| 3. Trust and contact | Admin verifies scouts, contact requests, inbox, reports and moderation. |
+| 4. Minors | Under-18 profiles, guardian approval, and the date-of-birth handling they need. |
+| 5. Scout tools | Account-backed shortlists (Shadow XI is browser-only today) and Reports. |
+| 6. Before going public | Privacy page, Transfermarkt data-use check, hosting, backups, mail provider, admin 2FA. |
+
+Phase 1 is built on one branch, `feature/accounts`, one commit per step:
+
+1. Record this order (this document).
+2. Migration runner, `accounts` schema, write connection.
+3. Password hashing.
+4. Register, log-in, log-out, `/auth/me`, sessions, CSRF defence.
+5. Rate limiting.
+6. Password reset and email verification, with an email sender.
+7. Admin role guard and the `make_admin` command.
+8. Frontend: Log in, Sign up, Forgot and Reset pages, auth service, interceptor, guards.
+9. Home and navigation changes (see Names and Navigation).
 
 ## Operating Context
 
@@ -109,7 +133,19 @@ Missing data (decided): missing or impossible values show as "Unknown". Never gu
 
 Age (decided): the API and UI show age, never full birth date.
 
-Sign-in (planned): email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role manually.
+Accounts (decided, 6 December 2026; built in Phase 1):
+
+- Email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role with a local command, and no endpoint changes a role.
+- Adults only for now. Sign-up asks for the full date of birth, stores it privately and never returns it; under-18s are turned away and nothing about them is kept. Guardian approval comes in Phase 4.
+- Sign-up fields: email, password, role, display name, date of birth. A scout's club, academy or agency is asked in Phase 3, with the verification request.
+- Passwords: Argon2id (`argon2-cffi`); at least 10 characters, at most 128, no composition rules, checked against a common-passwords list from SecLists (MIT).
+- Sessions: stored in the database, not JWT. The browser holds a random token in an HttpOnly, SameSite cookie (Secure in production); only its hash is stored. Lifetime: 7 days idle, 30 days absolute. A password change or reset ends all sessions.
+- Sign-up with an email that already exists gets the same generic "check your email" message as a new one.
+- Email verification: a person can log in straight away, but cannot publish a profile or send a contact request until the email is verified. Phase 1 records the status; Phase 2 and 3 enforce it.
+- Password reset: a single-use link, valid for 30 minutes, with the same reply whether or not the account exists. Email is sent through standard SMTP; Mailpit (a local mail inbox) is for development only. The production mail provider is decided in Phase 6.
+- Rate limits are kept in the database. Starting values: 5 failed log-ins per email and IP, and 20 per IP, per 15 minutes; 5 sign-ups per IP per hour; 3 reset requests per email and 10 per IP per hour.
+- The Pro API stays open (no log-in) for now. Whether it should require one is decided with the data-use check in Phase 6.
+- The email address appears in no response except the person's own.
 
 Contact (decided): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.
 
@@ -120,7 +156,7 @@ Open talent moderation (decided): Open talent data always stays marked as self-r
 Rules:
 
 - Pro database data and self-reported Open talent data are stored and shown separately; never merged or presented as the same kind of evidence.
-- Under-18 Open talent profiles require guardian approval. Player contact details are never exposed.
+- Under-18 Open talent profiles require guardian approval (Phase 4; until then adults only). Player contact details are never exposed.
 - Never invent player statistics.
 
 Open decisions: whether the dataset may be used publicly; positional or tracking data (not available, so no heatmaps).
@@ -131,19 +167,28 @@ The interface uses these names. The module names above describe what each one do
 
 | Group | Label in the app | Module | Route |
 |---|---|---|---|
+| Open talent | Talents | Open talent browsing | `/open-talent` |
+| Open talent | Join as player (logged-in player: My profile) | Own player profile | `/open-talent/profile` |
 | Pro database | Scout | Discover | `/pro/players` |
 | Pro database | Face-off | Compare | `/pro/compare` |
 | Pro database | Shadow XI | Shortlists | `/pro/shortlists` |
 | Pro database | Reports | Reports | `/pro/reports` |
 | Pro database | Orbit (not in the nav) | Similar Players | `/pro/players/:id/similar` |
-| Open talent | Talents | Open talent browsing | `/open-talent` |
-| Open talent | Join as player | Own player profile | `/open-talent/profile` |
 | Account | Log in | Sign-in | `/login` |
 | Account | Sign up (coral) | Registration | `/register` |
+| Account | not in the nav | Forgot password | `/forgot-password` |
+| Account | not in the nav | Reset password | `/reset-password` |
+| Account | not in the nav | Verify email | `/verify-email` |
 
-- Log in and Sign up sit on the right of the nav.
+- The Open talent group comes first in the nav, then Pro database. Both names stay as written.
+- Logged out: Log in and Sign up sit on the right of the nav.
+- Logged in: they are replaced by an account menu with the person's role and Log out, inside the existing Menu button. The account area waits for `/auth/me` before it is drawn, so it does not flicker. Admins also get an Admin link.
+- "Join as player" is hidden from scouts. For a logged-in player it reads "My profile".
 - Shortlists and Reports sit under Pro database for now.
-- Home headline: bold, football-themed, uppercase. Two large entry points, "I scout" and "I play", both linking to `/register`.
+- Home headline: bold, football-themed, uppercase, starting with "Get seen." Any further wording is settled when the Home step is built. Two large entry points, "I play" first and primary, then "I scout", both linking to `/register`; a `?role=` value may preselect the role, and the server still checks it. The Pro database is the supporting line: back every scouting decision with real data.
+- Home shows no counts, sample players or testimonials, since none exist. Until Phase 2 it says that Talents is opening soon.
+- Logged in, Home replaces the sign-up doors with "My profile" for a player and "Talents" for a scout. The API-status widget does not belong on the public Home.
+- Shipping Home and the nav in Phase 1 (step 9) changes only these items; the Pro pages stay as they are.
 
 ## Brand Commitments
 
