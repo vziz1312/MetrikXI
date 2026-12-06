@@ -427,7 +427,8 @@ def add_clip(db, profile_id, url, slot=1):
     ).fetchone()[0]
 
 
-@pytest.mark.parametrize("url, platform", [
+# Also used by test_talent_clips.py, to check that the rules and this CHECK agree.
+CLIPS_ACCEPTED = [
     ("https://www.youtube.com/watch?v=abc123", "youtube"),
     ("https://youtube.com/shorts/abc123", "youtube"),
     ("https://m.youtube.com/watch?v=abc123", "youtube"),
@@ -438,12 +439,8 @@ def add_clip(db, profile_id, url, slot=1):
     ("https://vimeo.com/123456", "vimeo"),
     ("https://YouTube.com/watch?v=abc123", "youtube"),
     ("https://youtube.com", "youtube"),
-])
-def test_a_link_on_an_allowed_site_is_accepted_and_named(migrated, url, platform):
-    assert add_clip(migrated, make_profile(migrated), url) == platform
-
-
-@pytest.mark.parametrize("url", [
+]
+CLIPS_REFUSED = [
     "http://www.youtube.com/watch?v=abc123",  # not https
     "ftp://youtube.com/x",
     "javascript:alert(1)",
@@ -463,7 +460,15 @@ def test_a_link_on_an_allowed_site_is_accepted_and_named(migrated, url, platform
     'https://youtube.com/"x"',
     "https://youtube.com/" + "a" * 300,  # longer than 300
     "",
-])
+]
+
+
+@pytest.mark.parametrize("url, platform", CLIPS_ACCEPTED)
+def test_a_link_on_an_allowed_site_is_accepted_and_named(migrated, url, platform):
+    assert add_clip(migrated, make_profile(migrated), url) == platform
+
+
+@pytest.mark.parametrize("url", CLIPS_REFUSED)
 def test_any_other_link_is_refused(migrated, url):
     profile_id = make_profile(migrated)
 

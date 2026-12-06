@@ -1,0 +1,131 @@
+"""Rules for the free text on a profile. Pure: no database, no web code.
+
+Each field has a length cap that matches the CHECK in db/migrations/002_talents.sql.
+Anything these rules accept, the database accepts too. The rules are a little
+stricter in places (they also refuse invisible characters), never looser.
+
+Nothing here ever returns the text it was given inside an error.
+"""
+
+import re
+import unicodedata
+from dataclasses import dataclass
+
+from app.talents.checked import Checked
+
+NOT_TEXT = "not_text"
+TOO_LONG = "too_long"
+HIDDEN_CHARACTERS = "hidden_characters"
+HTML_CHARACTERS = "html_characters"
+CONTACT_DETAILS = "contact_details"
+
+
+@dataclass(frozen=True)
+class Field:
+    max_length: int
+    multiline: bool = False  # line breaks allowed
+    contact_check: bool = False  # refuse email addresses, links and phone numbers
+
+
+FIELDS = {
+    "display_name": Field(80, contact_check=True),
+    "city": Field(80),
+    "current_club": Field(80, contact_check=True),
+    "bio": Field(500, multiline=True, contact_check=True),
+    # What a person tells us when they report a profile. It may have to quote a
+    # contact detail to explain the report, so it is not checked for them.
+    "report_note": Field(300, multiline=True),
+}
+
+# Nobody types a field this long by hand. Cut off before any slower work is done.
+SANITY_LIMIT = 10_000
+
+# Invisible and direction-changing characters can make one name look like another.
+# Only the two joiners that real scripts need (Persian, Hindi and others) are kept.
+KEPT_FORMAT_CHARACTERS = {"‌", "‍"}
+REFUSED_CATEGORIES = {"Cc", "Cs", "Co", "Cn", "Zl", "Zp"}
+
+EMAIL = re.compile(r"[\w.+%'-]+@[\w-]+(?:\.[\w-]+)+")
+# A scheme, www, one of the chat-link sites, or a word followed by a common ending.
+LINK = re.compile(
+    r"[a-z][a-z0-9+.-]*://|\bwww\.|\b(?:wa\.me|t\.me|bit\.ly)\b"
+    r"|\b[a-z0-9-]+\.(?:com|net|org|info|io|me|tv|co|app|link|ly|gl|tn|fr|de|uk|ae|sa|qa)\b"
+)
+# A run of 8 digits or more, with at most one separator between two digits:
+# a space, a dash or a dot. \d also matches digits written in other scripts, such
+# as the Arabic-Indic ones. Letters and other signs end the run, so
+# "180 cm 75 kg 19" is fine. Dates written with dashes or dots count: a date of
+# birth in a bio is private.
+DIGIT_RUN = re.compile(r"\d(?:[ .\-‐-―−]?\d){7,}")
+
+MESSAGES = {
+    NOT_TEXT: "Enter text.",
+    HTML_CHARACTERS: "Do not use < or >.",
+    CONTACT_DETAILS: "Do not put contact details in your profile.",
+}
+
+
+def message(field, code):
+    """The plain sentence for an error code. Same for every caller; no value in it."""
+    spec = FIELDS[field]
+    if code == TOO_LONG:
+        return f"Use {spec.max_length} characters or fewer."
+    if code == HIDDEN_CHARACTERS:
+        return "Remove hidden characters." if spec.multiline else "Remove line breaks and hidden characters."
+    return MESSAGES[code]
+
+
+def has_contact_details(text):
+    """True for an email address, a link, or a run of 8 or more digits.
+
+    A determined person can still hide a number in words. Reports cover that.
+    """
+    # NFKC turns full-width letters, digits and signs into plain ones, so
+    # "ａ＠ｂ．ｃｏｍ" is read as the address it is.
+    plain = unicodedata.normalize("NFKC", text).lower()
+    plain = re.sub(r" {2,}", " ", plain)  # two spaces between digits are still one gap
+    return bool(EMAIL.search(plain) or LINK.search(plain) or DIGIT_RUN.search(plain))
+
+
+def _hidden(character, multiline):
+    category = unicodedata.category(character)
+    if character == "\n":
+        return not multiline
+    if category == "Cf":
+        return character not in KEPT_FORMAT_CHARACTERS
+    return category in REFUSED_CATEGORIES
+
+
+def clean_text(field, value):
+    """Clean one field. Empty text gives (None, None), which clears the field.
+
+    The order matters: length last, since trimming and joining spaces can change it.
+    """
+    spec = FIELDS[field]
+    if value is None:
+        return Checked(None, None)
+    if not isinstance(value, str):
+        return Checked(None, NOT_TEXT)
+    if len(value) > SANITY_LIMIT:
+        return Checked(None, TOO_LONG)
+
+    text = unicodedata.normalize("NFC", value).replace("\r\n", "\n")
+    text = "".join(" " if unicodedata.category(c) == "Zs" else c for c in text)
+    if any(_hidden(c, spec.multiline) for c in text):
+        return Checked(None, HIDDEN_CHARACTERS)
+    if "<" in text or ">" in text:
+        return Checked(None, HTML_CHARACTERS)
+
+    text = re.sub(r" {2,}", " ", text)
+    if spec.multiline:
+        text = re.sub(r" ?\n ?", "\n", text)
+        text = re.sub(r"\n{3,}", "\n\n", text)
+    text = text.strip()
+
+    if not text:
+        return Checked(None, None)
+    if len(text) > spec.max_length:
+        return Checked(None, TOO_LONG)
+    if spec.contact_check and has_contact_details(text):
+        return Checked(None, CONTACT_DETAILS)
+    return Checked(text, None)
