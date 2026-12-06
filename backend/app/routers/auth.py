@@ -21,8 +21,7 @@ Sender = Annotated[mailer.EmailSender, Depends(mailer.get_sender)]
 
 # Said for every sign-up, whether or not the address already has an account.
 ACCOUNT_REQUEST_RECEIVED = (
-    "Account request received. If the address can be used, we have emailed it a link "
-    "to confirm it. You can log in now."
+    "If this address can be used, check your inbox to confirm it. You can log in now."
 )
 
 # After trimming; no control characters, which the database cannot store.

@@ -1,6 +1,6 @@
 import { openPage } from '../../auth/page-harness';
 
-const ANSWER = 'If that address has an account, we have emailed it a link to reset the password.';
+const ANSWER = 'If that address has an account, a reset link is on its way.';
 
 describe('Forgot password page', () => {
   it('asks for an email and sends nothing without one', async () => {

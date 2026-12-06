@@ -594,3 +594,16 @@ def test_only_json_is_accepted(client, db, url, body):
 @pytest.mark.parametrize("url", ["/auth/password-reset/request", "/auth/email-verification/confirm"])
 def test_an_extra_field_is_refused(client, db, url):
     assert client.post(url, json={"email": "a@example.com", "token": "t", "admin": True}).status_code == 422
+
+
+# --- The wording of the replies ----------------------------------------------
+
+
+def test_the_replies_are_short_fixed_sentences_that_never_say_whether_an_account_exists():
+    """Each is one constant, so it is the same for every address."""
+    assert ACCOUNT_REQUEST_RECEIVED == (
+        "If this address can be used, check your inbox to confirm it. You can log in now.")
+    assert RESET_REQUESTED == "If that address has an account, a reset link is on its way."
+    assert VERIFICATION_REQUESTED == "If the address still needs confirming, a link is on its way."
+    for text in (ACCOUNT_REQUEST_RECEIVED, RESET_REQUESTED, VERIFICATION_REQUESTED):
+        assert text.startswith("If ")  # always conditional, never "we have emailed you"

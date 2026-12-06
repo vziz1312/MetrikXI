@@ -71,11 +71,11 @@ describe('Verify email page', () => {
     await t.refresh();
     const request = await t.reply(
       ASK,
-      { message: 'If the address still needs confirming, we have emailed it a link.' },
+      { message: 'If the address still needs confirming, a link is on its way.' },
       202,
     );
     expect(request.body).toEqual({});
-    expect(t.q('[role="status"]')?.textContent).toContain('we have emailed it a link');
+    expect(t.q('[role="status"]')?.textContent).toContain('a link is on its way');
   });
 
   it('shows the wait after too many resends', async () => {

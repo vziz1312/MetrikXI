@@ -410,8 +410,11 @@ def test_similar_players(similar):
 
     assert response.status_code == 200, response.text
     assert (body["source"], body["scope"]) == ("Pro database", "Club matches only")
-    assert "1 / (1 + Euclidean distance)" in body["model"]
-    assert any("not a probability" in line for line in body["limitations"])
+    assert body["model"] == (
+        "Compares goals and assists per appearance between players in the same position.")
+    assert "Euclidean" not in body["model"] and "1 /" not in body["model"]
+    assert any("not a percentage match" in line for line in body["limitations"])
+    assert len(body["limitations"]) == 7
     assert body["player"]["player_id"] == 20
     assert body["player"]["goals_per_appearance"] == 0.5
     # No self, other position, under-18, goalkeeper or player under 100.

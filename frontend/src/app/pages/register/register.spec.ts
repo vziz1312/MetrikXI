@@ -87,7 +87,7 @@ describe('Sign up page', () => {
     await t.submit();
     const request = await t.reply(
       '/api/auth/register',
-      { message: 'Account request received.' },
+      { message: 'If this address can be used, check your inbox to confirm it. You can log in now.' },
       202,
     );
     expect(request.body).toEqual(DETAILS);
