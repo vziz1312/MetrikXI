@@ -1,0 +1,91 @@
+// Form pieces shared by the account pages.
+
+.mx-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 var(--mx-space-2);
+  border: 0;
+  border-bottom: 3px solid var(--mx-muted);
+  border-radius: 0;
+  background: var(--mx-navy);
+  color: var(--mx-chalk);
+  color-scheme: dark; // a light calendar icon on the date field
+  font: 1.125rem var(--mx-font-body);
+
+  &::placeholder {
+    color: var(--mx-muted);
+  }
+
+  &[aria-invalid='true'] {
+    border-bottom-color: var(--mx-coral);
+  }
+}
+
+// A message above a button. Error text is only readable on chalk.
+.mx-notice {
+  --mx-focus: var(--mx-navy);
+  margin: 0;
+  padding: var(--mx-space-1) var(--mx-space-2);
+  background: var(--mx-chalk);
+  color: var(--mx-navy);
+  font-weight: 700;
+}
+
+.mx-notice--error {
+  color: var(--mx-error);
+}
+
+.mx-notice--status {
+  background: var(--mx-periwinkle);
+}
+
+// A link that looks like a quiet button, or a button that looks like a link.
+.mx-text-button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mx-periwinkle);
+  font: 700 1rem var(--mx-font-body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+// The column of fields on an account page.
+.mx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-3);
+  width: 100%;
+  max-width: 34rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.mx-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1) var(--mx-space-3);
+  align-items: center;
+}
+
+// A text link with room to tap.
+.mx-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+.mx-link--chalk {
+  color: var(--mx-chalk);
+}
+
+// Sits just under its password field, closer than the gap between fields.
+.mx-form__peek {
+  align-self: flex-start;
+  margin-top: calc(var(--mx-space-2) * -1);
+}

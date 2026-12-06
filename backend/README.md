@@ -65,6 +65,112 @@ After an import, check these values, which are written in the code:
 | `ACTIVE_SINCE_SEASON` | `backend/app/repositories/players.py` | `LISTED_SEASON` in `frontend/src/app/pro/pro-api.ts`: **always both** |
 | `RECENT_SINCE` | `backend/app/repositories/players.py` | `NO_RECENT_MATCH_WARNING` and `NO_RECENT_MATCH_TAG` in `frontend/src/app/pro/format.ts`, which spell out the date |
 
+## Accounts database
+
+Accounts live in their own `accounts` schema, apart from the Pro tables, and a Pro import never touches them. Numbered SQL files in `db/migrations` build it. Each file is applied once, in order, in its own transaction, and a file that was already applied must not be edited: add a new numbered file instead.
+
+With the database running, from `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.migrations
+```
+
+It is safe to run again and prints what it applied. `--database NAME` uses another database. The Pro tables come from `schema.sql` and the importer; the migrations do not create them.
+
+Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
+
+The API's normal connection is read-only. Code that changes accounts uses `get_write_connection` in `app/database.py`.
+
+## Accounts API
+
+Needs the accounts migration (see above). Everything here is JSON, and the browser keeps the session in an HttpOnly cookie, `mx_session`.
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/register` | Creates an account. Always answers 202 with the same message, whether or not the address already has one, and never logs anyone in. |
+| `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified`. A wrong password, an unknown email and a disabled account all get the same 401. |
+| `POST /auth/logout` | Ends this browser's session. Always 204. |
+| `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
+
+Sign-up takes `email` (plain letters, digits and usual symbols), `password` (see above), `role` (`scout` or `player`; `admin` is refused, as is any extra field), `display_name` (1 to 80 characters) and `date_of_birth` (`YYYY-MM-DD`). The date is only used to check that the person is 18 or over; it is never kept for someone who is not, and never returned.
+
+Sessions end after 7 days unused or 30 days in all. Every change (anything but GET) must carry an `Origin` header from `ALLOWED_ORIGINS`, and sign-up and log-in must be sent as `application/json` and under 16 KiB. A 422 says where the problem is, never what was sent.
+
+Optional settings, in the environment or `backend/.env` (see `.env.example`):
+
+| Name | Default | Meaning |
+|---|---|---|
+| `ALLOWED_ORIGINS` | `http://localhost:4200,http://127.0.0.1:4200` | Pages allowed to change accounts |
+| `COOKIE_SECURE` | `true` | `false` sends the cookie over plain http, for your own computer only |
+| `TRUSTED_PROXIES` | empty | Address or network of a reverse proxy in front of the API. Only then is `X-Forwarded-For` believed, from the right and only as far as the proxies you list. A wrong entry stops the API with an error rather than guessing |
+
+### Forgotten password and address confirmation
+
+Both use a link sent by email. The secret in it is 256 random bits, only its hash is kept, it works once, lasts 30 minutes, and a newer link of the same kind replaces an older one. It sits after the `#` in the address (`/reset-password#token=...`, `/verify-email#token=...`), so a browser never sends it to a server and it stays out of logs and Referer headers.
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/password-reset/request` | Body `{"email"}`. Always 202 with the same words, whether or not there is an account (a disabled account gets no email). |
+| `POST /auth/password-reset/confirm` | Body `{"token", "password"}`. Sets the new password, ends every session of that person, deletes their other reset links, and confirms their email address (the link reached their inbox). A weak password is a 422 and does not use the link up. |
+| `POST /auth/email-verification/request` | For the person signed in: sends the link again. 202 even if already confirmed (then nothing is sent). |
+| `POST /auth/email-verification/confirm` | Body `{"token"}`. Needs no login, so the link works from any browser. |
+
+A link that is unknown, used, expired, of the wrong kind or for a disabled account always gets the same 400. Signing up sends the first confirmation email, to new addresses only; the reply is the same for an address that is taken. A person can log in before confirming, but cannot publish a profile or send a contact request until they have (that comes in later phases).
+
+Emails are sent after the reply has gone, so a slow or broken mail server cannot change what the caller sees. A failure is logged as `Could not send the ... email: <error name>`, never with an address or a link.
+
+| What | Limit |
+|---|---|
+| Reset requests, per email address | 3 per hour (counted for unknown addresses too) |
+| Reset requests, per network address | 10 per hour |
+| Confirmation emails sent again, per person | 3 per hour, and 10 per network address |
+| Links that did not work, per network address | 10 per hour (a link that works gives its attempt back) |
+
+Settings (see `.env.example`): `APP_BASE_URL` (default `http://localhost:4200`; plain http only for this computer), and `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (default: the local Mailpit). A wrong value stops the API with an error rather than a guess. A mail server on any host but this computer must offer STARTTLS, which is required before anything is sent.
+
+### Admins, and the owner's commands
+
+There is **no endpoint that changes a role**: sign-up accepts only `scout` and `player`, and nothing else in the API accepts a role. An admin is made only on this computer, by the project owner. The role is read from the database on every request, so a change takes effect at once.
+
+Routes that are for admins only use `require_admin` from `app/security.py`: 401 if not signed in, 403 if signed in as anyone else. (`require_role("scout", "player")` does the same for other roles.) No admin page exists yet.
+
+From `backend`, with the database running:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.cli make_admin ana@example.com
+.\.venv\Scripts\python.exe -m app.cli reset_link ana@example.com
+.\.venv\Scripts\python.exe -m app.cli verify_link ana@example.com
+```
+
+| Command | Does |
+|---|---|
+| `make_admin <email>` | Makes an existing, enabled account an admin. It never creates an account. |
+| `reset_link <email>` | Prints a password reset link, for when no email can be sent. |
+| `verify_link <email>` | Prints an address confirmation link. |
+
+All three use the `metrikxi` database unless you add `--database NAME` before the command. The two link commands print the link on the screen only, never to a log, with a reminder that it works once, lasts 30 minutes and is a secret: send it only to that person, by a private route. A new link replaces any older one. They refuse when a mail server has been chosen (`SMTP_HOST` is set), because then people get their links by email; `--force` overrides that.
+
+### Reading the emails in development
+
+`docker compose up -d --wait` also starts Mailpit, a development inbox. The API sends to it on `127.0.0.1:1025`, and you read the emails (and click the links) at http://127.0.0.1:8025. Both ports are open only on this computer, and messages are kept inside the container only. Mailpit is for development: nothing it receives leaves your computer.
+
+### Limits
+
+Counted in the database (table `accounts.auth_attempts`), per fixed time window, under a hash of the address, so no email or IP address is stored. Over a limit, the API answers 429 with a `Retry-After` header (seconds to the end of the window) and does no password work.
+
+| What | Limit |
+|---|---|
+| Failed log-ins, per email and network address | 5 per 15 minutes |
+| Failed log-ins, per network address | 20 per 15 minutes |
+| Sign-ups that pass validation, per network address | 5 per hour |
+
+- A correct log-in does not count, and clears that email and address's failures.
+- Only that one source is slowed down. Nothing is written to the account, so its owner can still log in from anywhere else.
+- A blocked address cannot even log in with the right password until the window ends.
+- The network address of an IPv6 caller is its /64, because one person controls a whole /64.
+- At most 4 password hashes run at once (64 MiB each). A fifth waits up to 5 seconds, then gets 503 with `Retry-After: 5`, and the attempt is not counted.
+- Fixed windows allow a burst across a window boundary: up to twice the limit within a few minutes.
+
 ## Run the server
 
 From `backend`:

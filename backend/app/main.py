@@ -2,15 +2,38 @@ import logging
 
 import psycopg
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.database import DatabaseNotConfigured
-from app.routers import players
+from app.routers import auth, players, recovery
+from app.services.passwords import TooBusy
 
 logger = logging.getLogger("metrikxi")
 
 app = FastAPI(title="MetrikXI API")
 app.include_router(players.router)
+app.include_router(auth.router)
+app.include_router(recovery.router)
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request: Request, error: RequestValidationError):
+    # FastAPI's own answer repeats the value that was sent, which could be a
+    # password. Say where the problem is and what it is, never what was sent.
+    problems = [
+        {"loc": list(problem["loc"]), "msg": problem["msg"], "type": problem["type"]}
+        for problem in error.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": problems})
+
+
+@app.exception_handler(TooBusy)
+def too_busy(request: Request, error: TooBusy):
+    return JSONResponse(
+        status_code=503, content={"detail": "The server is busy. Try again in a moment."},
+        headers={"Retry-After": "5"},
+    )
 
 
 @app.exception_handler(psycopg.OperationalError)

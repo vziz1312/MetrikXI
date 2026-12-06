@@ -20,3 +20,5 @@ __pycache__/
 .agents/
 .codex/
 .impeccable/config.local.json
+
+.impeccable/

@@ -1,0 +1,125 @@
+<mx-account-shell headA="Pick your" headB="side." shirtTop="SQUAD">
+  <form class="mx-form" novalidate (submit)="onSubmit($event)">
+    <h2>Sign up</h2>
+    <p class="intro">For people aged 18 and over, for now.</p>
+
+    <fieldset class="sides" [attr.aria-describedby]="error('role') ? 'register-role-note' : null">
+      <legend>Are you playing on the pitch, or watching from the touchline?</legend>
+      <label class="side">
+        <input
+          type="radio"
+          value="player"
+          [attr.aria-invalid]="error('role') ? 'true' : null"
+          [formField]="form.role"
+          (change)="clear('role')"
+        />
+        <span class="side__title">I play</span>
+        <span class="side__text">Create your profile and get discovered.</span>
+      </label>
+      <label class="side">
+        <input
+          type="radio"
+          value="scout"
+          [attr.aria-invalid]="error('role') ? 'true' : null"
+          [formField]="form.role"
+          (change)="clear('role')"
+        />
+        <span class="side__title">I scout</span>
+        <span class="side__text">Search pros, discover new talent and build your shadow XI.</span>
+      </label>
+      @if (error('role')) {
+        <p class="note-error" id="register-role-note">{{ error('role') }}</p>
+      }
+    </fieldset>
+
+    <mx-form-field label="Full name" inputId="register-name" [error]="error('display_name')">
+      <input
+        id="register-name"
+        class="mx-input"
+        type="text"
+        autocomplete="name"
+        placeholder="Your name"
+        aria-describedby="register-name-note"
+        [attr.aria-invalid]="error('display_name') ? 'true' : null"
+        [formField]="form.display_name"
+        (input)="clear('display_name')"
+      />
+    </mx-form-field>
+
+    <mx-form-field label="Email" inputId="register-email" [error]="error('email')">
+      <input
+        id="register-email"
+        class="mx-input"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="name@example.com"
+        aria-describedby="register-email-note"
+        [attr.aria-invalid]="error('email') ? 'true' : null"
+        [formField]="form.email"
+        (input)="clear('email')"
+      />
+    </mx-form-field>
+
+    <mx-form-field
+      label="Password"
+      inputId="register-password"
+      hint="At least 10 characters. Avoid common passwords."
+      [error]="error('password')"
+    >
+      <input
+        id="register-password"
+        class="mx-input"
+        autocomplete="new-password"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="At least 10 characters"
+        aria-describedby="register-password-note"
+        [type]="show() ? 'text' : 'password'"
+        [attr.aria-invalid]="error('password') ? 'true' : null"
+        [formField]="form.password"
+        (input)="clear('password')"
+      />
+    </mx-form-field>
+
+    <button
+      type="button"
+      class="mx-text-button mx-form__peek"
+      [attr.aria-pressed]="show()"
+      (click)="show.set(!show())"
+    >
+      Show password
+    </button>
+
+    <mx-form-field
+      label="Date of birth"
+      inputId="register-birth"
+      hint="Kept private and never shown. It is only used to check your age."
+      [error]="error('date_of_birth')"
+    >
+      <input
+        id="register-birth"
+        class="mx-input"
+        type="date"
+        autocomplete="bday"
+        aria-describedby="register-birth-note"
+        [attr.aria-invalid]="error('date_of_birth') ? 'true' : null"
+        [formField]="form.date_of_birth"
+        (input)="clear('date_of_birth')"
+      />
+    </mx-form-field>
+
+    @if (general()) {
+      <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ general() }}</p>
+    }
+
+    <div class="mx-form__actions">
+      <button type="submit" class="mx-button mx-button--primary" [disabled]="busy()">
+        {{ busy() ? 'Working…' : 'Create account' }}
+      </button>
+      <a class="mx-link mx-link--chalk" routerLink="/login">Already in? Log in</a>
+    </div>
+  </form>
+</mx-account-shell>

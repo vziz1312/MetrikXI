@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.note {
+  --mx-focus: var(--mx-navy);
+  margin: 0;
+  color: var(--mx-muted-light);
+  font-size: 0.9375rem;
+}
+
+// Error text is only readable on chalk.
+.note--error {
+  align-self: flex-start;
+  padding: 0.25rem var(--mx-space-1);
+  background: var(--mx-chalk);
+  color: var(--mx-error);
+  font-weight: 700;
+}

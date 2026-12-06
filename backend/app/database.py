@@ -41,3 +41,14 @@ def get_connection():
     """One read-only connection per API request."""
     with connect(DATABASE, options="-c default_transaction_read_only=on") as connection:
         yield connection
+
+
+def get_write_connection():
+    """One connection per API request that may change the accounts tables.
+
+    Only accounts code should use it. Nothing stops this connection from
+    writing the Pro tables, because it is the same database user; a separate
+    database role could enforce that later.
+    """
+    with connect(DATABASE) as connection:
+        yield connection

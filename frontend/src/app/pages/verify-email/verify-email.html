@@ -1,0 +1,56 @@
+<mx-account-shell headA="Check your" headB="inbox." shirtTop="CHECK">
+  <div class="mx-form">
+    <h2>Confirm your email</h2>
+
+    @switch (step()) {
+      @case ('working') {
+        <p class="mx-notice mx-notice--status" role="status">Confirming your email address…</p>
+      }
+      @case ('done') {
+        <p class="mx-notice mx-notice--status" role="status" tabindex="-1">
+          Email address confirmed.
+        </p>
+        <div class="mx-form__actions">
+          @if (session.signedIn()) {
+            <a class="mx-button mx-button--primary" routerLink="/">Continue</a>
+          } @else {
+            <a class="mx-button mx-button--primary" routerLink="/login">Log in</a>
+          }
+        </div>
+      }
+      @default {
+        @if (step() === 'failed') {
+          <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ problem() }}</p>
+        } @else {
+          <p>We emailed you a link. Your account stays limited until you open it.</p>
+        }
+
+        @if (!checking()) {
+          @if (!session.signedIn()) {
+            <div class="mx-form__actions">
+              <a class="mx-button mx-button--primary" routerLink="/login">Log in for a new link</a>
+            </div>
+          } @else if (session.user()?.email_verified) {
+            <p class="mx-notice mx-notice--status" role="status">
+              Your address is already confirmed.
+            </p>
+          } @else {
+            @if (resent()) {
+              <p class="mx-notice mx-notice--status" role="status" tabindex="-1">{{ resent() }}</p>
+            }
+            <div class="mx-form__actions">
+              <button
+                type="button"
+                class="mx-button mx-button--primary"
+                [disabled]="busy()"
+                (click)="resend()"
+              >
+                {{ busy() ? 'Working…' : 'Resend email' }}
+              </button>
+            </div>
+          }
+        }
+      }
+    }
+  </div>
+</mx-account-shell>

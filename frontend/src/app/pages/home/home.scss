@@ -112,18 +112,18 @@ h1 {
 }
 
 .door--scout {
-  background: var(--mx-coral);
-
-  .door__link {
-    color: var(--mx-coral);
-  }
-}
-
-.door--play {
   background: var(--mx-periwinkle);
 
   .door__link {
     color: var(--mx-periwinkle);
+  }
+}
+
+.door--play {
+  background: var(--mx-coral);
+
+  .door__link {
+    color: var(--mx-coral);
   }
 }
 
@@ -223,4 +223,46 @@ h1 {
   .ticker__pause {
     display: none;
   }
+}
+
+// "Talents opening soon", beside the Open talent label.
+.soon {
+  display: inline-block;
+  margin-left: var(--mx-space-1);
+  padding: 0.125rem 0.75rem;
+  border: 1px dashed var(--mx-periwinkle);
+  border-radius: var(--mx-radius-pill);
+  font-size: 0.8125rem;
+  text-transform: none;
+}
+
+// The Pro database line: solid outline, where Open talent is dashed (as in the nav).
+.pro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1) var(--mx-space-2);
+  align-items: center;
+  padding: var(--mx-space-1) var(--mx-space-2);
+  border: 1px solid var(--mx-periwinkle);
+  border-radius: var(--mx-radius-card);
+}
+
+.pro__label {
+  margin: 0;
+  color: var(--mx-periwinkle);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pro__text {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.pro__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: var(--mx-chalk);
 }
