@@ -2,6 +2,7 @@
 @use './styles/tokens';
 @use './styles/base';
 @use './styles/buttons';
+@use './styles/forms';
 
 // Fonts come from the installed packages, not from Google.
 // No ".css" at the end: the packages add it themselves.

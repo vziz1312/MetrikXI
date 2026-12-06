@@ -1,0 +1,63 @@
+<mx-account-shell headA="Back in the" headB="tunnel." shirtTop="WELCOME">
+  <form class="mx-form" novalidate (submit)="onSubmit($event)">
+    <h2>Log in</h2>
+
+    @if (notice()) {
+      <p class="mx-notice mx-notice--status" role="status">{{ notice() }}</p>
+    }
+
+    <mx-form-field label="Email" inputId="login-email" [error]="error('email')">
+      <input
+        id="login-email"
+        class="mx-input"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="name@example.com"
+        aria-describedby="login-email-note"
+        [attr.aria-invalid]="error('email') ? 'true' : null"
+        [formField]="form.email"
+        (input)="clear('email')"
+      />
+    </mx-form-field>
+
+    <mx-form-field label="Password" inputId="login-password" [error]="error('password')">
+      <input
+        id="login-password"
+        class="mx-input"
+        autocomplete="current-password"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Your password"
+        aria-describedby="login-password-note"
+        [type]="show() ? 'text' : 'password'"
+        [attr.aria-invalid]="error('password') ? 'true' : null"
+        [formField]="form.password"
+        (input)="clear('password')"
+      />
+    </mx-form-field>
+
+    <button
+      type="button"
+      class="mx-text-button mx-form__peek"
+      [attr.aria-pressed]="show()"
+      (click)="show.set(!show())"
+    >
+      Show password
+    </button>
+
+    @if (general()) {
+      <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ general() }}</p>
+    }
+
+    <div class="mx-form__actions">
+      <button type="submit" class="mx-button mx-button--primary" [disabled]="busy()">
+        {{ busy() ? 'Working…' : 'Walk out' }}
+      </button>
+      <a class="mx-link mx-link--chalk" routerLink="/register">New here? Pick your side</a>
+      <a class="mx-link" routerLink="/forgot-password">Forgot password?</a>
+    </div>
+  </form>
+</mx-account-shell>

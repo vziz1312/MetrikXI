@@ -13,10 +13,16 @@ async function openApp() {
   const router = TestBed.inject(Router);
   const page = fixture.nativeElement as HTMLElement;
   const go = async (url: string) => {
-    await router.navigateByUrl(url);
+    const http = TestBed.inject(HttpTestingController);
+    // Log in and Sign up ask who is signed in before they open: nobody is.
+    const navigating = router.navigateByUrl(url);
+    await new Promise((done) => setTimeout(done));
+    http
+      .match('/api/auth/me')
+      .forEach((r) => r.flush({}, { status: 401, statusText: 'Unauthorized' }));
+    await navigating;
     // Home asks the API for its health; answer it so the page can settle.
     fixture.detectChanges();
-    const http = TestBed.inject(HttpTestingController);
     http.match('/api/health').forEach((request) => request.flush({ status: 'ok' }));
     http
       .match((request) => request.url === '/api/players')
@@ -42,8 +48,11 @@ describe('App routes', () => {
     ['/pro/reports', 'Reports'],
     ['/open-talent', 'Talents'],
     ['/open-talent/profile', 'Join as player'],
-    ['/login', 'Log in'],
-    ['/register', 'Sign up'],
+    ['/login', 'Back in the tunnel.'],
+    ['/register', 'Pick your side.'],
+    ['/forgot-password', 'Lost the ball?'],
+    ['/reset-password', 'A fresh start.'],
+    ['/verify-email', 'Check your inbox.'],
     ['/no-such-page', 'Offside'],
   ];
 

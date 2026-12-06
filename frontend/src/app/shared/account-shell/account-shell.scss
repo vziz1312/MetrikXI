@@ -1,0 +1,83 @@
+// The element itself is inline by default; make it the full-height column.
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.shell {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.art {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mx-space-3);
+  padding: var(--mx-space-4) var(--mx-space-2);
+  background: var(--mx-navy);
+}
+
+h1 {
+  align-self: stretch;
+  margin: 0;
+}
+
+.art__accent {
+  color: var(--mx-periwinkle);
+}
+
+.shirt {
+  width: 100%;
+  max-width: 22rem;
+  fill: var(--mx-coral);
+}
+
+.shirt__top,
+.shirt__mark {
+  fill: var(--mx-navy);
+  font-family: var(--mx-font-headline);
+  font-weight: 900;
+}
+
+.shirt__top {
+  font-size: 38px;
+}
+
+.shirt__mark {
+  font-size: 190px;
+}
+
+.panel {
+  display: flex;
+  flex: 999 1 26rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--mx-space-3);
+  min-width: 0;
+  padding: var(--mx-space-5) var(--mx-space-2);
+}
+
+// On a phone the form comes first and the shirt only takes room.
+@media (max-width: 48rem) {
+  .shirt {
+    display: none;
+  }
+
+  .art {
+    padding: var(--mx-space-3) var(--mx-space-2);
+  }
+
+  .panel {
+    padding: var(--mx-space-3) var(--mx-space-2) var(--mx-space-4);
+  }
+}
+
+@media (min-width: 48.0625rem) {
+  .panel {
+    padding-inline: var(--mx-space-4);
+  }
+}

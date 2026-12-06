@@ -1,0 +1,70 @@
+.intro {
+  margin: 0;
+  color: var(--mx-periwinkle);
+  font-weight: 700;
+}
+
+.sides {
+  display: grid;
+  gap: var(--mx-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  margin-bottom: var(--mx-space-1);
+  padding: 0;
+  font-weight: 700;
+}
+
+// Each choice is a card. The real radio button stays on it, so the keyboard
+// (arrow keys) and screen readers work as they always do.
+.side {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--mx-space-2);
+  align-items: center;
+  padding: var(--mx-space-2);
+  border: 2px solid var(--mx-muted);
+  border-radius: var(--mx-radius-card);
+  background: var(--mx-card);
+  cursor: pointer;
+
+  input {
+    grid-row: span 2;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--mx-coral);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--mx-coral);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--mx-coral);
+    outline-offset: 3px;
+  }
+}
+
+.side__title {
+  font: 900 2rem / 1 var(--mx-font-headline);
+  text-transform: uppercase;
+}
+
+.side__text {
+  color: var(--mx-muted-light);
+}
+
+.note-error {
+  --mx-focus: var(--mx-navy);
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.25rem var(--mx-space-1);
+  background: var(--mx-chalk);
+  color: var(--mx-error);
+  font-weight: 700;
+}

@@ -1,14 +1,20 @@
 import { Route, Routes } from '@angular/router';
+import { guestGuard } from './auth/auth-guards';
 import { FaceOff } from './pages/face-off/face-off';
+import { ForgotPassword } from './pages/forgot-password/forgot-password';
 import { Home } from './pages/home/home';
+import { Login } from './pages/login/login';
 import { NotFound } from './pages/not-found/not-found';
 import { Orbit } from './pages/orbit/orbit';
 import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
+import { Register } from './pages/register/register';
+import { ResetPassword } from './pages/reset-password/reset-password';
 import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
+import { VerifyEmail } from './pages/verify-email/verify-email';
 
-type Group = 'Pro database' | 'Open talent' | 'Account';
+type Group = 'Pro database' | 'Open talent';
 
 // One line per page that is not built yet. `data` is handed to the
 // Placeholder component as its inputs.
@@ -39,8 +45,12 @@ export const routes: Routes = [
     'Build your own self-reported profile. Under-18 players need guardian approval.',
   ),
 
-  placeholder('login', 'Log in', 'Account', 'Sign-in is coming later.'),
-  placeholder('register', 'Sign up', 'Account', 'Registration is coming later.'),
+  // Someone already signed in has no use for Log in or Sign up: guestGuard sends them Home.
+  { path: 'login', component: Login, title: 'Log in · MetrikXI', canActivate: [guestGuard] },
+  { path: 'register', component: Register, title: 'Sign up · MetrikXI', canActivate: [guestGuard] },
+  { path: 'forgot-password', component: ForgotPassword, title: 'Reset password · MetrikXI' },
+  { path: 'reset-password', component: ResetPassword, title: 'New password · MetrikXI' },
+  { path: 'verify-email', component: VerifyEmail, title: 'Confirm your email · MetrikXI' },
 
   // `**` matches anything left over, so it must stay last.
   { path: '**', component: NotFound, title: 'Page not found · MetrikXI' },

@@ -1,0 +1,25 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthSession } from './auth-session';
+
+// These only decide which page to show. They are not the lock: the API checks
+// the session and the role on every request.
+// inject() works only before the first await, so the Router is fetched first.
+
+/** For pages that need a signed-in person. Others go to Log in and come back after. */
+export const authGuard: CanActivateFn = async (_route, state) => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  await session.ensureLoaded();
+  return session.signedIn()
+    ? true
+    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};
+
+/** For Log in and Sign up: someone already signed in has no use for them. */
+export const guestGuard: CanActivateFn = async () => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  await session.ensureLoaded();
+  return session.signedIn() ? router.createUrlTree(['/']) : true;
+};
