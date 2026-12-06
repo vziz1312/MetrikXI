@@ -1,4 +1,15 @@
-import { clubOf, count, day, listing, longestPart, rate, searchTerm } from './format';
+import {
+  CLUB_MATCHES_SCOPE,
+  NO_RECENT_MATCH_TAG,
+  NO_RECENT_MATCH_WARNING,
+  clubOf,
+  count,
+  day,
+  listing,
+  longestPart,
+  rate,
+  searchTerm,
+} from './format';
 import { PlayerSummary } from './pro-api';
 
 // Every number and name here is invented.
@@ -113,5 +124,18 @@ describe('clubOf', () => {
 
   it('never lets a recovered name replace a listed club', () => {
     expect(clubOf(player(true, listed, 'Pretend Athletic')).name).toBe('Fictional FC');
+  });
+});
+
+describe('shared Pro wording', () => {
+  it('says what the numbers cover in one line, with the cut-off date', () => {
+    expect(CLUB_MATCHES_SCOPE).toBe('Club matches to 24 May 2026');
+  });
+
+  it('keeps the missing-record wording short, and about our data only', () => {
+    expect(NO_RECENT_MATCH_WARNING).toBe(
+      'No club match on record since January 2024. Our data may be incomplete.',
+    );
+    expect(NO_RECENT_MATCH_TAG).toBe('No match on record since 2024');
   });
 });

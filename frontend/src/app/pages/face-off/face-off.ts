@@ -12,9 +12,15 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NO_RECENT_MATCH_TAG, clubOf, listing, longestPart } from '../../pro/format';
+import {
+  CLUB_MATCHES_SCOPE,
+  NO_RECENT_MATCH_TAG,
+  clubOf,
+  listing,
+  longestPart,
+} from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
-import { CLUB_MATCHES_CUTOFF, PlayerProfile, label } from '../../pro/pro-api';
+import { PlayerProfile, label } from '../../pro/pro-api';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
 import { Comparison } from './comparison';
@@ -82,7 +88,7 @@ export class FaceOff {
   readonly a = input<unknown>();
   readonly b = input<unknown>();
 
-  protected readonly cutoff = CLUB_MATCHES_CUTOFF;
+  protected readonly scope = CLUB_MATCHES_SCOPE;
   protected readonly label = label;
   protected readonly longestPart = longestPart;
   protected readonly listing = listing;

@@ -202,7 +202,7 @@ describe('Player', () => {
     expect(fact('Height')).toBe('180 cm');
     expect(fact('Listed club')).toBe('Fictional FC');
     expect(fact('Country')).toBe('Testland');
-    expect(text()).toContain('Club matches only, up to 24 May 2026');
+    expect(text()).toContain('Club matches to 24 May 2026');
     expect(text()).toContain('from 1 August 2020 to 24 May 2026');
     expect(fact('Appearances')).toBe('120');
     expect(fact('Minutes played')).toBe('9,000');
@@ -221,10 +221,10 @@ describe('Player', () => {
     const { answer, text } = await open();
     await answer();
     const at = (words: string) => text().indexOf(words);
-    expect(at('Club matches only, up to 24 May 2026')).toBeGreaterThan(-1);
-    expect(at('Club matches only, up to 24 May 2026')).toBeLessThan(at('Appearances'));
+    expect(at('Club matches to 24 May 2026')).toBeGreaterThan(-1);
+    expect(at('Club matches to 24 May 2026')).toBeLessThan(at('Appearances'));
     expect(at('National team matches are not included')).toBeGreaterThan(at('Red cards'));
-    expect(at('This may not be the whole career')).toBeGreaterThan(at('Red cards'));
+    expect(at('Recorded from')).toBeGreaterThan(at('Red cards'));
   });
 
   it('says Unknown for missing values and when there are no matches', async () => {
@@ -318,7 +318,7 @@ describe('Player', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record warning', () => {

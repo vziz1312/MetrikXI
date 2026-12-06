@@ -84,7 +84,7 @@ Face-off (decided, 5 December 2026): compares Pro database players at `/pro/comp
 - It shows facts and club-match numbers, with goals and assists per appearance to three decimals. No per-90 rates.
 - No similarity score, percentage match, total score or winner highlight.
 - Only the two rates have bars, and a full bar is the higher of the two. If either rate is Unknown, that row has no bars. A real 0 stays 0.
-- It is labelled "Club matches only" with the cut-off date, and says what the numbers leave out.
+- It is labelled "Club matches to 24 May 2026" (the same line as Scout, Player and Orbit, from one constant), and says what the numbers leave out.
 - It is reached from the navigation, from a player profile (fills the first player) and from the Orbit comparison panel (fills both). The Orbit panel link is not shown on phones.
 - It uses the existing player and search endpoints; no API change.
 
@@ -115,7 +115,7 @@ Listed season (decided, 5 December 2026): the data and the API call a player "ac
 
 Missing match records (decided, 5 December 2026): a player with no recorded club match since 1 January 2024 is flagged, whether or not they are listed for 2025.
 
-- Profiles and the Face-off comparison say: "No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played."
+- Profiles and the Face-off comparison say: "No club match on record since January 2024. Our data may be incomplete."
 - Scout, Orbit's list and panel, Face-off's panels and its search results show the tag "No match on record since 2024".
 - Matches are never rebuilt from lineups.
 

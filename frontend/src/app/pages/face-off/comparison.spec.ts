@@ -261,7 +261,7 @@ describe('Face-off notes', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record warning', () => {

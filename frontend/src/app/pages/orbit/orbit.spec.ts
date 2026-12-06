@@ -130,7 +130,7 @@ describe('Orbit', () => {
     const { answer, text, heading, page } = await open();
     await answer();
     expect(heading()).toBe('Who orbits Test Madeup?');
-    expect(text()).toContain('Club matches only, up to 24 May 2026');
+    expect(text()).toContain('Club matches to 24 May 2026');
     expect(TestBed.inject(Title).getTitle()).toBe('Orbit: Test Madeup · MetrikXI');
 
     const rows = Array.from(page.querySelectorAll('ol li'), (li) =>
@@ -541,7 +541,7 @@ describe('Orbit', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record tag', () => {

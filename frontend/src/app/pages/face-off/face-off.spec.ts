@@ -94,7 +94,7 @@ describe('Face-off with nobody chosen', () => {
     expect(title()).toBe('Face-off · MetrikXI');
     expect(panel(1)).toMatch(/^Player 1 ?No player chosen yet\./);
     expect(panel(2)).toMatch(/^Player 2 ?No player chosen yet\./);
-    expect(page.textContent).toContain('Club matches only, up to 24 May 2026');
+    expect(page.textContent).toContain('Club matches to 24 May 2026');
     quiet();
   });
 
@@ -483,7 +483,7 @@ describe('Face-off choosing', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record tag', () => {

@@ -1,4 +1,4 @@
-import { PlayerSummary } from './pro-api';
+import { CLUB_MATCHES_CUTOFF, PlayerSummary } from './pro-api';
 
 // How Pro database values are written on screen, and what counts as a name
 // search. Shared by the pages, so they all behave the same way.
@@ -46,10 +46,13 @@ export function listing({ active, last_season }: PlayerSummary): string {
   return active ? `Season ${last_season}` : `Last listed ${last_season}`;
 }
 
+/** The one line every Pro page uses to say what its numbers cover. */
+export const CLUB_MATCHES_SCOPE = `Club matches to ${CLUB_MATCHES_CUTOFF}`;
+
 // For has_recent_match: false. Both speak about our data only, never about
 // whether the player played. The date is RECENT_SINCE in the backend.
 export const NO_RECENT_MATCH_WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 export const NO_RECENT_MATCH_TAG = 'No match on record since 2024';
 
 /**

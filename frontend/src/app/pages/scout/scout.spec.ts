@@ -94,7 +94,7 @@ describe('Scout', () => {
   it('asks for active players, 10 per page, and shows loading', async () => {
     const { sent, page } = await open();
     expect(page.textContent).toContain('Loading players…');
-    expect(page.textContent).toContain('Club matches up to 24 May 2026');
+    expect(page.textContent).toContain('Club matches to 24 May 2026');
     expect(sent().params).toEqual({ active_only: 'true', page: '1', page_size: '10' });
   });
 
@@ -246,7 +246,7 @@ describe('Scout', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record tag', () => {
