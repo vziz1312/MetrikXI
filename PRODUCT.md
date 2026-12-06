@@ -190,6 +190,27 @@ The interface uses these names. The module names above describe what each one do
 - Logged in, Home replaces the sign-up doors with "My profile" for a player and "Talents" for a scout. The API-status widget does not belong on the public Home.
 - Shipping Home and the nav in Phase 1 (step 9) changes only these items; the Pro pages stay as they are.
 
+## Copy Guide (decided, 6 December 2026)
+
+How the interface talks. The Names and Navigation table above fixes the names; this fixes the voice.
+
+**Voice rule.** Football-themed and confident in headlines, empty states and the 404. Plain and literal in warnings, errors, data limits, privacy text and buttons.
+
+- Themed headlines stay: "Offside", "Pick your side", "Back in the tunnel", "A fresh start" and "Lost the ball?". Each one has a plain line beneath that says what the page does ("Page not found.", "Create your account.", "Log in to continue.", "Choose a new password.", "Reset your password.").
+- Buttons and links say exactly what they do: "Log in", "Create account", "Send reset link", "Save password". No themed button labels (so not "Walk out").
+- Never theme data wording. "Unknown", "Last known club", "Listed club", "No match on record since 2024" and the other missing-data labels always stay literal.
+
+**Honesty about data.**
+
+- A missing value reads "Unknown", never 0. Gaps are gaps in our data ("not on record", "not covered"), never a claim about the player.
+- A short warning stays at the point of use: unknown or missing stats, no recent match, a board that is not saved, what the numbers leave out.
+- Methodology moves to one "About this data" page, linked from the warnings: the similarity formula, how bars are scaled, the dataset start date, what "listed" means, and the minutes and league limits. Pro database and Open talent get separate sections there.
+- One wording per fact on every page, for example "Club matches to 24 May 2026" and "Listed in 2025".
+
+**Words to avoid.** Developer terms (API, server, endpoint, model, Euclidean, "not built yet"); tutorial phrases ("Tap…", "Go and watch…"); promises ("real data", "your next signing" as a guarantee); internal rules ("stays limited", "newer version", "cannot be read"). Use "Coming soon" for pages that are not ready.
+
+Not yet applied to the app. The first audit of current wording is the starting list; the Orbit model text and the auth messages come from the API and need a decision before they change.
+
 ## Brand Commitments
 
 - Name: MetrikXI. Tagline: "Clarity for every scouting decision."
