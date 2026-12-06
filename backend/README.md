@@ -81,6 +81,30 @@ Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`arg
 
 The API's normal connection is read-only. Code that changes accounts uses `get_write_connection` in `app/database.py`.
 
+## Accounts API
+
+Needs the accounts migration (see above). Everything here is JSON, and the browser keeps the session in an HttpOnly cookie, `mx_session`.
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/register` | Creates an account. Always answers 202 with the same message, whether or not the address already has one, and never logs anyone in. |
+| `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified`. A wrong password, an unknown email and a disabled account all get the same 401. |
+| `POST /auth/logout` | Ends this browser's session. Always 204. |
+| `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
+
+Sign-up takes `email` (plain letters, digits and usual symbols), `password` (see above), `role` (`scout` or `player`; `admin` is refused, as is any extra field), `display_name` (1 to 80 characters) and `date_of_birth` (`YYYY-MM-DD`). The date is only used to check that the person is 18 or over; it is never kept for someone who is not, and never returned.
+
+Sessions end after 7 days unused or 30 days in all. Every change (anything but GET) must carry an `Origin` header from `ALLOWED_ORIGINS`, and sign-up and log-in must be sent as `application/json` and under 16 KiB. A 422 says where the problem is, never what was sent.
+
+Optional settings, in the environment or `backend/.env` (see `.env.example`):
+
+| Name | Default | Meaning |
+|---|---|---|
+| `ALLOWED_ORIGINS` | `http://localhost:4200,http://127.0.0.1:4200` | Pages allowed to change accounts |
+| `COOKIE_SECURE` | `true` | `false` sends the cookie over plain http, for your own computer only |
+
+Sign-up sends no email yet; that comes with password reset.
+
 ## Run the server
 
 From `backend`:

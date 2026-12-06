@@ -86,3 +86,22 @@ class SimilarPlayers(BaseModel):
     limitations: list[str]
     player: ComparedPlayer
     items: list[SimilarPlayer]
+
+
+# --- Accounts. Never includes the password, its hash or the date of birth. ---
+
+
+class SessionUser(BaseModel):
+    display_name: str
+    role: str  # scout, player or admin
+    email_verified: bool
+
+
+class CurrentUser(SessionUser):
+    """What /auth/me sends. The email address appears here and nowhere else."""
+
+    email: str
+
+
+class Message(BaseModel):
+    message: str

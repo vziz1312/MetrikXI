@@ -74,28 +74,6 @@ def test_the_length_is_counted_after_normalisation():
     assert "at most" in passwords.password_problem("ﬁ" * 65)
 
 
-class CountingHasher:
-    """Wraps the real hasher and counts how often it is asked to check a hash."""
-
-    def __init__(self, real):
-        self.real = real
-        self.checks = 0
-
-    def verify(self, *arguments):
-        self.checks += 1
-        return self.real.verify(*arguments)
-
-    def __getattr__(self, name):
-        return getattr(self.real, name)
-
-
-@pytest.fixture
-def counting(monkeypatch):
-    spy = CountingHasher(passwords._hasher)
-    monkeypatch.setattr(passwords, "_hasher", spy)
-    return spy
-
-
 def test_a_password_over_the_cap_is_never_hashed_or_checked(counting):
     stored = passwords.hash_password(GOOD)
 
@@ -113,6 +91,19 @@ def test_the_common_password_list_is_loaded():
 
     assert len(common) > 2000
     assert all(len(word) >= passwords.MIN_LENGTH for word in common)
+
+
+@pytest.mark.parametrize("password", [
+    "ana.invented@example.com",
+    "Ana.Invented@Example.com",  # case is ignored
+    "ＡＮＡ.ＩＮＶＥＮＴＥＤ@example.com",  # so are full-width letters
+])
+def test_the_email_address_is_not_a_password(password):
+    assert "different from your email" in passwords.password_problem(
+        password, email="ana.invented@example.com"
+    )
+    assert passwords.password_problem(password) is None  # fine for anyone else
+    assert passwords.password_problem(password + "x", email="ana.invented@example.com") is None
 
 
 @pytest.mark.parametrize("password", [

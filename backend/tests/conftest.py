@@ -4,6 +4,7 @@ import pytest
 
 from app import migrations
 from app.database import connect
+from app.services import passwords
 from importer import import_data
 
 TEST_DATABASE = "metrikxi_test"
@@ -47,3 +48,26 @@ def migrated(unmigrated):
     """db, with the migrations applied and empty accounts tables."""
     migrations.run_migrations(unmigrated)
     return unmigrated
+
+
+class CountingHasher:
+    """Wraps the real password hasher and counts how often it is asked to check a hash."""
+
+    def __init__(self, real):
+        self.real = real
+        self.checks = 0
+
+    def verify(self, *arguments):
+        self.checks += 1
+        return self.real.verify(*arguments)
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+@pytest.fixture
+def counting(monkeypatch):
+    """Counts the hash checks the password code makes during a test."""
+    spy = CountingHasher(passwords._hasher)
+    monkeypatch.setattr(passwords, "_hasher", spy)
+    return spy

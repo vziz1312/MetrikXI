@@ -36,8 +36,11 @@ def _common_passwords():
     return frozenset(line.strip().casefold() for line in lines if line.strip())
 
 
-def password_problem(password):
-    """Why this password cannot be used, or None if it can."""
+def password_problem(password, email=None):
+    """Why this password cannot be used, or None if it can.
+
+    email, if given, is the person's address: the password must not be that.
+    """
     password = normalize(password)
     if len(password) < MIN_LENGTH:
         return f"Use at least {MIN_LENGTH} characters."
@@ -45,6 +48,8 @@ def password_problem(password):
         return f"Use at most {MAX_LENGTH} characters."
     if password.casefold() in _common_passwords():
         return "That password is too common. Choose another one."
+    if email and password.casefold() == normalize(email).strip().casefold():
+        return "Use a password that is different from your email address."
     return None
 
 
