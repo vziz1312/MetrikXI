@@ -9,14 +9,17 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from app import settings
 from app.repositories import accounts as repository
 from app.schemas import CurrentUser, Message, SessionUser
-from app.security import COOKIE_NAME, Connection, check_origin, current_user, require_json
-from app.services import auth, passwords
+from app.security import (
+    COOKIE_NAME, Connection, check_origin, client_ip, current_user, require_json,
+)
+from app.services import auth, passwords, rate_limit
 
 # check_origin guards every change made through this router.
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_origin)])
 
 # Said for every sign-up, whether or not the address already has an account.
-CHECK_YOUR_EMAIL = "Check your email for the next step. You can log in now."
+# No email is sent yet.
+ACCOUNT_REQUEST_RECEIVED = "Account request received. You can log in now."
 
 # After trimming; no control characters, which the database cannot store.
 DisplayName = Annotated[
@@ -58,9 +61,17 @@ def refuse(problems):
     )
 
 
+def too_many(limited):
+    """429. It does not say which limit was reached."""
+    return HTTPException(
+        status_code=429, detail="Too many attempts. Try again later.",
+        headers={"Retry-After": str(limited.retry_after)},
+    )
+
+
 @router.post("/register", status_code=202, response_model=Message,
              dependencies=[Depends(require_json)])
-def register(body: RegisterRequest, connection: Connection):
+def register(body: RegisterRequest, request: Request, connection: Connection):
     email = auth.normalize_email(body.email)
     problems = []
     if not auth.is_valid_email(email):
@@ -75,28 +86,58 @@ def register(body: RegisterRequest, connection: Connection):
     if born and (problem := auth.date_of_birth_problem(born, auth.today())):
         problems.append(("date_of_birth", problem))  # nothing about them is kept
     if problems:
-        refuse(problems)
+        refuse(problems)  # cheap and the same for everyone, so it is not counted
 
-    # Hash even if the address is taken, so both cases take the same time.
-    password_hash = passwords.hash_password(body.password)
+    # From here on each request costs a hash, and the address being taken
+    # makes no difference to the count or the work.
+    try:
+        counted = rate_limit.attempt(connection, rate_limit.SIGN_UP_BY_IP, client_ip(request))
+    except rate_limit.Limited as limited:
+        raise too_many(limited)
+    try:
+        password_hash = passwords.hash_password(body.password)
+    except passwords.TooBusy:
+        rate_limit.give_back(connection, counted)  # not the person's fault
+        raise
     repository.create_user(
         connection, email=email, password_hash=password_hash, role=body.role,
         display_name=body.display_name, date_of_birth=born,
     )
-    return Message(message=CHECK_YOUR_EMAIL)
+    return Message(message=ACCOUNT_REQUEST_RECEIVED)
 
 
 @router.post("/login", response_model=SessionUser, dependencies=[Depends(require_json)])
 def login(body: LoginRequest, request: Request, response: Response, connection: Connection):
     email = auth.normalize_email(body.email)
-    user = repository.user_for_login(connection, email) if auth.is_valid_email(email) else None
+    ip = client_ip(request)
 
-    # An unknown email is checked against a dummy hash, so it takes as long.
-    matched, new_hash = passwords.verify_login(
-        body.password, user["password_hash"] if user else None
-    )
+    # Count first, so a flood cannot get past the limit before it is noticed.
+    # Slowing one source down is the only penalty: the account itself is never
+    # locked, so its owner can still log in from anywhere else.
+    counted = []
+    try:
+        counted.append(rate_limit.attempt(connection, rate_limit.LOGIN_BY_IP, ip))
+        counted.append(rate_limit.attempt(connection, rate_limit.LOGIN_BY_EMAIL_AND_IP, email, ip))
+    except rate_limit.Limited as limited:
+        rate_limit.give_back(connection, *counted)  # a blocked attempt uses no other budget
+        raise too_many(limited)
+
+    user = repository.user_for_login(connection, email) if auth.is_valid_email(email) else None
+    try:
+        # An unknown email is checked against a dummy hash, so it takes as long.
+        matched, new_hash = passwords.verify_login(
+            body.password, user["password_hash"] if user else None
+        )
+    except passwords.TooBusy:
+        rate_limit.give_back(connection, *counted)  # nothing was checked
+        raise
     if not matched or user["disabled_at"] is not None:
         raise HTTPException(status_code=401, detail="Wrong email or password.")
+
+    # A correct log-in is no sign of guessing: only failures count against the
+    # network address, and the address-and-network counter starts again.
+    rate_limit.give_back(connection, counted[0])
+    rate_limit.forget(connection, rate_limit.LOGIN_BY_EMAIL_AND_IP, email, ip)
 
     token = auth.new_session_token()  # always a new one, never the one the browser sent
     with connection.transaction():

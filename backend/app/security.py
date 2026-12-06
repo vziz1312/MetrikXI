@@ -1,5 +1,6 @@
 """Checks shared by the routes that change accounts."""
 
+import ipaddress
 from typing import Annotated
 
 import psycopg
@@ -37,6 +38,45 @@ def require_json(request: Request):
         raise HTTPException(status_code=400, detail="Bad request.")
     if int(length) > LARGEST_BODY:
         raise HTTPException(status_code=413, detail="Request too large.")
+
+
+def _address(text):
+    try:
+        address = ipaddress.ip_address(text.strip())
+    except ValueError:
+        return None
+    return address.ipv4_mapped or address if address.version == 6 else address
+
+
+def client_ip(request: Request):
+    """Who is calling, as text, for counting attempts.
+
+    X-Forwarded-For is believed only when the connection comes from a proxy
+    listed in TRUSTED_PROXIES, and then only as far as the proxies we trust:
+    read from the right, the first address that is not one of ours. Anything
+    the caller put further left is ignored. IPv6 callers are grouped by /64,
+    since one person controls a whole /64.
+    """
+    address = _address(request.client.host) if request.client else None
+    trusted = settings.trusted_proxies()
+
+    def is_ours(candidate):
+        return any(candidate in network for network in trusted)
+
+    if address is not None and is_ours(address):
+        forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
+        for entry in reversed(forwarded.split(",")):
+            candidate = _address(entry)
+            if candidate is None:
+                break  # not an address: trust nothing further left
+            address = candidate
+            if not is_ours(candidate):
+                break
+    if address is None:
+        return "unknown"
+    if address.version == 6:
+        return str(ipaddress.ip_network(f"{address}/64", strict=False))
+    return str(address)
 
 
 def current_user(request: Request, connection: Connection):

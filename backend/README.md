@@ -102,8 +102,26 @@ Optional settings, in the environment or `backend/.env` (see `.env.example`):
 |---|---|---|
 | `ALLOWED_ORIGINS` | `http://localhost:4200,http://127.0.0.1:4200` | Pages allowed to change accounts |
 | `COOKIE_SECURE` | `true` | `false` sends the cookie over plain http, for your own computer only |
+| `TRUSTED_PROXIES` | empty | Address or network of a reverse proxy in front of the API. Only then is `X-Forwarded-For` believed, from the right and only as far as the proxies you list. A wrong entry stops the API with an error rather than guessing |
 
 Sign-up sends no email yet; that comes with password reset.
+
+### Limits
+
+Counted in the database (table `accounts.auth_attempts`), per fixed time window, under a hash of the address, so no email or IP address is stored. Over a limit, the API answers 429 with a `Retry-After` header (seconds to the end of the window) and does no password work.
+
+| What | Limit |
+|---|---|
+| Failed log-ins, per email and network address | 5 per 15 minutes |
+| Failed log-ins, per network address | 20 per 15 minutes |
+| Sign-ups that pass validation, per network address | 5 per hour |
+
+- A correct log-in does not count, and clears that email and address's failures.
+- Only that one source is slowed down. Nothing is written to the account, so its owner can still log in from anywhere else.
+- A blocked address cannot even log in with the right password until the window ends.
+- The network address of an IPv6 caller is its /64, because one person controls a whole /64.
+- At most 4 password hashes run at once (64 MiB each). A fifth waits up to 5 seconds, then gets 503 with `Retry-After: 5`, and the attempt is not counted.
+- Fixed windows allow a burst across a window boundary: up to twice the limit within a few minutes.
 
 ## Run the server
 

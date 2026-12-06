@@ -1,10 +1,15 @@
 """Shared by the database tests: they may only touch metrikxi_test."""
 
+from datetime import datetime, timedelta, timezone
+
+import auth_helpers
 import pytest
 
-from app import migrations
+from app import database, migrations
 from app.database import connect
-from app.services import passwords
+from app.main import app
+from app.services import auth as auth_service
+from app.services import passwords, rate_limit
 from importer import import_data
 
 TEST_DATABASE = "metrikxi_test"
@@ -71,3 +76,45 @@ def counting(monkeypatch):
     spy = CountingHasher(passwords._hasher)
     monkeypatch.setattr(passwords, "_hasher", spy)
     return spy
+
+
+@pytest.fixture
+def client(migrated, monkeypatch):
+    """A browser talking to the API, with the account tables in metrikxi_test."""
+    monkeypatch.setenv("COOKIE_SECURE", "false")  # the test client talks plain http
+    monkeypatch.setenv("ALLOWED_ORIGINS", auth_helpers.ORIGIN)
+    monkeypatch.setenv("TRUSTED_PROXIES", "")  # an empty value beats anything in backend/.env
+    monkeypatch.setattr(auth_service, "today", lambda: auth_helpers.TODAY)
+
+    def test_connection():
+        with connect(TEST_DATABASE) as connection:
+            require_test_database(connection)
+            yield connection
+
+    app.dependency_overrides[database.get_write_connection] = test_connection
+    yield auth_helpers.new_browser()
+    app.dependency_overrides.clear()
+
+
+class Clock:
+    """A clock the test moves by hand. Starts at the beginning of a rate limit window."""
+
+    def __init__(self, moment=None):
+        self.moment = moment or datetime(2030, 6, 15, 12, 0, 0, tzinfo=timezone.utc)
+
+    def advance(self, **how_much):
+        self.moment += timedelta(**how_much)
+
+    def __call__(self):
+        return self.moment
+
+
+NOON = Clock().moment
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Replaces the rate limiter's clock. The database's own clock is not touched."""
+    fake = Clock()
+    monkeypatch.setattr(rate_limit, "now", fake)
+    return fake

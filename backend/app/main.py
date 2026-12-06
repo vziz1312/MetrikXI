@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.database import DatabaseNotConfigured
 from app.routers import auth, players
+from app.services.passwords import TooBusy
 
 logger = logging.getLogger("metrikxi")
 
@@ -24,6 +25,14 @@ def invalid_request(request: Request, error: RequestValidationError):
         for problem in error.errors()
     ]
     return JSONResponse(status_code=422, content={"detail": problems})
+
+
+@app.exception_handler(TooBusy)
+def too_busy(request: Request, error: TooBusy):
+    return JSONResponse(
+        status_code=503, content={"detail": "The server is busy. Try again in a moment."},
+        headers={"Retry-After": "5"},
+    )
 
 
 @app.exception_handler(psycopg.OperationalError)

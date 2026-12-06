@@ -4,8 +4,10 @@ The rules: 10 to 128 characters after Unicode normalisation (NFKC), no other
 composition rules, and not in the list of common passwords. Hashes are Argon2id.
 """
 
+import contextlib
 import functools
 import secrets
+import threading
 import unicodedata
 from pathlib import Path
 
@@ -21,8 +23,35 @@ COMMON_PASSWORDS = Path(__file__).resolve().parents[1] / "data" / "common-passwo
 _hasher = PasswordHasher.from_parameters(profiles.RFC_9106_LOW_MEMORY)
 
 
+# Each hash or check takes 64 MiB, so only a few may run at once; the rest wait
+# a little, then are turned away. Otherwise a burst of requests could use all
+# the memory. (The limit is per server process.)
+MAX_AT_ONCE = 4
+WAIT_SECONDS = 5
+_slots = threading.BoundedSemaphore(MAX_AT_ONCE)
+
+
 class PasswordRejected(ValueError):
     """The message is safe to show to the person. It never contains the password."""
+
+
+class TooBusy(Exception):
+    """Every hashing slot stayed taken for WAIT_SECONDS. Nothing was checked."""
+
+
+@contextlib.contextmanager
+def _slot():
+    if not _slots.acquire(timeout=WAIT_SECONDS):
+        raise TooBusy
+    try:
+        yield
+    finally:
+        _slots.release()
+
+
+def _hash(text):
+    with _slot():
+        return _hasher.hash(text)
 
 
 def normalize(password):
@@ -58,7 +87,7 @@ def hash_password(password):
     problem = password_problem(password)
     if problem:
         raise PasswordRejected(problem)
-    return _hasher.hash(normalize(password))
+    return _hash(normalize(password))
 
 
 def needs_rehash(stored_hash):
@@ -72,7 +101,8 @@ def verify_password(password, stored_hash):
     if len(password) > MAX_LENGTH:
         return False  # no real password is this long, and we will not spend time on it
     try:
-        return _hasher.verify(stored_hash, password)
+        with _slot():
+            return _hasher.verify(stored_hash, password)
     except (VerificationError, InvalidHashError):  # wrong password, or a hash we cannot read
         return False
 
@@ -80,7 +110,7 @@ def verify_password(password, stored_hash):
 @functools.cache
 def _dummy_hash():
     """A hash nobody knows the password for. Made with our current settings."""
-    return _hasher.hash(secrets.token_urlsafe(32))
+    return _hash(secrets.token_urlsafe(32))
 
 
 def verify_login(password, stored_hash):
@@ -96,5 +126,8 @@ def verify_login(password, stored_hash):
         return False, None
     if needs_rehash(stored_hash):
         # Not hash_password: someone who signed up under older rules must still get in.
-        return True, _hasher.hash(normalize(password))
+        try:
+            return True, _hash(normalize(password))
+        except TooBusy:
+            return True, None  # a correct password still gets in; the hash is replaced next time
     return True, None

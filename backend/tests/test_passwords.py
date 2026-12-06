@@ -1,6 +1,8 @@
 """Password hashing tests. Every password here is invented. No database is used."""
 
 import logging
+import threading
+import time
 
 import pytest
 from argon2 import PasswordHasher
@@ -213,3 +215,110 @@ def test_a_refusal_message_does_not_contain_the_password():
 
     assert secret not in str(refused.value)
     assert secret not in repr(refused.value)
+
+
+# --- Only a few hashes at once ---------------------------------------------
+
+
+class SlowHasher:
+    """Pretends to hash, slowly, and notes how many were running together."""
+
+    def __init__(self):
+        self.running = 0
+        self.most = 0
+        self.lock = threading.Lock()
+
+    def work(self):
+        with self.lock:
+            self.running += 1
+            self.most = max(self.most, self.running)
+        time.sleep(0.05)
+        with self.lock:
+            self.running -= 1
+
+    def hash(self, text):
+        self.work()
+        return "$argon2id$fake"
+
+    def verify(self, *arguments):
+        self.work()
+        return True
+
+
+def test_only_a_few_hashes_run_at_once(monkeypatch):
+    slow = SlowHasher()
+    monkeypatch.setattr(passwords, "_hasher", slow)
+    monkeypatch.setattr(passwords, "_slots", threading.BoundedSemaphore(2))
+
+    threads = [threading.Thread(target=passwords.verify_password, args=(GOOD, "stored"))
+               for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert slow.most == 2  # as many as allowed, never more
+
+
+def test_the_limit_is_four_by_default():
+    assert passwords.MAX_AT_ONCE == 4
+    assert passwords.WAIT_SECONDS == 5
+
+
+@pytest.fixture
+def full(monkeypatch):
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    monkeypatch.setattr(passwords, "_slots", slots)
+    monkeypatch.setattr(passwords, "WAIT_SECONDS", 0.05)
+    return slots
+
+
+def test_when_every_slot_is_taken_the_caller_is_turned_away(full):
+    stored = WEAK_HASHER.hash(GOOD)
+
+    with pytest.raises(passwords.TooBusy):
+        passwords.hash_password(GOOD)
+    with pytest.raises(passwords.TooBusy):
+        passwords.verify_password(GOOD, stored)  # not a quiet "wrong password"
+    with pytest.raises(passwords.TooBusy):
+        passwords.verify_login(GOOD, None)
+
+
+def test_a_waiting_caller_gets_in_once_a_slot_is_free(monkeypatch):
+    stored = passwords.hash_password(GOOD)
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    monkeypatch.setattr(passwords, "_slots", slots)
+    monkeypatch.setattr(passwords, "WAIT_SECONDS", 5)
+    threading.Timer(0.1, slots.release).start()
+
+    assert passwords.verify_password(GOOD, stored) is True  # it waited, then ran
+
+
+def test_a_slot_is_given_back_after_a_wrong_password_and_after_an_unreadable_hash(monkeypatch):
+    monkeypatch.setattr(passwords, "_slots", threading.BoundedSemaphore(1))
+    stored = passwords.hash_password(GOOD)
+
+    for _ in range(3):
+        assert not passwords.verify_password("wrong-password-1", stored)
+        assert not passwords.verify_password(GOOD, "not a hash")
+    assert passwords.verify_password(GOOD, stored)  # still room
+
+
+def test_a_correct_password_gets_in_even_if_there_is_no_room_to_rehash(monkeypatch):
+    old = WEAK_HASHER.hash(GOOD)
+
+    class OneSlot:  # lets the check through, then is full
+        allowed = 1
+
+        def acquire(self, timeout=None):
+            self.allowed, was = max(0, self.allowed - 1), self.allowed
+            return was > 0
+
+        def release(self):
+            pass
+
+    monkeypatch.setattr(passwords, "_slots", OneSlot())
+
+    assert passwords.verify_login(GOOD, old) == (True, None)

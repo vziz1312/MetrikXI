@@ -8,69 +8,15 @@ import json
 from datetime import date
 
 import pytest
-from argon2 import PasswordHasher
-from conftest import TEST_DATABASE, require_test_database
+from auth_helpers import (
+    GOOD, ORIGIN, OTHER, WEAK_HASHER, WRONG_LOGIN, count, log_in, new_browser, session_hashes,
+    sign_up, signed_in,
+)
 from fastapi.testclient import TestClient
 
-from app import database
 from app.main import app
-from app.routers.auth import CHECK_YOUR_EMAIL
+from app.routers.auth import ACCOUNT_REQUEST_RECEIVED
 from app.services import auth, passwords
-
-ORIGIN = "http://localhost:4200"
-TODAY = date(2030, 6, 15)
-GOOD = "kV9#xQ2$pL-fish"
-OTHER = "Zq7!other-phrase"
-WEAK_HASHER = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
-WRONG_LOGIN = {"detail": "Wrong email or password."}
-
-
-@pytest.fixture
-def client(migrated, monkeypatch):
-    monkeypatch.setenv("COOKIE_SECURE", "false")  # the test client talks plain http
-    monkeypatch.setenv("ALLOWED_ORIGINS", ORIGIN)
-    monkeypatch.setattr(auth, "today", lambda: TODAY)
-
-    def test_connection():
-        with database.connect(TEST_DATABASE) as connection:
-            require_test_database(connection)
-            yield connection
-
-    app.dependency_overrides[database.get_write_connection] = test_connection
-    yield TestClient(app, headers={"Origin": ORIGIN})
-    app.dependency_overrides.clear()
-
-
-def new_browser():
-    """Another browser: its own cookies."""
-    return TestClient(app, headers={"Origin": ORIGIN})
-
-
-def sign_up(client, **changes):
-    body = {
-        "email": "ana@example.com", "password": GOOD, "role": "player",
-        "display_name": "Ana Invented", "date_of_birth": "1990-01-01",
-    }
-    body.update(changes)
-    return client.post("/auth/register", json=body)
-
-
-def log_in(client, email="ana@example.com", password=GOOD):
-    return client.post("/auth/login", json={"email": email, "password": password})
-
-
-def count(db, table="users"):
-    return db.execute(f"SELECT count(*) FROM accounts.{table}").fetchone()[0]
-
-
-def session_hashes(db):
-    return [bytes(row[0]) for row in db.execute("SELECT token_hash FROM accounts.sessions")]
-
-
-def signed_in(client, db):
-    assert sign_up(client).status_code == 202
-    assert log_in(client).status_code == 200
-    return client.cookies.get("mx_session")
 
 
 # --- Sign-up ---------------------------------------------------------------
@@ -80,7 +26,7 @@ def test_sign_up_creates_an_account_and_says_nothing_else(client, db):
     response = sign_up(client)
 
     assert response.status_code == 202
-    assert response.json() == {"message": CHECK_YOUR_EMAIL}
+    assert response.json() == {"message": ACCOUNT_REQUEST_RECEIVED}
     assert "set-cookie" not in response.headers  # nobody is logged in by signing up
     for private in ("ana@example.com", "1990", "argon2", GOOD):
         assert private not in response.text
