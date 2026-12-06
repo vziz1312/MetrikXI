@@ -13,7 +13,7 @@ from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
 from app.talents import age, errors, limits, profile_rules, repository
 from app.talents.routing import NoStoreRoute
-from app.talents.schemas import ClipOut, OwnProfile, OwnTalent, ProfilePatch, SignalOut
+from app.talents.schemas import ClipOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, SignalOut
 
 router = APIRouter(
     prefix="/talents", tags=["talents"], route_class=NoStoreRoute,
@@ -65,4 +65,41 @@ def edit_my_profile(body: ProfilePatch, user: Player, connection: Connection):
             # Leaving the block undoes the draft too, if this was the first call.
             raise errors.unprocessable(outcome.problems)
         repository.update_profile(connection, current["profile_id"], outcome.changes)
+    return own_talent(connection, user, repository.get_profile(connection, user["user_id"]))
+
+
+@router.post("/me/publish", response_model=OwnTalent, dependencies=[Depends(require_json)])
+def publish_my_profile(body: NoBody, user: Player, connection: Connection):
+    """Go public. Needs a verified email, age 18 or over, and the required fields."""
+    try:
+        limits.count_publish_action(connection, user["user_id"])
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+    with connection.transaction():
+        current = repository.lock_profile(connection, user["user_id"])
+        if current is not None and current["status"] == "published":
+            return own_talent(connection, user, current)  # already public: change nothing
+        # Without a profile every field is missing, and no draft is made by a refusal.
+        profile = current or {}
+        adult = current is not None and age.is_adult(current["date_of_birth"])
+        missing = profile_rules.missing_fields(profile)
+        if not user["email_verified"] or not adult or missing:
+            raise errors.cannot_publish(user["email_verified"], adult or current is None, missing)
+        repository.set_status(connection, current["profile_id"], "published")
+    return own_talent(connection, user, repository.get_profile(connection, user["user_id"]))
+
+
+@router.post("/me/unpublish", response_model=OwnTalent, dependencies=[Depends(require_json)])
+def unpublish_my_profile(body: NoBody, user: Player, connection: Connection):
+    """Back to a draft. Everything stays; only the public view goes."""
+    try:
+        limits.count_publish_action(connection, user["user_id"])
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+    with connection.transaction():
+        current = repository.lock_profile(connection, user["user_id"])
+        if current is not None and current["status"] == "published":
+            repository.set_status(connection, current["profile_id"], "draft")
     return own_talent(connection, user, repository.get_profile(connection, user["user_id"]))

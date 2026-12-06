@@ -46,6 +46,12 @@ class ProfilePatch(BaseModel):
     bio: LongestText | None = None
 
 
+class NoBody(BaseModel):
+    """What publish and unpublish take: an empty JSON object, nothing else."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class SignalOut(BaseModel):
     play_areas: list[str]
     available_from: date | None

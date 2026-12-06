@@ -14,6 +14,15 @@ from app.services import rate_limit
 PROFILE_WRITE_BY_USER = rate_limit.Rule("talent_profile_write_user", 60, timedelta(hours=1))
 
 
+# Publishing and unpublishing share this one counter, whether or not they change anything.
+PUBLISH_BY_USER = rate_limit.Rule("talent_publish_user", 10, timedelta(hours=1))
+
+
+def count_publish_action(connection, user_id):
+    """Count one publish or unpublish. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, PUBLISH_BY_USER, str(user_id))
+
+
 def count_profile_write(connection, user_id):
     """Count one profile change. Raises rate_limit.Limited if that is too many."""
     return rate_limit.attempt(connection, PROFILE_WRITE_BY_USER, str(user_id))

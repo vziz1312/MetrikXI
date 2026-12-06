@@ -751,7 +751,7 @@ def test_the_error_answers_keep_their_usual_shape(ana):
     signed_out = new_browser()
 
     assert signed_out.get(ME_URL).json() == NOT_SIGNED_IN
-    assert patch(ana, {"pace": "x"}).json()["detail"][0].keys() == {"loc", "msg", "type"}
+    assert patch(ana, {"pace": "x"}).json()["detail"][0].keys() == {"loc", "msg", "type", "code"}
 
 
 # --- Privacy ---------------------------------------------------------------
@@ -829,11 +829,9 @@ def test_there_is_no_public_talent_route_yet():
     # Step 6 adds the public routes and replaces this test.
     paths = {path for path in app.openapi()["paths"] if path.startswith("/talents")}
 
-    assert paths == {"/talents/me", "/talents/me/profile"}
-    assert not any(
-        "get" in methods for path, methods in app.openapi()["paths"].items()
-        if path.startswith("/talents") and path != "/talents/me"
-    )
+    assert paths == {"/talents/me", "/talents/me/profile", "/talents/me/publish",
+                     "/talents/me/unpublish"}
+    assert all(path.startswith("/talents/me") for path in paths)
 
 
 def test_the_pro_routes_know_nothing_about_talents(ana, db):

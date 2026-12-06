@@ -64,6 +64,22 @@ def update_profile(connection, profile_id, changes):
     )
 
 
+def set_status(connection, profile_id, status):
+    """Make a profile public or private again, keeping everything else.
+
+    The published time is set when it goes public and cleared when it goes back
+    to a draft, as the table requires. Callers check first that it is a change.
+    """
+    if status not in ("draft", "published"):
+        raise ValueError("Not a status.")
+    connection.execute(
+        "UPDATE talents.profiles SET status = %s, "
+        "published_at = CASE WHEN %s = 'published' THEN now() ELSE NULL END, "
+        "updated_at = now() WHERE profile_id = %s",
+        (status, status, profile_id),
+    )
+
+
 def get_signal(connection, profile_id):
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
