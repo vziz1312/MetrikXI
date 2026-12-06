@@ -52,13 +52,13 @@ describe('describeProblem', () => {
   });
 
   it('has a message for an unreachable server and a busy one', () => {
-    expect(describeProblem(failure(0)).general).toContain('Cannot reach the server');
+    expect(describeProblem(failure(0)).general).toContain("Can't connect");
     expect(describeProblem(failure(503)).general).toContain('busy');
   });
 
   it('never says more than a fixed message for anything else', () => {
     expect(describeProblem(failure(500, { detail: 'stack trace here' })).general).toBe(
-      'Something went wrong. Reload the page and try again.',
+      'Something went wrong. Try again.',
     );
     expect(describeProblem(new Error('boom')).general).toContain('Something went wrong');
   });

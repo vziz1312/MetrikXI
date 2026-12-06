@@ -73,7 +73,7 @@
 
       <section class="numbers" aria-labelledby="numbers-title">
         <h2 id="numbers-title">Club numbers</h2>
-        <p class="scope">Club matches only, up to {{ cutoff }}</p>
+        <p class="scope">{{ scope }}</p>
         @if (!p.has_recent_match) {
           <p class="gap">{{ gapWarning }}</p>
         }
@@ -117,13 +117,13 @@
           </dl>
         }
 
-        <p>National team matches are not included.</p>
-        @if (p.statistics.appearances !== null) {
-          <p>
-            Recorded matches from {{ day(p.statistics.first_match_date) }} to
-            {{ day(p.statistics.last_match_date) }}. This may not be the whole career.
-          </p>
-        }
+        <p>
+          @if (p.statistics.appearances !== null) {
+            Recorded from {{ day(p.statistics.first_match_date) }} to
+            {{ day(p.statistics.last_match_date) }}.
+          }
+          National team matches are not included.
+        </p>
 
         <p class="unknown">
           <b>Still unknown:</b>
@@ -134,6 +134,7 @@
             pressing, off-ball runs and defending are not in this data. Go and watch this player.
           }
         </p>
+        <p><a class="about" routerLink="/about-data">About this data</a></p>
 
         <div class="actions">
           @if (noOrbit()) {

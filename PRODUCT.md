@@ -84,7 +84,7 @@ Face-off (decided, 5 December 2026): compares Pro database players at `/pro/comp
 - It shows facts and club-match numbers, with goals and assists per appearance to three decimals. No per-90 rates.
 - No similarity score, percentage match, total score or winner highlight.
 - Only the two rates have bars, and a full bar is the higher of the two. If either rate is Unknown, that row has no bars. A real 0 stays 0.
-- It is labelled "Club matches only" with the cut-off date, and says what the numbers leave out.
+- It is labelled "Club matches to 24 May 2026" (the same line as Scout, Player and Orbit, from one constant), and says what the numbers leave out.
 - It is reached from the navigation, from a player profile (fills the first player) and from the Orbit comparison panel (fills both). The Orbit panel link is not shown on phones.
 - It uses the existing player and search endpoints; no API change.
 
@@ -109,13 +109,13 @@ Search (decided): by default only players listed for the 2025 season are shown. 
 
 Listed season (decided, 5 December 2026): the data and the API call a player "active" when the source's `last_season` is 2025 or later. The app never shows "Active" or "Inactive", because that says nothing about matches or the current club.
 
-- Face-off's Status row reads "Listed season: 2025" or, for example, "Last listed: 2022". Elsewhere only players not listed for 2025 are tagged "Last listed: …".
-- The toggles read "Include players not listed for 2025" and, on Orbit, "Only players listed for 2025".
+- Face-off's Status row reads "Season 2025" or, for example, "Last listed 2022". Elsewhere only players outside Season 2025 are tagged "Last listed …".
+- The toggles read "Include players outside Season 2025" and, on Orbit, "Season 2025 only".
 - Address parameters keep their old names (`inactive`, `active`), so old links still work.
 
 Missing match records (decided, 5 December 2026): a player with no recorded club match since 1 January 2024 is flagged, whether or not they are listed for 2025.
 
-- Profiles and the Face-off comparison say: "No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played."
+- Profiles and the Face-off comparison say: "No club match on record since January 2024. Our data may be incomplete."
 - Scout, Orbit's list and panel, Face-off's panels and its search results show the tag "No match on record since 2024".
 - Matches are never rebuilt from lineups.
 
@@ -186,6 +186,7 @@ The interface uses these names. The module names above describe what each one do
 - "Join as player" is hidden from scouts. For a logged-in player it reads "My profile".
 - Shortlists and Reports sit under Pro database for now.
 - Home headline: bold, football-themed, uppercase, starting with "Get seen." Any further wording is settled when the Home step is built. Two large entry points, "I play" first and primary, then "I scout", both linking to `/register`; a `?role=` value may preselect the role, and the server still checks it. The Pro database is the supporting line: back every scouting decision with real data.
+- "About this data" (`/about-data`, linked from the footer and from the Orbit, Face-off and player warning panels) holds the methodology: sources, Season, the Orbit formula, bar scaling and minutes and league limits, with Pro database and Open talent in separate sections. The panels keep one short warning each.
 - Home shows no counts, sample players or testimonials, since none exist. Until Phase 2 it says that Talents is opening soon.
 - Logged in, Home replaces the sign-up doors with "My profile" for a player and "Talents" for a scout. The API-status widget does not belong on the public Home.
 - Shipping Home and the nav in Phase 1 (step 9) changes only these items; the Pro pages stay as they are.

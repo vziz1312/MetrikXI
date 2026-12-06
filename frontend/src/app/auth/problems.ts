@@ -10,7 +10,7 @@ export interface Problems {
   linkFailed: boolean;
 }
 
-const GENERIC = 'Something went wrong. Reload the page and try again.';
+const GENERIC = 'Something went wrong. Try again.';
 
 export function describeProblem(error: unknown): Problems {
   const none: Problems = { general: GENERIC, fields: {}, linkFailed: false };
@@ -19,7 +19,7 @@ export function describeProblem(error: unknown): Problems {
   const detail: unknown = error.error?.detail;
   switch (error.status) {
     case 0:
-      return { ...none, general: 'Cannot reach the server. Check your connection and try again.' };
+      return { ...none, general: "Can't connect. Check your connection and try again." };
     case 400:
       return { ...none, general: text(detail) || GENERIC, linkFailed: true };
     case 401:
@@ -29,7 +29,7 @@ export function describeProblem(error: unknown): Problems {
     case 429:
       return { ...none, general: waitMessage(error.headers.get('Retry-After')) };
     case 503:
-      return { ...none, general: 'The server is busy. Try again in a few seconds.' };
+      return { ...none, general: "We're busy. Try again in a moment." };
     default:
       return none;
   }

@@ -30,6 +30,11 @@ export const routes: Routes = [
   { path: 'pro/players/:id/similar', component: Orbit, title: 'Orbit · MetrikXI' },
   { path: 'pro/compare', component: FaceOff, title: 'Face-off · MetrikXI' },
   { path: 'pro/shortlists', component: ShadowXi, title: 'Shadow XI · MetrikXI' },
+  {
+    path: 'about-data',
+    loadComponent: () => import('./pages/about-data/about-data').then((m) => m.AboutData),
+    title: 'About this data · MetrikXI',
+  },
   placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),
 
   placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),

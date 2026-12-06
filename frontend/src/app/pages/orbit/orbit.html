@@ -32,7 +32,7 @@
           </h1>
 
           <div class="controls">
-            <p class="scope">Club matches only, up to {{ cutoff }}</p>
+            <p class="scope">{{ scope }}</p>
             <label class="toggle">
               <input
                 #only
@@ -41,7 +41,7 @@
                 [checked]="activeOnly()"
                 (change)="setActiveOnly(only.checked)"
               />
-              Only players listed for {{ season }}
+              Season {{ season }} only
             </label>
           </div>
 
@@ -54,7 +54,7 @@
               <mx-empty-state message="No players to compare.">
                 @if (activeOnly()) {
                   <button type="button" class="mx-button" (click)="showInactive()">
-                    Include players not listed for {{ season }}
+                    Include players outside Season {{ season }}
                   </button>
                 }
               </mx-empty-state>
@@ -82,9 +82,7 @@
       @if (result(); as found) {
         @if (found.items.length > 0) {
           <h2>Closest players</h2>
-          <p>
-            Same position only, ranked on goals and assists per appearance. Number 1 is the closest.
-          </p>
+          <p>Players in the same position, closest first.</p>
           <ol>
             @for (player of found.items; track player.player_id) {
               <li>
@@ -141,13 +139,13 @@
         }
 
         <section class="limits" aria-labelledby="limits-title">
-          <h2 id="limits-title">What this model can't tell you</h2>
-          <p>{{ found.model }}</p>
+          <h2 id="limits-title">Read this with care</h2>
           <ul>
-            @for (limit of found.limitations; track limit) {
-              <li>{{ limit }}</li>
-            }
+            <li>Based on goals and assists per appearance only.</li>
+            <li>Ignores league level and minutes per match.</li>
+            <li>Rank shows closeness, not a percentage match.</li>
           </ul>
+          <p><a routerLink="/about-data">How Orbit works</a></p>
         </section>
       }
 

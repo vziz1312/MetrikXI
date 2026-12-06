@@ -7,22 +7,16 @@ OUTFIELD_POSITIONS = ("Defender", "Midfield", "Attack")
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
 
-MODEL = (
-    "similarity = 1 / (1 + Euclidean distance) between goals per appearance "
-    "and assists per appearance, within the same position"
-)
+MODEL = "Compares goals and assists per appearance between players in the same position."
 
 LIMITATIONS = [
-    "Uses only goals and assists per appearance, not playing style, defending or passing.",
+    "Based on goals and assists per appearance only, not style, defending or passing.",
     "A short substitute appearance counts the same as a full match.",
     "League and opponent strength are ignored.",
-    "Rates cover all recorded club matches since July 2012, not current form, "
-    "and coverage is incomplete.",
-    "The rank only orders players by how close their goals and assists per appearance "
-    "are. It is not a probability or a percentage match.",
-    "Neighbouring ranks can have almost or exactly the same rates, so one place higher "
-    "may mean very little.",
-    "Goals and assists are not scaled, so their influence differs by position.",
+    "Club matches since July 2012, not current form. Coverage is incomplete.",
+    "Rank shows closeness only. It is not a percentage match.",
+    "Neighbouring ranks can be almost identical, so one place may mean little.",
+    "Goals and assists are not scaled, so their pull differs by position.",
 ]
 
 

@@ -1,4 +1,4 @@
-<mx-account-shell headA="Check your" headB="inbox." shirtTop="CHECK">
+<mx-account-shell headA="Check your" headB="inbox." line="Confirm your email address." shirtTop="CHECK">
   <div class="mx-form">
     <h2>Confirm your email</h2>
 
@@ -22,7 +22,7 @@
         @if (step() === 'failed') {
           <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ problem() }}</p>
         } @else {
-          <p>We emailed you a link. Your account stays limited until you open it.</p>
+          <p>Check your inbox to confirm your email.</p>
         }
 
         @if (!checking()) {

@@ -130,7 +130,7 @@ describe('Orbit', () => {
     const { answer, text, heading, page } = await open();
     await answer();
     expect(heading()).toBe('Who orbits Test Madeup?');
-    expect(text()).toContain('Club matches only, up to 24 May 2026');
+    expect(text()).toContain('Club matches to 24 May 2026');
     expect(TestBed.inject(Title).getTitle()).toBe('Orbit: Test Madeup · MetrikXI');
 
     const rows = Array.from(page.querySelectorAll('ol li'), (li) =>
@@ -142,7 +142,7 @@ describe('Orbit', () => {
     expect(rows[0]).toContain('Assists per appearance: 0.150');
     expect(rows[0]).not.toContain('Last listed');
     expect(rows[1]).toContain('Rank 2 Far Invented');
-    expect(rows[1]).toContain('Last listed: 2022');
+    expect(rows[1]).toContain('Last listed 2022');
     expect(rows[1]).toContain('Club: Unknown');
     expect(page.querySelector('ol a')!.getAttribute('href')).toBe('/pro/players/2');
   });
@@ -154,13 +154,20 @@ describe('Orbit', () => {
     expect(text()).not.toMatch(/0\.99|0\.90|0\.001/);
   });
 
-  it('shows the model and its limits as the API words them', async () => {
+  it('keeps a short warning and links to how Orbit works', async () => {
     const { answer, page, text } = await open();
     await answer();
-    expect(text()).toContain('A made-up model sentence.');
-    expect(Array.from(page.querySelectorAll('.limits li'), (li) => li.textContent)).toEqual(
-      ANSWER.limitations,
-    );
+    expect(text()).toContain('Read this with care');
+    expect(Array.from(page.querySelectorAll('.limits li'), (li) => li.textContent)).toEqual([
+      'Based on goals and assists per appearance only.',
+      'Ignores league level and minutes per match.',
+      'Rank shows closeness, not a percentage match.',
+    ]);
+    // The method is explained once, on the About page, not repeated here.
+    expect(text()).not.toContain('A made-up model sentence.');
+    const link = page.querySelector('.limits a')!;
+    expect(link.textContent!.trim()).toBe('How Orbit works');
+    expect(link.getAttribute('href')).toBe('/about-data');
   });
 
   it('keeps the toggle in the address and the player on screen while reloading', async () => {
@@ -220,7 +227,7 @@ describe('Orbit', () => {
   });
 
   it.each([
-    [503, 'The player database is not available.'],
+    [503, 'Player data is unavailable right now.'],
     [500, 'Could not load similar players.'],
   ])('shows an error after %s and tries again', async (status, message) => {
     const { fail, page, button, answer, text } = await open();
@@ -239,7 +246,7 @@ describe('Orbit', () => {
     await answer({ items: [] });
     expect(text()).toContain('No players to compare.');
 
-    button('Include players not listed for 2025')!.click();
+    button('Include players outside Season 2025')!.click();
     await navigated();
     expect(router.url).toBe('/pro/players/1/similar');
     expect(request().request.params.get('active_only')).toBe('false');
@@ -248,7 +255,7 @@ describe('Orbit', () => {
   it('offers no button when there is nobody at all', async () => {
     const { answer, button } = await open();
     await answer({ items: [] });
-    expect(button('Include players not listed for 2025')).toBeUndefined();
+    expect(button('Include players outside Season 2025')).toBeUndefined();
   });
 
   it('draws one circle per player, hidden from screen readers', async () => {
@@ -534,7 +541,7 @@ describe('Orbit', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record tag', () => {

@@ -18,8 +18,8 @@ from app.services import auth, mail_links, passwords, rate_limit
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_origin)])
 
 # The same words whoever asks, and whether or not there is an account.
-RESET_REQUESTED = "If that address has an account, we have emailed it a link to reset the password."
-VERIFICATION_REQUESTED = "If the address still needs confirming, we have emailed it a link."
+RESET_REQUESTED = "If that address has an account, a reset link is on its way."
+VERIFICATION_REQUESTED = "If the address still needs confirming, a link is on its way."
 PASSWORD_CHANGED = "Password changed. Log in with your new password."
 EMAIL_CONFIRMED = "Email address confirmed."
 LINK_FAILED = "This link has expired or has already been used."

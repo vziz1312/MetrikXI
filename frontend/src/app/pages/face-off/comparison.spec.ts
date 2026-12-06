@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { PlayerProfile, Statistics } from '../../pro/pro-api';
 import { Comparison } from './comparison';
 
@@ -56,6 +57,9 @@ function invented(name: string, changes: Changes = {}): PlayerProfile {
     ...facts,
   };
 }
+
+// The panel holds a link, so every test needs a router.
+beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
 async function show(first: Changes = {}, second: Changes = {}) {
   const fixture = TestBed.createComponent(Comparison);
@@ -118,7 +122,7 @@ describe('Face-off table', () => {
     const { values } = await show({}, { foot: 'both', statistics: { minutes_played: 12345 } });
     expect(values('Foot')).toEqual(['Right', 'Both']);
     expect(values('Height')).toEqual(['180 cm', '180 cm']);
-    expect(values('Status')).toEqual(['Listed season: 2025', 'Listed season: 2025']);
+    expect(values('Status')).toEqual(['Season 2025', 'Season 2025']);
     expect(values('Minutes played')).toEqual(['9,000', '12,345']);
     expect(values('First recorded match')).toEqual(['1 August 2020', '1 August 2020']);
   });
@@ -130,7 +134,7 @@ describe('Face-off table', () => {
       'Listed club: Fictional FC',
       'Last known club: Fictional FC',
     ]);
-    expect(mixed.values('Status')).toEqual(['Listed season: 2025', 'Last listed: 2022']);
+    expect(mixed.values('Status')).toEqual(['Season 2025', 'Last listed 2022']);
 
     const both = await show(inactive, inactive);
     expect(both.values('Last known club')).toEqual(['Fictional FC', 'Fictional FC']);
@@ -235,20 +239,19 @@ describe('Face-off notes', () => {
     expect(warnings()).toEqual(expected);
   });
 
-  it('always says what the numbers leave out', async () => {
+  it('always says what the numbers leave out, and links to the full notes', async () => {
     const { page, clean } = await show();
     const text = clean(page);
     for (const sentence of [
-      'A full bar is the higher of the two rates.',
-      'National team matches are not included.',
-      'Recorded matches start in July 2012, so this may not be a whole career.',
-      'A short appearance counts like a full match.',
-      'League strength is ignored.',
-      'Coverage is incomplete.',
-      'Defending and pressing are not in this data.',
+      'Bars are relative to the higher of the two.',
+      'Club matches only, recorded from July 2012.',
+      "Rates don't reflect minutes played, league level or defending.",
     ]) {
       expect(text).toContain(sentence);
     }
+    const link = page.querySelector('.limits a')!;
+    expect(link.textContent!.trim()).toBe('About this data');
+    expect(link.getAttribute('href')).toBe('/about-data');
   });
 
   it('has no score, percentage or winner', async () => {
@@ -258,7 +261,7 @@ describe('Face-off notes', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record warning', () => {

@@ -121,7 +121,7 @@ describe('Login page', () => {
   it.each([
     [
       'registered=1',
-      'Account request received. If the address can be used, we have emailed it a link to confirm it. Log in to continue.',
+      'Check your inbox to confirm your email, then log in.',
     ],
     ['reset=1', 'Password changed. Log in with your new password.'],
     ['expired=1', 'You were signed out. Log in again to continue.'],

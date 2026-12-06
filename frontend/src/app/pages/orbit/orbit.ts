@@ -12,10 +12,9 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NO_RECENT_MATCH_TAG, clubOf, listing } from '../../pro/format';
+import { CLUB_MATCHES_SCOPE, NO_RECENT_MATCH_TAG, clubOf, listing } from '../../pro/format';
 import { LastSearch } from '../../pro/last-search';
 import {
-  CLUB_MATCHES_CUTOFF,
   ComparedPlayer,
   LISTED_SEASON,
   SimilarPlayers,
@@ -41,7 +40,7 @@ export class Orbit {
   readonly id = input.required<string>();
   readonly active = input<unknown>();
 
-  protected readonly cutoff = CLUB_MATCHES_CUTOFF;
+  protected readonly scope = CLUB_MATCHES_SCOPE;
   protected readonly label = label;
   protected readonly clubOf = clubOf;
   protected readonly listing = listing;
@@ -106,7 +105,7 @@ export class Orbit {
   });
   protected readonly errorMessage = computed(() =>
     this.error()?.status === 503
-      ? 'The player database is not available.'
+      ? 'Player data is unavailable right now.'
       : 'Could not load similar players.',
   );
 

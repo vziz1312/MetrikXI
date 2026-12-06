@@ -21,9 +21,19 @@
   background: var(--mx-navy);
 }
 
-h1 {
+// The themed headline, then a plain line that says what the page does.
+.head {
   align-self: stretch;
+}
+
+h1 {
   margin: 0;
+}
+
+.art__line {
+  margin: var(--mx-space-1) 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .art__accent {

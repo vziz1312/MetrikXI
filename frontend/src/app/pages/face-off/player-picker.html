@@ -11,7 +11,7 @@
       name="name"
       maxlength="100"
       autocomplete="off"
-      placeholder="At least 2 letters"
+      placeholder="Search by name"
       [value]="typed()"
       (input)="type(box.value)"
     />
@@ -19,7 +19,7 @@
 
   <label class="check">
     <input #old type="checkbox" [checked]="inactive()" (change)="inactive.set(old.checked)" />
-    Include players not listed for {{ season }}
+    Include players outside Season {{ season }}
   </label>
 </form>
 

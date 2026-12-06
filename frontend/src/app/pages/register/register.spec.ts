@@ -87,7 +87,7 @@ describe('Sign up page', () => {
     await t.submit();
     const request = await t.reply(
       '/api/auth/register',
-      { message: 'Account request received.' },
+      { message: 'If this address can be used, check your inbox to confirm it. You can log in now.' },
       202,
     );
     expect(request.body).toEqual(DETAILS);
@@ -95,7 +95,7 @@ describe('Sign up page', () => {
     await t.until('/login?registered=1');
     expect(t.router.url).toBe('/login?registered=1');
     expect(t.q('h2')?.textContent).toBe('Log in');
-    expect(t.q('[role="status"]')?.textContent).toContain('Account request received');
+    expect(t.q('[role="status"]')?.textContent).toContain('Check your inbox to confirm your email');
   });
 
   it('puts the server’s message next to its field and never repeats the password', async () => {

@@ -1,0 +1,26 @@
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-1) var(--mx-space-3);
+  padding: var(--mx-space-2);
+  border-top: 1px solid color-mix(in srgb, var(--mx-chalk) 35%, transparent);
+}
+
+.foot__brand {
+  color: var(--mx-chalk);
+  font: 900 1.5rem / 1 var(--mx-font-headline);
+  text-transform: uppercase;
+}
+
+.foot__xi {
+  color: var(--mx-coral);
+}
+
+.foot__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}

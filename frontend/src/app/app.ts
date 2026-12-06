@@ -2,11 +2,12 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
+import { Footer } from './layout/footer/footer';
 import { Nav } from './layout/nav/nav';
 
 @Component({
   selector: 'mx-root',
-  imports: [Nav, RouterOutlet],
+  imports: [Footer, Nav, RouterOutlet],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })

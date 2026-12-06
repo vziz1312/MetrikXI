@@ -94,7 +94,7 @@ describe('Face-off with nobody chosen', () => {
     expect(title()).toBe('Face-off · MetrikXI');
     expect(panel(1)).toMatch(/^Player 1 ?No player chosen yet\./);
     expect(panel(2)).toMatch(/^Player 2 ?No player chosen yet\./);
-    expect(page.textContent).toContain('Club matches only, up to 24 May 2026');
+    expect(page.textContent).toContain('Club matches to 24 May 2026');
     quiet();
   });
 
@@ -151,7 +151,7 @@ describe('Face-off players', () => {
     );
     expect(panel(1)).toContain('Unknown · Age: 25');
     expect(panel(1)).toContain('Club: Unknown');
-    expect(panel(1)).toContain('Last listed: 2022');
+    expect(panel(1)).toContain('Last listed 2022');
   });
 
   it('follows the address when it changes', async () => {
@@ -215,7 +215,7 @@ describe('Face-off problems', () => {
 
   it.each([
     [500, 'Could not load player 2.'],
-    [503, 'The player database is not available.'],
+    [503, 'Player data is unavailable right now.'],
   ])('shows an error for status %s and can try again', async (status, message) => {
     const { answer, fail, panel, page, settle } = await open('/pro/compare?a=1&b=2');
     document.body.appendChild(page);
@@ -334,7 +334,7 @@ describe('Face-off search', () => {
       found(invented(1, 'Alpha', { active: false, last_season: 2022, current_club: null })),
     );
     await settle();
-    expect(results(1)[0].textContent).toContain('Last listed: 2022');
+    expect(results(1)[0].textContent).toContain('Last listed 2022');
     expect(results(1)[0].textContent!.replace(/\s+/g, ' ')).toContain('Club: Unknown');
   });
 
@@ -397,7 +397,7 @@ describe('Face-off search', () => {
     await pause();
     sent().flush(null, { status: 503, statusText: 'x' });
     await settle();
-    expect(side(1).textContent).toContain('The player database is not available.');
+    expect(side(1).textContent).toContain('Player data is unavailable right now.');
 
     side(1).querySelector<HTMLButtonElement>('mx-error-state button')!.click();
     await settle();
@@ -483,7 +483,7 @@ describe('Face-off choosing', () => {
 });
 
 const WARNING =
-  'No club match recorded since 1 January 2024. Our data may be incomplete: the player may still have played.';
+  'No club match on record since January 2024. Our data may be incomplete.';
 const TAG = 'No match on record since 2024';
 
 describe('Missing record tag', () => {
