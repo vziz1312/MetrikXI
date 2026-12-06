@@ -104,7 +104,33 @@ Optional settings, in the environment or `backend/.env` (see `.env.example`):
 | `COOKIE_SECURE` | `true` | `false` sends the cookie over plain http, for your own computer only |
 | `TRUSTED_PROXIES` | empty | Address or network of a reverse proxy in front of the API. Only then is `X-Forwarded-For` believed, from the right and only as far as the proxies you list. A wrong entry stops the API with an error rather than guessing |
 
-Sign-up sends no email yet; that comes with password reset.
+### Forgotten password and address confirmation
+
+Both use a link sent by email. The secret in it is 256 random bits, only its hash is kept, it works once, lasts 30 minutes, and a newer link of the same kind replaces an older one. It sits after the `#` in the address (`/reset-password#token=...`, `/verify-email#token=...`), so a browser never sends it to a server and it stays out of logs and Referer headers.
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/password-reset/request` | Body `{"email"}`. Always 202 with the same words, whether or not there is an account (a disabled account gets no email). |
+| `POST /auth/password-reset/confirm` | Body `{"token", "password"}`. Sets the new password, ends every session of that person, and deletes their other reset links. A weak password is a 422 and does not use the link up. |
+| `POST /auth/email-verification/request` | For the person signed in: sends the link again. 202 even if already confirmed (then nothing is sent). |
+| `POST /auth/email-verification/confirm` | Body `{"token"}`. Needs no login, so the link works from any browser. |
+
+A link that is unknown, used, expired, of the wrong kind or for a disabled account always gets the same 400. Signing up sends the first confirmation email, to new addresses only; the reply is the same for an address that is taken. A person can log in before confirming, but cannot publish a profile or send a contact request until they have (that comes in later phases).
+
+Emails are sent after the reply has gone, so a slow or broken mail server cannot change what the caller sees. A failure is logged as `Could not send the ... email: <error name>`, never with an address or a link.
+
+| What | Limit |
+|---|---|
+| Reset requests, per email address | 3 per hour (counted for unknown addresses too) |
+| Reset requests, per network address | 10 per hour |
+| Confirmation emails sent again, per person | 3 per hour, and 10 per network address |
+| Links that did not work, per network address | 10 per hour (a link that works gives its attempt back) |
+
+Settings (see `.env.example`): `APP_BASE_URL` (default `http://localhost:4200`; plain http only for this computer), and `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (default: the local Mailpit). A wrong value stops the API with an error rather than a guess. A mail server on any host but this computer must offer STARTTLS, which is required before anything is sent.
+
+### Reading the emails in development
+
+`docker compose up -d --wait` also starts Mailpit, a development inbox. The API sends to it on `127.0.0.1:1025`, and you read the emails (and click the links) at http://127.0.0.1:8025. Both ports are open only on this computer, and messages are kept inside the container only. Mailpit is for development: nothing it receives leaves your computer.
 
 ### Limits
 

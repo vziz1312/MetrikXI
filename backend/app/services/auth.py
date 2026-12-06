@@ -52,6 +52,14 @@ def new_session_token():
     return secrets.token_urlsafe(32)
 
 
+def new_email_token():
+    """The secret in a link we email. 256 random bits, safe to put in a web address."""
+    return secrets.token_urlsafe(32)
+
+
+EMAIL_TOKEN_LIFETIME = timedelta(minutes=30)
+
+
 def hash_token(token):
     """What the database keeps instead of the token."""
     return hashlib.sha256(token.encode("utf-8")).digest()

@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.database import DatabaseNotConfigured
-from app.routers import auth, players
+from app.routers import auth, players, recovery
 from app.services.passwords import TooBusy
 
 logger = logging.getLogger("metrikxi")
@@ -14,6 +14,7 @@ logger = logging.getLogger("metrikxi")
 app = FastAPI(title="MetrikXI API")
 app.include_router(players.router)
 app.include_router(auth.router)
+app.include_router(recovery.router)
 
 
 @app.exception_handler(RequestValidationError)

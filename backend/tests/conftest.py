@@ -9,7 +9,7 @@ from app import database, migrations
 from app.database import connect
 from app.main import app
 from app.services import auth as auth_service
-from app.services import passwords, rate_limit
+from app.services import mailer, passwords, rate_limit
 from importer import import_data
 
 TEST_DATABASE = "metrikxi_test"
@@ -79,10 +79,17 @@ def counting(monkeypatch):
 
 
 @pytest.fixture
-def client(migrated, monkeypatch):
+def mailbox():
+    """Where the API's emails go during a test. Nothing is ever really sent."""
+    return mailer.MemorySender()
+
+
+@pytest.fixture
+def client(migrated, monkeypatch, mailbox):
     """A browser talking to the API, with the account tables in metrikxi_test."""
     monkeypatch.setenv("COOKIE_SECURE", "false")  # the test client talks plain http
     monkeypatch.setenv("ALLOWED_ORIGINS", auth_helpers.ORIGIN)
+    monkeypatch.setenv("APP_BASE_URL", "http://localhost:4200")
     monkeypatch.setenv("TRUSTED_PROXIES", "")  # an empty value beats anything in backend/.env
     monkeypatch.setattr(auth_service, "today", lambda: auth_helpers.TODAY)
 
@@ -92,6 +99,7 @@ def client(migrated, monkeypatch):
             yield connection
 
     app.dependency_overrides[database.get_write_connection] = test_connection
+    app.dependency_overrides[mailer.get_sender] = lambda: mailbox
     yield auth_helpers.new_browser()
     app.dependency_overrides.clear()
 

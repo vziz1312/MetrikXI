@@ -5,6 +5,7 @@ Read each time they are needed, so a test can change them.
 
 import ipaddress
 import os
+from urllib.parse import urlsplit
 
 from app import database
 
@@ -45,3 +46,40 @@ def trusted_proxies():
 def cookie_secure():
     """The session cookie is only sent over https, unless COOKIE_SECURE=false."""
     return read_setting("COOKIE_SECURE", "true").lower() not in ("false", "0", "no")
+
+
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def app_base_url():
+    """Where the web pages live. Links in emails are built from this and nothing else.
+
+    Never from the Host header, which the sender of a request can choose. Plain
+    http is allowed only for this computer.
+    """
+    text = read_setting("APP_BASE_URL", "http://localhost:4200").strip().rstrip("/")
+    parts = urlsplit(text)
+    problem = None
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        problem = "must start with http:// or https:// and name a host"
+    elif parts.query or parts.fragment or parts.username or parts.password:
+        problem = "must be just an address, with no query, fragment or login"
+    elif parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
+        problem = "must use https, except for this computer"
+    if problem:
+        raise ValueError(f"APP_BASE_URL {problem}.")
+    return text
+
+
+def mail_settings():
+    """How to reach the mail server. The password, if any, is never printed."""
+    port = read_setting("SMTP_PORT", "1025")
+    if not port.isdigit() or not 0 < int(port) < 65536:
+        raise ValueError("SMTP_PORT must be a port number.")
+    return {
+        "host": read_setting("SMTP_HOST", "127.0.0.1"),
+        "port": int(port),
+        "sender": read_setting("MAIL_FROM", "MetrikXI <no-reply@metrikxi.local>"),
+        "username": read_setting("SMTP_USER", "") or None,
+        "password": read_setting("SMTP_PASSWORD", "") or None,
+    }

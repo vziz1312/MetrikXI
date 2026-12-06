@@ -26,6 +26,14 @@ LOGIN_BY_IP = Rule("login_ip", 20, timedelta(minutes=15))
 LOGIN_BY_EMAIL_AND_IP = Rule("login_email_ip", 5, timedelta(minutes=15))
 SIGN_UP_BY_IP = Rule("sign_up_ip", 5, timedelta(hours=1))
 
+# Emails with a secret link. Counted whether or not the address has an account.
+RESET_BY_EMAIL = Rule("reset_email", 3, timedelta(hours=1))
+RESET_BY_IP = Rule("reset_ip", 10, timedelta(hours=1))
+VERIFY_BY_USER = Rule("verify_user", 3, timedelta(hours=1))
+VERIFY_BY_IP = Rule("verify_ip", 10, timedelta(hours=1))
+# Links that did not work (unknown, used or expired). A link that works gives its attempt back.
+LINK_FAILURES_BY_IP = Rule("link_failures_ip", 10, timedelta(hours=1))
+
 KEEP_FOR = timedelta(hours=2)  # longer than any window above
 
 
@@ -106,3 +114,20 @@ def forget(connection, rule, *parts):
         "DELETE FROM accounts.auth_attempts WHERE action = %s AND key_hash = %s",
         (rule.action, key_hash(rule, *parts)),
     )
+
+
+def attempt_all(connection, *checks):
+    """Count one attempt for each (rule, *key parts) given, in order.
+
+    If one of them is over its limit, the ones already counted are given back
+    (a blocked attempt uses no other budget) and Limited is raised. Returns the
+    counted attempts, in the same order.
+    """
+    counted = []
+    try:
+        for rule, *parts in checks:
+            counted.append(attempt(connection, rule, *parts))
+    except Limited:
+        give_back(connection, *counted)
+        raise
+    return counted

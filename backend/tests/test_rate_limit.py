@@ -205,3 +205,33 @@ def test_attempts_made_at_the_same_moment_cannot_slip_past_the_limit(migrated, c
         thread.join()
 
     assert sorted(outcomes) == ["allowed"] * 5 + ["limited"] * 7
+
+
+# --- Several counts at once ------------------------------------------------
+
+
+def test_the_email_link_rules_say_what_the_plan_says():
+    hour = timedelta(hours=1)
+    assert (rate_limit.RESET_BY_EMAIL.limit, rate_limit.RESET_BY_EMAIL.window) == (3, hour)
+    assert (rate_limit.RESET_BY_IP.limit, rate_limit.RESET_BY_IP.window) == (10, hour)
+    assert (rate_limit.VERIFY_BY_USER.limit, rate_limit.VERIFY_BY_USER.window) == (3, hour)
+    assert (rate_limit.VERIFY_BY_IP.limit, rate_limit.VERIFY_BY_IP.window) == (10, hour)
+    assert (rate_limit.LINK_FAILURES_BY_IP.limit, rate_limit.LINK_FAILURES_BY_IP.window) == (10, hour)
+
+
+def test_all_the_counts_are_made_in_order(migrated, clock):
+    counted = rate_limit.attempt_all(
+        migrated, (FIVE_PER_QUARTER, "a"), (OTHER_RULE, "b"), (FIVE_PER_QUARTER, "c"))
+
+    assert [c.rule for c in counted] == [FIVE_PER_QUARTER, OTHER_RULE, FIVE_PER_QUARTER]
+    assert len(rows(migrated)) == 3  # one row for each key
+
+
+def test_when_one_count_is_over_the_others_are_given_back(migrated, clock):
+    for _ in range(5):
+        rate_limit.attempt(migrated, OTHER_RULE, "b")
+
+    with pytest.raises(Limited):
+        rate_limit.attempt_all(migrated, (FIVE_PER_QUARTER, "a"), (OTHER_RULE, "b"))
+
+    assert [r[0] for r in rows(migrated)] == ["other_rule"]  # nothing is left of the first count

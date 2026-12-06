@@ -72,3 +72,81 @@ def user_for_session(connection, token_hash, idle_limit):
             "u.email_verified_at IS NOT NULL AS email_verified",
             (token_hash, idle_limit),
         ).fetchone()
+
+
+# --- Links sent by email (password reset, address confirmation) -------------
+
+
+def user_for_email_link(connection, email):
+    """The account to email, or None. A disabled account gets no email."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            "SELECT user_id, email, email_verified_at IS NOT NULL AS email_verified "
+            "FROM accounts.users WHERE email = %s AND disabled_at IS NULL",
+            (email,),
+        ).fetchone()
+
+
+def replace_email_token(connection, *, token_hash, user_id, purpose, lifetime):
+    """Only the newest link of each kind works: older ones are deleted."""
+    with connection.transaction():
+        connection.execute(
+            "DELETE FROM accounts.email_tokens WHERE user_id = %s AND purpose = %s",
+            (user_id, purpose),
+        )
+        connection.execute(  # tidy up: long finished, for anyone
+            "DELETE FROM accounts.email_tokens WHERE expires_at < now() - interval '1 day'"
+        )
+        connection.execute(
+            "INSERT INTO accounts.email_tokens (token_hash, user_id, purpose, expires_at) "
+            "VALUES (%s, %s, %s, now() + %s)",
+            (token_hash, user_id, purpose, lifetime),
+        )
+
+
+def user_for_token(connection, token_hash, purpose):
+    """Whose link this is, if it still works. Does not use it up."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            "SELECT u.user_id, u.email FROM accounts.email_tokens t "
+            "JOIN accounts.users u ON u.user_id = t.user_id "
+            "WHERE t.token_hash = %s AND t.purpose = %s AND t.used_at IS NULL "
+            "AND t.expires_at > now() AND u.disabled_at IS NULL",
+            (token_hash, purpose),
+        ).fetchone()
+
+
+def use_token(connection, token_hash, purpose):
+    """Use the link up, once. Returns the user's ID, or None if it no longer works.
+
+    One statement does the check and the marking, so two requests at the same
+    moment cannot both succeed.
+    """
+    row = connection.execute(
+        "UPDATE accounts.email_tokens t SET used_at = now() FROM accounts.users u "
+        "WHERE u.user_id = t.user_id AND t.token_hash = %s AND t.purpose = %s "
+        "AND t.used_at IS NULL AND t.expires_at > now() AND u.disabled_at IS NULL "
+        "RETURNING t.user_id",
+        (token_hash, purpose),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def delete_email_tokens(connection, user_id, purpose):
+    connection.execute(
+        "DELETE FROM accounts.email_tokens WHERE user_id = %s AND purpose = %s",
+        (user_id, purpose),
+    )
+
+
+def delete_user_sessions(connection, user_id):
+    connection.execute("DELETE FROM accounts.sessions WHERE user_id = %s", (user_id,))
+
+
+def mark_email_verified(connection, user_id):
+    """Keeps the first date if it was already confirmed."""
+    connection.execute(
+        "UPDATE accounts.users SET email_verified_at = COALESCE(email_verified_at, now()), "
+        "updated_at = now() WHERE user_id = %s",
+        (user_id,),
+    )

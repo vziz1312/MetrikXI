@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app import settings
@@ -12,14 +12,18 @@ from app.schemas import CurrentUser, Message, SessionUser
 from app.security import (
     COOKIE_NAME, Connection, check_origin, client_ip, current_user, require_json,
 )
-from app.services import auth, passwords, rate_limit
+from app.services import auth, mail_links, mailer, passwords, rate_limit
 
 # check_origin guards every change made through this router.
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_origin)])
 
+Sender = Annotated[mailer.EmailSender, Depends(mailer.get_sender)]
+
 # Said for every sign-up, whether or not the address already has an account.
-# No email is sent yet.
-ACCOUNT_REQUEST_RECEIVED = "Account request received. You can log in now."
+ACCOUNT_REQUEST_RECEIVED = (
+    "Account request received. If the address can be used, we have emailed it a link "
+    "to confirm it. You can log in now."
+)
 
 # After trimming; no control characters, which the database cannot store.
 DisplayName = Annotated[
@@ -71,7 +75,8 @@ def too_many(limited):
 
 @router.post("/register", status_code=202, response_model=Message,
              dependencies=[Depends(require_json)])
-def register(body: RegisterRequest, request: Request, connection: Connection):
+def register(body: RegisterRequest, request: Request, connection: Connection,
+             background: BackgroundTasks, sender: Sender):
     email = auth.normalize_email(body.email)
     problems = []
     if not auth.is_valid_email(email):
@@ -99,10 +104,15 @@ def register(body: RegisterRequest, request: Request, connection: Connection):
     except passwords.TooBusy:
         rate_limit.give_back(connection, counted)  # not the person's fault
         raise
-    repository.create_user(
+    user_id = repository.create_user(
         connection, email=email, password_hash=password_hash, role=body.role,
         display_name=body.display_name, date_of_birth=born,
     )
+    if user_id is not None:  # a new account: ask for the address to be confirmed
+        mail_links.queue_link_email(
+            connection, background, sender, user_id=user_id, to=email,
+            purpose="email_verification",
+        )
     return Message(message=ACCOUNT_REQUEST_RECEIVED)
 
 

@@ -22,6 +22,16 @@ services:
       timeout: 5s
       retries: 20
 
+  # Development only: catches the emails the API sends (password reset, address
+  # confirmation) so none leave this computer. Read them at http://127.0.0.1:8025.
+  # Messages are kept inside the container only; they are gone when it is removed.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: metrikxi-mailpit
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP: where the API sends
+      - "127.0.0.1:8025:8025" # the inbox, in a browser
+
 volumes:
   pgdata:
     name: metrikxi_pgdata
