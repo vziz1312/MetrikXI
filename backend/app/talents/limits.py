@@ -1,0 +1,19 @@
+"""Rate limits for the talent endpoints.
+
+They use the same counters as accounts (accounts.auth_attempts): fixed windows,
+kept in the database, so a restart does not reset them and every worker agrees.
+Only a hash of the key is stored. A limit slows the person down; it never locks
+the account.
+"""
+
+from datetime import timedelta
+
+from app.services import rate_limit
+
+# Every change to a profile counts, valid or not.
+PROFILE_WRITE_BY_USER = rate_limit.Rule("talent_profile_write_user", 60, timedelta(hours=1))
+
+
+def count_profile_write(connection, user_id):
+    """Count one profile change. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, PROFILE_WRITE_BY_USER, str(user_id))
