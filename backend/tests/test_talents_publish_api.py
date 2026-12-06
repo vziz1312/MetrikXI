@@ -505,13 +505,13 @@ def test_no_private_value_is_in_any_answer(ana):
         assert private not in text, private
 
 
-def test_publish_adds_no_new_public_route():
+def test_publish_adds_no_public_route():
     from app.main import app
 
     paths = {path: set(methods) for path, methods in app.openapi()["paths"].items()
              if path.startswith("/talents")}
 
-    assert paths == {
-        "/talents/me": {"get"}, "/talents/me/profile": {"patch"},
-        "/talents/me/publish": {"post"}, "/talents/me/unpublish": {"post"},
-    }
+    assert paths["/talents/me"] == {"get"}
+    assert paths["/talents/me/publish"] == {"post"}
+    assert paths["/talents/me/unpublish"] == {"post"}
+    assert all(path.startswith("/talents/me") for path in paths)

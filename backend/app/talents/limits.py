@@ -18,6 +18,15 @@ PROFILE_WRITE_BY_USER = rate_limit.Rule("talent_profile_write_user", 60, timedel
 PUBLISH_BY_USER = rate_limit.Rule("talent_publish_user", 10, timedelta(hours=1))
 
 
+# Changes to the list of clip links. Signal changes use the profile write counter above.
+CLIP_WRITE_BY_USER = rate_limit.Rule("talent_clip_write_user", 20, timedelta(hours=1))
+
+
+def count_clip_write(connection, user_id):
+    """Count one change to the clip links. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, CLIP_WRITE_BY_USER, str(user_id))
+
+
 def count_publish_action(connection, user_id):
     """Count one publish or unpublish. Raises rate_limit.Limited if that is too many."""
     return rate_limit.attempt(connection, PUBLISH_BY_USER, str(user_id))

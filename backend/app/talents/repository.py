@@ -89,6 +89,27 @@ def get_signal(connection, profile_id):
         ).fetchone()
 
 
+def save_signal(connection, profile_id, play_areas, available_from, open_to_trials):
+    """Make the signal exactly this, whether or not there was one."""
+    connection.execute(
+        "INSERT INTO talents.signals (profile_id, play_areas, available_from, open_to_trials) "
+        "VALUES (%s, %s, %s, %s) ON CONFLICT (profile_id) DO UPDATE SET "
+        "play_areas = EXCLUDED.play_areas, available_from = EXCLUDED.available_from, "
+        "open_to_trials = EXCLUDED.open_to_trials, updated_at = now()",
+        (profile_id, play_areas, available_from, open_to_trials),
+    )
+
+
+def replace_clips(connection, profile_id, clips):
+    """Make the clip links exactly these, in this order, in slots 1, 2, 3."""
+    connection.execute("DELETE FROM talents.clip_links WHERE profile_id = %s", (profile_id,))
+    for slot, clip in enumerate(clips, start=1):
+        connection.execute(
+            "INSERT INTO talents.clip_links (profile_id, slot, url) VALUES (%s, %s, %s)",
+            (profile_id, slot, clip.url),
+        )
+
+
 def get_clips(connection, profile_id):
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(

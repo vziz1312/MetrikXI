@@ -108,6 +108,38 @@ def _same_clip(clip):
     return (_bare_host(parts.netloc), parts.path, parts.query)
 
 
+class ClipProblem(NamedTuple):
+    index: int | None  # the place in the list; None when it is about the list as a whole
+    code: str
+
+
+def check_clip_links(values):
+    """Like clean_clip_links, but names every bad link by its place in the list.
+
+    Returns (clips, []) or (None, problems). Nothing is half-accepted: one bad
+    link refuses the lot. The problems carry codes and places, never the links.
+    """
+    if not isinstance(values, (list, tuple)):
+        return None, [ClipProblem(None, NOT_A_LIST)]
+    if len(values) > 10 * MAX_LINKS:
+        return None, [ClipProblem(None, TOO_MANY)]
+    clips, problems, seen = [], [], set()
+    for index, value in enumerate(values):
+        checked = clean_clip_url(value)
+        if not checked.ok:
+            problems.append(ClipProblem(index, checked.error))
+            continue
+        key = _same_clip(checked.value)
+        if key not in seen:
+            seen.add(key)
+            clips.append(checked.value)
+    if problems:
+        return None, problems
+    if len(clips) > MAX_LINKS:
+        return None, [ClipProblem(None, TOO_MANY)]
+    return clips, []
+
+
 def clean_clip_links(values):
     """A list of links. Checked(list of Clip, None) or Checked(None, code).
 

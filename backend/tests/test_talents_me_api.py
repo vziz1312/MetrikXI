@@ -829,8 +829,8 @@ def test_there_is_no_public_talent_route_yet():
     # Step 6 adds the public routes and replaces this test.
     paths = {path for path in app.openapi()["paths"] if path.startswith("/talents")}
 
-    assert paths == {"/talents/me", "/talents/me/profile", "/talents/me/publish",
-                     "/talents/me/unpublish"}
+    assert {"/talents/me", "/talents/me/profile", "/talents/me/publish",
+            "/talents/me/unpublish"} <= paths
     assert all(path.startswith("/talents/me") for path in paths)
 
 

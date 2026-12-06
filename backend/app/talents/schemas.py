@@ -10,7 +10,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 # Only to cut off a huge value early. The real limits, and their messages, are in
 # app/talents/text.py and the other rule modules.
@@ -61,6 +61,28 @@ class SignalOut(BaseModel):
 class ClipOut(BaseModel):
     url: str
     platform: str
+
+
+class SignalIn(BaseModel):
+    """The whole signal. Everything is sent every time: what is left out is not kept."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    play_areas: Annotated[list[Code], Field(max_length=20)]
+    available_from: Annotated[StrictStr, Field(max_length=20)] | None
+    open_to_trials: StrictBool
+
+
+class ClipsIn(BaseModel):
+    """The whole list of clip links, up to three. An empty list removes them all."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    urls: Annotated[list[LongestText], Field(max_length=30)]
+
+
+class ClipsOut(BaseModel):
+    clips: list[ClipOut]
 
 
 class OwnProfile(BaseModel):

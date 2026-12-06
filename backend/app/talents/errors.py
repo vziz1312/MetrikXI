@@ -36,6 +36,29 @@ def cannot_publish(email_verified, adult, missing):
     return HTTPException(status_code=422, detail=items)
 
 
+PROFILE_REQUIRED = "profile_required"
+
+
+def profile_required():
+    """409: the signal and the clips belong to a profile, and this person has none yet."""
+    return HTTPException(status_code=409, detail=[{
+        "loc": ["profile"], "type": "conflict", "code": PROFILE_REQUIRED,
+        "msg": "Start your profile first.",
+    }])
+
+
+def bad_clips(problems, message):
+    """422 for the clip list. Each item says which link (by place) and why, never the link.
+
+    `problems` are clips.ClipProblem values; `message` turns a code into a sentence.
+    """
+    return HTTPException(status_code=422, detail=[
+        {"loc": ["body", "urls"] if p.index is None else ["body", "urls", p.index],
+         "msg": message(p.code), "type": "value_error", "code": p.code}
+        for p in problems
+    ])
+
+
 def unprocessable(problems):
     """422 in the shape the rest of the API uses, plus a short `code` for each field.
 

@@ -11,9 +11,11 @@ from fastapi import APIRouter, Depends
 
 from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
-from app.talents import age, errors, limits, profile_rules, repository
+from app.talents import age, clips, errors, limits, profile_rules, repository, signal_rules
 from app.talents.routing import NoStoreRoute
-from app.talents.schemas import ClipOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, SignalOut
+from app.talents.schemas import (
+    ClipOut, ClipsIn, ClipsOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, SignalIn, SignalOut,
+)
 
 router = APIRouter(
     prefix="/talents", tags=["talents"], route_class=NoStoreRoute,
@@ -103,3 +105,64 @@ def unpublish_my_profile(body: NoBody, user: Player, connection: Connection):
         if current is not None and current["status"] == "published":
             repository.set_status(connection, current["profile_id"], "draft")
     return own_talent(connection, user, repository.get_profile(connection, user["user_id"]))
+
+
+def signal_of(connection, profile_id):
+    return SignalOut(**(repository.get_signal(connection, profile_id) or NO_SIGNAL))
+
+
+@router.get("/me/signal", response_model=SignalOut)
+def my_signal(user: Player, connection: Connection):
+    row = repository.get_profile(connection, user["user_id"])
+    if row is None:
+        raise errors.profile_required()
+    return signal_of(connection, row["profile_id"])
+
+
+@router.put("/me/signal", response_model=SignalOut, dependencies=[Depends(require_json)])
+def replace_my_signal(body: SignalIn, user: Player, connection: Connection):
+    """Replace the whole signal. It needs a profile, draft or public, and makes none."""
+    try:
+        limits.count_profile_write(connection, user["user_id"])
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+    areas = signal_rules.clean_play_areas(body.play_areas)
+    month = signal_rules.clean_available_from(body.available_from, age.today())
+    problems = [
+        profile_rules.Problem(field, checked.error, signal_rules.message(checked.error))
+        for field, checked in (("play_areas", areas), ("available_from", month))
+        if not checked.ok
+    ]
+    if problems:
+        raise errors.unprocessable(problems)
+
+    with connection.transaction():
+        current = repository.lock_profile(connection, user["user_id"])
+        if current is None:
+            raise errors.profile_required()
+        repository.save_signal(
+            connection, current["profile_id"], areas.value, month.value, body.open_to_trials
+        )
+    return signal_of(connection, current["profile_id"])
+
+
+@router.put("/me/clips", response_model=ClipsOut, dependencies=[Depends(require_json)])
+def replace_my_clips(body: ClipsIn, user: Player, connection: Connection):
+    """Replace the whole list of clip links (three at most). It needs a profile."""
+    try:
+        limits.count_clip_write(connection, user["user_id"])
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+    checked, problems = clips.check_clip_links(body.urls)
+    if problems:
+        raise errors.bad_clips(problems, clips.message)
+
+    with connection.transaction():
+        current = repository.lock_profile(connection, user["user_id"])
+        if current is None:
+            raise errors.profile_required()
+        repository.replace_clips(connection, current["profile_id"], checked)
+        saved = repository.get_clips(connection, current["profile_id"])
+    return ClipsOut(clips=[ClipOut(**clip) for clip in saved])
