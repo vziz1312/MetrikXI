@@ -42,7 +42,8 @@ def db():
 
 @pytest.fixture
 def unmigrated(db):
-    """db, with no accounts schema and no migration log."""
+    """db, with no accounts or talents schema and no migration log."""
+    db.execute("DROP SCHEMA IF EXISTS talents CASCADE")  # before accounts: it points at it
     db.execute("DROP SCHEMA IF EXISTS accounts CASCADE")
     db.execute("DROP TABLE IF EXISTS schema_migrations")
     return db

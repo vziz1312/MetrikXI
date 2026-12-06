@@ -225,7 +225,9 @@ def test_an_import_keeps_the_accounts(source_path, migrated):
     run(source_path, migrated)  # a re-import, as well as a first import
 
     assert rows(migrated, "SELECT xmin::text, * FROM accounts.users") == before
-    assert rows(migrated, "SELECT version FROM schema_migrations") == [("001_accounts.sql",)]
+    assert rows(migrated, "SELECT version FROM schema_migrations ORDER BY version") == [
+        ("001_accounts.sql",), ("002_talents.sql",),
+    ]
 
 
 def test_source_changes_are_applied(source_path, db):

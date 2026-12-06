@@ -39,9 +39,9 @@ def write_files(directory, files):
 
 
 def test_first_run_applies_the_accounts_migration(unmigrated):
-    assert migrations.run_migrations(unmigrated) == ["001_accounts.sql"]
+    assert migrations.run_migrations(unmigrated) == ["001_accounts.sql", "002_talents.sql"]
 
-    assert versions(unmigrated) == ["001_accounts.sql"]
+    assert versions(unmigrated) == ["001_accounts.sql", "002_talents.sql"]
     tables = unmigrated.execute(
         "SELECT table_name FROM information_schema.tables "
         "WHERE table_schema = 'accounts' ORDER BY table_name"
@@ -234,7 +234,7 @@ def test_the_pro_test_fixture_keeps_the_accounts(migrated):
     reset_pro_tables(migrated)  # what the db fixture does before every test
 
     assert migrated.execute("SELECT count(*) FROM accounts.users").fetchone()[0] == 1
-    assert versions(migrated) == ["001_accounts.sql"]
+    assert versions(migrated) == ["001_accounts.sql", "002_talents.sql"]
 
 
 # --- The write connection --------------------------------------------------
