@@ -77,6 +77,8 @@ With the database running, from `backend`:
 
 It is safe to run again and prints what it applied. `--database NAME` uses another database. The Pro tables come from `schema.sql` and the importer; the migrations do not create them.
 
+Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
+
 The API's normal connection is read-only. Code that changes accounts uses `get_write_connection` in `app/database.py`.
 
 ## Run the server
