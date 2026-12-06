@@ -5,9 +5,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { authGuard, guestGuard } from './auth-guards';
+import { GUEST_PATIENCE_MS, authGuard, guestGuard, roleGuard } from './auth-guards';
 import { authInterceptor } from './auth-interceptor';
-import { AuthSession } from './auth-session';
+import { AuthSession, ME_TIMEOUT_MS } from './auth-session';
 import { ANA, settle } from './page-harness';
 
 @Component({ template: 'page' })
@@ -23,6 +23,7 @@ async function setup() {
         { path: 'login', component: Page, canActivate: [guestGuard] },
         { path: 'private', component: Page, canActivate: [authGuard] },
         { path: 'private/:id', component: Page, canActivate: [authGuard] },
+        { path: 'admin', component: Page, canActivate: [roleGuard('admin')] },
       ]),
     ],
   });
@@ -135,5 +136,67 @@ describe('authInterceptor', () => {
     t.http.expectOne('/api/players').flush({}, { status: 401, statusText: 'Unauthorized' });
     await settle();
     expect(t.router.url).toBe('/login');
+  });
+});
+
+describe('a server that does not answer', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('does not keep Log in from opening: a visitor gets the page after a short wait', async () => {
+    const t = await setup();
+    vi.useFakeTimers();
+    const opening = t.harness.navigateByUrl('/login'); // /auth/me is asked and never answered
+    await vi.advanceTimersByTimeAsync(GUEST_PATIENCE_MS + 50);
+    await opening;
+    expect(t.router.url).toBe('/login');
+  });
+
+  it('keeps a protected page waiting, then sends the visitor to Log in', async () => {
+    const t = await setup();
+    vi.useFakeTimers();
+    const opening = t.harness.navigateByUrl('/private');
+    await vi.advanceTimersByTimeAsync(GUEST_PATIENCE_MS + 50);
+    expect(t.router.url).toBe('/'); // still waiting: it will not guess
+    await vi.advanceTimersByTimeAsync(ME_TIMEOUT_MS);
+    await opening;
+    expect(t.router.url).toBe('/login?returnUrl=%2Fprivate');
+  });
+
+  it('asks again on the next visit, in case the server is back', async () => {
+    const t = await setup();
+    vi.useFakeTimers();
+    const first = t.harness.navigateByUrl('/login');
+    await vi.advanceTimersByTimeAsync(ME_TIMEOUT_MS + 50);
+    await first;
+    vi.useRealTimers();
+
+    const second = t.harness.navigateByUrl('/private');
+    await settle();
+    const open = t.http.match('/api/auth/me').filter((request) => !request.cancelled);
+    expect(open).toHaveLength(1);
+    open[0].flush(ANA);
+    await second;
+    expect(t.session.signedIn()).toBe(true);
+    expect(t.router.url).toBe('/private');
+  });
+});
+
+describe('roleGuard', () => {
+  it('lets the right role in', async () => {
+    const t = await setup();
+    await visit(t, '/admin', { ...ANA, role: 'admin' });
+    expect(t.router.url).toBe('/admin');
+  });
+
+  it('sends another role Home', async () => {
+    const t = await setup();
+    await visit(t, '/admin', { ...ANA, role: 'scout' });
+    expect(t.router.url).toBe('/');
+  });
+
+  it('sends a visitor to Log in, and back afterwards', async () => {
+    const t = await setup();
+    await visit(t, '/admin', null);
+    expect(t.router.url).toBe('/login?returnUrl=%2Fadmin');
   });
 });

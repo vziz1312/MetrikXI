@@ -30,7 +30,7 @@ describe('Reset password page', () => {
     expect(request.body).toEqual({ token: TOKEN, password: PASSWORD });
     expect(request.urlWithParams).toBe('/api/auth/password-reset/confirm');
     await t.answerMe(); // Log in asks who is signed in before it opens
-    await t.refresh();
+    await t.until('/login?reset=1');
     expect(t.router.url).toBe('/login?reset=1');
     expect(t.q('[role="status"]')?.textContent).toBe(
       'Password changed. Log in with your new password.',

@@ -1,13 +1,46 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { AuthSession } from './auth-session';
+import { AuthSession, ME_TIMEOUT_MS } from './auth-session';
 import { settle } from './page-harness';
 
 function setup() {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   return { session: TestBed.inject(AuthSession), http: TestBed.inject(HttpTestingController) };
 }
+
+describe('AuthSession when the server is slow or down', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('gives up on /auth/me after a few seconds and shows nobody signed in', async () => {
+    const { session, http } = setup();
+    vi.useFakeTimers();
+    const loading = session.ensureLoaded();
+    await vi.advanceTimersByTimeAsync(ME_TIMEOUT_MS - 100);
+    expect(session.ready()).toBe(false); // still waiting
+    await vi.advanceTimersByTimeAsync(200);
+    await loading;
+    expect(session.ready()).toBe(true);
+    expect(session.signedIn()).toBe(false);
+    http.match('/api/auth/me');
+  });
+
+  it('asks again next time after a timeout or a network error, but not after a 401', async () => {
+    const { session, http } = setup();
+    const first = session.ensureLoaded();
+    await settle();
+    http.expectOne('/api/auth/me').error(new ProgressEvent('error'), { status: 0 });
+    await first;
+
+    const second = session.ensureLoaded(); // the first one got no answer: ask again
+    await settle();
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await second;
+
+    await session.ensureLoaded(); // a 401 is an answer: no third request
+    http.expectNone('/api/auth/me');
+  });
+});
 
 describe('AuthSession', () => {
   afterEach(() => localStorage.clear());

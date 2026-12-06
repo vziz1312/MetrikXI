@@ -46,6 +46,11 @@
   border-style: dashed;
 }
 
+// Keeps the bar from jumping while we learn who is signed in.
+.link--pending {
+  visibility: hidden;
+}
+
 .group__label {
   margin: 0;
   padding: 0 var(--mx-space-1);
@@ -99,6 +104,77 @@ ul {
   }
 }
 
+// Holds the space of Log in and Sign up while /auth/me has not answered.
+.account__pending {
+  display: block;
+  width: 11rem;
+  height: 2.75rem;
+}
+
+// The account menu: a button with the name and role, and a panel under it.
+.me {
+  position: relative;
+}
+
+.me__button {
+  gap: var(--mx-space-1);
+  max-width: 100%;
+  padding: 0 1.125rem;
+  border-color: var(--mx-chalk);
+}
+
+.me__name {
+  overflow: hidden;
+  max-width: 11rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me__role {
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--mx-radius-pill);
+  background: var(--mx-periwinkle);
+  color: var(--mx-navy);
+  font-size: 0.8125rem;
+}
+
+.me__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: var(--mx-space-1);
+  padding: var(--mx-space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--mx-radius-card);
+  background: var(--mx-card);
+}
+
+.me__who {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--mx-muted-light);
+}
+
+.me__item {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--mx-radius-pill);
+  background: transparent;
+  color: var(--mx-chalk);
+  font: 700 1rem var(--mx-font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 // Wide screens: everything in one row, no Menu button.
 @media (min-width: 68rem) {
   // Line the bar up with the page content, which is at most 68rem wide.
@@ -144,5 +220,14 @@ ul {
   .account {
     flex-wrap: nowrap;
     margin-left: auto; // pushes Log in and Sign up to the right
+  }
+
+  // Under the button, over the page, instead of pushing things down.
+  .me__panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 2;
+    min-width: 15rem;
   }
 }

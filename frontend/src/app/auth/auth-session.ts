@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 /**
  * Who is signed in. Kept in memory only, so a reload asks the API again
@@ -27,6 +27,12 @@ interface Reply {
 
 const AUTH = '/api/auth';
 
+/**
+ * How long to wait for /auth/me. Pages wait for it, so a server that accepts the
+ * request and never answers would freeze Log in, Sign up and the navigation.
+ */
+export const ME_TIMEOUT_MS = 3000;
+
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
   private readonly http = inject(HttpClient);
@@ -39,23 +45,35 @@ export class AuthSession {
   readonly ready = this.loaded.asReadonly();
   readonly signedIn = computed(() => this.account() !== null);
 
-  /** Asks the API once. Later calls return the same answer. */
+  /**
+   * Asks the API once. Later calls return the same answer, unless the API did not
+   * answer (down, too slow): then nobody is shown as signed in for now, and the
+   * next call asks again.
+   */
   ensureLoaded(): Promise<void> {
-    this.loading ??= this.refresh();
+    this.loading ??= this.refresh().then((answered) => {
+      if (!answered) this.loading = undefined;
+    });
     return this.loading;
   }
 
-  /** Asks the API again, for example after the address has been confirmed. */
-  async refresh(): Promise<void> {
+  /**
+   * Asks the API again, for example after the address has been confirmed.
+   * Returns false if the API gave no answer (401 is an answer: nobody is signed in).
+   */
+  async refresh(): Promise<boolean> {
+    let answered = true;
     try {
-      const me = await firstValueFrom(this.http.get<Account>(`${AUTH}/me`));
+      const me = await firstValueFrom(
+        this.http.get<Account>(`${AUTH}/me`).pipe(timeout(ME_TIMEOUT_MS)),
+      );
       this.account.set(pick(me));
-    } catch {
-      // 401 means nobody is signed in. An unreachable API looks the same: the
-      // pages still work, and a protected page will ask again when it is needed.
+    } catch (error) {
+      answered = error instanceof HttpErrorResponse && error.status === 401;
       this.account.set(null);
     }
     this.loaded.set(true);
+    return answered;
   }
 
   async logIn(email: string, password: string): Promise<void> {

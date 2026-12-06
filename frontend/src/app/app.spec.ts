@@ -39,7 +39,7 @@ async function openApp() {
 
 describe('App routes', () => {
   const pages = [
-    ['/', 'Scout the pros. Or get scouted.'],
+    ['/', 'Get seen. Take the pitch.'],
     ['/pro/players', 'Pick your next signing.'],
     ['/pro/players/7', 'Player not found'],
     ['/pro/players/7/similar', 'Player not found'],

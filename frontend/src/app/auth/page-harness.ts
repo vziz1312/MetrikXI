@@ -8,6 +8,11 @@ import { Account } from './auth-session';
 
 export const settle = () => new Promise<void>((done) => setTimeout(done));
 
+// A lazy page takes a few turns of the event loop to arrive.
+const settleMore = async () => {
+  for (let turn = 0; turn < 4; turn++) await settle();
+};
+
 export const ANA: Account = { display_name: 'Ana Invented', role: 'player', email_verified: false };
 
 /** The real app (routes, guards, interceptor) with a fake API behind it. */
@@ -37,7 +42,7 @@ export async function openPage(url: string, me: Account | null = null) {
   // The page on screen now: it changes when the app navigates.
   const current = () => harness.routeNativeElement as HTMLElement;
   const refresh = async () => {
-    await settle();
+    await settleMore();
     harness.detectChanges();
   };
 
@@ -78,6 +83,13 @@ export async function openPage(url: string, me: Account | null = null) {
       request.flush(body, { status, statusText: status === 200 ? 'OK' : 'Error', headers });
       await refresh();
       return request.request;
+    },
+    /** Waits for the app to reach this address: a lazy page takes a moment to load. */
+    until: async (url: string) => {
+      for (let turn = 0; turn < 100 && router.url !== url; turn++) {
+        await new Promise((done) => setTimeout(done, 20));
+      }
+      await refresh();
     },
     expectNoRequest: async (url: string) => {
       await settle();

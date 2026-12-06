@@ -17,27 +17,56 @@
 </div>
 
 <div class="mx-page">
-  <p class="mx-eyebrow">Clarity for every scouting decision.</p>
-  <h1>Scout the pros. <span>Or get scouted.</span></h1>
+  <p class="mx-eyebrow">
+    Open talent
+    <span class="soon">Talents opening soon</span>
+  </p>
+  <h1>Get seen. <span>Take the pitch.</span></h1>
   <p class="lead">
-    Scouts study the pros and discover new talent. Players build a profile and show how they play.
+    Unsigned or amateur? Build a self-reported profile and let scouts find you. For people aged 18
+    and over, for now.
   </p>
 
-  <div class="doors">
-    <section class="door door--scout">
-      <h2>I scout</h2>
-      <p>Search the Pro database, compare profiles and browse Open talent.</p>
-      <a class="door__link" routerLink="/register">Start scouting</a>
-    </section>
-    <section class="door door--play">
-      <h2>I play</h2>
-      <p>
-        Unsigned or amateur? Build a self-reported profile so scouts can find you. Under 18? A
-        guardian approves first.
-      </p>
-      <a class="door__link" routerLink="/register">Build my profile</a>
-    </section>
+  <!-- Waits for /auth/me: the doors for visitors and the shortcut for members never swap places. -->
+  <div class="doors" [attr.aria-busy]="!session.ready()">
+    @if (session.ready()) {
+      @if (session.user()) {
+        @if (isPlayer()) {
+          <section class="door door--play">
+            <h2>My profile</h2>
+            <p>Build and update your self-reported profile.</p>
+            <a class="door__link" routerLink="/open-talent/profile">Open my profile</a>
+          </section>
+        } @else {
+          <section class="door door--play">
+            <h2>Talents</h2>
+            <p>Browse self-reported player profiles. Talents is opening soon.</p>
+            <a class="door__link" routerLink="/open-talent">See Talents</a>
+          </section>
+        }
+      } @else {
+        <section class="door door--play">
+          <h2>I play</h2>
+          <p>Build your own profile, in your own words, so scouts can find you.</p>
+          <a class="door__link" routerLink="/register" [queryParams]="{ role: 'player' }"
+            >Build my profile</a
+          >
+        </section>
+        <section class="door door--scout">
+          <h2>I scout</h2>
+          <p>Search the Pro database, compare profiles and browse Open talent.</p>
+          <a class="door__link" routerLink="/register" [queryParams]="{ role: 'scout' }"
+            >Start scouting</a
+          >
+        </section>
+      }
+    }
   </div>
 
-  <mx-api-status />
+  <!-- A separate, quieter pool: the supporting line. -->
+  <section class="pro" aria-labelledby="home-pro">
+    <p class="pro__label" id="home-pro">Pro database</p>
+    <p class="pro__text">Back every scouting decision with real data.</p>
+    <a class="pro__link" routerLink="/pro/players">Search the pros</a>
+  </section>
 </div>
