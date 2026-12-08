@@ -12,7 +12,7 @@
 </main>
 @if (layout(); as frame) {
   @if (!frame.canvas) {
-    <mx-footer class="mx-legacy" />
+    <mx-footer class="mx-legacy" [aboutData]="proPage()" />
   } @else if (frame.footer) {
     <mx-canvas-footer [links]="frame.footerLinks ?? []" />
   }

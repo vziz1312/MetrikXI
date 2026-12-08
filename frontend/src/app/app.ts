@@ -20,6 +20,8 @@ export class App {
   /** What the current route says about its frame. null until the first page opens. */
   protected readonly layout = signal<PageLayout | null>(null);
   protected readonly canvas = computed(() => this.layout()?.canvas === true);
+  /** One of the older Pro database pages, which nothing else on the site links to. */
+  protected readonly proPage = signal(false);
 
   constructor() {
     const router = inject(Router);
@@ -34,6 +36,7 @@ export class App {
         while (route.firstChild) route = route.firstChild;
         const layout: PageLayout = route.data['layout'] ?? { canvas: false };
         this.layout.set(layout);
+        this.proPage.set(/^\/(pro|about-data)(?=[/?#]|$)/.test(e.urlAfterRedirects));
 
         // Search engines must not list people (the API says so too, in a header),
         // nor the "not found" and "session ended" screens.

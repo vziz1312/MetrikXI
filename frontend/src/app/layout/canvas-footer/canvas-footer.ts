@@ -4,8 +4,8 @@ import { FooterLink } from '../page-layout';
 
 /**
  * The footer drawn on Home, How it works and Rules. Give it only the links whose
- * pages exist (design/APPROVED-DIFFERENCES.md): none yet, and no Instagram link
- * until the owner gives the real address.
+ * pages exist (design/APPROVED-DIFFERENCES.md): no Contact page yet, and no
+ * Instagram link until the owner gives the real address.
  */
 @Component({
   selector: 'mx-canvas-footer',
@@ -24,7 +24,7 @@ import { FooterLink } from '../page-layout';
           }
         }
       </div>
-      <div class="foot__line">Scout the pros. Or get scouted.</div>
+      <div class="foot__line">Scout talent. Or get scouted.</div>
     </footer>
   `,
 })

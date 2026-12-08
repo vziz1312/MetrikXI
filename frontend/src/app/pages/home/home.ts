@@ -1,7 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthSession } from '../../auth/auth-session';
 
+/**
+ * core/Home. Some sentences are not the drawn ones and some pieces are hidden
+ * until their features exist: see design/APPROVED-DIFFERENCES.md.
+ */
 @Component({
   selector: 'mx-home',
   imports: [RouterLink],
@@ -9,21 +13,41 @@ import { AuthSession } from '../../auth/auth-session';
   styleUrl: './home.scss',
 })
 export class Home {
-  protected readonly session = inject(AuthSession);
-  protected readonly paused = signal(false);
+  private readonly session = inject(AuthSession);
 
-  /** Whether the person signed in plays. Players get My profile, everyone else Talents. */
-  protected readonly isPlayer = computed(() => this.session.user()?.role === 'player');
+  /** Set by the design build only: draw the hidden pieces, to compare with the artboard. */
+  readonly drawn = input(false, { transform: booleanAttribute });
 
-  protected readonly calls = ['Find the creator', 'Spot the finisher', 'Get discovered'];
+  /** Who the buttons are for. null until the API has answered, so nothing swaps places. */
+  protected readonly viewer = computed(() => {
+    if (!this.session.ready()) return null;
+    const user = this.session.user();
+    if (!user) return 'visitor';
+    return user.role === 'player' ? 'player' : 'member';
+  });
+
+  protected readonly steps = [
+    {
+      title: 'Build your profile',
+      line: 'Position, foot, skills and highlight links, all in one place.',
+    },
+    { title: 'Go live', line: 'Publish your profile. Scout search is opening soon.' },
+    { title: 'Get the call', line: 'Coming later: scout requests and chat.' },
+  ];
+
+  // Hidden for now. Each card comes back when its feature works.
+  protected readonly features = [
+    { tag: 'Share', title: 'Trial card', line: 'A story image with a QR code to your profile.' },
+    {
+      tag: 'Weekly',
+      title: 'Matchday challenge',
+      line: 'One drill, one clip, a fair shot for everyone.',
+    },
+    { tag: 'Trust', title: 'Coach’s word', line: 'Your coach vouches for you in one minute.' },
+    { tag: 'Status', title: 'Your signal', line: 'Tell scouts if you are open to trials.' },
+  ];
 
   constructor() {
-    // Home waits for the answer before drawing its entry points, so a signed-in
-    // person never sees the sign-up doors flash by.
     void this.session.ensureLoaded();
-  }
-
-  protected togglePause(): void {
-    this.paused.update((paused) => !paused);
   }
 }

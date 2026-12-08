@@ -9,11 +9,11 @@ describe('Design pages', () => {
 });
 
 describe('CanvasFooter', () => {
-  it('has no links until there are pages to link to', () => {
+  it('draws only the links it is given', () => {
     const fixture = TestBed.createComponent(CanvasFooter);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelectorAll('a')).toHaveLength(0);
-    expect(page.textContent).toContain('Scout the pros. Or get scouted.');
+    expect(page.textContent).toContain('Scout talent. Or get scouted.');
   });
 });

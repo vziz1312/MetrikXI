@@ -17,7 +17,18 @@ export interface PageLayout {
   noindex?: boolean;
   /** The artboard footer: drawn on Home, How it works and Rules only. */
   footer?: boolean;
-  /** Only the design build sets these two, to show an artboard's own words. */
-  header?: HeaderView;
+  /** The footer's links: only pages that exist. */
   footerLinks?: FooterLink[];
+  /** Only the design build sets this, to show an artboard's own header. */
+  header?: HeaderView;
 }
+
+/** Home, How it works and Rules. Contact and Instagram join when they exist. */
+export const PUBLIC_PAGE: PageLayout = {
+  canvas: true,
+  footer: true,
+  footerLinks: [
+    { label: 'How it works', path: '/how-it-works' },
+    { label: 'Privacy and rules', path: '/rules' },
+  ],
+};

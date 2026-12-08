@@ -14,7 +14,7 @@ every time, and only call something approved once the owner has said so.
 | 5 | Barlow 500 where 600 was used before | Only the 400, 500 and 700 files are loaded. |
 | 6 | Account menu under the name chip | Not drawn. Role, Confirm your email, Admin, Log out. |
 | 7 | A very long first name is cut off with "…" | So it cannot stretch the header. |
-| 8 | The footer shows only links whose pages exist | None of the drawn links has a page yet. No Instagram link until the owner gives the real address. |
+| 8 | The footer shows only links whose pages exist | "How it works" and "Privacy and rules". No Contact page yet, and no Instagram link until the owner gives the real address. |
 | 9 | The real not-found page has no "Match-day states" strip | The strip in `features/Offside` shows every state side by side. On a real 404 it would say "Goal!" and "Red card." to anyone. The design build still draws it, so it is compared. |
 | 10 | "Search talents" is hidden on the not-found page | Until searching works (step 11). |
 | 11 | An error card, which no artboard draws | Same card, with a "Try again" button. |
@@ -54,6 +54,27 @@ both artboards as they are, so they are compared with 0 differences.
 | 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
 | 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
 
+## Public pages (step 10b)
+
+Approved by the owner. `core/Home` is `/`, `core/HowItWorks` is `/how-it-works` and
+`core/Rules` is `/rules`. The design build draws the real pages with the hidden pieces
+switched on (`drawn`), so everything is still compared with 0 differences. Changed
+sentences are in "Public pages wording" below.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Home | "More than a profile", its four cards and "See every feature" | Hidden. Each card returns when its feature works | None exists |
+| 2 | Home | "New scout request" card | Hidden | No scout requests |
+| 3 | Home, player card | "Coach endorsed" | Left out | No endorsements |
+| 4 | Home, player card | No label | "Example card · invented player" above it, in the page's small label style | The player is invented |
+| 5 | Home buttons | Buttons and links that go nowhere | Talent buttons open `/register?role=player`, scout buttons `/register?role=scout` | |
+| 6 | Home, signed in | (undrawn) | A player sees one "My profile" button; a scout or admin none. "Pick your side." is left out for all three. Nothing is drawn until the API says who it is | Sign up would send them back to Home |
+| 7 | Rules | "Something wrong?" and "Report a problem" | Hidden until the owner gives a contact address | No way to report |
+| 8 | Header, visitor | How it works, Talents, Rules | How it works, Rules | Difference 2 above |
+| 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent. Search is opening soon." | No Pro, no search page yet |
+| 10 | Older footer | "About this data" under every older page | Only under the Pro database pages and About this data | Difference 1 above |
+| 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
+
 ## Waiting for the owner's approval (step 13)
 
 Added while building. Not approved yet.
@@ -76,16 +97,51 @@ Added while building. Not approved yet.
 | 2 | Loading | Grabbing your profile from the dressing room. | Grabbing it from the dressing room. | Also shown for other people's profiles and the list. |
 | 3 | Error | (not drawn) | Error / Injury break. / We could not load this page. Try again in a moment. | No artboard has an error state. |
 | 4 | Verification | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. | No endorsements, and no review time to promise. |
-| 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
+| 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. | There is no trial card, and scouts cannot search on the site yet. Bring back "Scouts can now find you." at step 11. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
+
+### Public pages wording
+
+The exact sentences are also in `frontend/tools/approved-wording.mjs`.
+
+| # | Where | Drawn | Used instead |
+|---|---|---|---|
+| H1 | Home, lead | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
+| H2 | Home, step 1 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
+| H3 | Home, step 2 | Scouts filter by what they need and your profile shows up. | Publish your profile. Scout search is opening soon. |
+| H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
+| H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+| W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | Two sides, one pitch. Talents show what they can do. Scout search is opening soon. |
+| W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
+| W3 | Talents, step 3 | Set your signal and share your trial card. | Confirm your email, then publish your profile. |
+| W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
+| W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. Scout checks are not built yet. |
+| W6 | Scouts, step 2 | Filter by position, age, foot, city and signal. | Coming soon: filter by position, age, foot, city and signal. |
+| W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
+| W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
+| W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
+| W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
+| W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
+| W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | They are not checked yet. Anyone aged 18 or over can open a scout account. |
+| R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. |
+| R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
+| R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are not checked yet / Anyone aged 18 or over can open a scout account. Be careful with anyone who contacts you. |
+| R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
+| R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay. |
+| R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 
 ## Pre-launch list
 
-Left as drawn for now. Look at each one again before launch.
+Look at each one again before launch.
 
 | # | Item | Detail |
 |---|---|---|
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
+| 2 | "Scouts are not checked yet" | How it works (scout step 1, "How are scouts checked?") and Rules 03. Revisit when scout verification exists, together with W1, W10 and R3. |
+| 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; today an account can only be closed by hand in the database. |
+| 4 | Hidden until the features exist | Home: "More than a profile", "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Header: Talents. |
+| 5 | "Coming soon" and "Coming later" lines | Home, How it works and Sign up. Rewrite each when its feature works, starting with search. |
+| 6 | Pages that scouts and shared links need | `/open-talent` and `/open-talent/:id` are still placeholders, so "anyone with your link" is not true on the site yet. At step 11, bring "Scouts can now find you." back to the "Goal!" card. |
 
 ## Narrow screens (there is no mobile design)
 
@@ -97,8 +153,10 @@ Only to avoid sideways scrolling or a broken row:
 - Editor and own view, below 600px: smaller headlines, the step list takes the full
   width and the card has less padding. Below 420px the pitch spots are 44px, so that
   they do not overlap.
-- `core/Home` has no narrow-screen stacking yet. It is only in the design build;
-  its three and four column rows must stack before it goes on the real site.
+- Home, How it works and Rules: below 900px the three columns of Home's steps and of the
+  rules stack into one. How it works' two sides wrap as the artboard's own row does.
+- The same three pages, below 600px: smaller headlines (Home 64px, the others 56px,
+  "Pick your side." 56px with 28px padding) and no fixed height on Home's top block.
 
 ## Noted, nothing changed
 

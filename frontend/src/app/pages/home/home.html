@@ -1,65 +1,123 @@
-<div class="ticker" [class.ticker--paused]="paused()">
-  <!-- Decoration only, so screen readers skip it. Listed twice so the loop has no gap. -->
-  <div class="ticker__window" aria-hidden="true">
-    <div class="ticker__track">
-      @for (copy of [1, 2]; track copy) {
-        <div class="ticker__copy">
-          @for (call of calls; track call) {
-            <span>{{ call }}</span>
-          }
-        </div>
+<div class="hero">
+  <div class="hero__text">
+    <div class="eyebrow">Open talent · football scouting</div>
+    <h1 class="hero__title">Every talent<br />deserves a <span class="coral">scout.</span></h1>
+    <p class="hero__lead">
+      Post your profile, your skills and links to your best clips. Free for every player aged 18 and
+      over, at every level.
+    </p>
+    <div class="actions" [attr.aria-busy]="viewer() === null">
+      @if (viewer() === 'visitor') {
+        <a
+          class="button button--coral mx-pill-link"
+          routerLink="/register"
+          [queryParams]="{ role: 'player' }"
+          >Join as a talent</a
+        >
+        <a
+          class="button button--outline mx-pill-link"
+          routerLink="/register"
+          [queryParams]="{ role: 'scout' }"
+          >I’m a scout</a
+        >
+      } @else if (viewer() === 'player') {
+        <a class="button button--coral mx-pill-link" routerLink="/open-talent/profile"
+          >My profile</a
+        >
       }
     </div>
   </div>
-  <button type="button" class="ticker__pause" (click)="togglePause()">
-    {{ paused() ? 'Play' : 'Pause' }}<span class="visually-hidden"> moving banner</span>
-  </button>
-</div>
 
-<div class="mx-page">
-  <p class="mx-eyebrow">
-    Open talent
-    <span class="soon">Talents opening soon</span>
-  </p>
-  <h1>Get seen. <span>Take the pitch.</span></h1>
-  <p class="lead">
-    Unsigned or amateur? Build a self-reported profile and let scouts find you. For people aged 18
-    and over, for now.
-  </p>
-
-  <!-- Waits for /auth/me: the doors for visitors and the shortcut for members never swap places. -->
-  <div class="doors" [attr.aria-busy]="!session.ready()">
-    @if (session.ready()) {
-      @if (session.user()) {
-        @if (isPlayer()) {
-          <section class="door door--play">
-            <h2>My profile</h2>
-            <p>Build and update your self-reported profile.</p>
-            <a class="door__link" routerLink="/open-talent/profile">Open my profile</a>
-          </section>
-        } @else {
-          <section class="door door--play">
-            <h2>Talents</h2>
-            <p>Browse self-reported player profiles. Talents is opening soon.</p>
-            <a class="door__link" routerLink="/open-talent">See Talents</a>
-          </section>
+  <div class="hero__cards">
+    @if (!drawn()) {
+      <div class="eyebrow example">Example card · invented player</div>
+    }
+    <div class="player">
+      <!-- A picture of a play button. There is no clip, so only the artboard names one. -->
+      <div
+        class="player__clip"
+        [attr.role]="drawn() ? 'img' : null"
+        [attr.aria-label]="drawn() ? 'Amine Trabelsi clip' : null"
+      >
+        <svg aria-hidden="true" width="54" height="54">
+          <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+          <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+        </svg>
+      </div>
+      <div class="player__row">
+        <div class="avatar avatar--coral" aria-hidden="true">AT</div>
+        <div class="player__who">
+          <div class="player__name">Amine Trabelsi</div>
+          <div class="player__facts">LW · left foot · 19 · Sfax</div>
+        </div>
+      </div>
+      <div class="player__chips">
+        <span class="chip chip--coral">● Open to trials</span>
+        @if (drawn()) {
+          <span class="chip chip--outline">Coach endorsed</span>
         }
-      } @else {
-        <section class="door door--play">
-          <h2>I play</h2>
-          <p>Build your own profile, in your own words, so scouts can find you.</p>
-          <a class="door__link" routerLink="/register" [queryParams]="{ role: 'player' }"
-            >Build my profile</a
-          >
-        </section>
-        <section class="door door--scout">
-          <h2>I scout</h2>
-          <p>Browse Open talent.</p>
-          <a class="door__link" routerLink="/register" [queryParams]="{ role: 'scout' }"
-            >Start scouting</a
-          >
-        </section>
-      }
+      </div>
+    </div>
+
+    @if (drawn()) {
+      <div class="request">
+        <div class="avatar avatar--navy" aria-hidden="true">XI</div>
+        <div>
+          <div class="request__label">NEW SCOUT REQUEST</div>
+          <div class="request__text">A verified scout wants to see you play.</div>
+        </div>
+      </div>
     }
   </div>
 </div>
+
+<div class="steps">
+  @for (step of steps; track step.title) {
+    <section class="card">
+      <div class="step">
+        <div class="step__number">{{ $index + 1 }}</div>
+        <div>
+          <div class="step__title">{{ step.title }}</div>
+          <div class="step__line">{{ step.line }}</div>
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+@if (drawn()) {
+  <div class="heading">
+    <h2 class="heading__title">More than a profile</h2>
+    <a href="#">See every feature</a>
+  </div>
+
+  <div class="features">
+    @for (feature of features; track feature.title) {
+      <section class="card card--small">
+        <div class="eyebrow">{{ feature.tag }}</div>
+        <div class="feature__title">{{ feature.title }}</div>
+        <p class="feature__line">{{ feature.line }}</p>
+      </section>
+    }
+  </div>
+}
+
+@if (viewer() === 'visitor') {
+  <section class="side">
+    <div class="side__title">Pick your side.</div>
+    <div class="side__actions">
+      <a
+        class="side__link side__link--navy"
+        routerLink="/register"
+        [queryParams]="{ role: 'player' }"
+        >I’m a talent</a
+      >
+      <a
+        class="side__link side__link--outline"
+        routerLink="/register"
+        [queryParams]="{ role: 'scout' }"
+        >I’m a scout</a
+      >
+    </div>
+  </section>
+}

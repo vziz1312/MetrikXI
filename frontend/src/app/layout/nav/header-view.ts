@@ -36,13 +36,14 @@ interface PlannedLink {
 }
 
 const planned = (label: string, path: string): PlannedLink => ({ label, path, live: false });
+const built = (label: string, path: string): PlannedLink => ({ label, path, live: true });
 
 // Each role's links, in the artboards' order and words.
 export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
   guest: [
-    planned('How it works', '/how-it-works'),
+    built('How it works', '/how-it-works'),
     planned('Talents', '/open-talent'),
-    planned('Rules', '/rules'),
+    built('Rules', '/rules'),
   ],
   player: [
     planned('Dashboard', '/open-talent/dashboard'),

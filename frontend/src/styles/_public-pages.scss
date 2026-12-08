@@ -1,0 +1,97 @@
+// Shapes shared by core/Home, core/HowItWorks and core/Rules.
+// `font:` is used where the artboard uses it: it also resets the tabular figures.
+@use './canvas-tokens' as t;
+
+// The artboards are drawn at 1280px and there is no mobile design. These two
+// widths only stack columns and shrink the big headlines.
+$stack: 900px;
+$phone: 600px;
+
+@mixin headline($size) {
+  font-family: t.$font-headline;
+  font-size: $size;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+@mixin eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+@mixin card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+// The headline and line at the top of How it works and Rules.
+@mixin page-intro {
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: t.$sp-14;
+  }
+
+  .intro__title {
+    @include headline(t.$fs-80);
+    margin: 0;
+    line-height: t.$lh-92;
+    text-wrap: balance;
+
+    span {
+      color: t.$coral;
+    }
+  }
+
+  .intro__lead {
+    max-width: 62ch;
+    margin: 0;
+    color: t.$periwinkle;
+    font-size: t.$fs-19;
+    line-height: t.$lh-150;
+  }
+
+  @media (max-width: $phone) {
+    .intro__title {
+      font-size: t.$fs-56;
+    }
+  }
+}
+
+// A numbered step: Home and How it works.
+@mixin numbered-step {
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: t.$sp-16;
+  }
+
+  .step__number {
+    @include headline(t.$fs-26);
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: t.$r-round;
+    background: t.$coral;
+    color: t.$navy;
+  }
+
+  .step__title {
+    @include headline(t.$fs-30);
+    line-height: t.$lh-105;
+  }
+
+  .step__line {
+    color: t.$periwinkle;
+    line-height: t.$lh-150;
+  }
+}
