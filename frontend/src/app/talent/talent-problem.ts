@@ -1,0 +1,54 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
+export interface FieldProblem {
+  /** The field, such as city. For a list, the list's name. */
+  field: string;
+  code: string;
+  message: string;
+  /** Only for "missing_fields". */
+  fields?: string[];
+}
+
+/** Why a talent request failed, so a page can choose what to show. */
+export type TalentProblem =
+  | { kind: 'signed-out' | 'forbidden' | 'not-found' | 'unavailable' }
+  | { kind: 'limited'; retryAfterSeconds: number | null }
+  | { kind: 'invalid' | 'conflict'; items: FieldProblem[] };
+
+export function talentProblem(error: unknown): TalentProblem {
+  if (!(error instanceof HttpErrorResponse)) return { kind: 'unavailable' };
+  switch (error.status) {
+    case 401:
+      return { kind: 'signed-out' };
+    case 403:
+      return { kind: 'forbidden' };
+    case 404:
+      return { kind: 'not-found' };
+    case 409:
+      return { kind: 'conflict', items: items(error.error?.detail) };
+    case 422:
+      return { kind: 'invalid', items: items(error.error?.detail) };
+    case 429: {
+      const seconds = Number(error.headers.get('Retry-After'));
+      return { kind: 'limited', retryAfterSeconds: seconds > 0 ? seconds : null };
+    }
+    default:
+      return { kind: 'unavailable' };
+  }
+}
+
+// The API sends [{ loc: ['body', 'urls', 1], code, msg }], never what was typed.
+function items(detail: unknown): FieldProblem[] {
+  if (!Array.isArray(detail)) return [];
+  return detail.map((item) => {
+    const names = (Array.isArray(item?.loc) ? item.loc : []).filter(
+      (part: unknown) => typeof part === 'string' && part !== 'body' && part !== 'query',
+    );
+    return {
+      field: names.at(-1) ?? '',
+      code: String(item?.code ?? ''),
+      message: String(item?.msg ?? ''),
+      ...(Array.isArray(item?.fields) ? { fields: item.fields.map(String) } : {}),
+    };
+  });
+}

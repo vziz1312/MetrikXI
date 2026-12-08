@@ -1,233 +1,222 @@
-// Phone first: the menu is hidden until the button opens it.
-.bar {
-  // A faint chalk line, used for the bar's edge and the groups.
-  --line: color-mix(in srgb, var(--mx-chalk) 35%, transparent);
+@use 'canvas-tokens' as t;
 
+:host {
+  display: block;
+}
+
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--mx-space-2);
-  padding: var(--mx-space-2);
-  border-bottom: 1px solid var(--line);
+  gap: t.$sp-12;
+  // The height of the link group, so the header is as tall as drawn even while
+  // its links are still hidden.
+  min-height: calc(#{t.$tap-44} + 2 * #{t.$sp-4} + 2px);
+  padding: t.$sp-14 t.$sp-32;
+  border-bottom: 1px solid t.$chalk-25;
 }
 
 .brand {
-  color: var(--mx-chalk);
-  font: 900 2.125rem / 1 var(--mx-font-headline);
-  text-transform: uppercase;
+  margin-right: t.$sp-8;
+  color: t.$chalk;
+  font-family: t.$font-headline;
+  font-size: t.$fs-34;
+  font-weight: 900;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
 .brand__xi {
-  color: var(--mx-coral);
+  color: t.$coral;
 }
 
-.menu {
-  display: none;
-  flex-direction: column;
-  gap: var(--mx-space-2);
-  width: 100%;
-}
-
-.menu--open {
-  display: flex;
-}
-
-// Two outlines keep the two data pools visibly apart:
-// solid for Pro database, dashed for self-reported Open talent.
-.group {
-  padding: var(--mx-space-1);
-  border: 1px solid var(--line);
-  border-radius: var(--mx-radius-card);
-}
-
-.group--talent {
-  border-style: dashed;
-}
-
-// Keeps the bar from jumping while we learn who is signed in.
-.link--pending {
-  visibility: hidden;
-}
-
-.group__label {
-  margin: 0;
-  padding: 0 var(--mx-space-1);
-  color: var(--mx-periwinkle);
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-ul {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.link {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: var(--mx-radius-pill);
-  color: var(--mx-chalk);
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-.link--active {
-  background: var(--mx-chalk);
-  color: var(--mx-navy);
-}
-
-.account {
+.pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mx-space-1);
-
-  .mx-button {
-    padding: 0 1.125rem;
-    white-space: nowrap;
-  }
-
-  .mx-button:not(.mx-button--primary) {
-    border-color: var(--mx-chalk);
-  }
+  gap: t.$sp-4;
+  padding: t.$sp-4;
+  border: 1px solid t.$chalk-25;
+  border-radius: t.$r-30;
 }
 
-// Holds the space of Log in and Sign up while /auth/me has not answered.
-.account__pending {
-  display: block;
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-44;
+  padding: 0 t.$sp-16;
+  border-radius: t.$r-22;
+  color: t.$chalk;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pill--current {
+  background: t.$chalk;
+  color: t.$navy;
+}
+
+.note {
+  margin-left: auto;
+  color: t.$periwinkle;
+  font-size: t.$fs-12;
+}
+
+.push {
+  margin-left: auto;
+}
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid t.$chalk-35;
+  border-radius: t.$r-22;
+}
+
+.bell__dot {
+  position: absolute;
+  top: t.$sp-8;
+  right: t.$sp-9;
+  width: 9px;
+  height: 9px;
+  border-radius: t.$r-round;
+  background: t.$coral;
+}
+
+// Its children are laid out by the bar itself, as in the artboards.
+.account {
+  display: contents;
+}
+
+// Holds the room of Log in and Sign up until we know who this is.
+.pending {
   width: 11rem;
-  height: 2.75rem;
+  height: t.$tap-48;
+  margin-left: auto;
 }
 
-// The account menu: a button with the name and role, and a panel under it.
+.guest {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-12;
+}
+
+.log-in,
+.sign-up {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-44;
+  padding: 0 t.$sp-18;
+  border-radius: t.$r-22;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.log-in {
+  border: 2px solid t.$chalk;
+  color: t.$chalk;
+}
+
+.sign-up {
+  background: t.$coral;
+  color: t.$navy;
+}
+
 .me {
   position: relative;
-}
-
-.me__button {
-  gap: var(--mx-space-1);
+  display: flex;
   max-width: 100%;
-  padding: 0 1.125rem;
-  border-color: var(--mx-chalk);
 }
 
-.me__name {
+// A link in the artboard, a button here because it opens the account menu.
+.chip {
+  display: inline-flex;
+  box-sizing: content-box;
+  align-items: center;
+  gap: t.$sp-10;
+  min-width: 0;
+  min-height: t.$tap-44;
+  margin: 0;
+  padding: 0 t.$sp-16 0 t.$sp-6;
+  border: 1px solid t.$chalk-35;
+  border-radius: t.$r-22;
+  background: transparent;
+  color: t.$chalk;
+  font: inherit;
+  font-weight: 700;
+}
+
+// A very long first name is cut off instead of stretching the header.
+.chip__label {
   overflow: hidden;
-  max-width: 11rem;
+  max-width: 14rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.me__role {
-  padding: 0.125rem 0.625rem;
-  border-radius: var(--mx-radius-pill);
-  background: var(--mx-periwinkle);
-  color: var(--mx-navy);
-  font-size: 0.8125rem;
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: t.$r-round;
+  color: t.$navy;
+  font-family: t.$font-headline;
+  font-size: t.$fs-14;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
-.me__panel {
+.avatar--player {
+  background: t.$coral;
+}
+
+.avatar--scout {
+  background: t.$periwinkle;
+}
+
+.avatar--admin {
+  background: t.$chalk;
+}
+
+// The account menu is not drawn in any artboard: a plain card under the chip.
+.panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-top: var(--mx-space-1);
-  padding: var(--mx-space-1);
-  border: 1px solid var(--line);
-  border-radius: var(--mx-radius-card);
-  background: var(--mx-card);
+  gap: t.$sp-4;
+  min-width: 15rem;
+  margin-top: t.$sp-8;
+  padding: t.$sp-8;
+  border: 1px solid t.$periwinkle-20;
+  border-radius: t.$r-22;
+  background: t.$card;
 }
 
-.me__who {
+.panel__who {
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  color: var(--mx-muted-light);
+  padding: t.$sp-8 t.$sp-12;
+  color: t.$periwinkle;
 }
 
-.me__item {
+.panel__item {
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
+  min-height: t.$tap-44;
+  padding: 0 t.$sp-12;
   border: 0;
-  border-radius: var(--mx-radius-pill);
+  border-radius: t.$r-22;
   background: transparent;
-  color: var(--mx-chalk);
-  font: 700 1rem var(--mx-font-body);
+  color: t.$chalk;
+  font: 700 t.$fs-16 t.$font-body;
   text-align: left;
   text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-// Wide screens: everything in one row, no Menu button.
-@media (min-width: 68rem) {
-  // Line the bar up with the page content, which is at most 68rem wide.
-  .bar {
-    gap: var(--mx-space-1);
-    padding: 0.875rem max(var(--mx-space-2), (100% - 68rem) / 2 + var(--mx-space-2));
-  }
-
-  .toggle {
-    display: none;
-  }
-
-  .menu {
-    display: flex;
-    flex: 1;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--mx-space-1);
-    width: auto;
-  }
-
-  // Tight enough for the whole bar to stay on one row at 68rem.
-  .link {
-    padding: 0 var(--mx-space-1);
-  }
-
-  .group__label {
-    padding: 0 0.375rem;
-  }
-
-  // Thin pills, with the group name inside, before its links.
-  .group {
-    display: flex;
-    align-items: center;
-    padding: 0.25rem 0.375rem 0.25rem 0.375rem;
-    border-radius: var(--mx-radius-pill);
-  }
-
-  ul {
-    flex-direction: row;
-  }
-
-  .account {
-    flex-wrap: nowrap;
-    margin-left: auto; // pushes Log in and Sign up to the right
-  }
-
-  // Under the button, over the page, instead of pushing things down.
-  .me__panel {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 2;
-    min-width: 15rem;
-  }
 }

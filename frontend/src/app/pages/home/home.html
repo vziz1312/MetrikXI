@@ -54,7 +54,7 @@
         </section>
         <section class="door door--scout">
           <h2>I scout</h2>
-          <p>Search the Pro database, compare profiles and browse Open talent.</p>
+          <p>Browse Open talent.</p>
           <a class="door__link" routerLink="/register" [queryParams]="{ role: 'scout' }"
             >Start scouting</a
           >
@@ -62,11 +62,4 @@
       }
     }
   </div>
-
-  <!-- A separate, quieter pool: the supporting line. -->
-  <section class="pro" aria-labelledby="home-pro">
-    <p class="pro__label" id="home-pro">Pro database</p>
-    <p class="pro__text">Back every scouting decision with real data.</p>
-    <a class="pro__link" routerLink="/pro/players">Search the pros</a>
-  </section>
 </div>

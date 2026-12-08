@@ -65,13 +65,10 @@ describe('Home for a visitor', () => {
     expect(eyebrow.querySelector('.soon')?.textContent).toBe('Talents opening soon');
   });
 
-  it('keeps the Pro database as a separate supporting line', async () => {
+  it('says nothing about the Pro database or its tools', async () => {
     const { page } = await render();
-    const pro = page.querySelector('.pro')!;
-    expect(pro.querySelector('.pro__label')?.textContent).toBe('Pro database');
-    expect(pro.textContent).toContain('Back every scouting decision with real data.');
-    expect(pro.querySelector('a')?.getAttribute('href')).toBe('/pro/players');
-    expect(page.querySelector('.doors')?.contains(pro)).toBe(false);
+    expect(page.textContent).not.toMatch(/pro database|face-off|shadow xi/i);
+    expect(page.querySelector('a[href^="/pro"]')).toBeNull();
   });
 
   it('shows no counts, players or testimonials: the only number is the age limit', async () => {
@@ -133,8 +130,8 @@ describe('Home for someone signed in', () => {
     expect(doors(page)).toEqual([['Talents', 'See Talents', '/open-talent']]);
   });
 
-  it('still keeps the Pro database line', async () => {
+  it('says nothing about the Pro database to a scout either', async () => {
     const { page } = await render(SCOUT);
-    expect(page.querySelector('.pro__label')?.textContent).toBe('Pro database');
+    expect(page.textContent).not.toMatch(/pro database|face-off|shadow xi/i);
   });
 });

@@ -1,0 +1,42 @@
+@use 'canvas-tokens' as t;
+
+// The card itself is the flex item of the row it sits in, as drawn.
+:host {
+  display: contents;
+}
+
+.card {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.label {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+.title {
+  color: t.$chalk;
+  font-family: t.$font-headline;
+  font-size: t.$fs-48;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.title--coral {
+  color: t.$coral;
+}
+
+.line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}

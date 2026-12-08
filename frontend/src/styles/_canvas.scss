@@ -1,0 +1,50 @@
+// What every artboard shares: its wrapper, its <main> and its <style> block.
+// :where() adds no weight to a selector, so a component's own style always wins,
+// as an inline style does in the artboard.
+@use './canvas-tokens' as t;
+
+.mx-canvas {
+  color: t.$chalk;
+  font-family: t.$font-body;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-canvas-main {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-28;
+  width: 100%;
+  max-width: t.$page;
+  margin: 0 auto;
+  padding: t.$sp-40 t.$sp-32 t.$sp-56;
+}
+
+// The empty tag Angular leaves behind would otherwise take a gap of its own.
+.mx-canvas-main > router-outlet {
+  display: none;
+}
+
+:where(.mx-canvas) a {
+  color: t.$chalk;
+}
+
+:where(.mx-canvas) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:where(.mx-canvas) button {
+  cursor: pointer;
+}
+
+// .mx-pill-link is for a link drawn as a button (24px corners in the artboards).
+:where(.mx-canvas) button:hover,
+:where(.mx-canvas) .mx-pill-link:hover {
+  filter: brightness(1.1);
+}
+
+:where(.mx-canvas) :focus-visible {
+  outline: 3px solid t.$periwinkle;
+  outline-offset: 3px;
+}

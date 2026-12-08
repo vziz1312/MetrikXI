@@ -1,5 +1,6 @@
-import { Route, Routes } from '@angular/router';
+import { CanMatchFn, Route, Routes } from '@angular/router';
 import { guestGuard, roleGuard } from './auth/auth-guards';
+import { designRoutes } from './design/design-routes';
 import { FaceOff } from './pages/face-off/face-off';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
@@ -22,6 +23,14 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
   };
 }
 
+// A profile's address ends in its public ID. Anything else under /open-talent is
+// a page of ours or nothing at all, so a word is never mistaken for a profile.
+const PUBLIC_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const isProfile: CanMatchFn = (_route, segments) => PUBLIC_ID.test(segments[1]?.path ?? '');
+
+const player = [roleGuard('player')];
+const discoverer = [roleGuard('scout', 'admin')]; // the same two roles the API lets search
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home, title: 'MetrikXI' },
 
@@ -37,13 +46,43 @@ export const routes: Routes = [
   },
   placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),
 
-  placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),
+  // Open talent. Each placeholder is replaced by its artboard page in its own step.
+  {
+    ...placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),
+    canActivate: discoverer,
+  },
   placeholder(
     'open-talent/profile',
     'Join as player',
     'Open talent',
     'Build your own self-reported profile. Under-18 players need guardian approval.',
   ),
+  {
+    ...placeholder(
+      'open-talent/profile/edit',
+      'Build your profile',
+      'Open talent',
+      'Your details.',
+    ),
+    canActivate: player,
+  },
+  {
+    ...placeholder('open-talent/profile/quiz', 'Pick your side', 'Open talent', 'A short quiz.'),
+    canActivate: player,
+  },
+  {
+    ...placeholder('open-talent/profile/signal', 'Your signal', 'Open talent', 'Where you stand.'),
+    canActivate: player,
+  },
+  {
+    ...placeholder('open-talent/:id', 'Talent profile', 'Open talent', 'A self-reported profile.'),
+    canMatch: [isProfile],
+  },
+  {
+    ...placeholder('open-talent/:id/twins', 'Talent twins', 'Open talent', 'Similar profiles.'),
+    canMatch: [isProfile],
+    canActivate: discoverer,
+  },
 
   // Loaded when first needed: visitors who never sign in do not download them.
   // Someone already signed in has no use for Log in or Sign up: guestGuard sends them Home.
@@ -82,6 +121,8 @@ export const routes: Routes = [
     ...placeholder('admin', 'Admin', 'Account', 'Admin tools are coming later.'),
     canActivate: [roleGuard('admin')],
   },
+
+  ...designRoutes, // empty except in the design build
 
   // `**` matches anything left over, so it must stay last.
   { path: '**', component: NotFound, title: 'Page not found · MetrikXI' },

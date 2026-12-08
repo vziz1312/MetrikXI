@@ -1,25 +1,52 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Meta } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
+import { CanvasFooter } from './layout/canvas-footer/canvas-footer';
 import { Footer } from './layout/footer/footer';
 import { Nav } from './layout/nav/nav';
+import { PageLayout } from './layout/page-layout';
 
 @Component({
   selector: 'mx-root',
-  imports: [Footer, Nav, RouterOutlet],
+  imports: [CanvasFooter, Footer, Nav, RouterOutlet],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
+  /** What the current route says about its frame. null until the first page opens. */
+  protected readonly layout = signal<PageLayout | null>(null);
+  protected readonly canvas = computed(() => this.layout()?.canvas === true);
+
   constructor() {
+    const router = inject(Router);
+    const meta = inject(Meta);
+    router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((e) => {
+        let route = router.routerState.snapshot.root;
+        while (route.firstChild) route = route.firstChild;
+        this.layout.set(route.data['layout'] ?? { canvas: false });
+
+        // Search engines must not list people. (The API says so too, in a header.)
+        if (/^\/open-talent(?=[/?#]|$)/.test(e.urlAfterRedirects)) {
+          meta.updateTag({ name: 'robots', content: 'noindex' });
+        } else {
+          meta.removeTag('name="robots"');
+        }
+      });
+
     // After changing page, move keyboard and screen reader users to the new
     // content. Only the path counts: a search that rewrites ?name=... must not
     // pull focus out of the search box. skip(1): not on the first load.
-    inject(Router)
-      .events.pipe(
+    router.events
+      .pipe(
         filter((e) => e instanceof NavigationEnd),
         map((e) => e.urlAfterRedirects.split(/[?#]/)[0]),
         distinctUntilChanged(),

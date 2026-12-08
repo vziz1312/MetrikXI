@@ -1,23 +1,30 @@
-// Page-wide defaults.
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
+// Page-wide defaults: only what the artboard pages can live with.
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--mx-blue);
+}
+
+// Everything below this line up to the reduced-motion rule is for the pages that
+// have no artboard, which the app wraps in .mx-legacy. :where() adds no weight,
+// so these rules lose and win exactly as they did when they were global.
+.mx-legacy {
   color: var(--mx-chalk);
   font-family: var(--mx-font-body);
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
-h1,
-h2,
-h3 {
+:where(.mx-legacy),
+:where(.mx-legacy) *,
+:where(.mx-legacy) *::before,
+:where(.mx-legacy) *::after {
+  box-sizing: border-box;
+}
+
+:where(.mx-legacy) h1,
+:where(.mx-legacy) h2,
+:where(.mx-legacy) h3 {
   margin: 0 0 var(--mx-space-2);
   font-family: var(--mx-font-headline);
   font-weight: 900;
@@ -27,25 +34,25 @@ h3 {
 }
 
 // clamp(smallest, grows with the screen, largest)
-h1 {
+:where(.mx-legacy) h1 {
   font-size: clamp(2.75rem, 11vw, 6rem);
 }
 
-h2 {
+:where(.mx-legacy) h2 {
   font-size: clamp(2rem, 6vw, 3rem);
 }
 
-h3 {
+:where(.mx-legacy) h3 {
   font-size: 1.5rem;
 }
 
-a {
+:where(.mx-legacy) a {
   color: var(--mx-periwinkle);
 }
 
 // A clear ring for keyboard users. Coral is too faint on chalk (2.3:1), so every
 // chalk surface sets --mx-focus to navy, and everything inside it inherits that.
-:focus-visible {
+:where(.mx-legacy) :focus-visible {
   outline: 3px solid var(--mx-focus, var(--mx-coral));
   outline-offset: 3px;
 }

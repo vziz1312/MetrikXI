@@ -15,13 +15,7 @@ export class Home {
   /** Whether the person signed in plays. Players get My profile, everyone else Talents. */
   protected readonly isPlayer = computed(() => this.session.user()?.role === 'player');
 
-  protected readonly calls = [
-    'Find the creator',
-    'Spot the finisher',
-    'Run the face-off',
-    'Build your shadow XI',
-    'Get discovered',
-  ];
+  protected readonly calls = ['Find the creator', 'Spot the finisher', 'Get discovered'];
 
   constructor() {
     // Home waits for the answer before drawing its entry points, so a signed-in
