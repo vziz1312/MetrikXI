@@ -19,7 +19,7 @@ export class HowItWorks {
           line: 'Sign up as a talent. For people aged 18 and over, for now.',
         },
         { title: 'Build your profile', line: 'Position, foot, skills, and links to your clips.' },
-        { title: 'Go live', line: 'Confirm your email, then publish your profile.' },
+        { title: 'Go live', line: 'Set your signal, confirm your email, then publish.' },
         {
           title: 'Answer scouts',
           line: 'Coming later: accept or decline, and chat inside MetrikXI.',
@@ -30,7 +30,7 @@ export class HowItWorks {
       who: 'For scouts',
       steps: [
         { title: 'Sign up', line: 'Create a scout account. Scout checks are not built yet.' },
-        { title: 'Search', line: 'Filter by position, age, foot and city.' },
+        { title: 'Search', line: 'Filter by position, age, foot, city and signal.' },
         { title: 'Shortlist', line: 'Coming later: save talents to your Shadow XI.' },
         {
           title: 'Reach out',

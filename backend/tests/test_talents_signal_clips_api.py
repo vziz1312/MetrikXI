@@ -19,8 +19,9 @@ SIGNAL = "/talents/me/signal"
 CLIPS = "/talents/me/clips"
 NO_STORE = "no-store"
 SECRET = "SECRET-WORD"
-DEFAULT = {"play_areas": [], "available_from": None, "open_to_trials": False}
-GOOD = {"play_areas": ["city", "gulf"], "available_from": "2031-01", "open_to_trials": True}
+DEFAULT = {"status": None, "play_areas": [], "available_from": None, "open_to_trials": False}
+NOTHING = {"status": None, "play_areas": [], "available_from": None}
+GOOD = {"status": "trials", "play_areas": ["city", "gulf"], "available_from": "2031-01"}
 YT1, YT2 = "https://youtu.be/aaa", "https://www.youtube.com/watch?v=bbb"
 VIM, IG = "https://vimeo.com/123", "https://www.instagram.com/p/abc/"
 USER_ROUTES = [("get", SIGNAL), ("put", SIGNAL), ("put", CLIPS)]
@@ -162,7 +163,8 @@ def test_a_signal_is_saved_and_returned(ana, db):
     response = put_signal(ana)
 
     assert (response.status_code, response.json()) == (
-        200, {"play_areas": ["city", "gulf"], "available_from": "2031-01-01", "open_to_trials": True})
+        200, {"status": "trials", "play_areas": ["city", "gulf"], "available_from": "2031-01-01",
+              "open_to_trials": True})
     assert stored_signal(db)[0][0] == ["city", "gulf"]
     assert str(stored_signal(db)[0][1]) == "2031-01-01"
 
@@ -177,13 +179,14 @@ def test_get_returns_what_put_saved_and_so_does_me(ana):
 def test_the_date_that_comes_back_can_be_sent_back(ana):
     saved = put_signal(ana).json()
 
-    assert ana.put(SIGNAL, json=saved).json() == saved
+    body = {name: saved[name] for name in GOOD}
+    assert ana.put(SIGNAL, json=body).json() == saved
 
 
 def test_put_replaces_the_whole_signal(ana):
     put_signal(ana)
 
-    response = ana.put(SIGNAL, json={"play_areas": [], "available_from": None, "open_to_trials": False})
+    response = ana.put(SIGNAL, json=NOTHING)
 
     assert response.json() == DEFAULT
     assert me(ana)["signal"] == DEFAULT
@@ -198,7 +201,7 @@ def test_everything_must_be_sent(ana):
 
 def test_a_second_put_updates_the_same_row(ana, db):
     put_signal(ana)
-    put_signal(ana, play_areas=["europe"], open_to_trials=False)
+    put_signal(ana, play_areas=["europe"], status="not")
 
     assert len(stored_signal(db)) == 1
     assert me(ana)["signal"]["play_areas"] == ["europe"]
@@ -236,9 +239,34 @@ def test_areas_of_the_wrong_shape_are_a_422_with_a_code(ana, db, areas):
     assert stored_signal(db) == []
 
 
-@pytest.mark.parametrize("value", ["yes", 1, 0, None, "true", [], {}])
-def test_open_to_trials_must_be_a_real_boolean(ana, value):
-    assert put_signal(ana, open_to_trials=value).status_code == 422
+@pytest.mark.parametrize("status, trials", [
+    ("trials", True), ("abroad", True), ("not", False), (None, False),
+])
+def test_open_to_trials_follows_the_choice(ana, db, status, trials):
+    response = put_signal(ana, status=status)
+
+    assert (response.json()["status"], response.json()["open_to_trials"]) == (status, trials)
+    assert stored_signal(db)[0][2] is trials
+    assert ana.get(SIGNAL).json() == response.json() == me(ana)["signal"]
+
+
+@pytest.mark.parametrize("value", ["Trials", "yes", "", " not", "open"])
+def test_an_unknown_choice_is_refused(ana, db, value):
+    assert codes(put_signal(ana, status=value)) == [(("body", "status"), "unknown_status")]
+    assert stored_signal(db) == []
+
+
+@pytest.mark.parametrize("value", [1, True, [], {}, ["trials"], "x" * 11])
+def test_a_choice_of_the_wrong_type_is_a_422(ana, db, value):
+    assert put_signal(ana, status=value).status_code == 422
+    assert stored_signal(db) == []
+
+
+def test_open_to_trials_cannot_be_sent(ana, db):
+    response = ana.put(SIGNAL, json={**GOOD, "open_to_trials": True})
+
+    assert codes(response) == [(("body", "open_to_trials"), "unknown_field")]
+    assert stored_signal(db) == []
 
 
 # month: today is 15 June 2030 in these tests
@@ -300,7 +328,7 @@ def test_both_problems_are_reported_at_once_and_nothing_is_saved(ana, db):
     assert me(ana)["signal"]["play_areas"] == ["city", "gulf"]
 
 
-@pytest.mark.parametrize("field, value", [("status", "published"), ("profile_id", 1), ("user_id", 1),
+@pytest.mark.parametrize("field, value", [("published_at", None), ("profile_id", 1), ("user_id", 1),
                                           ("email", "a@example.com"), ("updated_at", "x"), ("zzz", 1)])
 def test_an_extra_field_is_an_error(ana, db, field, value):
     response = ana.put(SIGNAL, json={**GOOD, field: value})
@@ -310,7 +338,7 @@ def test_an_extra_field_is_an_error(ana, db, field, value):
 
 
 def test_a_wrong_value_is_never_sent_back(ana):
-    for body in ({**GOOD, "open_to_trials": SECRET}, {**GOOD, "available_from": [SECRET]},
+    for body in ({**GOOD, "status": SECRET}, {**GOOD, "available_from": [SECRET]},
                  {**GOOD, "play_areas": [SECRET]}):
         assert SECRET not in ana.put(SIGNAL, json=body).text
 
@@ -445,8 +473,8 @@ def test_clips_do_not_change_the_signal_and_the_signal_does_not_change_clips(ana
     put_clips(ana, [YT1])
     put_clips(ana, [])
 
-    assert me(ana)["signal"] == {"play_areas": ["city", "gulf"], "available_from": "2031-01-01",
-                                 "open_to_trials": True}
+    assert me(ana)["signal"] == {"status": "trials", "play_areas": ["city", "gulf"],
+                                 "available_from": "2031-01-01", "open_to_trials": True}
     put_signal(ana, play_areas=[])
     put_clips(ana, [VIM])
     put_signal(ana, available_from=None)
@@ -493,7 +521,7 @@ def test_players_cannot_see_or_change_each_others(ana, db):
     bea.patch(PROFILE_URL, json={"city": "Tunis"})
 
     assert bea.get(SIGNAL).json() == DEFAULT
-    put_signal(bea, play_areas=["europe"], open_to_trials=False)
+    put_signal(bea, play_areas=["europe"], status="not")
     put_clips(bea, [VIM])
 
     assert me(ana)["signal"]["play_areas"] == ["city", "gulf"]
@@ -535,7 +563,8 @@ def test_parallel_clip_puts_leave_exactly_one_of_the_lists(ana, db):
 
 
 def test_parallel_signal_puts_leave_exactly_one_signal(ana, db):
-    bodies = [{"play_areas": [a], "available_from": f"2031-0{i}", "open_to_trials": bool(i % 2)}
+    bodies = [{"status": "trials" if i % 2 else "not", "play_areas": [a],
+               "available_from": f"2031-0{i}"}
               for i, a in enumerate(["city", "country", "region", "europe", "gulf", "city"], start=1)]
 
     answers = run_together(ana, [lambda b, x=x: b.put(SIGNAL, json=x) for x in bodies])
@@ -545,7 +574,7 @@ def test_parallel_signal_puts_leave_exactly_one_signal(ana, db):
     assert len(rows) == 1
     areas, month, trials = rows[0]
     assert any(x["play_areas"] == areas and x["available_from"] == str(month)[:7]
-               and x["open_to_trials"] == trials for x in bodies)
+               and (x["status"] == "trials") == trials for x in bodies)
 
 
 def test_parallel_changes_of_every_kind_at_once(ana, db):
@@ -612,7 +641,7 @@ def test_signal_changes_share_the_60_an_hour_profile_counter(ana, db, clock):
 
 def test_a_refused_signal_counts_but_a_wrong_shape_does_not(ana, db, clock):
     put_signal(ana, available_from="2000-01")
-    put_signal(ana, open_to_trials="yes")
+    put_signal(ana, status=5)
 
     assert attempts(db, limits.PROFILE_WRITE_BY_USER) == 2  # the fixture's edit + the refused month
 
@@ -633,7 +662,7 @@ def test_reading_is_not_limited_and_the_limit_is_per_person(ana, db, clock):
 def test_every_answer_says_no_store(ana, db, clock):
     for response in [
         ana.get(SIGNAL), put_signal(ana), put_signal(ana, available_from="2000-01"),
-        put_signal(ana, open_to_trials="x"), put_clips(ana, [YT1]), put_clips(ana, ["nope"]),
+        put_signal(ana, status=5), put_clips(ana, [YT1]), put_clips(ana, ["nope"]),
         put_clips(ana, "x"), ana.put(CLIPS, content="{}", headers={"Content-Type": "text/plain"}),
         ana.put(CLIPS, json={"urls": []}, headers={"Origin": "http://evil.example"}),
         new_browser().get(SIGNAL), new_browser().put(CLIPS, json={"urls": []}),

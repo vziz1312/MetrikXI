@@ -5,13 +5,14 @@
 import { SKILLS, Skill } from '../talent-labels';
 import { OwnProfile, ProfilePatch, StrongFoot } from '../talent-types';
 
-export type StepKey = 'basics' | 'position' | 'skills' | 'highlights' | 'review';
+export type StepKey = 'basics' | 'position' | 'skills' | 'highlights' | 'signal' | 'review';
 
 export const STEPS: readonly (readonly [key: StepKey, label: string])[] = [
   ['basics', 'Basics'],
   ['position', 'Position'],
   ['skills', 'Skills'],
   ['highlights', 'Highlights'],
+  ['signal', 'Signal'],
   ['review', 'Review'],
 ];
 
@@ -32,6 +33,7 @@ const FIELDS: Record<StepKey, (TextField | NumberField)[]> = {
   position: ['height_cm', 'current_club'],
   skills: [...SKILLS],
   highlights: [],
+  signal: [], // its own page saves it
   review: [],
 };
 
@@ -134,6 +136,8 @@ export function isDone(step: StepKey, draft: Draft, profile: OwnProfile | null):
       return SKILLS.some((skill) => profile[skill] !== null);
     case 'highlights':
       return profile.clips.length > 0 && !clipChange(draft, profile);
+    case 'signal':
+      return profile.signal.status !== null;
     case 'review':
       return profile.status === 'published';
   }

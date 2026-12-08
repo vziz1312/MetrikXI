@@ -35,7 +35,7 @@ const profile = (changes: Partial<OwnProfile> = {}): OwnProfile => ({
   updated_at: '2026-01-01T00:00:00Z',
   email_verified: true,
   missing: [],
-  signal: { play_areas: [], available_from: null, open_to_trials: false },
+  signal: { status: null, play_areas: [], available_from: null, open_to_trials: false },
   clips: [],
   ...changes,
 });
@@ -63,12 +63,12 @@ const refusal = (field: string, code: string, msg: string, more: object = {}) =>
 });
 
 describe('Editor', () => {
-  it('starts at Basics, with five steps and no Signal', async () => {
+  it('starts at Basics, with the six drawn steps', async () => {
     const t = await open(EDIT, null);
 
-    expect(text(t)).toContain('Build your profile · 1 of 5');
+    expect(text(t)).toContain('Build your profile · 1 of 6');
     expect(text(t)).toContain('0%');
-    expect(t.q('nav[aria-label="Profile steps"]')!.textContent).not.toContain('Signal');
+    expect(t.q('a[href="/open-talent/profile/signal"]')!.textContent).toContain('Signal');
   });
 
   it('moves on without a request when nothing changed', async () => {
@@ -115,7 +115,7 @@ describe('Editor', () => {
   it('puts a refused clip link by the box it came from', async () => {
     const t = await open(`${EDIT}?step=highlights`);
     await t.fill('#clip2', 'https://example.com/x');
-    await press(t, 'Next: review');
+    await press(t, 'Next: signal');
     await t.reply(
       '/api/talents/me/clips',
       { detail: [{ loc: ['body', 'urls', 0], code: 'site_not_allowed', msg: 'Not that site.' }] },

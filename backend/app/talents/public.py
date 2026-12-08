@@ -30,7 +30,9 @@ from pydantic import (
 from app.database import get_connection
 from app.security import Connection, client_ip, optional_user
 from app.services import rate_limit
-from app.talents import access, age, countries, errors, limits, positions, public_repository
+from app.talents import (
+    access, age, countries, errors, limits, positions, public_repository, signal_rules,
+)
 from app.talents.schemas import ClipOut, PublicList, PublicListItem, PublicProfile, SignalOut
 
 router = APIRouter(prefix="/talents", tags=["talents"])
@@ -130,6 +132,19 @@ def require_discover(user: Visitor):
         raise HTTPException(status_code=403, detail="You do not have access to this.")
 
 
+def shown_signal(signal, today):
+    """What others get of a signal: only what the profile page shows.
+
+    "Not right now" sends no places and no month, and a month that has passed
+    is not sent. The owner still gets everything from /talents/me.
+    """
+    if signal.status == "not":
+        return signal.model_copy(update={"play_areas": [], "available_from": None})
+    if signal_rules.month_has_passed(signal.available_from, today):
+        return signal.model_copy(update={"available_from": None})
+    return signal
+
+
 # Counted first, so a refused caller is counted too.
 @router.get("", response_model=PublicList,
             dependencies=[Depends(count_list), Depends(require_discover)])
@@ -185,4 +200,6 @@ def talent_profile(public_id: str, user: Visitor, connection: ReadConnection):
     signal = SignalOut(**{name: row.pop(name) for name in SignalOut.model_fields})
     clips = [ClipOut(**clip) for clip in row.pop("clips")]
     born = row.pop("date_of_birth")  # the date itself goes no further
-    return PublicProfile(**row, age=age.age_on(born, today), signal=signal, clips=clips)
+    return PublicProfile(
+        **row, age=age.age_on(born, today), signal=shown_signal(signal, today), clips=clips
+    )

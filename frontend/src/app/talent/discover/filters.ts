@@ -38,6 +38,7 @@ export type FilterName =
   | 'country'
   | 'area'
   | 'has_clip'
+  | 'open_to_trials'
   | 'page';
 
 export interface Search {
@@ -90,6 +91,7 @@ export function searchFrom(query: Query): Search {
     if (query.area === 'region') filters.area = 'region';
   }
   if (query.has_clip === 'true') filters.has_clip = true;
+  if (query.open_to_trials === 'true') filters.open_to_trials = true;
 
   const page = Number(query.page);
   if (Number.isInteger(page) && page > 1 && page <= LAST_PAGE) filters.page = page;

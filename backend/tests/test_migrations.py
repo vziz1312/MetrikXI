@@ -4,9 +4,12 @@ They need the local database (docker compose up -d --wait) and run only
 against metrikxi_test.
 """
 
+import shutil
+
 import psycopg
 import pytest
 from conftest import TEST_DATABASE, require_test_database, reset_pro_tables
+from talent_helpers import make_talent
 
 from app import database, migrations
 
@@ -39,9 +42,9 @@ def write_files(directory, files):
 
 
 def test_first_run_applies_the_accounts_migration(unmigrated):
-    assert migrations.run_migrations(unmigrated) == ["001_accounts.sql", "002_talents.sql"]
+    assert migrations.run_migrations(unmigrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
 
-    assert versions(unmigrated) == ["001_accounts.sql", "002_talents.sql"]
+    assert versions(unmigrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
     tables = unmigrated.execute(
         "SELECT table_name FROM information_schema.tables "
         "WHERE table_schema = 'accounts' ORDER BY table_name"
@@ -234,7 +237,32 @@ def test_the_pro_test_fixture_keeps_the_accounts(migrated):
     reset_pro_tables(migrated)  # what the db fixture does before every test
 
     assert migrated.execute("SELECT count(*) FROM accounts.users").fetchone()[0] == 1
-    assert versions(migrated) == ["001_accounts.sql", "002_talents.sql"]
+    assert versions(migrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
+
+
+# --- 003: the signal's choice -----------------------------------------------
+
+
+def test_003_turns_an_existing_yes_into_trials(unmigrated, tmp_path):
+    for name in ("001_accounts.sql", "002_talents.sql"):
+        shutil.copy(migrations.MIGRATIONS / name, tmp_path / name)
+    migrations.run_migrations(unmigrated, tmp_path)
+    yes = make_talent(unmigrated, "Yes Y.")
+    no = make_talent(unmigrated, "No N.")
+    for public_id, answer in ((yes, True), (no, False)):
+        unmigrated.execute(
+            "INSERT INTO talents.signals (profile_id, open_to_trials, play_areas) "
+            "SELECT profile_id, %s, '{city}' FROM talents.profiles WHERE public_id = %s",
+            (answer, public_id),
+        )
+
+    assert migrations.run_migrations(unmigrated) == ["003_signal_status.sql"]
+
+    rows = unmigrated.execute(
+        "SELECT p.display_name, s.status, s.open_to_trials, s.play_areas "
+        "FROM talents.signals s JOIN talents.profiles p USING (profile_id) ORDER BY 1"
+    ).fetchall()
+    assert rows == [("No N.", None, False, ["city"]), ("Yes Y.", "trials", True, ["city"])]
 
 
 # --- The write connection --------------------------------------------------

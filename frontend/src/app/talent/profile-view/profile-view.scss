@@ -108,6 +108,15 @@ h1 {
   background: t.$coral;
 }
 
+// "Not right now", in the colours features/Signal gives it.
+.badge--quiet {
+  border-color: t.$periwinkle;
+
+  .badge__dot {
+    background: t.$periwinkle;
+  }
+}
+
 .middle {
   display: flex;
   flex-wrap: wrap;

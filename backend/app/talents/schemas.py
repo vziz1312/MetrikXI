@@ -54,6 +54,7 @@ class NoBody(BaseModel):
 
 
 class SignalOut(BaseModel):
+    status: str | None  # trials, abroad, not, or null for not chosen
     play_areas: list[str]
     available_from: date | None
     open_to_trials: bool
@@ -65,13 +66,16 @@ class ClipOut(BaseModel):
 
 
 class SignalIn(BaseModel):
-    """The whole signal. Everything is sent every time: what is left out is not kept."""
+    """The whole signal. Everything is sent every time: what is left out is not kept.
+
+    open_to_trials is not taken: it follows from the status.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
+    status: Code | None
     play_areas: Annotated[list[Code], Field(max_length=20)]
     available_from: Annotated[StrictStr, Field(max_length=20)] | None
-    open_to_trials: StrictBool
 
 
 class ClipsIn(BaseModel):

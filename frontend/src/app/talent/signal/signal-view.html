@@ -1,0 +1,115 @@
+<div class="intro">
+  <h1>Your <span>signal.</span></h1>
+  <p>Tell scouts where you stand. You can change it any day.</p>
+</div>
+
+<div class="choices" role="group" aria-label="Your signal">
+  @for (choice of view().choices; track choice.id) {
+    <button
+      type="button"
+      class="choice"
+      [attr.aria-pressed]="view().status === choice.id"
+      (click)="pick.emit(choice.id)"
+    >
+      <span class="choice__title">{{ choice.title }}</span>
+      <span class="choice__line">{{ choice.line }}</span>
+    </button>
+  }
+</div>
+@if (errors()['status']; as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<div class="body">
+  <section class="card details">
+    <h2>Details</h2>
+    <div class="group" role="group" aria-label="Where can you play">
+      <div class="label">Where can you play</div>
+      <div class="chips">
+        @for (area of view().areas; track area.value) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="area.on"
+            (click)="toggleArea.emit(area.value)"
+          >
+            {{ area.label }}
+          </button>
+        }
+      </div>
+      @if (errors()['play_areas']; as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </div>
+    <div class="fields">
+      <label class="field">
+        <div class="label">Available from</div>
+        <input
+          id="available_from"
+          type="text"
+          maxlength="20"
+          autocomplete="off"
+          [value]="view().month"
+          [attr.aria-invalid]="errors()['available_from'] ? true : null"
+          (input)="month.emit(value($event))"
+        />
+        @if (view().monthNote) {
+          <p class="hint">{{ view().monthNote }}</p>
+        }
+        @if (errors()['available_from']; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      </label>
+      <label class="field">
+        <div class="label">Current club</div>
+        <input
+          id="current_club"
+          type="text"
+          maxlength="80"
+          [value]="view().club"
+          [attr.aria-invalid]="errors()['current_club'] ? true : null"
+          (input)="club.emit(value($event))"
+        />
+        @if (errors()['current_club']; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      </label>
+    </div>
+  </section>
+
+  <section class="card preview">
+    <div class="label">How scouts see you</div>
+    <div class="who">
+      <div class="avatar" aria-hidden="true">{{ view().initials }}</div>
+      <div class="who__text">
+        <div class="name">{{ view().name }}</div>
+        <div class="line">{{ view().line }}</div>
+      </div>
+    </div>
+    @if (view().badge; as badge) {
+      <div class="badge" [class.badge--quiet]="view().status === 'not'" role="status">
+        <span class="badge__dot"></span>{{ badge }}
+      </div>
+    }
+  </section>
+</div>
+
+@if (problem()) {
+  <p class="error" role="alert">{{ problem() }}</p>
+}
+
+@if (buttons()) {
+  <div class="buttons">
+    <button
+      type="button"
+      class="button button--outline"
+      [disabled]="busy()"
+      (click)="leave.emit('back')"
+    >
+      Back
+    </button>
+    <button type="button" class="button" [disabled]="busy()" (click)="leave.emit('next')">
+      Next: review
+    </button>
+  </div>
+}

@@ -21,8 +21,10 @@
   </div>
   <div class="actions">
     <ng-content select="[actions]" />
-    @for (badge of view().badges; track badge) {
-      <div class="badge"><span class="badge__dot"></span>{{ badge }}</div>
+    @for (badge of view().badges; track badge.label) {
+      <div class="badge" [class.badge--quiet]="badge.quiet">
+        <span class="badge__dot"></span>{{ badge.label }}
+      </div>
     }
   </div>
 </div>

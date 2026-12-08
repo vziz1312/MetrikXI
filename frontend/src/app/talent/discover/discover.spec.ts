@@ -132,7 +132,6 @@ describe('The cards', () => {
       'Coach',
       'Form logged',
       'Abroad',
-      'Open to trials',
       'radar',
       '%',
     ]) {
@@ -194,6 +193,17 @@ describe('Filtering', () => {
     await press(t, 'DM');
     expect(await answer(t)).toEqual({ foot: 'left', has_clip: 'true' });
     expect(t.router.url).toBe('/open-talent?foot=left&has_clip=true');
+  });
+
+  it('filters on "Open to trials", and takes it off again', async () => {
+    const t = await openPage('/open-talent', SCOUT);
+    await answer(t);
+
+    await press(t, 'Open to trials');
+    expect(await answer(t)).toEqual({ open_to_trials: 'true' });
+    expect(button(t, 'Open to trials').getAttribute('aria-pressed')).toBe('true');
+    await press(t, 'Open to trials');
+    expect(await answer(t)).toEqual({});
   });
 
   it('searches by name, city and country, and offers the whole region', async () => {

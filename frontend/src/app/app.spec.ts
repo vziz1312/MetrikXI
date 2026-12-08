@@ -23,7 +23,7 @@ const PROFILE = {
   finishing: null,
   physical: null,
   bio: null,
-  signal: { play_areas: [], available_from: null, open_to_trials: false },
+  signal: { status: null, play_areas: [], available_from: null, open_to_trials: false },
   clips: [],
 };
 

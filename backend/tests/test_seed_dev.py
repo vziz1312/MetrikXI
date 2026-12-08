@@ -134,6 +134,15 @@ def test_it_makes_what_the_filters_and_visibility_rules_need(client, db):
                    "(SELECT 1 FROM talents.clip_links c WHERE c.profile_id = p.profile_id)") >= 5
 
 
+def test_it_makes_every_signal_choice(migrated, db):
+    seed_dev.seed(db)
+
+    chosen = {row[0] for row in db.execute("SELECT status FROM talents.signals")}
+    assert chosen == {"trials", "abroad", "not", None}
+    assert one(db, "SELECT count(*) FROM talents.signals "
+                   "WHERE available_from < date_trunc('month', now())") == 0
+
+
 def test_the_four_logins_work_as_described(client, db):
     seed_dev.seed(db)
 

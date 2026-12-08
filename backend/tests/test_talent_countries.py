@@ -188,3 +188,13 @@ def test_the_frontend_copy_of_the_list_matches():
     assert [(code, name) for code, _, name in copied] == [
         (country.code, country.name) for country in countries.COUNTRIES
     ]
+
+
+def test_the_frontend_copy_of_the_regions_matches():
+    """The Signal page names a player's region, so it has a copy of who is where."""
+    path = Path(__file__).parents[2] / "frontend" / "src" / "app" / "talent" / "countries.ts"
+    copied = re.findall(r"\[\s*'([A-Za-z ]+)',\s*'((?:[A-Z]{2} ?)+)',?\s*\]",
+                        path.read_text(encoding="utf-8"))
+    regions = {code: region for region, codes in copied for code in codes.split()}
+
+    assert regions == countries.REGION_OF

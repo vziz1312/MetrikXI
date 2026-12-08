@@ -1,5 +1,6 @@
 import { COUNTRIES } from './countries';
 import { ProfileViewModel } from './profile-view/profile-view';
+import { STATUS_LABELS, signalRows } from './signal/signal-model';
 import { POSITION_NAMES, SKILLS, footLabel, initials, nameLines, safeClip } from './talent-labels';
 import { OwnProfile, TalentProfile } from './talent-types';
 
@@ -15,6 +16,7 @@ export function profileModel(profile: OwnProfile | TalentProfile): ProfileViewMo
   const rows = [
     { label: 'Country', value: country },
     { label: 'Also plays', value: second.join(', ') },
+    ...signalRows(profile.signal, profile),
   ].filter((row): row is { label: string; value: string } => !!row.value);
 
   return {
@@ -31,8 +33,10 @@ export function profileModel(profile: OwnProfile | TalentProfile): ProfileViewMo
       profile.current_club,
     ].filter((fact) => fact !== null),
     badges: [
-      ...(draft ? ['Draft: only you can see this'] : []),
-      ...(profile.signal.open_to_trials ? ['Open to trials'] : []),
+      ...(draft ? [{ label: 'Draft: only you can see this' }] : []),
+      ...(profile.signal.status
+        ? [{ label: STATUS_LABELS[profile.signal.status], quiet: profile.signal.status === 'not' }]
+        : []),
     ],
     clips: clips.map((clip, index) => ({
       url: clip.url,

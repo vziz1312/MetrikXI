@@ -13,8 +13,8 @@ export interface ProfileViewModel {
   name: { first: string; last: string };
   position: string | null;
   facts: string[];
-  /** "Open to trials", "Draft: only you can see this". */
-  badges: string[];
+  /** "Open to trials", "Draft: only you can see this". Quiet is periwinkle. */
+  badges: { label: string; quiet?: boolean }[];
   clips: ClipTile[];
   /** null is Unknown, never 0. */
   skills: { label: string; value: number | null }[];

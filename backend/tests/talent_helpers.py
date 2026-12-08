@@ -27,7 +27,7 @@ PROFILE_KEYS = {
     "pace", "dribbling", "passing", "finishing", "physical", "bio", "published_at", "updated_at",
     "email_verified", "missing", "signal", "clips", "public_link",
 }
-SIGNAL_KEYS = {"play_areas", "available_from", "open_to_trials"}
+SIGNAL_KEYS = {"status", "play_areas", "available_from", "open_to_trials"}
 CLIP_KEYS = {"url", "platform"}
 
 
@@ -76,7 +76,8 @@ def publish_directly(db, email="ana@example.com"):
 
 def make_talent(db, name="Ziad H.", *, born="2000-03-10", status="published",
                 published="2030-01-01T10:00:00+00:00", disabled=False, email=None,
-                play_areas=None, available_from=None, open_to_trials=None, clips=(), **fields):
+                play_areas=None, available_from=None, open_to_trials=None, signal=None, clips=(),
+                **fields):
     """A person and their profile, written straight to the tables. Returns the public_id.
 
     It can make what the API never would, such as a published minor. Nobody can
@@ -98,11 +99,13 @@ def make_talent(db, name="Ziad H.", *, born="2000-03-10", status="published",
         f"VALUES ({', '.join(['%s'] * len(values))}) RETURNING profile_id, public_id",
         list(values.values()),
     ).fetchone()
-    if play_areas is not None or available_from is not None or open_to_trials is not None:
+    if any(v is not None for v in (play_areas, available_from, open_to_trials, signal)):
+        signal = signal or ("trials" if open_to_trials else None)
         db.execute(
-            "INSERT INTO talents.signals (profile_id, play_areas, available_from, "
-            "open_to_trials) VALUES (%s, %s, %s, %s)",
-            (profile_id, play_areas or [], available_from, bool(open_to_trials)),
+            "INSERT INTO talents.signals (profile_id, status, play_areas, available_from, "
+            "open_to_trials) VALUES (%s, %s, %s, %s, %s)",
+            (profile_id, signal, play_areas or [], available_from,
+             signal in ("trials", "abroad")),
         )
     for slot, url in enumerate(clips, start=1):
         db.execute("INSERT INTO talents.clip_links (profile_id, slot, url) VALUES (%s, %s, %s)",

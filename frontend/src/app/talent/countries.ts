@@ -247,3 +247,30 @@ export const COUNTRIES: readonly (readonly [code: string, name: string])[] = [
   ['ZM', 'Zambia'],
   ['ZW', 'Zimbabwe'],
 ];
+
+/** Which region each country is in, copied from the same file and checked by the same kind of test. */
+const REGIONS: readonly (readonly [region: string, codes: string])[] = [
+  ['North Africa', 'DZ EG EH LY MA SD TN'],
+  [
+    'Rest of Africa',
+    'AO BF BI BJ BW CD CF CG CI CM CV DJ ER ET GA GH GM GN GQ GW KE KM LR LS MG ML MR MU MW MZ NA NE NG RE RW SC SH SL SN SO SS ST SZ TD TG TZ UG YT ZA ZM ZW',
+  ],
+  [
+    'Europe',
+    'AD AL AM AT AX AZ BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GE GG GI GR HR HU IE IL IM IS IT JE KZ LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM TR UA VA XK',
+  ],
+  ['Gulf', 'AE BH KW OM QA SA'],
+  [
+    'Asia',
+    'AF BD BN BT CN HK ID IN IQ IR JO JP KG KH KP KR LA LB LK MM MN MO MV MY NP PH PK PS SG SY TH TJ TL TM TW UZ VN YE',
+  ],
+  [
+    'Americas',
+    'AG AI AR AW BB BL BM BO BQ BR BS BZ CA CL CO CR CU CW DM DO EC FK GD GF GL GP GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PE PM PR PY SR SV SX TC TT US UY VC VE VG VI',
+  ],
+  ['Oceania', 'AS AU CC CK CX FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV VU WF WS'],
+];
+
+/** null for a country that is not on the list. */
+export const regionOf = (code: string): string | null =>
+  REGIONS.find(([, codes]) => codes.split(' ').includes(code))?.[0] ?? null;

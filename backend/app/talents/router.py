@@ -22,7 +22,9 @@ router = APIRouter(prefix="/talents", tags=["talents"], dependencies=[Depends(ch
 
 Player = Annotated[dict, Depends(require_role("player"))]
 
-NO_SIGNAL = {"play_areas": [], "available_from": None, "open_to_trials": False}
+NO_SIGNAL = {
+    "status": None, "play_areas": [], "available_from": None, "open_to_trials": False,
+}
 
 
 def own_talent(connection, user, row):
@@ -125,11 +127,14 @@ def replace_my_signal(body: SignalIn, user: Player, connection: Connection):
     except rate_limit.Limited as limited:
         raise errors.too_many(limited)
 
+    status = signal_rules.clean_status(body.status)
     areas = signal_rules.clean_play_areas(body.play_areas)
     month = signal_rules.clean_available_from(body.available_from, age.today())
     problems = [
         profile_rules.Problem(field, checked.error, signal_rules.message(checked.error))
-        for field, checked in (("play_areas", areas), ("available_from", month))
+        for field, checked in (
+            ("status", status), ("play_areas", areas), ("available_from", month)
+        )
         if not checked.ok
     ]
     if problems:
@@ -140,7 +145,7 @@ def replace_my_signal(body: SignalIn, user: Player, connection: Connection):
         if current is None:
             raise errors.profile_required()
         repository.save_signal(
-            connection, current["profile_id"], areas.value, month.value, body.open_to_trials
+            connection, current["profile_id"], status.value, areas.value, month.value
         )
     return signal_of(connection, current["profile_id"])
 

@@ -139,16 +139,22 @@
       </div>
     </div>
 
-    @if (model().signals.length) {
-      <div class="group">
-        <div class="label">Signal</div>
-        <div class="chips">
-          @for (choice of model().signals; track choice.label) {
-            <span class="chip" [class.chip--on]="choice.on">{{ choice.label }}</span>
-          }
-        </div>
+    <div class="group" role="group" aria-label="Signal">
+      <div class="label">Signal</div>
+      <div class="chips">
+        @for (choice of model().signals; track choice.label) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="choice.on"
+            [attr.aria-pressed]="choice.on"
+            (click)="toggle('open_to_trials', choice.value, choice.on)"
+          >
+            {{ choice.label }}
+          </button>
+        }
       </div>
-    }
+    </div>
 
     @if (model().radar) {
       <button type="button" class="button button--outline">Save as radar</button>

@@ -102,7 +102,7 @@ def list_profiles(connection, **filters):
 # moment: an unpublish cannot land between them.
 _DETAIL = (
     f"SELECT {_COLUMNS}, p.height_cm, p.pace, p.dribbling, p.passing, p.finishing, "
-    "p.physical, p.bio, COALESCE(s.play_areas, '{}') AS play_areas, s.available_from, "
+    "p.physical, p.bio, s.status, COALESCE(s.play_areas, '{}') AS play_areas, s.available_from, "
     f"{_OPEN_TO_TRIALS} AS open_to_trials, "
     "(SELECT COALESCE(json_agg(json_build_object('url', c.url, 'platform', c.platform) "
     "ORDER BY c.slot), '[]') FROM talents.clip_links c "

@@ -7,12 +7,20 @@
 export type StrongFoot = 'left' | 'right' | 'both';
 export type PlayArea = 'city' | 'country' | 'region' | 'europe' | 'gulf';
 
+export type SignalStatus = 'trials' | 'abroad' | 'not';
+
 export interface Signal {
+  /** null while the player has not chosen. */
+  status: SignalStatus | null;
   play_areas: PlayArea[];
   /** The first day of a month, as 2030-09-01. */
   available_from: string | null;
+  /** The API works this out from the status. */
   open_to_trials: boolean;
 }
+
+/** What is sent. The month may be sent as 2030-09. */
+export type SignalChange = Omit<Signal, 'open_to_trials'>;
 
 export interface Clip {
   url: string;

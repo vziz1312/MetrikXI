@@ -14,7 +14,7 @@ Only the accounts and talents tables are written. The Pro database is not touche
 """
 
 import argparse
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
@@ -79,7 +79,9 @@ class Person(NamedTuple):
     profile: dict | None = None  # the fields a player would type
     publish: bool = False
     clip_urls: tuple = ()
-    open_to_trials: bool = False
+    signal: str | None = None  # trials, abroad, not, or nothing chosen
+    play_areas: tuple = ()
+    months_ahead: int | None = None  # "available from", counted from this month
 
 
 PLACES = (  # mostly Tunisia, with enough elsewhere to try country and region
@@ -140,8 +142,18 @@ def _extra_player(number):
         publish=number % 9 != 7,  # a few stay drafts
         clip_urls=tuple(CLIPS[(number + n) % len(CLIPS)].format(f"{number}-{n}")
                         for n in range(how_many)),
-        open_to_trials=number % 4 == 1,
+        **_signal(number),
     )
+
+
+def _signal(number):
+    """A mix of every choice, including none."""
+    status = (None, "trials", "abroad", "not")[number % 4]
+    if status is None:
+        return {}
+    areas = {"trials": ("city", "country"), "abroad": ("country", "europe", "gulf"),
+             "not": ("city",)}[status]
+    return {"signal": status, "play_areas": areas, "months_ahead": number % 5}
 
 
 def _people():
@@ -161,7 +173,9 @@ def _people():
         },
         publish=True,
         clip_urls=tuple(CLIPS[n].format(f"main-{n}") for n in range(3)),
-        open_to_trials=True,
+        signal="trials",
+        play_areas=("city", "country"),
+        months_ahead=1,
     )
     return (
         Person("seed.scout@example.com", f"Sami Scout{MARK}", "scout", 34),
@@ -179,6 +193,15 @@ PEOPLE = _people()
 # --- Making and removing ----------------------------------------------------
 
 
+def _month_from_now(months):
+    """The first day of the month that many months ahead, so it is never in the past."""
+    if months is None:
+        return None
+    today = age.today()
+    years, month = divmod(today.month - 1 + months, 12)
+    return date(today.year + years, month + 1, 1)
+
+
 def _make_profile(connection, user_id, person):
     """The same checks and writes as the API's own routes."""
     repository.ensure_profile(connection, user_id)
@@ -192,7 +215,10 @@ def _make_profile(connection, user_id, person):
     if problems:
         raise ValueError(f"{person.email}: {problems}")
     repository.replace_clips(connection, current["profile_id"], checked)
-    repository.save_signal(connection, current["profile_id"], [], None, person.open_to_trials)
+    repository.save_signal(
+        connection, current["profile_id"], person.signal, list(person.play_areas),
+        _month_from_now(person.months_ahead),
+    )
 
     if person.publish:
         saved = repository.get_profile(connection, user_id)
