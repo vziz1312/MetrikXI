@@ -154,6 +154,10 @@ All three use the `metrikxi` database unless you add `--database NAME` before th
 
 `docker compose up -d --wait` also starts Mailpit, a development inbox. The API sends to it on `127.0.0.1:1025`, and you read the emails (and click the links) at http://127.0.0.1:8025. Both ports are open only on this computer, and messages are kept inside the container only. Mailpit is for development: nothing it receives leaves your computer.
 
+### Test accounts for development
+
+From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts and profiles in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database).
+
 ### Limits
 
 Counted in the database (table `accounts.auth_attempts`), per fixed time window, under a hash of the address, so no email or IP address is stored. Over a limit, the API answers 429 with a `Retry-After` header (seconds to the end of the window) and does no password work.
