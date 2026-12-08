@@ -3,6 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationSkipped, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AuthSession } from '../../auth/auth-session';
+import { safeReturnUrl } from '../../auth/return-url';
+import { isProfilePath } from '../../talent/public-address';
 import { Chip, HeaderLink, HeaderView, headerFor } from './header-view';
 
 const ROLE_LABELS: Record<string, string> = { player: 'Player', scout: 'Scout', admin: 'Admin' };
@@ -52,8 +54,16 @@ export class Nav {
   /** "page" for the link's own page, "true" for another page it stands for. */
   protected currentOn(link: HeaderLink): 'page' | 'true' | null {
     if (link.path === this.path()) return 'page';
-    return link.also?.includes(this.path()) ? 'true' : null;
+    return link.also?.includes(this.path()) || link.within?.(this.path()) ? 'true' : null;
   }
+
+  /**
+   * "Log in" on a profile comes back to it: a scout may have been sent the address
+   * of a profile whose public link is off. Only ever a path of this site.
+   */
+  protected readonly loginQuery = computed(() =>
+    isProfilePath(this.path()) ? { returnUrl: safeReturnUrl(this.path()) } : null,
+  );
 
   constructor() {
     // Ask who is signed in as soon as the page opens, so the account area is

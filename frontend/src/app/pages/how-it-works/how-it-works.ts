@@ -30,7 +30,7 @@ export class HowItWorks {
       who: 'For scouts',
       steps: [
         { title: 'Sign up', line: 'Create a scout account. Scout checks are not built yet.' },
-        { title: 'Search', line: 'Coming soon: filter by position, age, foot, city and signal.' },
+        { title: 'Search', line: 'Filter by position, age, foot and city.' },
         { title: 'Shortlist', line: 'Coming later: save talents to your Shadow XI.' },
         {
           title: 'Reach out',

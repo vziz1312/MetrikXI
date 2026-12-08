@@ -23,7 +23,7 @@ export const MATCHDAY = {
   published: {
     label: 'Profile published',
     title: 'Goal!',
-    line: 'Your profile is live.',
+    line: 'Your profile is live. Scouts can now find you.',
   },
   banned: {
     label: 'Account banned',

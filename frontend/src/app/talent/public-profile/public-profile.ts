@@ -1,0 +1,76 @@
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { AuthSession } from '../../auth/auth-session';
+import { NotFound } from '../../pages/not-found/not-found';
+import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
+import { ConfirmEmail } from '../confirm-email/confirm-email';
+import { profileModel } from '../profile-model';
+import { ProfileView } from '../profile-view/profile-view';
+import { checkSession, unconfirmedScout } from '../session-check';
+import { TalentApi } from '../talent-api';
+import { talentProblem } from '../talent-problem';
+
+/**
+ * One published profile as someone other than its owner sees it, from the list or
+ * from a shared link. Request contact and Save to Shadow XI do not exist yet, so
+ * nothing is put in the view's `actions`.
+ */
+@Component({
+  selector: 'mx-public-profile',
+  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView],
+  styles: ':host { display: contents; }',
+  template: `
+    @if (answer.isLoading()) {
+      <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
+    } @else if (view(); as model) {
+      <mx-profile-view [view]="model" />
+    } @else if (problem() === 'not-found') {
+      <!-- The same for every 404, so it tells nothing about the profile. -->
+      @if (unconfirmed()) {
+        <mx-confirm-email (confirmed)="answer.reload()" />
+      } @else {
+        <mx-not-found />
+      }
+    } @else {
+      <div class="mx-state-row">
+        <mx-matchday-card kind="error" heading (retry)="answer.reload()" />
+      </div>
+    }
+  `,
+})
+export class PublicProfile {
+  private readonly api = inject(TalentApi);
+  private readonly session = inject(AuthSession);
+
+  readonly id = input.required<string>(); // from the address
+
+  protected readonly answer = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) => this.api.profile(params),
+  });
+
+  protected readonly problem = computed(() => {
+    const error = this.answer.error();
+    return error ? talentProblem(error).kind : null;
+  });
+
+  protected readonly view = computed(() => {
+    if (this.answer.error()) return null;
+    const profile = this.answer.value();
+    return profile ? profileModel(profile) : null;
+  });
+
+  protected readonly unconfirmed = computed(() => unconfirmedScout(this.session.user()));
+
+  constructor() {
+    const title = inject(Title);
+    const router = inject(Router);
+    effect(() => {
+      if (this.problem() !== 'not-found') return;
+      title.setTitle('Page not found · MetrikXI');
+      void checkSession(this.session, router);
+    });
+  }
+}

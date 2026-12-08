@@ -104,4 +104,19 @@
   </section>
 </div>
 
+@if (view().about; as about) {
+  <section class="card about">
+    <h2>About</h2>
+    @for (row of about.rows; track row.label) {
+      <div class="about__row">
+        <div class="about__label">{{ row.label }}</div>
+        <div>{{ row.value }}</div>
+      </div>
+    }
+    @if (about.text) {
+      <p class="about__text" [textContent]="about.text"></p>
+    }
+  </section>
+}
+
 <ng-content select="[below]" />

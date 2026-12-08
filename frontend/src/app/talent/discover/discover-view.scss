@@ -1,0 +1,364 @@
+// core/Discover, with the artboard's own numbers.
+@use 'canvas-tokens' as t;
+
+:host {
+  display: contents;
+}
+
+.label {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: t.$sp-24;
+}
+
+.top__title {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-14;
+}
+
+h1 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-80;
+  font-weight: 900;
+  line-height: t.$lh-92;
+  text-transform: uppercase;
+  text-wrap: balance;
+
+  span {
+    color: t.$coral;
+  }
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: t.$sp-12;
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-6;
+}
+
+.field--search {
+  flex: 1 1 300px;
+}
+
+.field--age {
+  flex: 1 1 80px;
+}
+
+.field--wide {
+  flex: 1 1 100%;
+}
+
+input,
+select {
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-45;
+  border-radius: t.$r-12;
+  background: t.$navy;
+  color: t.$chalk;
+  font: 500 t.$fs-16 Barlow;
+}
+
+select {
+  box-sizing: border-box;
+  width: 100%;
+  color-scheme: dark;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+.button--coral {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: t.$sp-24;
+}
+
+aside {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: t.$sp-20;
+  max-width: 320px;
+  padding: t.$sp-22;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+h2 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-30;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-8;
+}
+
+.chips,
+.sorts {
+  display: flex;
+  gap: t.$sp-8;
+}
+
+.chips {
+  flex-wrap: wrap;
+}
+
+.chips--tags {
+  gap: t.$sp-6;
+}
+
+// Drawn as a <span>: a button needs content-box to come out the same size.
+.chip {
+  display: inline-flex;
+  box-sizing: content-box;
+  align-items: center;
+  min-height: t.$tap-36;
+  margin: 0;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-50;
+  border-radius: t.$r-18;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-14 t.$font-body;
+}
+
+.chip--on {
+  border: 0;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.ages {
+  display: flex;
+  gap: t.$sp-12;
+}
+
+// The artboard's age boxes keep their natural width and run out of the column,
+// under the cards. Here they fit, and the column keeps the drawn width.
+.body--fit {
+  aside {
+    flex-basis: 320px;
+  }
+
+  .field--age {
+    min-width: 0;
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+    }
+  }
+}
+
+// The brand's error colour, on chalk.
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-12;
+  border-radius: t.$r-8;
+  background: t.$chalk;
+  color: #ad3b1f;
+  font: 700 t.$fs-14 t.$font-body;
+}
+
+.results {
+  display: flex;
+  flex: 999 1 560px;
+  flex-direction: column;
+  gap: t.$sp-16;
+  min-width: 0;
+}
+
+.results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$sp-10;
+}
+
+.results__title {
+  font-family: t.$font-headline;
+  font-size: t.$fs-34;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: t.$sp-16;
+}
+
+.talent {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-12;
+  padding: t.$sp-18;
+  border-radius: t.$r-18;
+  background: t.$navy;
+  color: t.$chalk;
+  text-decoration: none;
+}
+
+.talent--top {
+  border: 3px solid t.$coral;
+}
+
+a.talent:hover {
+  text-decoration: none;
+  filter: brightness(1.15);
+}
+
+.clip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 130px;
+  border-radius: t.$r-14;
+  background: t.$navy;
+}
+
+.clip--none {
+  color: t.$periwinkle;
+  font-weight: 700;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-12;
+}
+
+.who__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$r-round;
+  background: t.$periwinkle;
+  color: t.$navy;
+  font-family: t.$font-headline;
+  font-size: t.$fs-18;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.avatar--top {
+  background: t.$coral;
+}
+
+.name {
+  font-family: t.$font-headline;
+  font-size: t.$fs-26;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.line {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+  overflow-wrap: anywhere;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fit {
+  color: t.$coral;
+  font-family: t.$font-headline;
+  font-size: t.$fs-32;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: t.$sp-16;
+}
+
+// There is no phone design: only what stops sideways scrolling.
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  aside {
+    max-width: none;
+  }
+
+  .results {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: t.$fs-56;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

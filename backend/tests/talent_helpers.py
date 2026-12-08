@@ -110,10 +110,16 @@ def make_talent(db, name="Ziad H.", *, born="2000-03-10", status="published",
     return str(public_id)
 
 
-def browser_for(db, role="scout", email=None, **options):
-    """A signed-in browser, made straight in the tables: no password work, no rate counters."""
+def browser_for(db, role="scout", email=None, verified=True, **options):
+    """A signed-in browser, made straight in the tables: no password work, no rate counters.
+
+    The email address counts as confirmed unless verified=False.
+    """
     email = email or f"{uuid4().hex}@example.com"
     user = add_user(db, email, role)
+    if verified:
+        db.execute("UPDATE accounts.users SET email_verified_at = now() WHERE user_id = %s",
+                   (user,))
     token = uuid4().hex
     accounts.create_session(db, token_hash=auth.hash_token(token), user_id=user,
                             lifetime=timedelta(days=1))

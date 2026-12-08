@@ -1,9 +1,14 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthSession } from '../../auth/auth-session';
 import { NotFound } from './not-found';
 
+const PROVIDERS = [provideRouter([]), provideHttpClient(), provideHttpClientTesting()];
+
 function render(search?: boolean) {
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  TestBed.configureTestingModule({ providers: PROVIDERS });
   const fixture = TestBed.createComponent(NotFound);
   fixture.componentRef.setInput('search', search);
   fixture.detectChanges();
@@ -26,8 +31,27 @@ describe('Offside', () => {
     );
   });
 
-  it('has only Back to kick-off while searching is not built', () => {
+  it('has only Back to kick-off for a visitor', () => {
     expect(links(render())).toEqual([['Back to kick-off', '/']]);
+  });
+
+  it.each([
+    ['scout', true],
+    ['admin', true],
+    ['player', false],
+  ])('offers a %s "Search talents": %s', async (role, offered) => {
+    TestBed.configureTestingModule({ providers: PROVIDERS });
+    const asking = TestBed.inject(AuthSession).refresh();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/auth/me')
+      .flush({ display_name: 'Sam Invented', role, email_verified: true });
+    await asking;
+
+    const fixture = TestBed.createComponent(NotFound);
+    fixture.detectChanges();
+
+    const found = links(fixture.nativeElement).map(([label]) => label);
+    expect(found.includes('Search talents')).toBe(offered);
   });
 
   it('can show Search talents as drawn', () => {

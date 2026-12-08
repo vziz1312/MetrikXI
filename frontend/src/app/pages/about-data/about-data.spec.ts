@@ -51,6 +51,7 @@ describe('About this data', () => {
     expect(talent).toContain('written by the players themselves');
     expect(talent).toContain('does not check them against match data');
     expect(talent).toContain('Contact details are never shown');
+    expect(talent).toContain('Signed-in scouts with a confirmed email and MetrikXI admins');
     expect(talent).not.toContain('Euclidean');
     expect(clean(section('pro-title'))).not.toContain('self-reported');
   });
