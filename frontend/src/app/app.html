@@ -1,6 +1,19 @@
 <a class="skip" href="#main" (click)="skipToContent($event)">Skip to content</a>
-<mx-nav />
-<main #main id="main" tabindex="-1">
+<mx-nav [fixed]="layout()?.header" />
+<main
+  #main
+  id="main"
+  tabindex="-1"
+  [class.mx-legacy]="!canvas()"
+  [class.mx-canvas]="canvas()"
+  [class.mx-canvas-main]="canvas()"
+>
   <router-outlet />
 </main>
-<mx-footer />
+@if (layout(); as frame) {
+  @if (!frame.canvas) {
+    <mx-footer class="mx-legacy" />
+  } @else if (frame.footer) {
+    <mx-canvas-footer [links]="frame.footerLinks ?? []" />
+  }
+}

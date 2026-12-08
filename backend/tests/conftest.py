@@ -3,7 +3,9 @@
 from datetime import datetime, timedelta, timezone
 
 import auth_helpers
+import psycopg
 import pytest
+from psycopg.conninfo import conninfo_to_dict
 
 from app import database, migrations
 from app.database import connect
@@ -13,6 +15,42 @@ from app.services import mailer, passwords, rate_limit
 from importer import import_data
 
 TEST_DATABASE = "metrikxi_test"
+
+# --- The guard: no test can open any other database --------------------------
+#
+# Every connection, from a test or from the app's own code, goes through psycopg.
+# It is wrapped here, once, before any test runs. A test that forgets to point
+# the API at metrikxi_test is stopped before anything reaches the real database.
+
+REFUSED = []  # the databases the current test was stopped from opening
+
+
+def _only_the_test_database(real_connect):
+    def connect_if_test(conninfo="", **options):
+        named = {"dbname": options["dbname"]} if "dbname" in options else {}
+        name = conninfo_to_dict(conninfo, **named).get("dbname")
+        if name != TEST_DATABASE:
+            REFUSED.append(name)
+            raise RuntimeError(f"Tests may only open {TEST_DATABASE}, not '{name}'.")
+        return real_connect(conninfo, **options)
+
+    return connect_if_test
+
+
+psycopg.connect = _only_the_test_database(psycopg.connect)
+psycopg.Connection.connect = _only_the_test_database(psycopg.Connection.connect)
+psycopg.AsyncConnection.connect = _only_the_test_database(psycopg.AsyncConnection.connect)
+
+
+@pytest.fixture(autouse=True)
+def database_guard():
+    """Fails the test even if the app caught the refusal and answered normally."""
+    REFUSED.clear()
+    yield REFUSED
+    if REFUSED:
+        pytest.fail(
+            f"This test tried to open {REFUSED}. Use the db or client fixture.", pytrace=False
+        )
 
 
 def require_test_database(connection):
@@ -42,7 +80,8 @@ def db():
 
 @pytest.fixture
 def unmigrated(db):
-    """db, with no accounts schema and no migration log."""
+    """db, with no accounts or talents schema and no migration log."""
+    db.execute("DROP SCHEMA IF EXISTS talents CASCADE")  # before accounts: it points at it
     db.execute("DROP SCHEMA IF EXISTS accounts CASCADE")
     db.execute("DROP TABLE IF EXISTS schema_migrations")
     return db
@@ -98,7 +137,13 @@ def client(migrated, monkeypatch, mailbox):
             require_test_database(connection)
             yield connection
 
+    def test_read_connection():
+        with connect(TEST_DATABASE, options="-c default_transaction_read_only=on") as connection:
+            require_test_database(connection)
+            yield connection
+
     app.dependency_overrides[database.get_write_connection] = test_connection
+    app.dependency_overrides[database.get_connection] = test_read_connection
     app.dependency_overrides[mailer.get_sender] = lambda: mailbox
     yield auth_helpers.new_browser()
     app.dependency_overrides.clear()

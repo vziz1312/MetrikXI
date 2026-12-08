@@ -5,7 +5,9 @@
   min-height: 100dvh;
 }
 
-main {
+// A page without an artboard fills the window, so its footer sits at the bottom.
+// An artboard page is as tall as its content, with the footer right after it.
+main.mx-legacy {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -21,7 +23,7 @@ main {
   border-radius: var(--mx-radius-pill);
   background: var(--mx-chalk);
   color: var(--mx-navy);
-  font-weight: 700;
+  font: 700 1.0625rem / 1.5 var(--mx-font-body);
 
   &:focus {
     left: var(--mx-space-1);

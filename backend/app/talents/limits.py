@@ -1,0 +1,42 @@
+"""Rate limits for the talent endpoints.
+
+They use the same counters as accounts (accounts.auth_attempts): fixed windows,
+kept in the database, so a restart does not reset them and every worker agrees.
+Only a hash of the key is stored. A limit slows the person down; it never locks
+the account.
+"""
+
+from datetime import timedelta
+
+from app.services import rate_limit
+
+# Every change to a profile counts, valid or not.
+PROFILE_WRITE_BY_USER = rate_limit.Rule("talent_profile_write_user", 60, timedelta(hours=1))
+
+
+# Publishing and unpublishing share this one counter, whether or not they change anything.
+PUBLISH_BY_USER = rate_limit.Rule("talent_publish_user", 10, timedelta(hours=1))
+
+
+# Changes to the list of clip links. Signal changes use the profile write counter above.
+CLIP_WRITE_BY_USER = rate_limit.Rule("talent_clip_write_user", 20, timedelta(hours=1))
+
+
+# Public reading, counted by network address. A name search counts against both.
+PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
+SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))
+
+
+def count_clip_write(connection, user_id):
+    """Count one change to the clip links. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, CLIP_WRITE_BY_USER, str(user_id))
+
+
+def count_publish_action(connection, user_id):
+    """Count one publish or unpublish. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, PUBLISH_BY_USER, str(user_id))
+
+
+def count_profile_write(connection, user_id):
+    """Count one profile change. Raises rate_limit.Limited if that is too many."""
+    return rate_limit.attempt(connection, PROFILE_WRITE_BY_USER, str(user_id))

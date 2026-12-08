@@ -182,7 +182,7 @@ def test_a_422_never_repeats_a_password_or_any_other_value(client, db):
     for secret in secrets_sent:
         assert secret not in response.text
     for problem in response.json()["detail"]:
-        assert set(problem) == {"loc", "msg", "type"}
+        assert set(problem) == {"loc", "msg", "type", "code"}
 
 
 def test_a_422_on_login_does_not_repeat_the_password_either(client, db):
@@ -515,4 +515,4 @@ def test_the_pro_api_422_keeps_its_shape_without_the_input(client, db):
     response = TestClient(app).get("/players", params={"page": "oops"})
 
     assert response.status_code == 422
-    assert all(set(problem) == {"loc", "msg", "type"} for problem in response.json()["detail"])
+    assert all(set(problem) == {"loc", "msg", "type", "code"} for problem in response.json()["detail"])

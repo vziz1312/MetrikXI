@@ -1,0 +1,121 @@
+/**
+ * What the talent API sends and takes (backend/app/talents/schemas.py).
+ * Open talent only: nothing here is shared with the Pro database.
+ * Every value on a profile is what the player says, and `source` says so.
+ */
+
+export type StrongFoot = 'left' | 'right' | 'both';
+export type PlayArea = 'city' | 'country' | 'region' | 'europe' | 'gulf';
+
+export interface Signal {
+  play_areas: PlayArea[];
+  /** The first day of a month, as 2030-09-01. */
+  available_from: string | null;
+  open_to_trials: boolean;
+}
+
+export interface Clip {
+  url: string;
+  platform: 'youtube' | 'instagram' | 'tiktok' | 'vimeo';
+}
+
+interface PublicFacts {
+  source: string;
+  public_id: string;
+  display_name: string;
+  position: string;
+  secondary_positions: string[];
+  strong_foot: StrongFoot;
+  age: number;
+  city: string;
+  country: string;
+  current_club: string | null;
+}
+
+/** null means the player left it empty: show Unknown, never 0. */
+interface Details {
+  height_cm: number | null;
+  pace: number | null;
+  dribbling: number | null;
+  passing: number | null;
+  finishing: number | null;
+  physical: number | null;
+  bio: string | null;
+}
+
+export interface TalentCard extends PublicFacts {
+  open_to_trials: boolean;
+  has_clip: boolean;
+}
+
+export interface TalentPage {
+  items: TalentCard[];
+  /** There is no total, on purpose. */
+  has_next: boolean;
+}
+
+export interface TalentProfile extends PublicFacts, Details {
+  signal: Signal;
+  clips: Clip[];
+}
+
+export interface OwnProfile extends Details {
+  source: string;
+  public_id: string;
+  status: 'draft' | 'published';
+  display_name: string | null;
+  position: string | null;
+  position_group: string | null;
+  secondary_positions: string[];
+  strong_foot: StrongFoot | null;
+  age: number;
+  city: string | null;
+  country: string | null;
+  current_club: string | null;
+  /** Once published: may someone who is not a scout or an admin open it by its address? */
+  public_link: boolean;
+  published_at: string | null;
+  updated_at: string;
+  email_verified: boolean;
+  /** Fields still needed before the profile can be published. */
+  missing: string[];
+  signal: Signal;
+  clips: Clip[];
+}
+
+/** Only what is sent changes. null empties a field that may be empty. */
+export type ProfilePatch = Partial<
+  Pick<
+    OwnProfile,
+    | 'display_name'
+    | 'position'
+    | 'secondary_positions'
+    | 'strong_foot'
+    | 'city'
+    | 'country'
+    | 'current_club'
+    | 'height_cm'
+    | 'pace'
+    | 'dribbling'
+    | 'passing'
+    | 'finishing'
+    | 'physical'
+    | 'bio'
+    | 'public_link'
+  >
+>;
+
+export interface TalentFilters {
+  position?: string; // a code such as LW, or a group such as Attack
+  foot?: StrongFoot;
+  age_min?: number;
+  age_max?: number;
+  country?: string;
+  area?: 'country' | 'region';
+  city?: string;
+  open_to_trials?: boolean;
+  has_clip?: boolean;
+  q?: string;
+  page?: number;
+  page_size?: number;
+}

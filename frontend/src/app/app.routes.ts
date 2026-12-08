@@ -1,5 +1,6 @@
-import { Route, Routes } from '@angular/router';
+import { CanMatchFn, Route, Routes } from '@angular/router';
 import { guestGuard, roleGuard } from './auth/auth-guards';
+import { designRoutes } from './design/design-routes';
 import { FaceOff } from './pages/face-off/face-off';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
@@ -8,6 +9,9 @@ import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
+import { PageLayout } from './layout/page-layout';
+import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
+import { TalentGate } from './talent/talent-gate/talent-gate';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
 
@@ -21,6 +25,26 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
     data: { heading, group, intro },
   };
 }
+
+const CANVAS: PageLayout = { canvas: true };
+
+// A page that reads profiles: it shows the match-day states (see TalentGate).
+function talentPage(path: string, heading: string, intro: string): Route {
+  return {
+    path,
+    component: TalentGate,
+    title: `${heading} · MetrikXI`,
+    data: { heading, intro, layout: CANVAS },
+  };
+}
+
+// A profile's address ends in its public ID. Anything else under /open-talent is
+// a page of ours or nothing at all, so a word is never mistaken for a profile.
+const PUBLIC_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const isProfile: CanMatchFn = (_route, segments) => PUBLIC_ID.test(segments[1]?.path ?? '');
+
+const player = [roleGuard('player')];
+const discoverer = [roleGuard('scout', 'admin')]; // the same two roles the API lets search
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home, title: 'MetrikXI' },
@@ -37,13 +61,44 @@ export const routes: Routes = [
   },
   placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),
 
-  placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),
-  placeholder(
-    'open-talent/profile',
-    'Join as player',
-    'Open talent',
-    'Build your own self-reported profile. Under-18 players need guardian approval.',
-  ),
+  // Open talent. Each placeholder is replaced by its artboard page in its own step.
+  {
+    ...talentPage('open-talent', 'Talents', 'Self-reported player profiles.'),
+    canActivate: discoverer,
+  },
+  {
+    path: 'open-talent/profile',
+    loadComponent: () => import('./talent/my-profile/my-profile').then((m) => m.MyProfile),
+    title: 'My profile · MetrikXI',
+    data: { layout: CANVAS },
+    canActivate: [myProfileGuard],
+  },
+  {
+    path: 'open-talent/profile/edit',
+    loadComponent: () =>
+      import('./talent/profile-editor/profile-editor').then((m) => m.ProfileEditor),
+    title: 'Build your profile · MetrikXI',
+    data: { layout: CANVAS },
+    canActivate: player,
+  },
+  {
+    ...placeholder('open-talent/profile/quiz', 'Pick your side', 'Open talent', 'A short quiz.'),
+    canActivate: player,
+  },
+  {
+    ...placeholder('open-talent/profile/signal', 'Your signal', 'Open talent', 'Where you stand.'),
+    canActivate: player,
+  },
+  {
+    ...talentPage('open-talent/:id', 'Talent profile', 'A self-reported profile.'),
+    canMatch: [isProfile],
+    canActivate: [ownAddressGuard],
+  },
+  {
+    ...talentPage('open-talent/:id/twins', 'Talent twins', 'Similar profiles.'),
+    canMatch: [isProfile],
+    canActivate: discoverer,
+  },
 
   // Loaded when first needed: visitors who never sign in do not download them.
   // Someone already signed in has no use for Log in or Sign up: guestGuard sends them Home.
@@ -83,6 +138,13 @@ export const routes: Routes = [
     canActivate: [roleGuard('admin')],
   },
 
+  ...designRoutes, // empty except in the design build
+
   // `**` matches anything left over, so it must stay last.
-  { path: '**', component: NotFound, title: 'Page not found · MetrikXI' },
+  {
+    path: '**',
+    component: NotFound,
+    title: 'Page not found · MetrikXI',
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
+  },
 ];

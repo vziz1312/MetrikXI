@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app import settings
+from app.problems import INVALID_VALUE
 from app.repositories import accounts as repository
 from app.schemas import CurrentUser, Message, SessionUser
 from app.security import (
@@ -59,7 +60,7 @@ def refuse(problems):
     """422 in the same shape FastAPI uses, without ever repeating what was sent."""
     raise HTTPException(
         status_code=422,
-        detail=[{"loc": ["body", field], "msg": text, "type": "value_error"}
+        detail=[{"loc": ["body", field], "msg": text, "type": "value_error", "code": INVALID_VALUE}
                 for field, text in problems],
     )
 

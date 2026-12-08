@@ -1,0 +1,317 @@
+@use 'canvas-tokens' as t;
+
+// The sections below sit straight in <main>, as in the artboard.
+:host {
+  display: contents;
+}
+
+@mixin headline($size) {
+  font-family: t.$font-headline;
+  font-size: $size;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+// `font:` is used where the artboard uses it: it also resets the tabular figures.
+.eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+.coral {
+  color: t.$coral;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-24;
+  min-height: 560px;
+}
+
+.hero__text {
+  display: flex;
+  flex: 1.4 1 520px;
+  flex-direction: column;
+  gap: t.$sp-22;
+}
+
+.hero__title {
+  @include headline(t.$fs-120);
+  margin: 0;
+  line-height: t.$lh-86;
+}
+
+.hero__lead {
+  max-width: 62ch;
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-19;
+  line-height: t.$lh-150;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border-radius: t.$r-24;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+.button--coral {
+  border: 0;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.hero__cards {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: t.$sp-16;
+  max-width: 460px;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-12;
+  padding: t.$sp-18;
+  border: 3px solid t.$coral;
+  border-radius: t.$r-18;
+  background: t.$navy;
+}
+
+.player__clip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 130px;
+  border-radius: t.$r-14;
+  background: t.$navy;
+}
+
+.player__row {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-12;
+}
+
+.avatar {
+  @include headline(t.$fs-18);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$r-round;
+}
+
+.avatar--coral {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.avatar--navy {
+  background: t.$navy;
+  color: t.$chalk;
+}
+
+.player__who {
+  flex: 1;
+}
+
+.player__name {
+  @include headline(t.$fs-26);
+}
+
+.player__facts {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}
+
+.player__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-8;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-36;
+  padding: 0 t.$sp-14;
+  border-radius: t.$r-18;
+  font: 700 t.$fs-14 t.$font-body;
+}
+
+.chip--coral {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.chip--outline {
+  border: 1px solid t.$periwinkle-50;
+  color: t.$chalk;
+}
+
+.request {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-14;
+  padding: t.$sp-16 t.$sp-18;
+  border-radius: t.$r-18;
+  background: t.$chalk;
+  color: t.$navy;
+}
+
+.request__label {
+  color: t.$brick;
+  font: 700 t.$fs-12 Barlow;
+  letter-spacing: t.$ls-14;
+}
+
+.request__text {
+  font-weight: 700;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: t.$sp-20;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.card--small {
+  padding: t.$sp-22;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: t.$sp-16;
+}
+
+.step__number {
+  @include headline(t.$fs-26);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: t.$r-round;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.step__title {
+  @include headline(t.$fs-30);
+  line-height: t.$lh-105;
+}
+
+.step__line {
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: t.$sp-12;
+}
+
+.heading__title {
+  @include headline(t.$fs-48);
+  margin: 0;
+  line-height: t.$lh-100;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: t.$sp-18;
+}
+
+.feature__title {
+  @include headline(t.$fs-34);
+  line-height: t.$lh-100;
+}
+
+.feature__line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$sp-24;
+  padding: t.$sp-44;
+  border-radius: t.$r-26;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.side__title {
+  @include headline(t.$fs-72);
+  line-height: t.$lh-90;
+}
+
+.side__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.side__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-52;
+  padding: 0 t.$sp-26;
+  border-radius: t.$r-26;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.side__link--navy {
+  background: t.$navy;
+  color: t.$chalk;
+}
+
+.side__link--outline {
+  border: 2px solid t.$navy;
+  color: t.$navy;
+}

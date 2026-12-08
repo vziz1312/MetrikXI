@@ -31,10 +31,18 @@ def check_origin(request: Request):
 
 
 def require_json(request: Request):
-    """Only JSON, and not a huge body. A plain form cannot send this without our page's say-so."""
+    """Only JSON, with a length we can see, and not a huge body.
+
+    A plain form cannot send this without our page's say-so. A request that does
+    not say how long it is (no Content-Length, or sent in chunks) is refused with
+    411: otherwise the size cap below could be skipped. Browsers always send the
+    length for a JSON body, so our own pages are not affected.
+    """
     if not request.headers.get("content-type", "").lower().startswith("application/json"):
         raise HTTPException(status_code=415, detail="Send JSON.")
-    length = request.headers.get("content-length", "0")
+    length = request.headers.get("content-length")
+    if "transfer-encoding" in request.headers or length is None:
+        raise HTTPException(status_code=411, detail="Length required.")
     if not length.isdigit():
         raise HTTPException(status_code=400, detail="Bad request.")
     if int(length) > LARGEST_BODY:
@@ -80,12 +88,17 @@ def client_ip(request: Request):
     return str(address)
 
 
+def optional_user(request: Request, connection: Connection):
+    """The signed-in person for this request, or None. For routes strangers may use too."""
+    token = request.cookies.get(COOKIE_NAME)
+    if not token:
+        return None
+    return repository.user_for_session(connection, auth.hash_token(token), auth.IDLE_LIMIT)
+
+
 def current_user(request: Request, connection: Connection):
     """The signed-in person for this request, or a 401."""
-    token = request.cookies.get(COOKIE_NAME)
-    user = None
-    if token:
-        user = repository.user_for_session(connection, auth.hash_token(token), auth.IDLE_LIMIT)
+    user = optional_user(request, connection)
     if user is None:
         raise HTTPException(status_code=401, detail="Not signed in.")
     return user

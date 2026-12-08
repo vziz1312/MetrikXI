@@ -8,10 +8,11 @@ import { AuthSession } from '../../auth/auth-session';
 import { safeReturnUrl } from '../../auth/return-url';
 import { AccountShell } from '../../shared/account-shell/account-shell';
 import { LabelledField } from '../../shared/form-field/form-field';
+import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 
 @Component({
   selector: 'mx-login',
-  imports: [AccountShell, LabelledField, FormField, RouterLink],
+  imports: [AccountShell, LabelledField, FormField, MatchdayCard, RouterLink],
   templateUrl: './login.html',
 })
 export class Login {
@@ -37,14 +38,16 @@ export class Login {
   protected readonly general = signal('');
   protected readonly server = signal<Record<string, string>>({});
 
-  // Why the person is here, from the address. Only these three wordings exist.
+  /** The session ended while the person was signed in: "Final whistle." */
+  protected readonly ended = computed(() => this.query().has('expired'));
+
+  // Why else the person is here, from the address. Only these two wordings exist.
   protected readonly notice = computed(() => {
     const query = this.query();
     if (query.has('registered')) {
       return 'Check your inbox to confirm your email, then log in.';
     }
     if (query.has('reset')) return 'Password changed. Log in with your new password.';
-    if (query.has('expired')) return 'You were signed out. Log in again to continue.';
     return '';
   });
 

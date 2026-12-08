@@ -1,0 +1,60 @@
+@use 'canvas-tokens' as t;
+
+:host {
+  display: contents;
+}
+
+// TalentProfile's primary button, as a link.
+.button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+// No profile yet. Not drawn: the profile page's own eyebrow and headline.
+.none {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-14;
+}
+
+.eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-80;
+  font-weight: 900;
+  line-height: t.$lh-92;
+  text-transform: uppercase;
+
+  span {
+    color: t.$coral;
+  }
+}
+
+p {
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-19;
+  line-height: t.$lh-150;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: t.$fs-56;
+  }
+}

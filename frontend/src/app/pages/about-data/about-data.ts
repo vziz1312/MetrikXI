@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { CLUB_MATCHES_CUTOFF, LISTED_SEASON, SIMILAR_MIN_APPEARANCES } from '../../pro/pro-api';
 
 /**
@@ -9,7 +8,6 @@ import { CLUB_MATCHES_CUTOFF, LISTED_SEASON, SIMILAR_MIN_APPEARANCES } from '../
  */
 @Component({
   selector: 'mx-about-data',
-  imports: [RouterLink],
   templateUrl: './about-data.html',
   styleUrl: './about-data.scss',
 })

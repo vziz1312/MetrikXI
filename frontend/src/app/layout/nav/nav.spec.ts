@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Account } from '../../auth/auth-session';
+import { LINKS, chipFor, headerFor } from './header-view';
 import { Nav } from './nav';
 
 // Every person here is invented.
@@ -51,53 +52,102 @@ const links = (page: HTMLElement, selector: string) =>
 const labels = (page: HTMLElement, selector: string) =>
   Array.from(page.querySelectorAll(`${selector} a`), (a) => a.textContent?.trim());
 
-describe('Nav groups', () => {
-  it('puts Open talent first, then Pro database, as two separate groups', async () => {
-    const { page } = await render();
+describe('Header links', () => {
+  it.each([
+    ['a visitor', null],
+    ['a scout', SCOUT],
+    ['an admin', ADMIN],
+  ])('shows %s no link that leads to a page not built yet, and no Pro link', async (_who, me) => {
+    const { fixture, page } = await render(me);
+    page.querySelector<HTMLButtonElement>('.chip')?.click();
+    fixture.detectChanges();
 
-    const groups = Array.from(page.querySelectorAll('.group__label'), (p) => p.textContent);
-    expect(groups).toEqual(['Open talent', 'Pro database']);
-    expect(links(page, '.group--pro')).toEqual([
-      ['Scout', '/pro/players'],
-      ['Face-off', '/pro/compare'],
-      ['Shadow XI', '/pro/shortlists'],
-      ['Reports', '/pro/reports'],
-    ]);
-    expect(links(page, '.group--talent')).toEqual([
-      ['Talents', '/open-talent'],
-      ['Join as player', '/open-talent/profile'],
-    ]);
-  });
-
-  it('shows Join as player to visitors and admins', async () => {
-    for (const me of [null, ADMIN]) {
-      TestBed.resetTestingModule();
-      const { page } = await render(me);
-      expect(labels(page, '.group--talent')).toEqual(['Talents', 'Join as player']);
+    expect(page.querySelector('.pills')).toBeNull();
+    const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
+    expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
+    for (const address of addresses) {
+      expect(['/', '/login', '/register', '/admin', '/verify-email']).toContain(address);
     }
   });
 
-  it('calls it My profile for a player, with the same address', async () => {
+  it('shows a player "My profile", the one page of theirs that works', async () => {
     const { page } = await render(PLAYER);
-    expect(links(page, '.group--talent')).toEqual([
-      ['Talents', '/open-talent'],
-      ['My profile', '/open-talent/profile'],
-    ]);
+
+    expect(links(page, '.pills')).toEqual([['My profile', '/open-talent/profile']]);
   });
 
-  it('hides it from a scout', async () => {
-    const { page } = await render(SCOUT);
-    expect(labels(page, '.group--talent')).toEqual(['Talents']);
-    expect(page.textContent).not.toContain('Join as player');
-    expect(page.textContent).not.toContain('My profile');
+  it.each([
+    ['/open-talent/profile', 'page'],
+    ['/open-talent/profile/edit', 'true'],
+    ['/open-talent/profile/edit?step=review', 'true'],
+    ['/open-talent/profile/quiz', null],
+    ['/open-talent/profile/signal', null],
+    ['/', null],
+  ])('on %s highlights "My profile": %s', async (url, current) => {
+    const { fixture, page, router } = await render(PLAYER);
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+
+    const link = page.querySelector('.pills a')!;
+    expect(link.getAttribute('aria-current')).toBe(current);
+    expect(link.classList.contains('pill--current')).toBe(current !== null);
   });
 
-  it('keeps Pro links the same for everyone', async () => {
+  it('plans each role the links its artboard draws, in order', () => {
+    const labels = Object.entries(LINKS).map(([role, links]) => [role, links.map((l) => l.label)]);
+    expect(Object.fromEntries(labels)).toEqual({
+      guest: ['How it works', 'Talents', 'Rules'],
+      player: ['Dashboard', 'My profile', 'Requests', 'Challenges', 'Messages'],
+      scout: ['Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'],
+      admin: ['Moderation', 'Scouts', 'Reports'],
+    });
+    expect(
+      Object.values(LINKS)
+        .flat()
+        .some((l) => l.path.startsWith('/pro')),
+    ).toBe(false);
+  });
+
+  it('never shows the artboard note or the bell on the real site', async () => {
     for (const me of [null, PLAYER, SCOUT, ADMIN]) {
       TestBed.resetTestingModule();
       const { page } = await render(me);
-      expect(labels(page, '.group--pro')).toEqual(['Scout', 'Face-off', 'Shadow XI', 'Reports']);
+      expect(page.textContent).not.toContain('Concept');
+      expect(page.querySelector('.note, .bell')).toBeNull();
+      expect(headerFor(true, me).note).toBeUndefined();
     }
+  });
+
+  it('draws the artboard header when the design build hands it one', async () => {
+    const { fixture, page } = await render(null);
+    fixture.componentRef.setInput('fixed', {
+      links: [{ label: 'My profile', current: true }],
+      note: 'A note',
+      bell: true,
+      account: { initials: 'AT', label: 'Amine', tone: 'player' },
+    });
+    fixture.detectChanges();
+
+    expect(page.querySelector('.pill--current')?.textContent).toBe('My profile');
+    expect(page.querySelector('.note')?.textContent).toBe('A note');
+    expect(page.querySelector('.bell')).not.toBeNull();
+    expect(page.querySelector('.log-in')).toBeNull();
+  });
+});
+
+describe('Header chip', () => {
+  const chip = (display_name: string, role: string) =>
+    chipFor({ display_name, role, email_verified: true });
+
+  it.each([
+    ['Amine Trabelsi', 'player', 'AT', 'Amine'],
+    ['  amine   ben salah ', 'player', 'AB', 'amine'],
+    ['Zico', 'player', 'ZI', 'Zico'],
+    ['🦁 Leo', 'player', '🦁L', '🦁'],
+    ['Sami Gharbi', 'scout', 'SC', 'Sami · Scout'],
+    ['Whoever', 'admin', 'AD', 'Admin'],
+  ])('for "%s" (%s) reads %s %s', (name, role, initials, label) => {
+    expect(chip(name, role)).toMatchObject({ initials, label });
   });
 });
 
@@ -108,18 +158,13 @@ describe('Nav account area', () => {
 
     expect(account.getAttribute('aria-busy')).toBe('true');
     expect(account.querySelectorAll('a, button')).toHaveLength(0);
-    expect(account.querySelector('.account__pending')).not.toBeNull();
-    // The slot for Join as player / My profile is held, hidden from everyone.
-    expect(page.querySelectorAll('.link--pending')).toHaveLength(1);
-    expect(page.querySelector('.link--pending')?.closest('li')?.getAttribute('aria-hidden')).toBe(
-      'true',
-    );
-    expect(links(page, '.group--talent')).toEqual([['Talents', '/open-talent']]);
+    expect(account.querySelector('.pending')).not.toBeNull();
+    expect(page.querySelector('.pills')).toBeNull();
 
     http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
     await refresh();
     expect(account.getAttribute('aria-busy')).toBe('false');
-    expect(page.querySelector('.link--pending')).toBeNull();
+    expect(page.querySelector('.pending')).toBeNull();
   });
 
   it('keeps Log in and a coral Sign up for a visitor', async () => {
@@ -129,23 +174,25 @@ describe('Nav account area', () => {
       ['Log in', '/login'],
       ['Sign up', '/register'],
     ]);
-    expect(page.querySelector('.mx-button--primary')?.textContent?.trim()).toBe('Sign up');
-    expect(page.querySelector('.me')).toBeNull();
+    expect(page.querySelector('.sign-up')?.textContent?.trim()).toBe('Sign up');
+    expect(page.querySelector('.chip')).toBeNull();
   });
 
   it('replaces them with an account menu for someone signed in', async () => {
     const { page } = await render(PLAYER);
 
     expect(links(page, '.account')).toEqual([]);
-    const button = page.querySelector<HTMLButtonElement>('.me__button')!;
-    expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe('Ana Invented Player');
+    const button = page.querySelector<HTMLButtonElement>('.chip')!;
+    expect(button.querySelector('.avatar')?.textContent?.trim()).toBe('AI');
+    expect(button.querySelector('.chip__label')?.textContent).toBe('Ana');
+    expect(button.getAttribute('aria-label')).toBe('Ana, account menu');
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(page.querySelector('#account-panel')).toBeNull();
   });
 
   it('never shows the email address', async () => {
     const { page } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     expect(page.textContent).not.toContain('private@example.com');
   });
 
@@ -155,17 +202,17 @@ describe('Nav account area', () => {
     ['admin', ADMIN, 'Admin'],
   ])('says the role for a %s and offers Log out', async (_name, me, role) => {
     const { fixture, page } = await render(me);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
 
     const panel = page.querySelector('#account-panel')!;
-    expect(panel.querySelector('.me__who')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+    expect(panel.querySelector('.panel__who')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       `${role} account`,
     );
-    expect(panel.querySelector<HTMLButtonElement>('.me__logout')?.textContent?.trim()).toBe(
+    expect(panel.querySelector<HTMLButtonElement>('.panel__logout')?.textContent?.trim()).toBe(
       'Log out',
     );
-    expect(page.querySelector('.me__button')?.getAttribute('aria-expanded')).toBe('true');
+    expect(page.querySelector('.chip')?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('offers the Admin link to admins only', async () => {
@@ -176,7 +223,7 @@ describe('Nav account area', () => {
     ] as const) {
       TestBed.resetTestingModule();
       const { fixture, page } = await render(me);
-      page.querySelector<HTMLButtonElement>('.me__button')!.click();
+      page.querySelector<HTMLButtonElement>('.chip')!.click();
       fixture.detectChanges();
       const admin = Array.from(page.querySelectorAll('#account-panel a')).filter(
         (a) => a.textContent?.trim() === 'Admin',
@@ -188,7 +235,7 @@ describe('Nav account area', () => {
 
   it('points someone with an unconfirmed address to the confirmation page', async () => {
     const { fixture, page } = await render({ ...PLAYER, email_verified: false });
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
     expect(links(page, '#account-panel')).toEqual([['Confirm your email', '/verify-email']]);
   });
@@ -196,16 +243,13 @@ describe('Nav account area', () => {
   it('closes with Escape and returns focus to its button', async () => {
     const { fixture, page } = await render(PLAYER);
     document.body.appendChild(page);
-    // On a phone the menu is hidden until opened, and a hidden button cannot take focus.
-    page.querySelector<HTMLButtonElement>('.toggle')!.click();
-    fixture.detectChanges();
-    const button = page.querySelector<HTMLButtonElement>('.me__button')!;
+    const button = page.querySelector<HTMLButtonElement>('.chip')!;
     button.click();
     fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.me__logout')!.focus();
+    page.querySelector<HTMLButtonElement>('.panel__logout')!.focus();
 
     page
-      .querySelector('.me__logout')!
+      .querySelector('.panel__logout')!
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
 
@@ -216,7 +260,7 @@ describe('Nav account area', () => {
 
   it('closes when someone clicks elsewhere on the page', async () => {
     const { fixture, page } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
     expect(page.querySelector('#account-panel')).not.toBeNull();
 
@@ -227,16 +271,16 @@ describe('Nav account area', () => {
 
   it('stays open for a click inside it', async () => {
     const { fixture, page } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
-    page.querySelector<HTMLElement>('.me__who')!.click();
+    page.querySelector<HTMLElement>('.panel__who')!.click();
     fixture.detectChanges();
     expect(page.querySelector('#account-panel')).not.toBeNull();
   });
 
   it('closes after going to another page', async () => {
     const { fixture, page, router } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
     await router.navigateByUrl('/anywhere');
     fixture.detectChanges();
@@ -245,10 +289,10 @@ describe('Nav account area', () => {
 
   it('logs out: tells the API, goes Home and shows Log in again', async () => {
     const { fixture, page, http, refresh, router } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
 
-    page.querySelector<HTMLButtonElement>('.me__logout')!.click();
+    page.querySelector<HTMLButtonElement>('.panel__logout')!.click();
     await settle();
     const request = http.expectOne('/api/auth/logout');
     expect(request.request.method).toBe('POST');
@@ -260,15 +304,14 @@ describe('Nav account area', () => {
       ['Log in', '/login'],
       ['Sign up', '/register'],
     ]);
-    expect(labels(page, '.group--talent')).toEqual(['Talents', 'Join as player']);
   });
 
   it('logs out here even when the request fails', async () => {
     const { fixture, page, http, refresh } = await render(PLAYER);
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
 
-    page.querySelector<HTMLButtonElement>('.me__logout')!.click();
+    page.querySelector<HTMLButtonElement>('.panel__logout')!.click();
     await settle();
     http.expectOne('/api/auth/logout').flush({}, { status: 500, statusText: 'Error' });
     await refresh();
@@ -278,46 +321,6 @@ describe('Nav account area', () => {
 
   it('truncates a very long name in the button, not the layout', async () => {
     const { page } = await render({ ...PLAYER, display_name: 'A'.repeat(80) });
-    expect(page.querySelector('.me__name')?.textContent).toBe('A'.repeat(80));
-    // The full name is in the text (for screen readers); CSS cuts what is drawn.
-  });
-});
-
-describe('Nav menu button', () => {
-  it('opens with the Menu button and closes with Escape', async () => {
-    const { fixture, page } = await render();
-    const button = page.querySelector<HTMLButtonElement>('.toggle')!;
-    expect(button.getAttribute('aria-expanded')).toBe('false');
-
-    button.click();
-    await fixture.whenStable();
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(page.querySelector('nav')?.classList).toContain('menu--open');
-
-    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await fixture.whenStable();
-    expect(button.getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('closes the account menu first, then the Menu', async () => {
-    const { fixture, page } = await render(PLAYER);
-    document.body.appendChild(page);
-    const toggle = page.querySelector<HTMLButtonElement>('.toggle')!;
-    toggle.click();
-    fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.me__button')!.click();
-    fixture.detectChanges();
-
-    const escape = () =>
-      page.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    escape();
-    fixture.detectChanges();
-    expect(page.querySelector('#account-panel')).toBeNull();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-
-    escape();
-    fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    page.remove();
+    expect(page.querySelector('.chip__label')?.textContent).toBe('A'.repeat(80));
   });
 });

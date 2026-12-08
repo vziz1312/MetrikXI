@@ -1,0 +1,361 @@
+<div class="top">
+  <div class="intro">
+    <div class="label">Build your profile · {{ number() }} of {{ steps().length }}</div>
+    <h1 tabindex="-1">
+      {{ heading().first }} <span>{{ heading().coral }}</span>
+    </h1>
+    <p>{{ heading().intro }}</p>
+  </div>
+  <div class="complete">
+    <div class="complete__number">{{ percent() }}%</div>
+    <div class="complete__words">profile<br />complete</div>
+  </div>
+</div>
+
+@if (justPublished()) {
+  <div class="mx-state-row" role="status"><mx-matchday-card kind="published" /></div>
+}
+
+<div class="body">
+  <nav class="steps" aria-label="Profile steps">
+    @for (item of steps(); track item.key; let i = $index) {
+      <a
+        class="step"
+        [class.step--current]="item.key === step()"
+        [class.step--done]="item.done && item.key !== step()"
+        [attr.aria-current]="item.key === step() ? 'step' : null"
+        [attr.href]="stepAddress(item.key)"
+        (click)="goTo($event, item.key)"
+        ><span class="step__mark">{{ item.done && item.key !== step() ? '✓' : i + 1 }}</span
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  <section class="card">
+    @switch (step()) {
+      @case ('basics') {
+        <label class="field">
+          <div class="label">Name on your profile</div>
+          <input
+            id="display_name"
+            type="text"
+            maxlength="80"
+            autocomplete="off"
+            [value]="draft().display_name"
+            [attr.aria-invalid]="errors()['display_name'] ? true : null"
+            (input)="typed('display_name', $event)"
+          />
+          @if (errors()['display_name']; as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </label>
+        <div class="fields">
+          <label class="field field--wide">
+            <div class="label">City</div>
+            <input
+              id="city"
+              type="text"
+              maxlength="80"
+              [value]="draft().city"
+              [attr.aria-invalid]="errors()['city'] ? true : null"
+              (input)="typed('city', $event)"
+            />
+            @if (errors()['city']; as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+          </label>
+          <label class="field field--wide">
+            <div class="label">Country</div>
+            <select
+              id="country"
+              [attr.aria-invalid]="errors()['country'] ? true : null"
+              (change)="typed('country', $event)"
+            >
+              <option value="" [selected]="!draft().country">Choose a country</option>
+              @for (country of countries; track country[0]) {
+                <option [value]="country[0]" [selected]="draft().country === country[0]">
+                  {{ country[1] }}
+                </option>
+              }
+            </select>
+            @if (errors()['country']; as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+          </label>
+        </div>
+        <label class="field">
+          <div class="label">About you (optional)</div>
+          <textarea
+            id="bio"
+            rows="4"
+            maxlength="500"
+            [value]="draft().bio"
+            [attr.aria-invalid]="errors()['bio'] ? true : null"
+            (input)="typed('bio', $event)"
+          ></textarea>
+          @if (errors()['bio']; as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </label>
+      }
+
+      @case ('position') {
+        <div class="label">Main position</div>
+        <div class="pitch" role="group" aria-label="Main position">
+          <div class="pitch__line" aria-hidden="true"></div>
+          <div class="pitch__half" aria-hidden="true"></div>
+          @for (spot of pitch; track $index) {
+            <button
+              type="button"
+              class="spot"
+              [style.left.%]="spot[1]"
+              [style.top.%]="spot[2]"
+              [attr.aria-pressed]="draft().position === spot[0]"
+              [attr.aria-label]="names[spot[0]]"
+              (click)="pickPosition(spot[0])"
+            >
+              {{ shortCode(spot[0]) }}
+            </button>
+          }
+        </div>
+        @if (offPitch()) {
+          <p class="hint">Saved position: {{ offPitch() }}. Tap the pitch to change it.</p>
+        }
+        @if (errors()['position']; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <div class="group" role="group" aria-label="Second position">
+          <div class="label">Second position (optional)</div>
+          <div class="chips">
+            @for (code of seconds(); track code) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="draft().second === code"
+                (click)="set('second', code)"
+              >
+                {{ shortCode(code) }}
+              </button>
+            }
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="draft().second === null"
+              (click)="set('second', null)"
+            >
+              None
+            </button>
+          </div>
+          @if (alsoSaved()) {
+            <p class="hint">Also saved: {{ alsoSaved() }}. Choosing here replaces them.</p>
+          }
+          @if (errors()['secondary_positions']; as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </div>
+
+        <div class="group" role="group" aria-label="Strong foot">
+          <div class="label">Strong foot</div>
+          <div class="chips">
+            @for (foot of feet; track foot[0]) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="draft().strong_foot === foot[0]"
+                (click)="pickFoot(foot[0])"
+              >
+                {{ foot[1] }}
+              </button>
+            }
+          </div>
+          @if (errors()['strong_foot']; as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </div>
+
+        <div class="fields">
+          <label class="field field--short">
+            <div class="label">Height (cm)</div>
+            <input
+              id="height_cm"
+              type="number"
+              [value]="draft().height_cm"
+              [attr.aria-invalid]="errors()['height_cm'] ? true : null"
+              (input)="typed('height_cm', $event)"
+            />
+            @if (errors()['height_cm']; as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+          </label>
+          <label class="field field--wide">
+            <div class="label">Current club</div>
+            <input
+              id="current_club"
+              type="text"
+              maxlength="80"
+              [value]="draft().current_club"
+              [attr.aria-invalid]="errors()['current_club'] ? true : null"
+              (input)="typed('current_club', $event)"
+            />
+            @if (errors()['current_club']; as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+          </label>
+        </div>
+      }
+
+      @case ('skills') {
+        <div class="fields">
+          @for (skill of skills; track skill) {
+            <label class="field field--short">
+              <div class="label">{{ skill }}</div>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                [id]="skill"
+                [value]="draft()[skill]"
+                [attr.aria-invalid]="errors()[skill] ? true : null"
+                (input)="typed(skill, $event)"
+              />
+              @if (errors()[skill]; as message) {
+                <p class="error" role="alert">{{ message }}</p>
+              }
+            </label>
+          }
+        </div>
+      }
+
+      @case ('highlights') {
+        @for (url of draft().clips; track $index) {
+          <label class="field">
+            <div class="label">
+              {{ $index === 0 ? 'Main highlight link' : 'Clip ' + ($index + 1) + ' (optional)' }}
+            </div>
+            <input
+              type="url"
+              maxlength="300"
+              placeholder="https://"
+              [id]="'clip' + $index"
+              [value]="url"
+              [attr.aria-invalid]="errors()['clip' + $index] ? true : null"
+              (input)="typedClip($index, $event)"
+            />
+            @if (errors()['clip' + $index]; as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+          </label>
+        }
+        @if (errors()['urls']; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      }
+
+      @case ('review') {
+        <div>
+          @for (row of summary(); track row.label) {
+            <div class="row">
+              <span class="row__words">
+                <span class="row__title">{{ row.label }}</span>
+                <span class="row__line">{{ row.value }}</span>
+              </span>
+              <a
+                class="row__change"
+                [attr.href]="stepAddress(row.step)"
+                [attr.aria-label]="'Change ' + row.label.toLowerCase()"
+                (click)="goTo($event, row.step)"
+                >Change</a
+              >
+            </div>
+          }
+          <label class="row">
+            <span class="row__words">
+              <span class="row__title">Public link</span>
+              <span class="row__line"
+                >Once published, anyone with your link can see your profile. Turned off, only
+                signed-in scouts and MetrikXI admins can.</span
+              >
+            </span>
+            <input
+              type="checkbox"
+              id="public_link"
+              [checked]="profile()?.public_link ?? true"
+              [disabled]="busy()"
+              (change)="toggleLink($event)"
+            />
+          </label>
+          @if (errors()['public_link']; as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </div>
+
+        @if (gates().email; as message) {
+          <div class="gate">
+            <p class="error" role="alert">{{ message }}</p>
+            <button type="button" class="button button--outline" (click)="resend.emit()">
+              Send the link again
+            </button>
+            @if (emailSent()) {
+              <p class="hint" role="status">{{ emailSent() }}</p>
+            }
+          </div>
+        }
+        @if (gates().age; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        @if (gates().missing; as missing) {
+          <div class="gate">
+            <p class="error" role="alert">{{ missing.message }}</p>
+            <div class="chips">
+              @for (field of missing.fields; track field) {
+                <a
+                  class="chip chip--link"
+                  [attr.href]="stepAddress(fieldStep[field])"
+                  (click)="goTo($event, fieldStep[field])"
+                  >{{ fieldNames[field] ?? field }}</a
+                >
+              }
+            </div>
+          </div>
+        }
+      }
+    }
+
+    @if (problem()) {
+      <p class="error" role="alert">{{ problem() }}</p>
+    }
+
+    <div class="buttons">
+      <button
+        type="button"
+        class="button button--outline"
+        [disabled]="busy()"
+        (click)="leave.emit('back')"
+      >
+        Back
+      </button>
+      @if (step() !== 'review') {
+        <button type="button" class="button" [disabled]="busy()" (click)="leave.emit('next')">
+          {{ next() }}
+        </button>
+      } @else {
+        <div class="buttons__end">
+          <a class="button button--outline mx-pill-link" routerLink="/open-talent/profile"
+            >View my profile</a
+          >
+          @if (published()) {
+            <button type="button" class="button" [disabled]="busy()" (click)="unpublish.emit()">
+              Unpublish
+            </button>
+          } @else {
+            <button type="button" class="button" [disabled]="busy()" (click)="publish.emit()">
+              Publish profile
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>

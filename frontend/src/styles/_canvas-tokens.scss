@@ -1,0 +1,136 @@
+// Every value used by the artboards in design/canvas-spec. Pages built from an
+// artboard use these and nothing else. Add a value here only when an artboard has it.
+// (_tokens.scss is the older set, for the pages that have no artboard.)
+
+// Colours
+$blue: #172260; // page
+$navy: #0c1237;
+$card: #111a4c;
+$chalk: #f5f3ee;
+$periwinkle: #b7c0f2;
+$coral: #ff7a59;
+
+// Used by one or two artboards only
+$brick: #b33a1c; // Home: "new scout request"
+$pitch: #22327e; // TalentEdit, ShadowXI
+$pitch-dark: #1d2a6e; // ShadowXI
+$map-line: #2b3a88; // TalentMap
+$radar-ink: #4a5080; // GemRadar
+$radar-orange: #c2410c; // GemRadar
+$radar-sand: #ddd9ce; // GemRadar
+
+$periwinkle-20: rgba(183, 192, 242, 0.2);
+$periwinkle-25: rgba(183, 192, 242, 0.25);
+$periwinkle-30: rgba(183, 192, 242, 0.3);
+$periwinkle-40: rgba(183, 192, 242, 0.4);
+$periwinkle-45: rgba(183, 192, 242, 0.45);
+$periwinkle-50: rgba(183, 192, 242, 0.5);
+$chalk-20: rgba(245, 243, 238, 0.2);
+$chalk-25: rgba(245, 243, 238, 0.25);
+$chalk-35: rgba(245, 243, 238, 0.35);
+$coral-12: rgba(255, 122, 89, 0.12);
+
+// Fonts. Weights: Barlow 400, 500, 700; Big Shoulders Display 900.
+$font-body: (Barlow, sans-serif);
+$font-headline: ('Big Shoulders Display', sans-serif);
+
+// Font sizes
+$fs-11: 11px;
+$fs-12: 12px;
+$fs-13: 13px;
+$fs-14: 14px;
+$fs-15: 15px;
+$fs-16: 16px;
+$fs-17: 17px;
+$fs-18: 18px;
+$fs-19: 19px;
+$fs-20: 20px;
+$fs-21: 21px;
+$fs-22: 22px;
+$fs-23: 23px;
+$fs-24: 24px;
+$fs-25: 25px;
+$fs-26: 26px;
+$fs-28: 28px;
+$fs-30: 30px;
+$fs-32: 32px;
+$fs-34: 34px;
+$fs-36: 36px;
+$fs-38: 38px;
+$fs-40: 40px;
+$fs-44: 44px;
+$fs-46: 46px;
+$fs-48: 48px;
+$fs-52: 52px;
+$fs-56: 56px;
+$fs-64: 64px;
+$fs-72: 72px;
+$fs-75: 75px;
+$fs-80: 80px;
+$fs-96: 96px;
+$fs-104: 104px;
+$fs-120: 120px;
+$fs-150: 150px;
+
+// Line heights (the number is the value x 100)
+$lh-85: 0.85;
+$lh-86: 0.86;
+$lh-90: 0.9;
+$lh-92: 0.92;
+$lh-95: 0.95;
+$lh-100: 1;
+$lh-105: 1.05;
+$lh-145: 1.45;
+$lh-150: 1.5;
+$lh-155: 1.55;
+$lh-160: 1.6;
+
+// Letter spacing (hundredths of an em)
+$ls-10: 0.1em;
+$ls-12: 0.12em;
+$ls-14: 0.14em;
+$ls-16: 0.16em;
+
+// Padding, margin and gap
+$sp-2: 2px;
+$sp-4: 4px;
+$sp-6: 6px;
+$sp-8: 8px;
+$sp-9: 9px;
+$sp-10: 10px;
+$sp-12: 12px;
+$sp-14: 14px;
+$sp-16: 16px;
+$sp-18: 18px;
+$sp-20: 20px;
+$sp-22: 22px;
+$sp-24: 24px;
+$sp-26: 26px;
+$sp-28: 28px;
+$sp-30: 30px;
+$sp-32: 32px;
+$sp-40: 40px;
+$sp-44: 44px;
+$sp-56: 56px;
+
+// Corners
+$r-5: 5px;
+$r-6: 6px;
+$r-8: 8px;
+$r-12: 12px;
+$r-14: 14px;
+$r-16: 16px;
+$r-18: 18px;
+$r-20: 20px;
+$r-22: 22px;
+$r-24: 24px;
+$r-26: 26px;
+$r-30: 30px;
+$r-round: 50%;
+
+// Heights of things you press, and the width of the artboards
+$tap-36: 36px;
+$tap-44: 44px;
+$tap-48: 48px;
+$tap-52: 52px;
+$page: 1280px;

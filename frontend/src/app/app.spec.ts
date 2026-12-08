@@ -27,6 +27,14 @@ async function openApp() {
     http
       .match((request) => request.url === '/api/players')
       .forEach((request) => request.flush({ total: 0, items: [] }));
+    // Open talent profiles: the one with this ID exists, any other does not.
+    http
+      .match((request) => request.url.startsWith('/api/talents/'))
+      .forEach((request) =>
+        request.request.url.toLowerCase().endsWith('950e')
+          ? request.flush({})
+          : request.flush(null, { status: 404, statusText: 'Not Found' }),
+      );
     // The profile and Orbit pages: answer "no such player".
     http
       .match((request) => /^\/api\/players\/7(\/similar)?$/.test(request.url))
@@ -47,14 +55,14 @@ describe('App routes', () => {
     ['/pro/shortlists', 'Build your shadow XI.'],
     ['/pro/reports', 'Reports'],
     ['/about-data', 'About this data.'],
-    ['/open-talent', 'Talents'],
-    ['/open-talent/profile', 'Join as player'],
+    ['/open-talent', 'Back in the tunnel.'], // scouts only: a visitor is asked to log in
+    ['/open-talent/profile', 'Pick your side.'], // a visitor is invited to sign up
     ['/login', 'Back in the tunnel.'],
     ['/register', 'Pick your side.'],
     ['/forgot-password', 'Lost the ball?'],
     ['/reset-password', 'A fresh start.'],
     ['/verify-email', 'Check your inbox.'],
-    ['/no-such-page', 'Offside'],
+    ['/no-such-page', 'Offside.'],
   ];
 
   it.each(pages)('%s shows "%s"', async (url, heading) => {
@@ -83,6 +91,72 @@ describe('App routes', () => {
     expect(page.querySelector('.panel a[href="/register"]')?.textContent?.trim()).toBe(
       'Create an account',
     );
+  });
+
+  const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+  it.each([
+    [`/open-talent/${ID}`, 'Talent profile'],
+    [`/open-talent/${ID.toUpperCase()}`, 'Talent profile'],
+    [`/open-talent/${ID}/twins`, 'Back in the tunnel.'],
+    ['/open-talent/profile/edit', 'Back in the tunnel.'],
+    ['/open-talent/profile/quiz', 'Back in the tunnel.'],
+    ['/open-talent/profile/signal', 'Back in the tunnel.'],
+    ['/open-talent/00000000-0000-4000-8000-000000000000', 'Offside.'], // the API says 404
+    ['/open-talent/dashboard', 'Offside.'],
+    ['/open-talent/not-an-id', 'Offside.'],
+    [`/open-talent/${ID}0`, 'Offside.'],
+    ['/__design/home', 'Offside.'], // the artboard pages are not on the real site
+    ['/__design/offside', 'Offside.'],
+  ])('for a visitor %s shows "%s"', async (url, heading) => {
+    const { page, go } = await openApp();
+    await go(url);
+    expect(page.querySelector('main h1')?.textContent?.trim()).toBe(heading);
+  });
+
+  it('asks search engines not to list anything under /open-talent, and only there', async () => {
+    const { go } = await openApp();
+    const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
+
+    await go(`/open-talent/${ID}`);
+    expect(robots()).toBe('noindex');
+    await go('/about-data');
+    expect(robots()).toBeUndefined();
+    await go('/open-talent/no-such-page');
+    expect(robots()).toBe('noindex');
+  });
+
+  it('asks search engines not to list the not-found and session-ended screens', async () => {
+    const { go } = await openApp();
+    const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
+
+    await go('/no-such-page');
+    expect(robots()).toBe('noindex');
+    await go('/login');
+    expect(robots()).toBeUndefined();
+    await go('/login?expired=1');
+    expect(robots()).toBe('noindex');
+    await go('/');
+    expect(robots()).toBeUndefined();
+  });
+
+  it('draws the not-found page as its artboard does: canvas styles and no footer', async () => {
+    const { page, go } = await openApp();
+    await go('/no-such-page');
+    expect(page.querySelector('main')?.classList).toContain('mx-canvas-main');
+    expect(page.querySelector('mx-footer, mx-canvas-footer')).toBeNull();
+    expect(page.textContent).not.toContain('Search talents');
+    expect(page.textContent).not.toContain('Match-day states');
+  });
+
+  it('keeps the older styles and footer on pages without an artboard', async () => {
+    const { page, go } = await openApp();
+    await go('/about-data');
+    expect(page.querySelector('main')?.classList).toContain('mx-legacy');
+    expect(page.querySelector('main')?.classList).not.toContain('mx-canvas');
+    expect(page.querySelector('mx-footer')?.classList).toContain('mx-legacy');
+    expect(page.querySelector('mx-canvas-footer')).toBeNull();
+    expect(page.querySelector('mx-nav')?.classList).toContain('mx-canvas');
   });
 
   it('sets a title for each page', async () => {

@@ -1,77 +1,91 @@
-<header class="bar">
+<nav class="bar" aria-label="Main">
   <a class="brand" routerLink="/">Metrik<span class="brand__xi">XI</span></a>
 
-  <button
-    #toggle
-    type="button"
-    class="mx-button toggle"
-    aria-controls="main-menu"
-    [attr.aria-expanded]="open()"
-    (click)="toggleMenu()"
-  >
-    {{ open() ? 'Close' : 'Menu' }}
-  </button>
-
-  <nav id="main-menu" class="menu" aria-label="Main" [class.menu--open]="open()">
-    @for (group of groups(); track group.id) {
-      <div class="group" [class]="'group--' + group.id">
-        <p class="group__label" [id]="'nav-' + group.id">{{ group.label }}</p>
-        <ul [attr.aria-labelledby]="'nav-' + group.id">
-          @for (link of group.links; track link.path) {
-            <li>
-              <a
-                class="link"
-                [routerLink]="link.path"
-                routerLinkActive="link--active"
-                ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="{ exact: link.exact }"
-                >{{ link.label }}</a
-              >
-            </li>
-          }
-          @if (group.id === 'talent' && !session.ready()) {
-            <!-- Holds the place of "Join as player" or "My profile" until we know who this is. -->
-            <li aria-hidden="true"><span class="link link--pending">Join as player</span></li>
-          }
-        </ul>
-      </div>
-    }
-
-    <div #account class="account" [attr.aria-busy]="!session.ready()">
-      @if (!session.ready()) {
-        <span class="account__pending" aria-hidden="true"></span>
-      } @else if (session.user(); as user) {
-        <div class="me" (focusout)="closeAccountOnFocusLeave($event)">
-          <button
-            #accountButton
-            type="button"
-            class="mx-button me__button"
-            aria-controls="account-panel"
-            [attr.aria-expanded]="accountOpen()"
-            (click)="toggleAccount()"
+  @if (view().links.length) {
+    <div class="pills">
+      @for (link of view().links; track link.label) {
+        @if (link.path) {
+          <a
+            class="pill"
+            [routerLink]="link.path"
+            [class.pill--current]="currentOn(link)"
+            [attr.aria-current]="currentOn(link)"
+            >{{ link.label }}</a
           >
-            <span class="me__name">{{ user.display_name }}</span>{{ ' '
-            }}<span class="me__role">{{ roleLabel() }}</span>
-          </button>
-          @if (accountOpen()) {
-            <div id="account-panel" class="me__panel" role="group" aria-label="Account">
-              <p class="me__who">
-                <strong>{{ roleLabel() }}</strong> account
-              </p>
-              @if (!user.email_verified) {
-                <a class="me__item" routerLink="/verify-email">Confirm your email</a>
-              }
-              @if (role() === 'admin') {
-                <a class="me__item" routerLink="/admin">Admin</a>
-              }
-              <button type="button" class="me__item me__logout" (click)="logOut()">Log out</button>
-            </div>
-          }
-        </div>
-      } @else {
-        <a class="mx-button" routerLink="/login">Log in</a>
-        <a class="mx-button mx-button--primary" routerLink="/register">Sign up</a>
+        } @else {
+          <a class="pill" href="#" [class.pill--current]="link.current">{{ link.label }}</a>
+        }
       }
     </div>
-  </nav>
-</header>
+  }
+
+  <!-- Whatever comes first of the note, the bell and the account is pushed to the right. -->
+  @if (view().note; as note) {
+    <span class="note">{{ note }}</span>
+  }
+  @if (view().bell) {
+    <a class="bell" href="#" aria-label="Notifications" [class.push]="!view().note">
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#F5F3EE"
+        stroke-width="2"
+      >
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10 21h4" />
+      </svg>
+      <span class="bell__dot"></span>
+    </a>
+  }
+
+  <div #account class="account" [attr.aria-busy]="view().account === null">
+    @if (view().account === null) {
+      <span class="pending" aria-hidden="true"></span>
+    } @else if (chip(); as me) {
+      <div
+        class="me"
+        [class.push]="!view().note && !view().bell"
+        (focusout)="closeAccountOnFocusLeave($event)"
+      >
+        <button
+          #accountButton
+          type="button"
+          class="chip"
+          aria-controls="account-panel"
+          [attr.aria-expanded]="accountOpen()"
+          [attr.aria-label]="me.label + ', account menu'"
+          (click)="toggleAccount()"
+        >
+          <span class="avatar" [class]="'avatar--' + me.tone" aria-hidden="true">{{
+            me.initials
+          }}</span><span class="chip__label">{{ me.label }}</span>
+        </button>
+        @if (accountOpen()) {
+          <div id="account-panel" class="panel" role="group" aria-label="Account">
+            <p class="panel__who">
+              <strong>{{ roleLabel() }}</strong> account
+            </p>
+            @if (session.user()?.email_verified === false) {
+              <a class="panel__item" routerLink="/verify-email">Confirm your email</a>
+            }
+            @if (role() === 'admin') {
+              <a class="panel__item" routerLink="/admin">Admin</a>
+            }
+            <button type="button" class="panel__item panel__logout" (click)="logOut()">
+              Log out
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- One box, so that on a narrow phone the two wrap together. -->
+      <div class="guest" [class.push]="!view().note && !view().bell">
+        <a class="log-in" routerLink="/login">Log in</a>
+        <a class="sign-up" routerLink="/register">Sign up</a>
+      </div>
+    }
+  </div>
+</nav>

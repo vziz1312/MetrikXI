@@ -1,0 +1,37 @@
+@use 'canvas-tokens' as t;
+
+:host {
+  display: block;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$sp-24;
+  padding: t.$sp-28 t.$sp-32;
+  border-top: 1px solid t.$chalk-20;
+}
+
+.foot__brand {
+  font-family: t.$font-headline;
+  font-size: t.$fs-28;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.foot__xi {
+  color: t.$coral;
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-20;
+}
+
+.foot__line {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}

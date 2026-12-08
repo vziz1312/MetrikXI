@@ -23,6 +23,9 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "stylePreprocessorOptions": {
+              "includePaths": ["src/styles"]
+            },
             "assets": [
               {
                 "glob": "**/*",
@@ -43,11 +46,21 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "12kB",
+                  "maximumError": "24kB"
                 }
               ],
               "outputHashing": "all"
+            },
+            "design": {
+              "outputPath": "dist/design",
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/design/design-routes.ts",
+                  "with": "src/app/design/design-routes.dev.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,

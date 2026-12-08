@@ -9,6 +9,21 @@ npm test -- --watch=false
 npm run build
 ```
 
+## Design check
+
+Run it **before every commit that changes a screen**, the header, the footer or the styles:
+
+```powershell
+npm run design:check
+```
+
+It compares the app with the artboards in `design/canvas-spec` (pixels, and the words, box,
+font and colour of every text) and fails on any difference. `npm run build` does not run it.
+It needs Chrome or Edge; set `CHROME_PATH` if it is not found. Screenshots are left in
+`dist/design-diff/`. A new screen is one line in `SCREENS` in `tools/design-diff.mjs`.
+Agreed exceptions: `design/APPROVED-DIFFERENCES.md`. An approved new sentence also goes in
+`tools/approved-wording.mjs`; the check accepts those sentences and nothing else.
+
 Brand colours, fonts and spacing: `src/styles/_tokens.scss`.
 
 Start the backend (see `backend/README.md`) to make the Home page report the API as
