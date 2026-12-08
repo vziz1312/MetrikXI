@@ -205,6 +205,63 @@ def test_a_made_up_session_is_a_stranger(client, db):
     assert client.get(LIST).status_code == 401
 
 
+def test_a_scout_who_has_not_confirmed_their_email_cannot_search(client, db):
+    make_talent(db, "Real R.")
+    unconfirmed = browser_for(db, "scout", verified=False)
+
+    for query in ("", "?q=real", "?page=0", "?nonsense=1"):
+        response = unconfirmed.get(LIST + query)
+        assert (response.status_code, response.json()) == (
+            403, {"detail": "You do not have access to this."}), query
+        assert_private_headers(response)
+
+
+def test_an_unconfirmed_scout_opens_only_what_a_stranger_can(client, db):
+    linked = make_talent(db, "Link On")
+    unlinked = make_talent(db, "Link Off", public_link=False)
+    draft = make_talent(db, status="draft")
+    unconfirmed = browser_for(db, "scout", verified=False, client=address(2))
+    stranger = new_browser(client=address(1))
+
+    for public_id in (linked, unlinked, draft, UNKNOWN_ID):
+        assert whole(detail(unconfirmed, public_id)) == whole(detail(stranger, public_id))
+    assert detail(unconfirmed, linked).status_code == 200
+    assert detail(unconfirmed, unlinked).status_code == 404
+
+
+def test_confirming_the_email_opens_both_at_once(client, db):
+    public_id = make_talent(db, public_link=False)
+    sign_in(client, "sami@example.com", role="scout")
+    assert client.get(LIST).status_code == 403
+    assert detail(client, public_id).status_code == 404
+
+    db.execute("UPDATE accounts.users SET email_verified_at = now() "
+               "WHERE email = 'sami@example.com'")
+
+    assert names(client) == ["Ziad H."]
+    assert detail(client, public_id).status_code == 200
+
+
+def test_an_admin_needs_no_confirmed_email(client, db):
+    public_id = make_talent(db, public_link=False)
+    admin = browser_for(db, "admin", verified=False)
+
+    assert names(admin) == ["Ziad H."]
+    assert detail(admin, public_id).status_code == 200
+
+
+@pytest.mark.parametrize("user, allowed", [
+    (None, False),
+    ({"role": "player", "email_verified": True}, False),
+    ({"role": "scout", "email_verified": False}, False),
+    ({"role": "scout", "email_verified": True}, True),
+    ({"role": "admin", "email_verified": False}, True),
+    ({"role": "admin", "email_verified": True}, True),
+])
+def test_who_can_discover(user, allowed):
+    assert access.can_discover(user) is allowed
+
+
 def test_one_function_decides_who_may_discover(db, scout, monkeypatch):
     public_id = make_talent(db, public_link=False)
     assert detail(scout, public_id).status_code == 200

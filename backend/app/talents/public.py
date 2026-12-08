@@ -1,6 +1,7 @@
 """Other people's published profiles: the list, and one profile.
 
-- The list is for discoverers only (access.can_discover: scouts and admins).
+- The list is for discoverers only (access.can_discover: admins, and scouts who
+  have confirmed their email address).
 - One profile is for anyone who has its address, signed in or not, unless its
   public link is off: then it is for discoverers only.
 
