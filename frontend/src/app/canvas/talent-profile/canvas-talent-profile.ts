@@ -17,7 +17,7 @@ export class CanvasTalentProfile {
     name: { first: 'Amine', last: 'Trabelsi.' },
     position: 'Left winger',
     facts: ['Left foot', '19', '176 cm', 'Sfax', 'AS Sfax U21'],
-    badges: ['Open to trials'],
+    badges: [{ label: 'Open to trials' }],
     clips: ['Main highlight clip', 'Clip 2', 'Clip 3', 'Clip 4'].map((label) => ({
       url: null,
       label,

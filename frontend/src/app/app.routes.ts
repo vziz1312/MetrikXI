@@ -97,7 +97,10 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
-    ...placeholder('open-talent/profile/signal', 'Your signal', 'Open talent', 'Where you stand.'),
+    path: 'open-talent/profile/signal',
+    loadComponent: () => import('./talent/signal/signal-page').then((m) => m.SignalPage),
+    title: 'Your signal · MetrikXI',
+    data: { layout: CANVAS },
     canActivate: player,
   },
   {

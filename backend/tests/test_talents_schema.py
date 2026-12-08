@@ -395,6 +395,19 @@ def test_any_other_play_area_is_refused(migrated, areas):
     )
 
 
+@pytest.mark.parametrize("status, trials", [
+    ("trials", False), ("abroad", False), ("not", True), (None, True), ("maybe", False),
+])
+def test_a_signal_cannot_contradict_its_choice(migrated, status, trials):
+    profile_id = make_profile(migrated)
+
+    with pytest.raises(psycopg.errors.CheckViolation):
+        migrated.execute(
+            "INSERT INTO talents.signals (profile_id, status, open_to_trials) VALUES (%s, %s, %s)",
+            (profile_id, status, trials),
+        )
+
+
 def test_a_profile_has_one_signal(migrated):
     profile_id = make_profile(migrated)
     migrated.execute("INSERT INTO talents.signals (profile_id) VALUES (%s)", (profile_id,))

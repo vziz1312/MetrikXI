@@ -2,6 +2,7 @@ import { Component, computed, input, model, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 import { COUNTRIES } from '../countries';
+import { STATUS_LABELS } from '../signal/signal-model';
 import {
   FEET,
   PITCH,
@@ -27,7 +28,11 @@ export interface Gates {
   missing?: { message: string; fields: string[] };
 }
 
-const HEADINGS: Record<StepKey, { first: string; coral: string; intro: string }> = {
+// Signal is not here: it is its own page, features/Signal.
+const HEADINGS: Record<
+  Exclude<StepKey, 'signal'>,
+  { first: string; coral: string; intro: string }
+> = {
   basics: { first: 'Who are', coral: 'you?', intro: 'The name scouts see, and where you are.' },
   position: {
     first: 'Where do you',
@@ -63,7 +68,8 @@ const NEXT: Record<StepKey, string> = {
   basics: 'Next: position',
   position: 'Next: skills',
   skills: 'Next: highlights',
-  highlights: 'Next: review',
+  highlights: 'Next: signal',
+  signal: '',
   review: '',
 };
 
@@ -111,7 +117,7 @@ export class EditorView {
   protected readonly heading = computed(() =>
     this.step() === 'review' && this.published()
       ? live(this.profile()!.public_link)
-      : HEADINGS[this.step()],
+      : HEADINGS[this.step() as Exclude<StepKey, 'signal'>],
   );
   protected readonly number = computed(
     () => this.steps().findIndex((step) => step.key === this.step()) + 1,
@@ -143,6 +149,7 @@ export class EditorView {
       ['position', 'Current club', p?.current_club],
       ['skills', 'Skills', rated ? `${rated} of ${SKILLS.length} rated` : ''],
       ['highlights', 'Clips', p?.clips.length ? `${p.clips.length} of 3` : ''],
+      ['signal', 'Signal', p?.signal.status && STATUS_LABELS[p.signal.status]],
     ];
     return rows.map(([step, label, value]) => ({ step, label, value: value || 'Not filled in' }));
   });
@@ -185,7 +192,9 @@ export class EditorView {
   }
 
   protected stepAddress(key: string): string {
-    return `/open-talent/profile/edit?step=${key}`;
+    return key === 'signal'
+      ? '/open-talent/profile/signal'
+      : `/open-talent/profile/edit?step=${key}`;
   }
 
   protected goTo(event: Event, key: string): void {

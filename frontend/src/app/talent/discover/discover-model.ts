@@ -41,8 +41,8 @@ export interface DiscoverModel {
   /** "Whole region", offered once a country is chosen. */
   region: boolean | null;
   mustHave: Choice[];
-  /** The artboard's Signal chips and "Save as radar". Not on the real site yet. */
   signals: Choice[];
+  /** The artboard's "Save as radar". Not on the real site yet. */
   radar: boolean;
   title: string;
   sorts: Choice[];
@@ -68,7 +68,7 @@ export function discoverModel(query: Query, ageError: string): DiscoverModel {
     countries: { code: query.country ?? '', options: COUNTRIES },
     region: query.country ? query.area === 'region' : null,
     mustHave: [choice('true', 'Video', query.has_clip)],
-    signals: [],
+    signals: [choice('true', 'Open to trials', query.open_to_trials)],
     radar: false,
     title: 'Talents that fit',
     sorts: [{ value: 'newest', label: 'Newest', on: true }],

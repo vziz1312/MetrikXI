@@ -7,6 +7,8 @@ reads a Pro table.
 from psycopg import sql
 from psycopg.rows import dict_row
 
+from app.talents import signal_rules
+
 # The columns a person can change. The names are fixed here, never taken from a request.
 EDITABLE = (
     "display_name", "position", "secondary_positions", "strong_foot", "city", "country",
@@ -84,20 +86,23 @@ def set_status(connection, profile_id, status):
 def get_signal(connection, profile_id):
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT play_areas, available_from, open_to_trials "
+            "SELECT status, play_areas, available_from, open_to_trials "
             "FROM talents.signals WHERE profile_id = %s",
             (profile_id,),
         ).fetchone()
 
 
-def save_signal(connection, profile_id, play_areas, available_from, open_to_trials):
+def save_signal(connection, profile_id, status, play_areas, available_from):
     """Make the signal exactly this, whether or not there was one."""
     connection.execute(
-        "INSERT INTO talents.signals (profile_id, play_areas, available_from, open_to_trials) "
-        "VALUES (%s, %s, %s, %s) ON CONFLICT (profile_id) DO UPDATE SET "
-        "play_areas = EXCLUDED.play_areas, available_from = EXCLUDED.available_from, "
+        "INSERT INTO talents.signals "
+        "(profile_id, status, play_areas, available_from, open_to_trials) "
+        "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (profile_id) DO UPDATE SET "
+        "status = EXCLUDED.status, play_areas = EXCLUDED.play_areas, "
+        "available_from = EXCLUDED.available_from, "
         "open_to_trials = EXCLUDED.open_to_trials, updated_at = now()",
-        (profile_id, play_areas, available_from, open_to_trials),
+        (profile_id, status, play_areas, available_from,
+         signal_rules.is_open_to_trials(status)),
     )
 
 

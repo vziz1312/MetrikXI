@@ -4,6 +4,7 @@ import { Component, Type } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CanvasDiscover } from '../canvas/discover/canvas-discover';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
+import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
@@ -55,6 +56,21 @@ export const designRoutes: Routes = [
       layout: {
         canvas: true,
         // This artboard's own header. The real site has the one header everywhere.
+        header: {
+          links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
+          note: NOTE,
+          account: { initials: 'AT', label: 'Amine', tone: 'player' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/signal',
+    component: CanvasSignal,
+    data: {
+      layout: {
+        canvas: true,
+        // This artboard's own header, as for Offside.
         header: {
           links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
           note: NOTE,

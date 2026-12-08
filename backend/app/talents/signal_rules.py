@@ -1,4 +1,5 @@
-"""Rules for the signal: where a player can play, and from when. Pure: no database.
+"""Rules for the signal: where a player stands, where they can play, and from when.
+Pure: no database.
 
 The signal is self-reported, like the rest of the profile.
 """
@@ -12,6 +13,11 @@ from app.talents.checked import Checked
 AREAS = ("city", "country", "region", "europe", "gulf")
 MAX_MONTHS_AHEAD = 36
 
+# The one choice. "abroad" is open to trials too.
+STATUSES = ("trials", "abroad", "not")
+OPEN_STATUSES = ("trials", "abroad")
+
+UNKNOWN_STATUS = "unknown_status"
 NOT_A_LIST = "not_a_list"
 NOT_TEXT = "not_text"
 UNKNOWN_AREA = "unknown_area"
@@ -20,6 +26,7 @@ MONTH_IN_PAST = "month_in_past"
 MONTH_TOO_FAR = "month_too_far"
 
 MESSAGES = {
+    UNKNOWN_STATUS: "Choose one of the three.",
     NOT_A_LIST: "Send the places as a list.",
     NOT_TEXT: "Choose a place from the list.",
     UNKNOWN_AREA: "Choose a place from the list.",
@@ -35,6 +42,22 @@ _MONTH = re.compile(r"([0-9]{4})-(0[1-9]|1[0-2])(?:-01)?")
 
 def message(code):
     return MESSAGES[code]
+
+
+def clean_status(value):
+    """One of STATUSES, or None for "not chosen"."""
+    if value is None or value in STATUSES:
+        return Checked(value, None)
+    return Checked(None, UNKNOWN_STATUS)
+
+
+def is_open_to_trials(status):
+    return status in OPEN_STATUSES
+
+
+def month_has_passed(month, today):
+    """Whether a stored month is before the current one."""
+    return month is not None and month < today.replace(day=1)
 
 
 def clean_play_areas(values):

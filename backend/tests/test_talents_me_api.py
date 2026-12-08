@@ -156,7 +156,9 @@ def test_the_first_patch_creates_an_empty_draft(ana, db):
     assert [profile[k] for k in ("display_name", "position", "city", "bio", "pace")] == [None] * 5
     assert profile["missing"] == ["display_name", "position", "strong_foot", "city", "country"]
     assert profile["email_verified"] is False
-    assert profile["signal"] == {"play_areas": [], "available_from": None, "open_to_trials": False}
+    assert profile["signal"] == {
+        "status": None, "play_areas": [], "available_from": None, "open_to_trials": False,
+    }
     assert profile["clips"] == []
     assert profile_rows(db) == 1
 
@@ -196,8 +198,9 @@ def test_the_signal_and_clips_are_read_from_their_tables(ana, db):
     profile_id = patch(ana, {}).json()  # creates the draft
     pid = db.execute("SELECT profile_id FROM talents.profiles").fetchone()[0]
     db.execute(
-        "INSERT INTO talents.signals (profile_id, play_areas, available_from, open_to_trials) "
-        "VALUES (%s, %s, DATE '2031-01-01', true)", (pid, ["city", "europe"]),
+        "INSERT INTO talents.signals (profile_id, status, play_areas, available_from, "
+        "open_to_trials) VALUES (%s, 'abroad', %s, DATE '2031-01-01', true)",
+        (pid, ["city", "europe"]),
     )
     db.execute("INSERT INTO talents.clip_links (profile_id, slot, url) VALUES (%s, 2, %s)",
                (pid, "https://vimeo.com/2"))
@@ -209,7 +212,8 @@ def test_the_signal_and_clips_are_read_from_their_tables(ana, db):
     assert profile_id["profile"]["signal"]["open_to_trials"] is False  # before the rows
     assert set(profile["signal"]) == SIGNAL_KEYS
     assert profile["signal"] == {
-        "play_areas": ["city", "europe"], "available_from": "2031-01-01", "open_to_trials": True,
+        "status": "abroad", "play_areas": ["city", "europe"], "available_from": "2031-01-01",
+        "open_to_trials": True,
     }
     assert profile["clips"] == [
         {"url": "https://youtu.be/1", "platform": "youtube"},

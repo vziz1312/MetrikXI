@@ -50,7 +50,7 @@ describe('TalentApi', () => {
 
   it('saves a profile with PATCH, and the signal and clips with PUT', async () => {
     const { api, http } = setup();
-    const signal = { play_areas: ['city' as const], available_from: null, open_to_trials: true };
+    const signal = { status: 'trials' as const, play_areas: [], available_from: null };
     api.save({ city: 'Sfax' }).subscribe();
     api.saveSignal(signal).subscribe();
     const clips = firstValueFrom(api.saveClips(['https://youtu.be/x']));

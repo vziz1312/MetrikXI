@@ -103,7 +103,8 @@ def test_a_detail_is_exactly_this(client, db):
         "city": "Tunis", "country": "TN", "current_club": None, "height_cm": 178, "pace": 86,
         "dribbling": 88, "passing": 74, "finishing": 71, "physical": 63,
         "bio": "Line one.\nLine two.",
-        "signal": {"play_areas": ["city", "europe"], "available_from": "2030-09-01",
+        "signal": {"status": "trials", "play_areas": ["city", "europe"],
+                   "available_from": "2030-09-01",
                    "open_to_trials": True},
         "clips": [{"url": second, "platform": "vimeo"}, {"url": CLIP, "platform": "youtube"}],
     }
@@ -115,8 +116,27 @@ def test_what_was_never_filled_in_is_empty_not_zero(client, db):
     for field in ("current_club", "height_cm", "pace", "dribbling", "passing", "finishing",
                   "physical", "bio"):
         assert body[field] is None, field
-    assert body["signal"] == {"play_areas": [], "available_from": None, "open_to_trials": False}
+    assert body["signal"] == {
+        "status": None, "play_areas": [], "available_from": None, "open_to_trials": False,
+    }
     assert body["clips"] == []
+
+@pytest.mark.parametrize("signal, month, sent", [
+    # "Not right now" sends neither places nor month.
+    ("not", "2099-09-01", {"status": "not", "play_areas": [], "available_from": None,
+                           "open_to_trials": False}),
+    # A month that has passed is not sent; the places still are.
+    ("abroad", "2020-01-01", {"status": "abroad", "play_areas": ["city"], "available_from": None,
+                              "open_to_trials": True}),
+    (None, "2099-09-01", {"status": None, "play_areas": ["city"], "available_from": "2099-09-01",
+                          "open_to_trials": False}),
+])
+def test_others_get_only_what_the_profile_page_shows(client, db, signal, month, sent):
+    public_id = make_talent(db, signal=signal, play_areas=["city"], available_from=month)
+
+    for browser in (new_browser(), browser_for(db, "scout")):
+        assert browser.get(f"/talents/{public_id}").json()["signal"] == sent
+
 
 
 def test_an_upper_case_id_finds_the_same_profile(client, db):

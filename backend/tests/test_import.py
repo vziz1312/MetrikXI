@@ -226,7 +226,7 @@ def test_an_import_keeps_the_accounts(source_path, migrated):
 
     assert rows(migrated, "SELECT xmin::text, * FROM accounts.users") == before
     assert rows(migrated, "SELECT version FROM schema_migrations ORDER BY version") == [
-        ("001_accounts.sql",), ("002_talents.sql",),
+        ("001_accounts.sql",), ("002_talents.sql",), ("003_signal_status.sql",),
     ]
 
 

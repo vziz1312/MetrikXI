@@ -24,6 +24,15 @@ const SCREENS = [
   { name: 'rules', artboard: 'core/Rules', ready: 'mx-rules .report' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },
   { name: 'talent-edit', artboard: 'core/TalentEdit', ready: 'mx-editor-view .card' },
+  { name: 'signal', artboard: 'features/Signal', ready: 'mx-signal-view .card' },
+  // The artboard's other two states (its script block).
+  ...['abroad', 'not'].map((pick) => ({
+    name: `signal-${pick}`,
+    artboard: 'features/Signal',
+    ready: 'mx-signal-view .card',
+    state: { pick },
+    route: `/__design/signal?pick=${pick}`,
+  })),
   { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },
   { name: 'discover', artboard: 'core/Discover', ready: 'mx-discover-view .grid' },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },
@@ -68,8 +77,9 @@ try {
       };
     };
 
+    const query = new URLSearchParams(screen.state ?? {});
     const want = await draw(
-      `${server.url}/__spec/${screen.artboard}.dc.html`,
+      `${server.url}/__spec/${screen.artboard}.dc.html?${query}`,
       header ? 'nav' : 'body',
       'main',
     );

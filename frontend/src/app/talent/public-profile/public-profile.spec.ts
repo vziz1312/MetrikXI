@@ -29,7 +29,7 @@ const ZIAD: TalentProfile = {
   finishing: 71,
   physical: 63,
   bio: 'Left winger.\nLikes to cut inside.',
-  signal: { play_areas: [], available_from: null, open_to_trials: true },
+  signal: { status: 'trials', play_areas: [], available_from: null, open_to_trials: true },
   clips: [{ url: 'https://youtu.be/abc123', platform: 'youtube' }],
 };
 

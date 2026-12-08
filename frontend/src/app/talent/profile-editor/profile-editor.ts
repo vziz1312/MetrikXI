@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthSession } from '../../auth/auth-session';
@@ -87,6 +87,11 @@ export class ProfileEditor {
 
   constructor() {
     this.load();
+    effect(() => {
+      if (this.step() === 'signal') {
+        void this.router.navigate(['/open-talent/profile/signal'], { replaceUrl: true });
+      }
+    });
   }
 
   protected load(): void {
@@ -114,6 +119,10 @@ export class ProfileEditor {
       return;
     }
     this.justPublished.set(false);
+    if (to === 'signal') {
+      await this.router.navigate(['/open-talent/profile/signal']);
+      return;
+    }
     await this.router.navigate([], { queryParams: { step: to } });
     // Keyboard and screen reader users start again at the new step's heading.
     setTimeout(() => this.host.nativeElement.querySelector('h1')?.focus());

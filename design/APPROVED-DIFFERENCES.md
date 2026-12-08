@@ -29,7 +29,7 @@ both artboards as they are, so they are compared with 0 differences.
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
 | 1 | Editor | Only the Position step | Basics (name, city, country, about you), Skills, Highlights (three links) and Review (summary, public link, publish) are designed from the drawn card, boxes, chips and buttons. Review's rows are `core/Settings`' rows | The API needs these |
-| 2 | Editor | Six steps, Signal fifth | Five steps ("2 of 5") until the Signal page exists | Step 15 |
+| 2 | Editor | Six steps, Signal fifth | As drawn since step 15 (resolved) | |
 | 3 | Editor | DM, AM | Shown as drawn, sent as CDM and CAM | The API's codes |
 | 4 | Editor | Two CB and two CM spots | Both light up together | No side is stored |
 | 5 | Editor | No LWB, RWB, LM, RM, CF | Not added. A saved one is named under the pitch and kept until another is tapped | |
@@ -53,6 +53,34 @@ both artboards as they are, so they are compared with 0 differences.
 | 23 | Editor | A tick on Basics | A tick means the step is saved and valid; optional values may be empty. "Profile complete" still counts skills only when all five are filled | |
 | 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
 | 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
+
+## Your signal (step 15)
+
+Approved by the owner. "Signal" is `features/Signal` at `/open-talent/profile/signal`.
+The design check draws all three of its states.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Signal | Three choices, one picked | Stored as `status` (migration 003). `open_to_trials` follows it | The API only had yes or no |
+| 2 | Signal | "Open to clubs abroad" | Counts as open to trials: in the filter, with the "Trials" chip | |
+| 3 | Signal | "Open to trials" picked | Nothing picked and no badge until the player chooses | No one is opted in by default |
+| 4 | Signal, third card | Keep my profile visible, but no requests for now. | Keep my profile visible. I am not looking right now. | There are no requests |
+| 5 | Signal, first card and lead | "Invite me to a trial or a training session." / "…so the right ones reach out at the right time." | "I want a trial or a training session." / "Tell scouts where you stand. You can change it any day." | Scouts cannot invite or contact anyone |
+| 6 | Signal, second card | "outside Tunisia too" | The player's country, with "the" where English needs it, or "your country". The "Anywhere in" chip too | Players are from anywhere |
+| 7 | Signal, places | Sfax, Anywhere in Tunisia, North Africa, Europe, Gulf | From the profile. A chip with no value is hidden, and the region chip when it is already Europe or Gulf | |
+| 8 | Signal, "Available from" | A text box | An English month and year. Empty means not set | The API takes a month |
+| 9 | Signal | (undrawn) | A passed month opens as an empty box with a line saying so, and others never see it | The API would refuse every save |
+| 10 | Signal, "Current club" | On this page | Saved to the profile, not the signal | One club field |
+| 11 | Signal | No buttons | "Back" and "Next: review", which save | Like the other steps |
+| 12 | Editor, Signal step | Listed as step 5 | Opens the Signal page, which has no step list or counter, as drawn | |
+| 13 | Profile and own view | "Open to trials" badge | The chosen card's title; no badge until chosen | |
+| 14 | Profile and own view | (undrawn) | "Can play in" and "Available from" in About, not for "Not right now" | Players would fill in what no one sees |
+| 15 | Editor, Review | (undrawn) | A "Signal" row with "Change", like the other rows | |
+| 16 | Signal | (undrawn) | "Enter a month like January 2027." and "<month> has passed. Choose a new month or leave it empty." | |
+| 17 | Profile and own view | (undrawn) | "Not right now" has a periwinkle badge, as on the Signal page | |
+| 18 | API | (undrawn) | For "Not right now" and a passed month, others are not sent the hidden values at all | |
+
+The list keeps the drawn "Trials" chip only. "Abroad" stays out of the filters.
 
 ## Public pages (step 10b)
 
@@ -90,7 +118,7 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 | 6 | Discover | Ages 16 to 19 | Empty; a message outside 18 to 60 | Adults only |
 | 7 | Discover | "City or region", "Sfax + 80 km" | "City", a country list and "Whole region" | No distance search |
 | 8 | Discover | Coach endorsed, Form logged, Abroad | Left out | Not in the API |
-| 9 | Discover | "Open to trials" filter | Hidden until step 15 | Players cannot set it yet |
+| 9 | Discover | "Open to trials" filter | As drawn since step 15 (resolved) | |
 | 10 | Discover | "Save as radar" | Left out | No radar |
 | 11 | Discover cards | A clip picture; "Coach" chip | The picture, or "No clip yet"; "Trials" only | The list has no clip links |
 | 12 | Discover | No paging; no "self-reported" | Previous and Next; "Discover · self-reported" | |
@@ -165,10 +193,9 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
 | W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | Two sides, one pitch. Talents show what they can do; scouts find them. |
 | W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
-| W3 | Talents, step 3 | Set your signal and share your trial card. | Confirm your email, then publish your profile. |
+| W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. Scout checks are not built yet. |
-| W6 | Scouts, step 2 | Filter by position, age, foot, city and signal. | Filter by position, age, foot and city. |
 | W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
@@ -191,9 +218,9 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | "Scouts are not checked yet" | How it works (scout step 1, "How are scouts checked?") and Rules 03. Revisit when scout verification exists, together with W1, W10 and R3. |
 | 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; today an account can only be closed by hand in the database. |
-| 4 | Hidden until the features exist | Home: "More than a profile", "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form, trials and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
+| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
-| 6 | The Signal page (step 15) | Players cannot set "Open to trials" on the site, so Discover has no filter for it. Then add the filter and put "signal" back into W6. |
+| 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
 
 ## Narrow screens (there is no mobile design)
 
@@ -209,6 +236,9 @@ Only to avoid sideways scrolling or a broken row:
   rules stack into one. How it works' two sides wrap as the artboard's own row does.
 - The same three pages, below 600px: smaller headlines (Home 64px, the others 56px,
   "Pick your side." 56px with 28px padding) and no fixed height on Home's top block.
+
+Signal (step 15): below 900px the three cards and the two panels stack; below 600px a
+smaller headline and less padding.
 
 Discover (steps 11 and 12): below 900px the cards are two across and the filter column
 takes the full width; below 600px one across and a smaller headline.

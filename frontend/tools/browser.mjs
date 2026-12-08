@@ -33,13 +33,46 @@ function within(root, path) {
 }
 
 /**
+ * Some artboards draw their states with a script (see canvas-spec/README.md),
+ * which needs a runtime we do not have. This runs that script for one `state`
+ * and writes its values into the page: <sc-for> lists and {{ names }}. An
+ * artboard without them comes back as it was. The script is our own file.
+ */
+export function fillTemplate(html, state = {}) {
+  if (!html.includes('{{')) return html;
+  const script = html.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  if (!script) throw new Error('An artboard has {{ values }} but no script.');
+  class DCLogic {
+    state = state;
+  }
+  const Component = new Function('DCLogic', `${script}\nreturn Component;`)(DCLogic);
+  const values = new Component().renderVals();
+
+  const fill = (text, scope) =>
+    text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_whole, name) => {
+      const value = name.split('.').reduce((found, key) => found?.[key], scope);
+      if (value === undefined) throw new Error(`The artboard's script gives no "${name}".`);
+      return typeof value === 'function' ? '' : String(value);
+    });
+
+  const body = html.replace(/<script type="text\/x-dc"[\s\S]*?<\/script>/, '');
+  const listed = body.replace(
+    /<sc-for list="\{\{(\w+)\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,
+    (_whole, list, as, inner) =>
+      values[list].map((item) => fill(inner, { ...values, [as]: item })).join(''),
+  );
+  return fill(listed, values);
+}
+
+/**
  * Serves the built app, and the artboards beside it, from one origin. The
  * artboards ask Google for their fonts; here they get the app's own files, so
  * that both sides are drawn with the same ones.
  */
 export async function serve({ app, spec, fonts, reword = (_artboard, html) => html }) {
   const server = createServer((request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://local').pathname);
+    const address = new URL(request.url, 'http://local');
+    const path = decodeURIComponent(address.pathname);
     const send = (status, type, body) => {
       response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
       response.end(body);
@@ -58,7 +91,8 @@ export async function serve({ app, spec, fonts, reword = (_artboard, html) => ht
         .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/, links);
       const artboard = path.slice('/__spec/'.length).replace('.dc.html', '');
       try {
-        return send(200, TYPES['.html'], reword(artboard, html));
+        const drawn = fillTemplate(html, Object.fromEntries(address.searchParams));
+        return send(200, TYPES['.html'], reword(artboard, drawn));
       } catch (error) {
         console.error(error.message);
         return send(500, 'text/plain', error.message);

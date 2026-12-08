@@ -13,7 +13,6 @@ import { EditorView, StepLink } from '../../talent/profile-editor/editor-view';
   template: ` <mx-editor-view step="position" [steps]="steps" [percent]="45" [(draft)]="draft" /> `,
 })
 export class CanvasTalentEdit {
-  // Six steps as drawn: the real editor has no Signal step yet.
   protected readonly steps: StepLink[] = [
     'Basics',
     'Position',

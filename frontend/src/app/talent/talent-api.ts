@@ -6,6 +6,7 @@ import {
   OwnProfile,
   ProfilePatch,
   Signal,
+  SignalChange,
   TalentFilters,
   TalentPage,
   TalentProfile,
@@ -58,7 +59,7 @@ export class TalentApi {
   }
 
   /** The whole signal: what is left out is not kept. */
-  saveSignal(signal: Signal): Observable<Signal> {
+  saveSignal(signal: SignalChange): Observable<Signal> {
     return this.http.put<Signal>(`${ME}/signal`, signal);
   }
 

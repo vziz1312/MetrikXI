@@ -28,7 +28,7 @@ export const APPROVED_WORDING = {
     ],
     [
       'Set your signal and share your trial card.',
-      'Confirm your email, then publish your profile.',
+      'Set your signal, confirm your email, then publish.',
     ],
     [
       'Accept or decline. Chat stays inside MetrikXI.',
@@ -38,10 +38,6 @@ export const APPROVED_WORDING = {
     [
       'Tell us your club or academy. VAR check takes under a day.',
       'Create a scout account. Scout checks are not built yet.',
-    ],
-    [
-      'Filter by position, age, foot, city and signal.',
-      'Filter by position, age, foot and city.',
     ],
     ['Drop talents into your Shadow XI.', 'Coming later: save talents to your Shadow XI.'],
     [
@@ -93,6 +89,18 @@ export const APPROVED_WORDING = {
       'Fake profiles, harassment or money requests are not allowed and can get an account closed.',
     ],
     FOOTER,
+  ],
+  'features/Signal': [
+    [
+      'Tell scouts where you stand, so the right ones reach out at the right time. You can change it any day.',
+      'Tell scouts where you stand. You can change it any day.',
+    ],
+    // These two cards come from the artboard's script, filled in before this.
+    ['Invite me to a trial or a training session.', 'I want a trial or a training session.'],
+    [
+      'Keep my profile visible, but no requests for now.',
+      'Keep my profile visible. I am not looking right now.',
+    ],
   ],
   'features/Offside': [
     [
