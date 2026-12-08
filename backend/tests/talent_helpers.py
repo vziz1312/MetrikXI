@@ -25,7 +25,7 @@ PROFILE_KEYS = {
     "source", "public_id", "status", "display_name", "position", "position_group",
     "secondary_positions", "strong_foot", "age", "city", "country", "current_club", "height_cm",
     "pace", "dribbling", "passing", "finishing", "physical", "bio", "published_at", "updated_at",
-    "email_verified", "missing", "signal", "clips",
+    "email_verified", "missing", "signal", "clips", "public_link",
 }
 SIGNAL_KEYS = {"play_areas", "available_from", "open_to_trials"}
 CLIP_KEYS = {"url", "platform"}

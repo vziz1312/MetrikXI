@@ -56,7 +56,7 @@ describe('App routes', () => {
     ['/pro/reports', 'Reports'],
     ['/about-data', 'About this data.'],
     ['/open-talent', 'Back in the tunnel.'], // scouts only: a visitor is asked to log in
-    ['/open-talent/profile', 'Join as player'],
+    ['/open-talent/profile', 'Pick your side.'], // a visitor is invited to sign up
     ['/login', 'Back in the tunnel.'],
     ['/register', 'Pick your side.'],
     ['/forgot-password', 'Lost the ball?'],
@@ -122,7 +122,7 @@ describe('App routes', () => {
     expect(robots()).toBe('noindex');
     await go('/about-data');
     expect(robots()).toBeUndefined();
-    await go('/open-talent/profile');
+    await go('/open-talent/no-such-page');
     expect(robots()).toBe('noindex');
   });
 

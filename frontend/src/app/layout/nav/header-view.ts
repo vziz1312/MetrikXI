@@ -5,7 +5,9 @@ import { Account } from '../../auth/auth-session';
 export interface HeaderLink {
   label: string;
   path?: string;
-  /** Highlighted as the page you are on. The router does this for links with a path. */
+  /** Other pages on which this link is highlighted too. */
+  also?: string[];
+  /** Highlighted. Set by the design build only; the nav works it out from `path`. */
   current?: boolean;
 }
 
@@ -28,6 +30,7 @@ export interface HeaderView {
 interface PlannedLink {
   label: string;
   path: string;
+  also?: string[];
   /** Turn on in the step that builds the page. A link is not shown before that. */
   live: boolean;
 }
@@ -43,7 +46,12 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
   ],
   player: [
     planned('Dashboard', '/open-talent/dashboard'),
-    planned('My profile', '/open-talent/profile/edit'),
+    {
+      label: 'My profile',
+      path: '/open-talent/profile',
+      also: ['/open-talent/profile/edit'],
+      live: true,
+    },
     planned('Requests', '/open-talent/requests'),
     planned('Challenges', '/challenges'),
     planned('Messages', '/messages'),
@@ -63,7 +71,7 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
 };
 
 const shown = (links: PlannedLink[]): HeaderLink[] =>
-  links.filter((link) => link.live).map(({ label, path }) => ({ label, path }));
+  links.filter((link) => link.live).map(({ label, path, also }) => ({ label, path, also }));
 
 /** The chip as drawn: a player's initials and first name; a scout's "SC"; the admin's "AD". */
 export function chipFor(user: Account): Chip {

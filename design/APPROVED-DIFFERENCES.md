@@ -20,6 +20,54 @@ every time, and only call something approved once the owner has said so.
 | 11 | An error card, which no artboard draws | Same card, with a "Try again" button. |
 | 12 | "Session ended" is a card on the Log in page | The artboard draws the card, not where it goes. It replaces the old line "You were signed out. Log in again to continue." |
 
+## Editor and own profile (step 13)
+
+Approved by the owner. "Editor" is `core/TalentEdit`; "own view" is `core/TalentProfile`
+as the signed-in player sees it at `/open-talent/profile`. The design build still draws
+both artboards as they are, so they are compared with 0 differences.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Editor | Only the Position step | Basics (name, city, country, about you), Skills, Highlights (three links) and Review (summary, public link, publish) are designed from the drawn card, boxes, chips and buttons. Review's rows are `core/Settings`' rows | The API needs these |
+| 2 | Editor | Six steps, Signal fifth | Five steps ("2 of 5") until the Signal page exists | Step 15 |
+| 3 | Editor | DM, AM | Shown as drawn, sent as CDM and CAM | The API's codes |
+| 4 | Editor | Two CB and two CM spots | Both light up together | No side is stored |
+| 5 | Editor | No LWB, RWB, LM, RM, CF | Not added. A saved one is named under the pitch and kept until another is tapped | |
+| 6 | Editor | One second position | One. Extra saved ones are kept unless it is changed | The API holds three |
+| 7 | Editor | RW, AM, ST for a left winger | A fixed list per main position (`SECOND` in `talent-labels.ts`), plus None | |
+| 8 | Editor | "45% profile complete" | 10% each: name, city, country, position, strong foot, height, club, all five skills, a clip, about you | No such value in the API |
+| 9 | Editor | No country box | A country list, copied from `countries.py` and checked by a test | Needed to publish |
+| 10 | Own view | "Talent · coach endorsed" | "Talent · self-reported" | No endorsements |
+| 11 | Own view | First name, coral surname and full stop | Last word in coral; no second full stop | One name field |
+| 12 | Own view | Request contact, Save to Shadow XI | "Edit profile" | Neither exists |
+| 13 | Own view | Four clip tiles | Up to three, each opening its site in a new tab. Only https links on the sites the API allows | No thumbnails |
+| 14 | Own view | "2 of 5 confirmed by coach" | "Self-rated" | |
+| 15 | Own view | Form guide, Coach's word | Left out | No data |
+| 16 | Own view | Every value filled | An empty skill says "Unknown"; an empty height or club has no chip | Never 0 |
+| 17 | Own view | No bio, country or second position | Left out, as drawn | |
+| 18 | Own view | No draft state | "Draft: only you can see this", where "Open to trials" sits | |
+| 19 | Own view | Visitor header | The player header | Difference 3 above |
+| 20 | Editor, Review | `core/Settings`: "Anyone with your link can see your profile." | "Once published, anyone with your link can see your profile. Turned off, only signed-in scouts and MetrikXI admins can." | True for a draft and with the link off |
+| 21 | Player header | "My profile" | Opens the profile view. Highlighted on the editor, as drawn, and on its undrawn steps | |
+| 22 | Editor, Review, once published | (undrawn) | The line under "You are live." follows the public link. On: "Your profile is public." Off: "Only signed-in scouts and MetrikXI admins can see your profile." | It must be true |
+| 23 | Editor | A tick on Basics | A tick means the step is saved and valid; optional values may be empty. "Profile complete" still counts skills only when all five are filled | |
+| 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
+| 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
+
+## Waiting for the owner's approval (step 13)
+
+Added while building. Not approved yet.
+
+| # | Where | What |
+|---|---|---|
+| 1 | Editor, undrawn steps | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it |
+| 2 | Editor | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw |
+| 3 | Editor, Review | The "Goal!" card from `features/Offside` appears above the steps after publishing |
+| 4 | Own view | "No profile yet." with "Build your profile"; a "No clips yet" tile |
+| 5 | Own view | The country is shown in the place chip only when there is no city |
+| 6 | Own view, header | "My profile" is highlighted. The artboard highlights "Talents", which a player's header does not have |
+| 7 | Editor, ticks | Skills and Highlights need at least one saved value for a tick |
+
 ## Approved wording
 
 | # | Card | Drawn | Used instead | Why |
@@ -46,6 +94,9 @@ Only to avoid sideways scrolling or a broken row:
 - Header: wraps as the artboard's own flex row does. "Log in" and "Sign up" wrap together.
 - Offside: below about 880px wide the 150px headline shrinks with the window, and the
   drawing moves under the text and shrinks to fit.
+- Editor and own view, below 600px: smaller headlines, the step list takes the full
+  width and the card has less padding. Below 420px the pitch spots are 44px, so that
+  they do not overlap.
 - `core/Home` has no narrow-screen stacking yet. It is only in the design build;
   its three and four column rows must stack before it goes on the real site.
 

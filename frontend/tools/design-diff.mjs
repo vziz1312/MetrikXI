@@ -21,6 +21,8 @@ const out = join(frontend, 'dist/design-diff');
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', route: '/__design/home', ready: 'mx-canvas-home' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },
+  { name: 'talent-edit', artboard: 'core/TalentEdit', ready: 'mx-editor-view .card' },
+  { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },
   { name: 'header-scout', artboard: 'core/ScoutHome', region: 'header' },
   { name: 'header-admin', artboard: 'core/Admin', region: 'header' },

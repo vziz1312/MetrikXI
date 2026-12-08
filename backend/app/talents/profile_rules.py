@@ -17,6 +17,9 @@ REQUIRED_MESSAGE = "This is needed while your profile is public. Unpublish it fi
 REQUIRED_TO_PUBLISH = ("display_name", "position", "strong_foot", "city", "country")
 TEXT_FIELDS = ("display_name", "city", "current_club", "bio")
 
+NOT_ON_OR_OFF = "not_on_or_off"
+NOT_ON_OR_OFF_MESSAGE = "Choose on or off."
+
 
 class Problem(NamedTuple):
     field: str
@@ -68,6 +71,13 @@ def validate_patch(sent, current):
         if skill in sent:
             take(skill, numbers.clean_skill(sent[skill]),
                  lambda c, s=skill: numbers.message(s, c))
+
+    if "public_link" in sent:
+        # A switch: it cannot be emptied. The request model has already refused non-booleans.
+        if sent["public_link"] is None:
+            problems.append(Problem("public_link", NOT_ON_OR_OFF, NOT_ON_OR_OFF_MESSAGE))
+        else:
+            changes["public_link"] = sent["public_link"]
 
     # The main position as it will be after this change. If it was sent but is wrong,
     # that is already a problem and there is nothing to compare with.

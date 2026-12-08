@@ -72,6 +72,8 @@ export interface OwnProfile extends Details {
   city: string | null;
   country: string | null;
   current_club: string | null;
+  /** Once published: may someone who is not a scout or an admin open it by its address? */
+  public_link: boolean;
   published_at: string | null;
   updated_at: string;
   email_verified: boolean;
@@ -99,6 +101,7 @@ export type ProfilePatch = Partial<
     | 'finishing'
     | 'physical'
     | 'bio'
+    | 'public_link'
   >
 >;
 

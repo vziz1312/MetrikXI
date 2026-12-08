@@ -44,6 +44,7 @@ class ProfilePatch(BaseModel):
     finishing: Number | None = None
     physical: Number | None = None
     bio: LongestText | None = None
+    public_link: StrictBool | None = None
 
 
 class NoBody(BaseModel):
@@ -155,6 +156,8 @@ class OwnProfile(BaseModel):
     finishing: int | None
     physical: int | None
     bio: str | None
+    # Once published: may someone who is not a scout or an admin open it by its address?
+    public_link: bool
     published_at: datetime | None
     updated_at: datetime
     email_verified: bool  # publishing needs a confirmed address

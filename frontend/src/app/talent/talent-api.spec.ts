@@ -94,7 +94,7 @@ describe('talentProblem', () => {
     expect(failed(422, { detail })).toEqual({
       kind: 'invalid',
       items: [
-        { field: 'urls', code: 'host', message: 'Use a link from YouTube.' },
+        { field: 'urls', code: 'host', message: 'Use a link from YouTube.', index: 1 },
         { field: 'profile', code: 'missing_fields', message: 'Fill in.', fields: ['city'] },
       ],
     });

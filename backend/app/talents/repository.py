@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 EDITABLE = (
     "display_name", "position", "secondary_positions", "strong_foot", "city", "country",
     "current_club", "height_cm", "pace", "dribbling", "passing", "finishing", "physical", "bio",
+    "public_link",
 )
 
 # The date of birth comes back only so that the caller can work out an age. It

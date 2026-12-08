@@ -1,0 +1,40 @@
+<mx-profile-view [view]="view">
+  <button actions type="button" class="button">Request contact</button>
+  <button actions type="button" class="button button--outline">Save to Shadow XI</button>
+
+  <div below class="row">
+    <section class="card">
+      <h2>Form guide</h2>
+      <div class="results">
+        @for (result of results; track $index) {
+          <div class="result" [class]="'result--' + result">{{ result }}</div>
+        }
+      </div>
+      <div class="totals">
+        <div class="total">
+          <div class="total__number">12</div>
+          <div class="total__label">MATCHES</div>
+        </div>
+        <div class="total">
+          <div class="total__number total__number--coral">7</div>
+          <div class="total__label">GOALS</div>
+        </div>
+        <div class="total">
+          <div class="total__number">5</div>
+          <div class="total__label">ASSISTS</div>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Coach’s word</h2>
+      <p class="quote">“Quickest player in our U21 group. Takes defenders on every time.”</p>
+      <div class="coach">
+        <div class="coach__badge" aria-hidden="true">MB</div>
+        <div>
+          <div class="coach__name">Mounir Ben Salah</div>
+          <div class="coach__role">Coach · AS Sfax U21 · confirmed by phone</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</mx-profile-view>

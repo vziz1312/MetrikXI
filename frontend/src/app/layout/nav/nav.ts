@@ -1,22 +1,16 @@
 import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  NavigationEnd,
-  NavigationSkipped,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
-import { filter } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationSkipped, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthSession } from '../../auth/auth-session';
-import { Chip, HeaderView, headerFor } from './header-view';
+import { Chip, HeaderLink, HeaderView, headerFor } from './header-view';
 
 const ROLE_LABELS: Record<string, string> = { player: 'Player', scout: 'Scout', admin: 'Admin' };
 
 /** The header, as drawn in the artboards. It is on every page. */
 @Component({
   selector: 'mx-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   templateUrl: './nav.html',
   styleUrl: './nav.scss',
   host: {
@@ -45,6 +39,21 @@ export class Nav {
   });
   protected readonly role = computed(() => this.session.user()?.role ?? '');
   protected readonly roleLabel = computed(() => ROLE_LABELS[this.role()] ?? '');
+
+  /** The address without ?query or #part, which never change what is highlighted. */
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects.split(/[?#]/)[0]),
+    ),
+    { initialValue: this.router.url.split(/[?#]/)[0] },
+  );
+
+  /** "page" for the link's own page, "true" for another page it stands for. */
+  protected currentOn(link: HeaderLink): 'page' | 'true' | null {
+    if (link.path === this.path()) return 'page';
+    return link.also?.includes(this.path()) ? 'true' : null;
+  }
 
   constructor() {
     // Ask who is signed in as soon as the page opens, so the account area is

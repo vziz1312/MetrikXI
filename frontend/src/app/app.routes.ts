@@ -10,6 +10,7 @@ import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
 import { PageLayout } from './layout/page-layout';
+import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
 import { TalentGate } from './talent/talent-gate/talent-gate';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
@@ -65,19 +66,19 @@ export const routes: Routes = [
     ...talentPage('open-talent', 'Talents', 'Self-reported player profiles.'),
     canActivate: discoverer,
   },
-  placeholder(
-    'open-talent/profile',
-    'Join as player',
-    'Open talent',
-    'Build your own self-reported profile. Under-18 players need guardian approval.',
-  ),
   {
-    ...placeholder(
-      'open-talent/profile/edit',
-      'Build your profile',
-      'Open talent',
-      'Your details.',
-    ),
+    path: 'open-talent/profile',
+    loadComponent: () => import('./talent/my-profile/my-profile').then((m) => m.MyProfile),
+    title: 'My profile · MetrikXI',
+    data: { layout: CANVAS },
+    canActivate: [myProfileGuard],
+  },
+  {
+    path: 'open-talent/profile/edit',
+    loadComponent: () =>
+      import('./talent/profile-editor/profile-editor').then((m) => m.ProfileEditor),
+    title: 'Build your profile · MetrikXI',
+    data: { layout: CANVAS },
     canActivate: player,
   },
   {
@@ -91,6 +92,7 @@ export const routes: Routes = [
   {
     ...talentPage('open-talent/:id', 'Talent profile', 'A self-reported profile.'),
     canMatch: [isProfile],
+    canActivate: [ownAddressGuard],
   },
   {
     ...talentPage('open-talent/:id/twins', 'Talent twins', 'Similar profiles.'),

@@ -5,6 +5,8 @@ export interface FieldProblem {
   field: string;
   code: string;
   message: string;
+  /** The place in a list, for one clip link among several. */
+  index?: number;
   /** Only for "missing_fields". */
   fields?: string[];
 }
@@ -41,13 +43,16 @@ export function talentProblem(error: unknown): TalentProblem {
 function items(detail: unknown): FieldProblem[] {
   if (!Array.isArray(detail)) return [];
   return detail.map((item) => {
-    const names = (Array.isArray(item?.loc) ? item.loc : []).filter(
-      (part: unknown) => typeof part === 'string' && part !== 'body' && part !== 'query',
+    const loc: unknown[] = Array.isArray(item?.loc) ? item.loc : [];
+    const index = loc.find((part): part is number => typeof part === 'number');
+    const names = loc.filter(
+      (part): part is string => typeof part === 'string' && part !== 'body' && part !== 'query',
     );
     return {
       field: names.at(-1) ?? '',
       code: String(item?.code ?? ''),
       message: String(item?.msg ?? ''),
+      ...(index === undefined ? {} : { index }),
       ...(Array.isArray(item?.fields) ? { fields: item.fields.map(String) } : {}),
     };
   });

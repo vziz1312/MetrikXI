@@ -1,0 +1,107 @@
+<div class="hero">
+  <div class="hero__badge">
+    <div class="avatar" aria-hidden="true">{{ view().initials }}</div>
+  </div>
+  <div class="who">
+    <div class="eyebrow">{{ view().eyebrow }}</div>
+    <h1>
+      @if (view().name.first) {
+        {{ view().name.first }}<br />
+      }
+      <span>{{ view().name.last }}</span>
+    </h1>
+    <div class="chips">
+      @if (view().position; as position) {
+        <span class="chip chip--main">{{ position }}</span>
+      }
+      @for (fact of view().facts; track $index) {
+        <span class="chip">{{ fact }}</span>
+      }
+    </div>
+  </div>
+  <div class="actions">
+    <ng-content select="[actions]" />
+    @for (badge of view().badges; track badge) {
+      <div class="badge"><span class="badge__dot"></span>{{ badge }}</div>
+    }
+  </div>
+</div>
+
+<div class="middle">
+  <div class="clips">
+    @for (clip of view().clips.slice(0, 1); track $index) {
+      @if (clip.url) {
+        <a
+          class="tile tile--main"
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="clip.url"
+          [attr.aria-label]="clip.label"
+        >
+          <svg aria-hidden="true" width="54" height="54">
+            <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+            <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+          </svg>
+        </a>
+      } @else {
+        <div class="tile tile--main" role="img" [attr.aria-label]="clip.label">
+          <svg aria-hidden="true" width="54" height="54">
+            <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+            <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+          </svg>
+        </div>
+      }
+    } @empty {
+      <div class="tile tile--main tile--none">No clips yet</div>
+    }
+    @if (view().clips.length > 1) {
+      <div class="small">
+        @for (clip of view().clips.slice(1); track $index) {
+          @if (clip.url) {
+            <a
+              class="tile"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="clip.url"
+              [attr.aria-label]="clip.label"
+            >
+              <svg aria-hidden="true" width="54" height="54">
+                <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+                <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+              </svg>
+            </a>
+          } @else {
+            <div class="tile" role="img" [attr.aria-label]="clip.label">
+              <svg aria-hidden="true" width="54" height="54">
+                <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+                <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+              </svg>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <section class="card skills">
+    <h2>Skills</h2>
+    @for (skill of view().skills; track skill.label) {
+      <div class="skill">
+        <div class="skill__name">{{ skill.label }}</div>
+        <div class="bar">
+          @if (skill.value !== null) {
+            <div class="bar__fill" [style.width.%]="skill.value"></div>
+          }
+        </div>
+        @if (skill.value !== null) {
+          <div class="skill__value">{{ skill.value }}</div>
+        } @else {
+          <div class="skill__unknown">Unknown</div>
+        }
+      </div>
+    }
+    <p class="note">{{ view().skillsNote }}</p>
+  </section>
+</div>
+
+<ng-content select="[below]" />

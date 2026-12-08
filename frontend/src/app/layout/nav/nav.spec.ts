@@ -55,7 +55,6 @@ const labels = (page: HTMLElement, selector: string) =>
 describe('Header links', () => {
   it.each([
     ['a visitor', null],
-    ['a player', PLAYER],
     ['a scout', SCOUT],
     ['an admin', ADMIN],
   ])('shows %s no link that leads to a page not built yet, and no Pro link', async (_who, me) => {
@@ -69,6 +68,29 @@ describe('Header links', () => {
     for (const address of addresses) {
       expect(['/', '/login', '/register', '/admin', '/verify-email']).toContain(address);
     }
+  });
+
+  it('shows a player "My profile", the one page of theirs that works', async () => {
+    const { page } = await render(PLAYER);
+
+    expect(links(page, '.pills')).toEqual([['My profile', '/open-talent/profile']]);
+  });
+
+  it.each([
+    ['/open-talent/profile', 'page'],
+    ['/open-talent/profile/edit', 'true'],
+    ['/open-talent/profile/edit?step=review', 'true'],
+    ['/open-talent/profile/quiz', null],
+    ['/open-talent/profile/signal', null],
+    ['/', null],
+  ])('on %s highlights "My profile": %s', async (url, current) => {
+    const { fixture, page, router } = await render(PLAYER);
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+
+    const link = page.querySelector('.pills a')!;
+    expect(link.getAttribute('aria-current')).toBe(current);
+    expect(link.classList.contains('pill--current')).toBe(current !== null);
   });
 
   it('plans each role the links its artboard draws, in order', () => {

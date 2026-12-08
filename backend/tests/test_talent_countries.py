@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -176,3 +177,14 @@ def test_an_unknown_code_has_no_region(value):
 
 def test_the_message_is_plain():
     assert countries.UNKNOWN_COUNTRY_MESSAGE == "Choose a country from the list."
+
+
+def test_the_frontend_copy_of_the_list_matches():
+    """The editor's country list is a copy (there is no endpoint for it)."""
+    path = Path(__file__).parents[2] / "frontend" / "src" / "app" / "talent" / "countries.ts"
+    copied = re.findall(r"^  \['([A-Z]{2})', (['\"])(.*)\2\],$",
+                        path.read_text(encoding="utf-8"), re.MULTILINE)
+
+    assert [(code, name) for code, _, name in copied] == [
+        (country.code, country.name) for country in countries.COUNTRIES
+    ]

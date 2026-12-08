@@ -4,6 +4,8 @@ import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CanvasHome } from '../canvas/home/canvas-home';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
+import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
+import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
 import { PageLayout } from '../layout/page-layout';
 
@@ -53,6 +55,38 @@ export const designRoutes: Routes = [
           note: NOTE,
           account: { initials: 'AT', label: 'Amine', tone: 'player' },
         },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/talent-edit',
+    component: CanvasTalentEdit,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links(
+            'My profile',
+            'Dashboard',
+            'My profile',
+            'Requests',
+            'Challenges',
+            'Messages',
+          ),
+          note: NOTE,
+          bell: true,
+          account: { initials: 'AT', label: 'Amine', tone: 'player' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/talent-profile',
+    component: CanvasTalentProfile,
+    data: {
+      layout: {
+        canvas: true,
+        header: { ...VISITOR, links: links('Talents', 'How it works', 'Talents', 'Rules') },
       } satisfies PageLayout,
     },
   },

@@ -8,9 +8,8 @@
           <a
             class="pill"
             [routerLink]="link.path"
-            routerLinkActive="pill--current"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [class.pill--current]="currentOn(link)"
+            [attr.aria-current]="currentOn(link)"
             >{{ link.label }}</a
           >
         } @else {
