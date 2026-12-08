@@ -1,41 +1,40 @@
-"""One header on every answer from a talent route: Cache-Control: no-store.
+"""Two headers on every answer under /talents.
 
-A profile can be unpublished at any moment, and a draft is private, so no
-browser or proxy may keep an answer. A header set by a dependency would not
-reach an error answer (401, 403, 422, 429), so this wraps the whole route and
-adds it to those too.
+- Cache-Control: no-store. A profile can be unpublished at any moment, and a
+  draft is private, so no browser or proxy may keep an answer.
+- X-Robots-Tag: noindex. Search engines must not list people.
 
-The error answers keep exactly the shape the rest of the API gives them.
+This sits around the whole application and looks only at the address, so it
+also covers the answers no route of ours writes: 404 and 405 for an address
+that does not fit, the redirect for a trailing slash, 422, and "database
+unavailable".
 """
 
-import inspect
+from starlette.datastructures import MutableHeaders
 
-from fastapi import Request, Response
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from fastapi.routing import APIRoute
-from starlette.exceptions import HTTPException
-
-NO_STORE = "no-store"
+PREFIX = "/talents"
+HEADERS = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
 
 
-class NoStoreRoute(APIRoute):
-    def get_route_handler(self):
-        handle = super().get_route_handler()
+def is_talent_path(scope):
+    path = scope["path"].removeprefix(scope.get("root_path", ""))
+    return path == PREFIX or path.startswith(PREFIX + "/")
 
-        async def handler(request: Request) -> Response:
-            try:
-                response = await handle(request)
-            except HTTPException as error:
-                response = JSONResponse(
-                    {"detail": error.detail}, status_code=error.status_code, headers=error.headers
-                )
-            except RequestValidationError as error:
-                # The app's own handler, so the answer is the one it always gives
-                # and never repeats what was sent.
-                answer = request.app.exception_handlers[RequestValidationError](request, error)
-                response = await answer if inspect.isawaitable(answer) else answer
-            response.headers["Cache-Control"] = NO_STORE
-            return response
 
-        return handler
+class TalentHeaders:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not is_talent_path(scope):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in HEADERS.items():
+                    headers[name] = value
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)

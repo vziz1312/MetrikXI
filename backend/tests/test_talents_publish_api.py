@@ -503,15 +503,3 @@ def test_no_private_value_is_in_any_answer(ana):
     for private in ("ana@example.com", "1990-01-01", "date_of_birth", "user_id", "password",
                     "ana invented", "quiz", "reports", "token"):
         assert private not in text, private
-
-
-def test_publish_adds_no_public_route():
-    from app.main import app
-
-    paths = {path: set(methods) for path, methods in app.openapi()["paths"].items()
-             if path.startswith("/talents")}
-
-    assert paths["/talents/me"] == {"get"}
-    assert paths["/talents/me/publish"] == {"post"}
-    assert paths["/talents/me/unpublish"] == {"post"}
-    assert all(path.startswith("/talents/me") for path in paths)

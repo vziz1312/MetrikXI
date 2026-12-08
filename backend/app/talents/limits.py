@@ -22,6 +22,11 @@ PUBLISH_BY_USER = rate_limit.Rule("talent_publish_user", 10, timedelta(hours=1))
 CLIP_WRITE_BY_USER = rate_limit.Rule("talent_clip_write_user", 20, timedelta(hours=1))
 
 
+# Public reading, counted by network address. A name search counts against both.
+PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
+SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))
+
+
 def count_clip_write(connection, user_id):
     """Count one change to the clip links. Raises rate_limit.Limited if that is too many."""
     return rate_limit.attempt(connection, CLIP_WRITE_BY_USER, str(user_id))

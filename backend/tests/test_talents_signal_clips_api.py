@@ -653,14 +653,3 @@ def test_no_private_value_is_in_any_answer(ana, db):
 
 def test_the_clips_answer_has_only_clips(ana):
     assert set(put_clips(ana, [YT1]).json()) == {"clips"}
-
-
-def test_the_routes_are_exactly_these():
-    from app.main import app
-
-    paths = {path: set(methods) for path, methods in app.openapi()["paths"].items()
-             if path.startswith("/talents")}
-
-    assert paths["/talents/me/signal"] == {"get", "put"}
-    assert paths["/talents/me/clips"] == {"put"}
-    assert all(path.startswith("/talents/me") for path in paths)

@@ -825,14 +825,6 @@ def test_another_signed_in_person_cannot_reach_it_either(ana):
         assert "Ziad" not in response.text
 
 
-def test_there_is_no_public_talent_route_yet():
-    # Step 6 adds the public routes and replaces this test.
-    paths = {path for path in app.openapi()["paths"] if path.startswith("/talents")}
-
-    assert {"/talents/me", "/talents/me/profile", "/talents/me/publish",
-            "/talents/me/unpublish"} <= paths
-    assert all(path.startswith("/talents/me") for path in paths)
-
 
 def test_the_pro_routes_know_nothing_about_talents(ana, db):
     patch(ana, FULL)

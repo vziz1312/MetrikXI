@@ -99,7 +99,13 @@ def client(migrated, monkeypatch, mailbox):
             require_test_database(connection)
             yield connection
 
+    def test_read_connection():
+        with connect(TEST_DATABASE, options="-c default_transaction_read_only=on") as connection:
+            require_test_database(connection)
+            yield connection
+
     app.dependency_overrides[database.get_write_connection] = test_connection
+    app.dependency_overrides[database.get_connection] = test_read_connection
     app.dependency_overrides[mailer.get_sender] = lambda: mailbox
     yield auth_helpers.new_browser()
     app.dependency_overrides.clear()

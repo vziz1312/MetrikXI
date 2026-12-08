@@ -40,6 +40,20 @@ def age_on(born, on=None):
     return auth.age_on(born, on)
 
 
+def latest_birth_date(years, on):
+    """The latest date of birth of someone who is at least `years` old on that date.
+
+    For filtering in the database, and it agrees with age_on to the day: born on
+    or before this date means age_on(born, on) >= years. On 29 February, in a
+    year with no 29 February to go back to, that is 28 February.
+    """
+    on = _plain_date(on)
+    try:
+        return on.replace(year=on.year - years)
+    except ValueError:
+        return on.replace(year=on.year - years, day=28)
+
+
 def is_adult(born, on=None):
     """18 or over on that date. Someone born after it is not an adult."""
     born, on = _plain_date(born), _plain_date(on if on is not None else today())

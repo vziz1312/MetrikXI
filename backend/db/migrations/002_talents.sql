@@ -87,6 +87,9 @@ CREATE TABLE talents.profiles (
     ),
 
     status              text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    -- While published: may someone who is not a scout or an admin open it by its
+    -- address? It never makes a draft visible.
+    public_link         boolean NOT NULL DEFAULT true,
     -- Set while published, empty otherwise.
     published_at        timestamptz,
     created_at          timestamptz NOT NULL DEFAULT now(),

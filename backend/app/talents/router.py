@@ -2,7 +2,8 @@
 
 Only players can use these. A signed-out caller gets 401, a scout or admin 403.
 Every change must come from our own pages (Origin) and be JSON. Nothing here is
-public: a draft is visible to its owner only.
+public: a draft is visible to its owner only. The public routes are in
+app/talents/public.py.
 """
 
 from typing import Annotated
@@ -12,15 +13,12 @@ from fastapi import APIRouter, Depends
 from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
 from app.talents import age, clips, errors, limits, profile_rules, repository, signal_rules
-from app.talents.routing import NoStoreRoute
 from app.talents.schemas import (
     ClipOut, ClipsIn, ClipsOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, SignalIn, SignalOut,
 )
 
-router = APIRouter(
-    prefix="/talents", tags=["talents"], route_class=NoStoreRoute,
-    dependencies=[Depends(check_origin)],
-)
+# The headers on these answers come from app.talents.routing, set up in app.main.
+router = APIRouter(prefix="/talents", tags=["talents"], dependencies=[Depends(check_origin)])
 
 Player = Annotated[dict, Depends(require_role("player"))]
 

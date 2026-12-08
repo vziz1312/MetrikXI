@@ -85,6 +85,54 @@ class ClipsOut(BaseModel):
     clips: list[ClipOut]
 
 
+class PublicListItem(BaseModel):
+    """One published profile in the list. No skills and no bio here."""
+
+    source: str = SOURCE
+    public_id: UUID
+    display_name: str
+    position: str
+    secondary_positions: list[str]
+    strong_foot: str
+    age: int
+    city: str
+    country: str
+    current_club: str | None
+    open_to_trials: bool
+    has_clip: bool
+
+
+class PublicList(BaseModel):
+    """A page of the list. There is no total on purpose."""
+
+    items: list[PublicListItem]
+    has_next: bool
+
+
+class PublicProfile(BaseModel):
+    """One published profile, as someone other than its owner sees it."""
+
+    source: str = SOURCE
+    public_id: UUID
+    display_name: str
+    position: str
+    secondary_positions: list[str]
+    strong_foot: str
+    age: int
+    city: str
+    country: str
+    current_club: str | None
+    height_cm: int | None
+    pace: int | None
+    dribbling: int | None
+    passing: int | None
+    finishing: int | None
+    physical: int | None
+    bio: str | None
+    signal: SignalOut
+    clips: list[ClipOut]
+
+
 class OwnProfile(BaseModel):
     """A player's own profile, draft or published."""
 

@@ -88,12 +88,17 @@ def client_ip(request: Request):
     return str(address)
 
 
+def optional_user(request: Request, connection: Connection):
+    """The signed-in person for this request, or None. For routes strangers may use too."""
+    token = request.cookies.get(COOKIE_NAME)
+    if not token:
+        return None
+    return repository.user_for_session(connection, auth.hash_token(token), auth.IDLE_LIMIT)
+
+
 def current_user(request: Request, connection: Connection):
     """The signed-in person for this request, or a 401."""
-    token = request.cookies.get(COOKIE_NAME)
-    user = None
-    if token:
-        user = repository.user_for_session(connection, auth.hash_token(token), auth.IDLE_LIMIT)
+    user = optional_user(request, connection)
     if user is None:
         raise HTTPException(status_code=401, detail="Not signed in.")
     return user

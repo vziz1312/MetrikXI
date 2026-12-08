@@ -36,6 +36,11 @@ def cannot_publish(email_verified, adult, missing):
     return HTTPException(status_code=422, detail=items)
 
 
+def profile_not_found():
+    """404 for the public detail. The same for every reason, so it tells nothing."""
+    return HTTPException(status_code=404, detail="Profile not found.")
+
+
 PROFILE_REQUIRED = "profile_required"
 
 

@@ -1,6 +1,13 @@
 """Shared by the talent API tests. Every person here is invented."""
 
-from auth_helpers import log_in, new_browser, sign_up
+from datetime import timedelta
+from uuid import uuid4
+
+from auth_helpers import add_user, log_in, new_browser, sign_up
+
+from app.repositories import accounts
+from app.security import COOKIE_NAME
+from app.services import auth
 
 PROFILE_URL = "/talents/me/profile"
 ME_URL = "/talents/me"
@@ -65,3 +72,51 @@ def publish_directly(db, email="ana@example.com"):
         "UPDATE talents.profiles SET status = 'published', published_at = now() "
         "WHERE user_id = (SELECT user_id FROM accounts.users WHERE email = %s)", (email,),
     )
+
+
+def make_talent(db, name="Ziad H.", *, born="2000-03-10", status="published",
+                published="2030-01-01T10:00:00+00:00", disabled=False, email=None,
+                play_areas=None, available_from=None, open_to_trials=None, clips=(), **fields):
+    """A person and their profile, written straight to the tables. Returns the public_id.
+
+    It can make what the API never would, such as a published minor. Nobody can
+    log in as this person. A signal row is made only if one of its values is given.
+    """
+    email = email or f"{uuid4().hex}@example.com"
+    user = db.execute(
+        "INSERT INTO accounts.users (email, password_hash, role, display_name, date_of_birth, "
+        "disabled_at) VALUES (%s, 'not-a-real-hash', 'player', 'Private Account Name', %s, "
+        "CASE WHEN %s THEN now() END) RETURNING user_id",
+        (email, born, disabled),
+    ).fetchone()[0]
+    values = {"position": "CM", "strong_foot": "right", "city": "Tunis", "country": "TN"}
+    values.update(fields)
+    values.update(user_id=user, display_name=name, status=status,
+                  published_at=published if status == "published" else None)
+    profile_id, public_id = db.execute(
+        f"INSERT INTO talents.profiles ({', '.join(values)}) "
+        f"VALUES ({', '.join(['%s'] * len(values))}) RETURNING profile_id, public_id",
+        list(values.values()),
+    ).fetchone()
+    if play_areas is not None or available_from is not None or open_to_trials is not None:
+        db.execute(
+            "INSERT INTO talents.signals (profile_id, play_areas, available_from, "
+            "open_to_trials) VALUES (%s, %s, %s, %s)",
+            (profile_id, play_areas or [], available_from, bool(open_to_trials)),
+        )
+    for slot, url in enumerate(clips, start=1):
+        db.execute("INSERT INTO talents.clip_links (profile_id, slot, url) VALUES (%s, %s, %s)",
+                   (profile_id, slot, url))
+    return str(public_id)
+
+
+def browser_for(db, role="scout", email=None, **options):
+    """A signed-in browser, made straight in the tables: no password work, no rate counters."""
+    email = email or f"{uuid4().hex}@example.com"
+    user = add_user(db, email, role)
+    token = uuid4().hex
+    accounts.create_session(db, token_hash=auth.hash_token(token), user_id=user,
+                            lifetime=timedelta(days=1))
+    browser = new_browser(**options)
+    browser.cookies.set(COOKIE_NAME, token)
+    return browser
