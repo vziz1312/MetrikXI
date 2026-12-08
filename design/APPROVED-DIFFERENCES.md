@@ -16,7 +16,7 @@ every time, and only call something approved once the owner has said so.
 | 7 | A very long first name is cut off with "…" | So it cannot stretch the header. |
 | 8 | The footer shows only links whose pages exist | "How it works" and "Privacy and rules". No Contact page yet, and no Instagram link until the owner gives the real address. |
 | 9 | The real not-found page has no "Match-day states" strip | The strip in `features/Offside` shows every state side by side. On a real 404 it would say "Goal!" and "Red card." to anyone. The design build still draws it, so it is compared. |
-| 10 | "Search talents" is hidden on the not-found page | Until searching works (step 11). |
+| 10 | "Search talents" on the not-found page is for scouts and admins only | A visitor would only reach Log in, and a player has no list. |
 | 11 | An error card, which no artboard draws | Same card, with a "Try again" button. |
 | 12 | "Session ended" is a card on the Log in page | The artboard draws the card, not where it goes. It replaces the old line "You were signed out. Log in again to continue." |
 
@@ -44,7 +44,7 @@ both artboards as they are, so they are compared with 0 differences.
 | 14 | Own view | "2 of 5 confirmed by coach" | "Self-rated" | |
 | 15 | Own view | Form guide, Coach's word | Left out | No data |
 | 16 | Own view | Every value filled | An empty skill says "Unknown"; an empty height or club has no chip | Never 0 |
-| 17 | Own view | No bio, country or second position | Left out, as drawn | |
+| 17 | Own view | No bio, country or second position | An "About" card with them (steps 11 and 12, difference 14) |
 | 18 | Own view | No draft state | "Draft: only you can see this", where "Open to trials" sits | |
 | 19 | Own view | Visitor header | The player header | Difference 3 above |
 | 20 | Editor, Review | `core/Settings`: "Anyone with your link can see your profile." | "Once published, anyone with your link can see your profile. Turned off, only signed-in scouts and MetrikXI admins can." | True for a draft and with the link off |
@@ -70,10 +70,61 @@ sentences are in "Public pages wording" below.
 | 5 | Home buttons | Buttons and links that go nowhere | Talent buttons open `/register?role=player`, scout buttons `/register?role=scout` | |
 | 6 | Home, signed in | (undrawn) | A player sees one "My profile" button; a scout or admin none. "Pick your side." is left out for all three. Nothing is drawn until the API says who it is | Sign up would send them back to Home |
 | 7 | Rules | "Something wrong?" and "Report a problem" | Hidden until the owner gives a contact address | No way to report |
-| 8 | Header, visitor | How it works, Talents, Rules | How it works, Rules | Difference 2 above |
-| 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent. Search is opening soon." | No Pro, no search page yet |
+| 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
+| 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro, no Shadow XI |
 | 10 | Older footer | "About this data" under every older page | Only under the Pro database pages and About this data | Difference 1 above |
 | 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
+
+## Talents list and profile (steps 11 and 12)
+
+Approved by the owner. `core/Discover` is `/open-talent`; "profile" is `core/TalentProfile`
+at `/open-talent/:id`. The design build still draws both artboards as they are.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Discover | "37 talents fit" | "Talents that fit" | The API gives no total |
+| 2 | Discover | Best fit, Newest, Most viewed | "Newest" only | The one order the API has |
+| 3 | Discover | Match scores; coral border and avatar on the first card | Left out | No score |
+| 4 | Discover | "Search", "Fast left winger" | "Search by name" | Only names are searched |
+| 5 | Discover | Seven positions, two chosen | Ten (RB, DM, AM added), one at a time | The API takes one main position |
+| 6 | Discover | Ages 16 to 19 | Empty; a message outside 18 to 60 | Adults only |
+| 7 | Discover | "City or region", "Sfax + 80 km" | "City", a country list and "Whole region" | No distance search |
+| 8 | Discover | Coach endorsed, Form logged, Abroad | Left out | Not in the API |
+| 9 | Discover | "Open to trials" filter | Hidden until step 15 | Players cannot set it yet |
+| 10 | Discover | "Save as radar" | Left out | No radar |
+| 11 | Discover cards | A clip picture; "Coach" chip | The picture, or "No clip yet"; "Trials" only | The list has no clip links |
+| 12 | Discover | No paging; no "self-reported" | Previous and Next; "Discover · self-reported" | |
+| 13 | Profile | Coach, contact, Shadow XI, form guide; four clips | As on the own view (step 13, differences 10 to 16) | None exists |
+| 14 | Profile and own view | No About | An "About" card: country, other positions and the player's words, as plain text with their line breaks | Scouts would never see them |
+| 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. No admin link, as drawn | |
+| 16 | Header, visitor on a profile | "Log in" | Comes back to that profile after logging in. Only a path of this site | A scout may be sent a profile whose public link is off |
+
+### A scout whose email is not confirmed
+
+Approved by the owner: a scout must confirm their email before searching, or opening a
+profile whose public link is off (`can_discover` in `backend/app/talents/access.py`).
+Admins are not asked. A profile whose public link is on stays open to everyone.
+
+No artboard draws this. In place of the list, or of "Offside." on a profile address, the
+scout sees: "Email not confirmed" / "Confirm your email." / "Open the link we sent you. Then you can search players and open their profiles." with "Send the link again".
+
+The title is not "VAR check.": that would suggest scouts are vetted, and they are not.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
+
+### Small choices made while building
+
+Approved by the owner.
+
+| # | Where | What |
+|---|---|---|
+| 1 | Unconfirmed email card | A second button, "I’ve confirmed it", and "Your email is not confirmed yet." |
+| 2 | Unconfirmed email, profile | The card replaces every "not found" for that scout, so it says nothing about the profile |
+| 3 | Discover | Loading, empty and error cards sit where the results go, so the filters stay |
+| 4 | Discover | "Whole region" appears once a country is chosen; "Any country" is the empty choice; "Page 1" between Previous and Next |
+| 5 | Discover | A filter change replaces the address; each page is its own step back |
 
 ## Waiting for the owner's approval (step 13)
 
@@ -97,8 +148,10 @@ Added while building. Not approved yet.
 | 2 | Loading | Grabbing your profile from the dressing room. | Grabbing it from the dressing room. | Also shown for other people's profiles and the list. |
 | 3 | Error | (not drawn) | Error / Injury break. / We could not load this page. Try again in a moment. | No artboard has an error state. |
 | 4 | Verification | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. | No endorsements, and no review time to promise. |
-| 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. | There is no trial card, and scouts cannot search on the site yet. Bring back "Scouts can now find you." at step 11. |
+| 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
+| 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Then you can search players and open their profiles. | It must not suggest scouts are checked. |
+| 8 | About this data (no artboard) | (not drawn) | Signed-in scouts with a confirmed email and MetrikXI admins can search published profiles. | Matches who the API lets search. |
 
 ### Public pages wording
 
@@ -108,15 +161,14 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 |---|---|---|---|
 | H1 | Home, lead | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
 | H2 | Home, step 1 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
-| H3 | Home, step 2 | Scouts filter by what they need and your profile shows up. | Publish your profile. Scout search is opening soon. |
 | H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
 | H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
-| W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | Two sides, one pitch. Talents show what they can do. Scout search is opening soon. |
+| W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | Two sides, one pitch. Talents show what they can do; scouts find them. |
 | W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Confirm your email, then publish your profile. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. Scout checks are not built yet. |
-| W6 | Scouts, step 2 | Filter by position, age, foot, city and signal. | Coming soon: filter by position, age, foot, city and signal. |
+| W6 | Scouts, step 2 | Filter by position, age, foot, city and signal. | Filter by position, age, foot and city. |
 | W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
@@ -139,9 +191,9 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | "Scouts are not checked yet" | How it works (scout step 1, "How are scouts checked?") and Rules 03. Revisit when scout verification exists, together with W1, W10 and R3. |
 | 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; today an account can only be closed by hand in the database. |
-| 4 | Hidden until the features exist | Home: "More than a profile", "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Header: Talents. |
-| 5 | "Coming soon" and "Coming later" lines | Home, How it works and Sign up. Rewrite each when its feature works, starting with search. |
-| 6 | Pages that scouts and shared links need | `/open-talent` and `/open-talent/:id` are still placeholders, so "anyone with your link" is not true on the site yet. At step 11, bring "Scouts can now find you." back to the "Goal!" card. |
+| 4 | Hidden until the features exist | Home: "More than a profile", "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form, trials and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
+| 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
+| 6 | The Signal page (step 15) | Players cannot set "Open to trials" on the site, so Discover has no filter for it. Then add the filter and put "signal" back into W6. |
 
 ## Narrow screens (there is no mobile design)
 
@@ -157,6 +209,9 @@ Only to avoid sideways scrolling or a broken row:
   rules stack into one. How it works' two sides wrap as the artboard's own row does.
 - The same three pages, below 600px: smaller headlines (Home 64px, the others 56px,
   "Pick your side." 56px with 28px padding) and no fixed height on Home's top block.
+
+Discover (steps 11 and 12): below 900px the cards are two across and the filter column
+takes the full width; below 600px one across and a smaller headline.
 
 ## Noted, nothing changed
 

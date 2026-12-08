@@ -1,0 +1,233 @@
+<div class="top">
+  <div class="top__title">
+    <div class="label">{{ model().eyebrow }}</div>
+    <h1>Find your <span>next one.</span></h1>
+  </div>
+  <form class="search" role="search" (submit)="search($event, box)">
+    <label class="field field--search">
+      <div class="label">{{ model().searchLabel }}</div>
+      <input
+        #box
+        type="search"
+        name="q"
+        [attr.maxlength]="longestSearch"
+        [value]="model().q"
+        (change)="set('q', $event)"
+      />
+    </label>
+    <button type="submit" class="button button--coral">Search</button>
+  </form>
+</div>
+
+<div class="body" [class.body--fit]="!drawn()">
+  <aside aria-label="Filters">
+    <h2>Filters</h2>
+
+    <div class="group" role="group" aria-label="Position">
+      <div class="label">Position</div>
+      <div class="chips">
+        @for (choice of model().positions; track choice.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="choice.on"
+            [attr.aria-pressed]="choice.on"
+            (click)="toggle('position', choice.value, choice.on)"
+          >
+            {{ choice.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="group" role="group" aria-label="Strong foot">
+      <div class="label">Strong foot</div>
+      <div class="chips">
+        @for (choice of model().feet; track choice.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="choice.on"
+            [attr.aria-pressed]="choice.on"
+            (click)="toggle('foot', choice.value, choice.on)"
+          >
+            {{ choice.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="ages">
+      <label class="field field--age">
+        <div class="label">Age from</div>
+        <input
+          type="number"
+          name="age_min"
+          [value]="model().ageMin"
+          [attr.aria-describedby]="model().ageError ? 'age-error' : null"
+          (change)="set('age_min', $event)"
+        />
+      </label>
+      <label class="field field--age">
+        <div class="label">to</div>
+        <input
+          type="number"
+          name="age_max"
+          [value]="model().ageMax"
+          [attr.aria-describedby]="model().ageError ? 'age-error' : null"
+          (change)="set('age_max', $event)"
+        />
+      </label>
+    </div>
+    @if (model().ageError) {
+      <p class="error" id="age-error" role="alert">{{ model().ageError }}</p>
+    }
+
+    <label class="field field--wide">
+      <div class="label">{{ model().placeLabel }}</div>
+      <input
+        type="text"
+        name="city"
+        [attr.maxlength]="longestCity"
+        [value]="model().city"
+        (change)="set('city', $event)"
+        (keydown.enter)="set('city', $event)"
+      />
+    </label>
+
+    @if (model().countries; as countries) {
+      <label class="field field--wide">
+        <div class="label">Country</div>
+        <select name="country" (change)="set('country', $event)">
+          <option value="" [selected]="!countries.code">Any country</option>
+          @for (country of countries.options; track country[0]) {
+            <option [value]="country[0]" [selected]="country[0] === countries.code">
+              {{ country[1] }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @if (model().region !== null) {
+      <div class="chips">
+        <button
+          type="button"
+          class="chip region"
+          [class.chip--on]="model().region"
+          [attr.aria-pressed]="model().region"
+          (click)="toggle('area', 'region', !!model().region)"
+        >
+          Whole region
+        </button>
+      </div>
+    }
+
+    <div class="group" role="group" aria-label="Must have">
+      <div class="label">Must have</div>
+      <div class="chips">
+        @for (choice of model().mustHave; track choice.label) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="choice.on"
+            [attr.aria-pressed]="choice.on"
+            (click)="toggle('has_clip', choice.value, choice.on)"
+          >
+            {{ choice.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (model().signals.length) {
+      <div class="group">
+        <div class="label">Signal</div>
+        <div class="chips">
+          @for (choice of model().signals; track choice.label) {
+            <span class="chip" [class.chip--on]="choice.on">{{ choice.label }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    @if (model().radar) {
+      <button type="button" class="button button--outline">Save as radar</button>
+    }
+  </aside>
+
+  <section class="results">
+    @if (cards(); as list) {
+      <div class="results__head">
+        <div class="results__title">{{ model().title }}</div>
+        <div class="sorts">
+          @for (sort of model().sorts; track sort.value) {
+            <span class="chip" [class.chip--on]="sort.on">{{ sort.label }}</span>
+          }
+        </div>
+      </div>
+      <div class="grid">
+        @for (card of list; track $index) {
+          @if (card.link) {
+            <a class="talent" [class.talent--top]="card.top" [routerLink]="card.link">
+              <ng-container *ngTemplateOutlet="inside; context: { card }" />
+            </a>
+          } @else {
+            <div class="talent" [class.talent--top]="card.top">
+              <ng-container *ngTemplateOutlet="inside; context: { card }" />
+            </div>
+          }
+        }
+      </div>
+    } @else {
+      <ng-content />
+    }
+
+    @if (pager(); as at) {
+      <nav class="pager" aria-label="Pages">
+        @if (at.page > 1) {
+          <button type="button" class="button button--outline" (click)="turn.emit(at.page - 1)">
+            Previous
+          </button>
+        }
+        <span>Page {{ at.page }}</span>
+        @if (at.next) {
+          <button type="button" class="button button--outline" (click)="turn.emit(at.page + 1)">
+            Next
+          </button>
+        }
+      </nav>
+    }
+  </section>
+</div>
+
+<ng-template #inside let-card="card">
+  @if (card.clip) {
+    <div class="clip" role="img" [attr.aria-label]="card.clipLabel">
+      <svg aria-hidden="true" width="54" height="54">
+        <circle cx="27" cy="27" r="27" fill="#B7C0F2" />
+        <path d="M21 16 L40 27 L21 38 Z" fill="#0C1237" />
+      </svg>
+    </div>
+  } @else {
+    <div class="clip clip--none">No clip yet</div>
+  }
+  <div class="who">
+    <div class="avatar" [class.avatar--top]="card.top" aria-hidden="true">{{ card.initials }}</div>
+    <div class="who__text">
+      <div class="name">{{ card.name }}</div>
+      <div class="line">{{ card.line }}</div>
+    </div>
+  </div>
+  @if (card.tags.length || card.fit) {
+    <div class="foot">
+      <div class="chips chips--tags">
+        @for (tag of card.tags; track tag) {
+          <span class="chip">{{ tag }}</span>
+        }
+      </div>
+      @if (card.fit) {
+        <div class="fit">{{ card.fit }}</div>
+      }
+    </div>
+  }
+</ng-template>

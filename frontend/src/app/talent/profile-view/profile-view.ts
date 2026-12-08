@@ -19,6 +19,8 @@ export interface ProfileViewModel {
   /** null is Unknown, never 0. */
   skills: { label: string; value: number | null }[];
   skillsNote: string;
+  /** Not drawn. What the player wrote; shown as plain text, never as HTML. */
+  about?: { rows: { label: string; value: string }[]; text: string | null } | null;
 }
 
 /**

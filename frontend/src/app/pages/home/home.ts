@@ -31,7 +31,7 @@ export class Home {
       title: 'Build your profile',
       line: 'Position, foot, skills and highlight links, all in one place.',
     },
-    { title: 'Go live', line: 'Publish your profile. Scout search is opening soon.' },
+    { title: 'Go live', line: 'Scouts filter by what they need and your profile shows up.' },
     { title: 'Get the call', line: 'Coming later: scout requests and chat.' },
   ];
 

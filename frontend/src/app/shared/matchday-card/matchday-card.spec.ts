@@ -32,7 +32,7 @@ describe('MatchdayCard', () => {
       'Grabbing it from the dressing room.',
       'We are reviewing your account.',
       'No one fits yet. Widen the age or the area.',
-      'Your profile is live.',
+      'Your profile is live. Scouts can now find you.',
       'This account broke the rules and is off the pitch.',
       'You were logged out to keep your account safe. Log in to play on.',
       'We could not load this page. Try again in a moment.',

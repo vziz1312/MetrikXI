@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthSession } from '../../auth/auth-session';
 
 /**
  * features/Offside: every address that leads nowhere, and a profile the API
@@ -12,6 +13,13 @@ import { RouterLink } from '@angular/router';
   styleUrl: './not-found.scss',
 })
 export class NotFound {
-  /** "Search talents". Hidden on the real site until searching works (step 11). */
+  private readonly session = inject(AuthSession);
+
+  /** "Search talents". Only the design build sets this. */
   readonly search = input<boolean>();
+
+  /** On the real site, only scouts and admins have somewhere to search. */
+  protected readonly showSearch = computed(
+    () => this.search() ?? ['scout', 'admin'].includes(this.session.user()?.role ?? ''),
+  );
 }

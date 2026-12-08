@@ -2,6 +2,7 @@
 // Every person and number here is invented, as in the artboards.
 import { Component, Type } from '@angular/core';
 import { Routes } from '@angular/router';
+import { CanvasDiscover } from '../canvas/discover/canvas-discover';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
@@ -91,6 +92,21 @@ export const designRoutes: Routes = [
       layout: {
         canvas: true,
         header: { ...VISITOR, links: links('Talents', 'How it works', 'Talents', 'Rules') },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/discover',
+    component: CanvasDiscover,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links('Discover', 'Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'),
+          note: NOTE,
+          bell: true,
+          account: { initials: 'SC', label: 'Sami · Scout', tone: 'scout' },
+        },
       } satisfies PageLayout,
     },
   },

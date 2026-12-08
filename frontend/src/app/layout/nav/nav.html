@@ -83,7 +83,7 @@
     } @else {
       <!-- One box, so that on a narrow phone the two wrap together. -->
       <div class="guest" [class.push]="!view().note && !view().bell">
-        <a class="log-in" routerLink="/login">Log in</a>
+        <a class="log-in" routerLink="/login" [queryParams]="loginQuery()">Log in</a>
         <a class="sign-up" routerLink="/register">Sign up</a>
       </div>
     }

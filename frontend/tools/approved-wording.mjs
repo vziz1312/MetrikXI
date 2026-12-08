@@ -14,17 +14,13 @@ export const APPROVED_WORDING = {
       'Position, foot, skills and highlight links in ten minutes.',
       'Position, foot, skills and highlight links, all in one place.',
     ],
-    [
-      'Scouts filter by what they need and your profile shows up.',
-      'Publish your profile. Scout search is opening soon.',
-    ],
     ['Accept a request, chat safely, book your trial.', 'Coming later: scout requests and chat.'],
     FOOTER,
   ],
   'core/HowItWorks': [
     [
       'Two sides, one pitch. Talents show what they can do; verified scouts find them.',
-      'Two sides, one pitch. Talents show what they can do. Scout search is opening soon.',
+      'Two sides, one pitch. Talents show what they can do; scouts find them.',
     ],
     [
       'Sign up as a talent. Under 18? A parent says yes first.',
@@ -45,7 +41,7 @@ export const APPROVED_WORDING = {
     ],
     [
       'Filter by position, age, foot, city and signal.',
-      'Coming soon: filter by position, age, foot, city and signal.',
+      'Filter by position, age, foot and city.',
     ],
     ['Drop talents into your Shadow XI.', 'Coming later: save talents to your Shadow XI.'],
     [
@@ -110,7 +106,7 @@ export const APPROVED_WORDING = {
     ],
     [
       'Your profile is live. Share your trial card to get the first views.',
-      'Your profile is live.',
+      'Your profile is live. Scouts can now find you.',
     ],
     [
       'This account broke the rules on fake profiles and is off the pitch.',

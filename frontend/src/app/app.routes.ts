@@ -11,6 +11,7 @@ import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
 import { PUBLIC_PAGE, PageLayout } from './layout/page-layout';
 import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
+import { PUBLIC_ID } from './talent/public-address';
 import { TalentGate } from './talent/talent-gate/talent-gate';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
@@ -28,19 +29,8 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
 
 const CANVAS: PageLayout = { canvas: true };
 
-// A page that reads profiles: it shows the match-day states (see TalentGate).
-function talentPage(path: string, heading: string, intro: string): Route {
-  return {
-    path,
-    component: TalentGate,
-    title: `${heading} · MetrikXI`,
-    data: { heading, intro, layout: CANVAS },
-  };
-}
-
-// A profile's address ends in its public ID. Anything else under /open-talent is
-// a page of ours or nothing at all, so a word is never mistaken for a profile.
-const PUBLIC_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+// Anything else under /open-talent is a page of ours or nothing at all, so a word
+// is never mistaken for a profile.
 const isProfile: CanMatchFn = (_route, segments) => PUBLIC_ID.test(segments[1]?.path ?? '');
 
 const player = [roleGuard('player')];
@@ -81,7 +71,10 @@ export const routes: Routes = [
 
   // Open talent. Each placeholder is replaced by its artboard page in its own step.
   {
-    ...talentPage('open-talent', 'Talents', 'Self-reported player profiles.'),
+    path: 'open-talent',
+    loadComponent: () => import('./talent/discover/discover').then((m) => m.Discover),
+    title: 'Discover · MetrikXI',
+    data: { layout: CANVAS },
     canActivate: discoverer,
   },
   {
@@ -108,12 +101,19 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
-    ...talentPage('open-talent/:id', 'Talent profile', 'A self-reported profile.'),
+    path: 'open-talent/:id',
+    loadComponent: () =>
+      import('./talent/public-profile/public-profile').then((m) => m.PublicProfile),
+    title: 'Talent profile · MetrikXI',
+    data: { layout: CANVAS },
     canMatch: [isProfile],
     canActivate: [ownAddressGuard],
   },
   {
-    ...talentPage('open-talent/:id/twins', 'Talent twins', 'Similar profiles.'),
+    path: 'open-talent/:id/twins',
+    component: TalentGate,
+    title: 'Talent twins · MetrikXI',
+    data: { heading: 'Talent twins', intro: 'Similar profiles.', layout: CANVAS },
     canMatch: [isProfile],
     canActivate: discoverer,
   },

@@ -5,7 +5,29 @@ import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
 
-async function openApp() {
+// An invented player, as GET /talents/{id} answers.
+const PROFILE = {
+  public_id: '0f8fad5b-d9cb-469f-a165-70867728950e',
+  display_name: 'Ziad Invented',
+  position: 'LW',
+  secondary_positions: [],
+  strong_foot: 'left',
+  age: 22,
+  city: 'Sfax',
+  country: 'TN',
+  current_club: null,
+  height_cm: null,
+  pace: null,
+  dribbling: null,
+  passing: null,
+  finishing: null,
+  physical: null,
+  bio: null,
+  signal: { play_areas: [], available_from: null, open_to_trials: false },
+  clips: [],
+};
+
+async function openApp(me: object | null = null) {
   TestBed.configureTestingModule({
     providers: [...appConfig.providers, provideHttpClientTesting()],
   });
@@ -14,12 +36,14 @@ async function openApp() {
   const page = fixture.nativeElement as HTMLElement;
   const go = async (url: string) => {
     const http = TestBed.inject(HttpTestingController);
-    // Log in and Sign up ask who is signed in before they open: nobody is.
+    // Log in and Sign up ask who is signed in before they open: `me`, or nobody.
     const navigating = router.navigateByUrl(url);
     await new Promise((done) => setTimeout(done));
     http
       .match('/api/auth/me')
-      .forEach((r) => r.flush({}, { status: 401, statusText: 'Unauthorized' }));
+      .forEach((r) =>
+        me ? r.flush(me) : r.flush({}, { status: 401, statusText: 'Unauthorized' }),
+      );
     await navigating;
     // Home asks the API for its health; answer it so the page can settle.
     fixture.detectChanges();
@@ -32,9 +56,13 @@ async function openApp() {
       .match((request) => request.url.startsWith('/api/talents/'))
       .forEach((request) =>
         request.request.url.toLowerCase().endsWith('950e')
-          ? request.flush({})
+          ? request.flush(PROFILE)
           : request.flush(null, { status: 404, statusText: 'Not Found' }),
       );
+    // The Talents list: empty.
+    http
+      .match((request) => request.url === '/api/talents')
+      .forEach((request) => request.flush({ items: [], has_next: false }));
     // The profile and Orbit pages: answer "no such player".
     http
       .match((request) => /^\/api\/players\/7(\/similar)?$/.test(request.url))
@@ -98,8 +126,8 @@ describe('App routes', () => {
   const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
   it.each([
-    [`/open-talent/${ID}`, 'Talent profile'],
-    [`/open-talent/${ID.toUpperCase()}`, 'Talent profile'],
+    [`/open-talent/${ID}`, 'ZiadInvented.'],
+    [`/open-talent/${ID.toUpperCase()}`, 'ZiadInvented.'],
     [`/open-talent/${ID}/twins`, 'Back in the tunnel.'],
     ['/open-talent/profile/edit', 'Back in the tunnel.'],
     ['/open-talent/profile/quiz', 'Back in the tunnel.'],
@@ -126,6 +154,18 @@ describe('App routes', () => {
     expect(robots()).toBeUndefined();
     await go('/open-talent/no-such-page');
     expect(robots()).toBe('noindex');
+  });
+
+  it('asks search engines not to list the list either, with filters or without', async () => {
+    const scout = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
+    const { go } = await openApp(scout);
+    const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
+
+    for (const url of ['/open-talent', '/open-talent?foot=left']) {
+      await go(url);
+      expect(TestBed.inject(Router).url).toBe(url);
+      expect(robots()).toBe('noindex');
+    }
   });
 
   it('asks search engines not to list the not-found and session-ended screens', async () => {

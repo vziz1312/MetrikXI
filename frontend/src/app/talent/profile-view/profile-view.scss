@@ -214,6 +214,30 @@ h2 {
   font-size: t.$fs-14;
 }
 
+// About is not drawn: the drawn card, labels and body text.
+.about__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: t.$sp-14;
+}
+
+.about__label {
+  width: 110px;
+  color: t.$periwinkle;
+  font: 700 t.$fs-13 t.$font-body;
+  letter-spacing: t.$ls-10;
+  text-transform: uppercase;
+}
+
+.about__text {
+  max-width: 70ch;
+  margin: 0;
+  line-height: t.$lh-150;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap; // the player's own line breaks
+}
+
 // There is no phone design: only what stops sideways scrolling.
 @media (max-width: 600px) {
   h1 {

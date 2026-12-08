@@ -53,19 +53,22 @@ const labels = (page: HTMLElement, selector: string) =>
   Array.from(page.querySelectorAll(`${selector} a`), (a) => a.textContent?.trim());
 
 describe('Header links', () => {
-  it('shows a visitor How it works and Rules, and no Talents link yet', async () => {
+  it('shows a visitor How it works, Talents and Rules', async () => {
     const { page } = await render();
 
     expect(links(page, '.pills')).toEqual([
       ['How it works', '/how-it-works'],
+      ['Talents', '/open-talent'],
       ['Rules', '/rules'],
     ]);
   });
 
   it.each([
-    ['/how-it-works', ['page', null]],
-    ['/rules', [null, 'page']],
-    ['/', [null, null]],
+    ['/how-it-works', ['page', null, null]],
+    ['/open-talent', [null, 'page', null]],
+    ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e', [null, 'true', null]],
+    ['/rules', [null, null, 'page']],
+    ['/', [null, null, null]],
   ])('on %s highlights the page a visitor is on', async (url, current) => {
     const { fixture, page, router } = await render();
     await router.navigateByUrl(url);
@@ -73,6 +76,26 @@ describe('Header links', () => {
 
     const pills = Array.from(page.querySelectorAll('.pills a'));
     expect(pills.map((a) => a.getAttribute('aria-current'))).toEqual(current);
+  });
+
+  it('shows a scout "Discover", highlighted on the list and on a profile', async () => {
+    const { fixture, page, router } = await render(SCOUT);
+    expect(links(page, '.pills')).toEqual([['Discover', '/open-talent']]);
+
+    for (const [url, current] of [
+      ['/open-talent?foot=left', 'page'],
+      ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e', 'true'],
+      ['/open-talent/profile', null],
+    ] as const) {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      expect(page.querySelector('.pills a')!.getAttribute('aria-current')).toBe(current);
+    }
+  });
+
+  it('shows an admin no link yet', async () => {
+    const { page } = await render(ADMIN);
+    expect(page.querySelector('.pills')).toBeNull();
   });
 
   it.each([
@@ -83,11 +106,10 @@ describe('Header links', () => {
     page.querySelector<HTMLButtonElement>('.chip')?.click();
     fixture.detectChanges();
 
-    expect(page.querySelector('.pills')).toBeNull();
     const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
     for (const address of addresses) {
-      expect(['/', '/login', '/register', '/admin', '/verify-email']).toContain(address);
+      expect(['/', '/open-talent', '/admin', '/verify-email']).toContain(address);
     }
   });
 
@@ -197,6 +219,23 @@ describe('Nav account area', () => {
     ]);
     expect(page.querySelector('.sign-up')?.textContent?.trim()).toBe('Sign up');
     expect(page.querySelector('.chip')).toBeNull();
+  });
+
+  it.each([
+    [
+      '/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e',
+      '/login?returnUrl=%2Fopen-talent%2F0f8fad5b-d9cb-469f-a165-70867728950e',
+    ],
+    ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e/twins', '/login'],
+    ['/open-talent/not-an-id', '/login'],
+    ['/rules?returnUrl=https:%2F%2Fevil.example', '/login'],
+    ['/%2F%2Fevil.example', '/login'],
+  ])('on %s "Log in" goes to %s', async (url, address) => {
+    const { fixture, page, router } = await render(null);
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+
+    expect(page.querySelector('.log-in')?.getAttribute('href')).toBe(address);
   });
 
   it('replaces them with an account menu for someone signed in', async () => {
