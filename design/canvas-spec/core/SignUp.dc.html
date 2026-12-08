@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign up · Pick your side</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&amp;family=Big+Shoulders+Display:wght@700;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F5F3EE}a:hover{text-decoration:underline;text-underline-offset:4px}
+button{cursor:pointer}button:hover,a[style*="border-radius:24px"]:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #B7C0F2;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height:1300px;background:#172260;color:#F5F3EE;font-family:Barlow,sans-serif;font-variant-numeric:tabular-nums">
+<nav style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 32px;border-bottom:1px solid rgba(245,243,238,.25)"><a href="#" style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;text-decoration:none;color:#F5F3EE;margin-right:8px">Metrik<span style="color:#FF7A59">XI</span></a><div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid rgba(245,243,238,.25);border-radius:30px"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">How it works</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Talents</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Rules</a></div><span style="font-size:12px;margin-left:auto;color:#B7C0F2">Concept, fictional data</span><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #F5F3EE;color:#F5F3EE;font-weight:700;text-decoration:none">Log in</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:#FF7A59;color:#0C1237;font-weight:700;text-decoration:none">Sign up</a></nav>
+<main style="max-width:1280px;margin:0 auto;padding:40px 32px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:14px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Step 1 of 3</div><h1 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:80px;line-height:.92;margin:0;text-wrap:balance">Pick your <span style="color:#FF7A59">side.</span></h1><p style="margin:0;font-size:19px;line-height:1.5;max-width:62ch;color:#B7C0F2">Talent or scout. You can’t be both on one account, so both sides stay fair.</p></div></div><div style="display:flex;flex-wrap:wrap;gap:20px"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex:1 1 300px;text-align:left;min-height:260px;border-radius:24px;border:2px solid #B7C0F2;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:{{t.bg}};color:{{t.fg}}"><svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#0C1237"></circle><circle cx="36" cy="36" r="26" fill="#F5F3EE"></circle><path d="M36 24 L47 32 L43 45 L29 45 L25 32 Z" fill="#0C1237"></path></svg><span style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:64px;line-height:.9">Talent</span><span style="font:500 17px Barlow;color:{{t.sub}}">Show your skills and get found. Free, always.</span></span></button><button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex:1 1 300px;text-align:left;min-height:260px;border-radius:24px;border:2px solid #B7C0F2;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:{{s.bg}};color:{{s.fg}}"><svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#0C1237"></circle><circle cx="32" cy="32" r="13" fill="none" stroke="#FF7A59" stroke-width="6"></circle><line x1="42" y1="42" x2="52" y2="52" stroke="#FF7A59" stroke-width="7" stroke-linecap="round"></line></svg><span style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:64px;line-height:.9">Scout</span><span style="font:500 17px Barlow;color:{{s.sub}}">Find players who fit. Verified accounts only.</span></span></button></div>
+<section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="display:flex;flex-wrap:wrap;gap:16px"><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 220px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Password</div><input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 180px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Date of birth</div><input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label></div><sc-if value="{{isTalent}}" hint-placeholder-val="{{true}}"><p style="margin:0;color:#B7C0F2">Under 18? We will ask a parent or guardian to approve your account on the next step.</p></sc-if><label style="display:flex;gap:12px;align-items:center;min-height:44px"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#FF7A59">I agree to the <a href="#">Privacy and rules</a></label><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Create my account</button><span style="color:#B7C0F2">Already on the pitch? <a href="#">Log in</a></span></div></section>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 1300}}'>
+class Component extends DCLogic {
+renderVals() {
+  const side = this.state.side || 'talent';
+  const mk = (id) => ({ on: side === id, bg: side === id ? '#FF7A59' : '#111A4C', fg: side === id ? '#0C1237' : '#F5F3EE', sub: side === id ? '#0C1237' : '#B7C0F2', pick: () => this.setState({ side: id }) });
+  return { t: mk('talent'), s: mk('scout'), isTalent: side === 'talent' };
+}
+}
+</script>
+</body>
+</html>

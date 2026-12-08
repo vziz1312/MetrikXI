@@ -1,0 +1,384 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Challenges.dc.html": {
+   "expand": "fill",
+   "h": 1240,
+   "title": "Matchday challenge",
+   "w": 1280,
+   "x": 2720,
+   "y": 0,
+   "page": "features"
+  },
+  "CoachWord.dc.html": {
+   "expand": "fill",
+   "h": 1240,
+   "title": "Coach’s word",
+   "w": 1280,
+   "x": 1360,
+   "y": 1600,
+   "page": "features"
+  },
+  "FormGuide.dc.html": {
+   "expand": "fill",
+   "h": 1260,
+   "title": "Form guide",
+   "w": 1280,
+   "x": 0,
+   "y": 1600,
+   "page": "features"
+  },
+  "GemRadar.dc.html": {
+   "expand": "fill",
+   "h": 1180,
+   "title": "Hidden gem radar",
+   "w": 1280,
+   "x": 2720,
+   "y": 3600,
+   "page": "features"
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 1150,
+   "title": "Talent twins",
+   "w": 1280,
+   "x": 0,
+   "y": 0,
+   "page": "features"
+  },
+  "Offside.dc.html": {
+   "expand": "fill",
+   "h": 1250,
+   "title": "Offside and match-day states",
+   "w": 1280,
+   "x": 2720,
+   "y": 5400,
+   "page": "features"
+  },
+  "Quiz.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "title": "Pick your side quiz",
+   "w": 1280,
+   "x": 0,
+   "y": 5400,
+   "page": "features"
+  },
+  "ScoutBrief.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "title": "Scout brief",
+   "w": 1280,
+   "x": 1360,
+   "y": 3600,
+   "page": "features"
+  },
+  "ShadowXI.dc.html": {
+   "expand": "fill",
+   "h": 1340,
+   "title": "Shadow XI",
+   "w": 1280,
+   "x": 0,
+   "y": 3600,
+   "page": "features"
+  },
+  "Signal.dc.html": {
+   "expand": "fill",
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Your signal",
+   "w": 1280,
+   "x": 3877,
+   "y": 1880,
+   "page": "features"
+  },
+  "TalentMap.dc.html": {
+   "expand": "fill",
+   "h": 1420,
+   "title": "Talent map",
+   "w": 1280,
+   "x": 1360,
+   "y": 5400,
+   "page": "features"
+  },
+  "TrialCard.dc.html": {
+   "expand": "fill",
+   "h": 1080,
+   "title": "Trial card",
+   "w": 1280,
+   "x": 1360,
+   "y": 0,
+   "page": "features"
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1700,
+   "title": "Home",
+   "expand": "fill",
+   "page": "core"
+  },
+  "HowItWorks.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1500,
+   "title": "How it works",
+   "expand": "fill",
+   "page": "core"
+  },
+  "SignUp.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1300,
+   "title": "Sign up · Pick your side",
+   "expand": "fill",
+   "page": "core",
+   "is_interactive": true
+  },
+  "LogIn.dc.html": {
+   "x": 0,
+   "y": 1900,
+   "w": 1280,
+   "h": 900,
+   "title": "Log in",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Guardian.dc.html": {
+   "x": 1360,
+   "y": 1900,
+   "w": 1280,
+   "h": 1150,
+   "title": "Guardian approval",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Rules.dc.html": {
+   "x": 2720,
+   "y": 1900,
+   "w": 1280,
+   "h": 1250,
+   "title": "Privacy and rules",
+   "expand": "fill",
+   "page": "core"
+  },
+  "TalentEdit.dc.html": {
+   "x": 0,
+   "y": 3650,
+   "w": 1280,
+   "h": 1250,
+   "title": "Build your profile",
+   "expand": "fill",
+   "page": "core"
+  },
+  "TalentHome.dc.html": {
+   "x": 1360,
+   "y": 3650,
+   "w": 1280,
+   "h": 1400,
+   "title": "Talent dashboard",
+   "expand": "fill",
+   "page": "core"
+  },
+  "TalentProfile.dc.html": {
+   "x": 2720,
+   "y": 3650,
+   "w": 1280,
+   "h": 1600,
+   "title": "Public talent profile",
+   "expand": "fill",
+   "page": "core"
+  },
+  "TalentInbox.dc.html": {
+   "x": 0,
+   "y": 5450,
+   "w": 1280,
+   "h": 1300,
+   "title": "Scout requests",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Messages.dc.html": {
+   "x": 1360,
+   "y": 5450,
+   "w": 1280,
+   "h": 1150,
+   "title": "Messages",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Settings.dc.html": {
+   "x": 2720,
+   "y": 5450,
+   "w": 1280,
+   "h": 1250,
+   "title": "Settings",
+   "expand": "fill",
+   "page": "core"
+  },
+  "ScoutVerify.dc.html": {
+   "x": 0,
+   "y": 7250,
+   "w": 1280,
+   "h": 1150,
+   "title": "Scout verification",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Discover.dc.html": {
+   "x": 1360,
+   "y": 7250,
+   "w": 1280,
+   "h": 1450,
+   "title": "Discover talents",
+   "expand": "fill",
+   "page": "core"
+  },
+  "ContactRequest.dc.html": {
+   "x": 2720,
+   "y": 7250,
+   "w": 1280,
+   "h": 1150,
+   "title": "Request contact",
+   "expand": "fill",
+   "page": "core"
+  },
+  "ScoutHome.dc.html": {
+   "x": 0,
+   "y": 8900,
+   "w": 1280,
+   "h": 1600,
+   "title": "Scout dashboard",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Notifications.dc.html": {
+   "x": 1360,
+   "y": 8900,
+   "w": 1280,
+   "h": 1250,
+   "title": "Notifications",
+   "expand": "fill",
+   "page": "core"
+  },
+  "Admin.dc.html": {
+   "x": 2720,
+   "y": 8900,
+   "w": 1280,
+   "h": 1150,
+   "title": "Admin moderation",
+   "expand": "fill",
+   "page": "core"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-06T18:28:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas",
+  "page": "core"
+ },
+ "notes": {
+  "t1": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "For talents",
+   "w": 240,
+   "x": 0,
+   "y": -300,
+   "page": "features"
+  },
+  "t2": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "For scouts",
+   "w": 240,
+   "x": 0,
+   "y": 3300,
+   "page": "features"
+  },
+  "t3": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "For both sides",
+   "w": 240,
+   "x": 0,
+   "y": 5100,
+   "page": "features"
+  },
+  "c1": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "Public pages",
+   "x": 0,
+   "y": -300,
+   "page": "core"
+  },
+  "c2": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "Talent space",
+   "x": 0,
+   "y": 3350,
+   "page": "core"
+  },
+  "c3": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "Scout space, notifications and admin",
+   "x": 0,
+   "y": 6950,
+   "page": "core"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "TrialCard.dc.html",
+  "Challenges.dc.html",
+  "FormGuide.dc.html",
+  "CoachWord.dc.html",
+  "Signal.dc.html",
+  "ShadowXI.dc.html",
+  "ScoutBrief.dc.html",
+  "GemRadar.dc.html",
+  "Quiz.dc.html",
+  "TalentMap.dc.html",
+  "Offside.dc.html",
+  "Home.dc.html",
+  "HowItWorks.dc.html",
+  "SignUp.dc.html",
+  "LogIn.dc.html",
+  "Guardian.dc.html",
+  "Rules.dc.html",
+  "TalentEdit.dc.html",
+  "TalentHome.dc.html",
+  "TalentProfile.dc.html",
+  "TalentInbox.dc.html",
+  "Messages.dc.html",
+  "Settings.dc.html",
+  "ScoutVerify.dc.html",
+  "Discover.dc.html",
+  "ContactRequest.dc.html",
+  "ScoutHome.dc.html",
+  "Notifications.dc.html",
+  "Admin.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "core",
+   "name": "Core website"
+  },
+  {
+   "id": "features",
+   "name": "Features"
+  }
+ ],
+ "title": "MetrikXI — Feature pages"
+}

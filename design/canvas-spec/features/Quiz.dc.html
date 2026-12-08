@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick your side quiz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&amp;family=Big+Shoulders+Display:wght@700;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F5F3EE}a:hover{text-decoration:underline;text-underline-offset:4px}
+button{cursor:pointer}button:hover,a[style*="border-radius:24px"]:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #B7C0F2;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height:1100px;background:#172260;color:#F5F3EE;font-family:Barlow,sans-serif;font-variant-numeric:tabular-nums">
+<nav style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 32px;border-bottom:1px solid rgba(245,243,238,.25)"><a href="#" style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;text-decoration:none;color:#F5F3EE;margin-right:8px">Metrik<span style="color:#FF7A59">XI</span></a><div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid rgba(245,243,238,.25);border-radius:30px"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;background:#F5F3EE;color:#0C1237">Talents</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Challenges</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Briefs</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Map</a></div><span style="font-size:12px;margin-left:auto;color:#B7C0F2">Concept, fictional data</span><a href="#" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 6px;border-radius:22px;border:1px solid rgba(245,243,238,.35);color:#F5F3EE;text-decoration:none;font-weight:700"><div aria-hidden="true" style="flex:none;width:34px;height:34px;border-radius:50%;background:#FF7A59;color:#0C1237;display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:14px">AT</div>Amine</a></nav>
+<main style="max-width:1280px;margin:0 auto;padding:40px 32px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px">
+<div style="max-width:980px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:28px"><div style="display:flex;align-items:center;gap:16px"><div style="font:700 14px Barlow;letter-spacing:.14em;color:#B7C0F2">QUESTION 2 OF 5</div><div style="flex:1;display:flex;gap:8px"><div style="flex:1;height:10px;border-radius:5px;background:#FF7A59"></div><div style="flex:1;height:10px;border-radius:5px;background:#FF7A59"></div><div style="flex:1;height:10px;border-radius:5px;background:#0C1237"></div><div style="flex:1;height:10px;border-radius:5px;background:#0C1237"></div><div style="flex:1;height:10px;border-radius:5px;background:#0C1237"></div></div></div><div style="display:flex;flex-direction:column;gap:14px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Pick your side · talent</div><h1 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:80px;line-height:.92;margin:0;text-wrap:balance">Where do you feel <span style="color:#FF7A59">alive?</span></h1><p style="margin:0;font-size:19px;line-height:1.5;max-width:62ch;color:#B7C0F2">No wrong answers. We use this to place you on the pitch and fill in your profile for you.</p></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px"><sc-for list="{{ans}}" as="a" hint-placeholder-count="4"><button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="text-align:left;border-radius:22px;border:2px solid #B7C0F2;padding:22px;display:flex;gap:20px;align-items:center;background:{{a.bg}};color:{{a.fg}}"><svg aria-hidden="true" width="120" height="190" viewBox="0 0 200 190" style="flex:none"><rect x="2" y="2" width="196" height="186" rx="8" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"></rect><line x1="2" y1="95" x2="198" y2="95" stroke="currentColor" stroke-width="3" opacity=".5"></line><rect x="{{a.zx}}" y="{{a.zy}}" width="{{a.zw}}" height="{{a.zh}}" rx="6" fill="{{a.zone}}" opacity=".85"></rect></svg><span style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:44px;line-height:1">{{a.t}}</span><span style="font:500 17px Barlow;color:{{a.sub}}">{{a.d}}</span></span></button></sc-for></div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Back</button><div style="display:flex;gap:12px"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Skip quiz</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Next question</button></div></div></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 1100}}'>
+class Component extends DCLogic {
+renderVals() {
+  const pick = this.state.pick ?? 1;
+  const ans = [
+    { t: 'In the box', d: 'I live for the last touch.', zx: 70, zy: 4, zw: 60, zh: 40 },
+    { t: 'On the wing', d: 'Space, speed, one against one.', zx: 4, zy: 20, zw: 40, zh: 110 },
+    { t: 'In the middle', d: 'I want the ball every minute.', zx: 50, zy: 60, zw: 100, zh: 80 },
+    { t: 'At the back', d: 'Nobody gets past me.', zx: 50, zy: 140, zw: 100, zh: 40 }
+  ].map((a, i) => ({ ...a, on: i === pick, bg: i === pick ? '#FF7A59' : '#111A4C', fg: i === pick ? '#0C1237' : '#F5F3EE', sub: i === pick ? '#0C1237' : '#B7C0F2', zone: i === pick ? '#0C1237' : '#FF7A59', pick: () => this.setState({ pick: i }) }));
+  return { ans };
+}
+}
+</script>
+</body>
+</html>

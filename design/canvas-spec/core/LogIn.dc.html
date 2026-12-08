@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&amp;family=Big+Shoulders+Display:wght@700;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F5F3EE}a:hover{text-decoration:underline;text-underline-offset:4px}
+button{cursor:pointer}button:hover,a[style*="border-radius:24px"]:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #B7C0F2;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height:900px;background:#172260;color:#F5F3EE;font-family:Barlow,sans-serif;font-variant-numeric:tabular-nums">
+<nav style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 32px;border-bottom:1px solid rgba(245,243,238,.25)"><a href="#" style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;text-decoration:none;color:#F5F3EE;margin-right:8px">Metrik<span style="color:#FF7A59">XI</span></a><div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid rgba(245,243,238,.25);border-radius:30px"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">How it works</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Talents</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:700;color:#F5F3EE">Rules</a></div><span style="font-size:12px;margin-left:auto;color:#B7C0F2">Concept, fictional data</span><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #F5F3EE;color:#F5F3EE;font-weight:700;text-decoration:none">Log in</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:#FF7A59;color:#0C1237;font-weight:700;text-decoration:none">Sign up</a></nav>
+<main style="max-width:1280px;margin:0 auto;padding:40px 32px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch;align-items:stretch;min-height:640px"><section style="flex:1 1 420px;background:#FF7A59;color:#0C1237;border-radius:26px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;gap:24px"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:30px">Metrik<span style="color:#F5F3EE">XI</span></div><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:96px;line-height:.86">Back on<br>the pitch.</div><p style="margin:0;font-size:18px;max-width:36ch">Your profile, your requests and this week’s challenge are waiting.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;flex:1 1 420px;justify-content:center;padding:44px"><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:56px;line-height:1;margin:0">Log in</h2><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 100%"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 100%"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Password</div><input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" style="width:22px;height:22px;accent-color:#FF7A59">Keep me logged in</label><a href="#">Forgot password?</a></div><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Log in</button><p style="margin:0;color:#B7C0F2">New here? <a href="#">Pick your side</a></p></section></div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
