@@ -1,0 +1,74 @@
+@use 'canvas-tokens' as t;
+@use 'public-pages' as p;
+
+// The sections below sit straight in <main>, as in the artboard.
+:host {
+  display: contents;
+}
+
+@include p.page-intro;
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: t.$sp-20;
+}
+
+.card {
+  @include p.card;
+}
+
+.number {
+  @include p.headline(t.$fs-40);
+  color: t.$coral;
+}
+
+.rule__title {
+  @include p.headline(t.$fs-32);
+  margin: 0;
+  line-height: t.$lh-100;
+}
+
+.rule__line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-155;
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$sp-20;
+}
+
+.report__title {
+  @include p.headline(t.$fs-40);
+  margin: 0;
+  line-height: t.$lh-100;
+}
+
+.report__line {
+  margin: t.$sp-8 0 0;
+  color: t.$periwinkle;
+}
+
+.report__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+@media (max-width: p.$stack) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -53,8 +53,29 @@ const labels = (page: HTMLElement, selector: string) =>
   Array.from(page.querySelectorAll(`${selector} a`), (a) => a.textContent?.trim());
 
 describe('Header links', () => {
+  it('shows a visitor How it works and Rules, and no Talents link yet', async () => {
+    const { page } = await render();
+
+    expect(links(page, '.pills')).toEqual([
+      ['How it works', '/how-it-works'],
+      ['Rules', '/rules'],
+    ]);
+  });
+
   it.each([
-    ['a visitor', null],
+    ['/how-it-works', ['page', null]],
+    ['/rules', [null, 'page']],
+    ['/', [null, null]],
+  ])('on %s highlights the page a visitor is on', async (url, current) => {
+    const { fixture, page, router } = await render();
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+
+    const pills = Array.from(page.querySelectorAll('.pills a'));
+    expect(pills.map((a) => a.getAttribute('aria-current'))).toEqual(current);
+  });
+
+  it.each([
     ['a scout', SCOUT],
     ['an admin', ADMIN],
   ])('shows %s no link that leads to a page not built yet, and no Pro link', async (_who, me) => {

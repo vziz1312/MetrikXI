@@ -1,0 +1,33 @@
+<div class="intro">
+  <h1 class="intro__title">How it <span>works.</span></h1>
+  <p class="intro__lead">
+    Two sides, one pitch. Talents show what they can do. Scout search is opening soon.
+  </p>
+</div>
+
+<div class="sides">
+  @for (side of sides; track side.who) {
+    <section class="card side">
+      <div class="eyebrow">{{ side.who }}</div>
+      @for (step of side.steps; track step.title) {
+        <div class="step">
+          <div class="step__number">{{ $index + 1 }}</div>
+          <div>
+            <div class="step__title">{{ step.title }}</div>
+            <div class="step__line">{{ step.line }}</div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<section class="card">
+  <h2 class="questions__title">Questions</h2>
+  @for (question of questions; track question.ask) {
+    <details class="question">
+      <summary class="question__ask">{{ question.ask }}</summary>
+      <p class="question__answer">{{ question.answer }}</p>
+    </details>
+  }
+</section>

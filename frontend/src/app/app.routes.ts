@@ -9,7 +9,7 @@ import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
-import { PageLayout } from './layout/page-layout';
+import { PUBLIC_PAGE, PageLayout } from './layout/page-layout';
 import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
 import { TalentGate } from './talent/talent-gate/talent-gate';
 
@@ -47,7 +47,25 @@ const player = [roleGuard('player')];
 const discoverer = [roleGuard('scout', 'admin')]; // the same two roles the API lets search
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', component: Home, title: 'MetrikXI' },
+  {
+    path: '',
+    pathMatch: 'full',
+    component: Home,
+    title: 'MetrikXI',
+    data: { layout: PUBLIC_PAGE },
+  },
+  {
+    path: 'how-it-works',
+    loadComponent: () => import('./pages/how-it-works/how-it-works').then((m) => m.HowItWorks),
+    title: 'How it works · MetrikXI',
+    data: { layout: PUBLIC_PAGE },
+  },
+  {
+    path: 'rules',
+    loadComponent: () => import('./pages/rules/rules').then((m) => m.Rules),
+    title: 'Privacy and rules · MetrikXI',
+    data: { layout: PUBLIC_PAGE },
+  },
 
   { path: 'pro/players', component: Scout, title: 'Scout · MetrikXI' },
   { path: 'pro/players/:id', component: Player, title: 'Player profile · MetrikXI' },

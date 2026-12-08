@@ -1,0 +1,52 @@
+@use 'canvas-tokens' as t;
+@use 'public-pages' as p;
+
+// The sections below sit straight in <main>, as in the artboard.
+:host {
+  display: contents;
+}
+
+@include p.page-intro;
+@include p.numbered-step;
+
+.sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: t.$sp-24;
+}
+
+.card {
+  @include p.card;
+}
+
+.side {
+  flex: 1 1 440px;
+}
+
+.eyebrow {
+  @include p.eyebrow;
+}
+
+.questions__title {
+  @include p.headline(t.$fs-40);
+  margin: 0;
+  line-height: t.$lh-100;
+}
+
+.question {
+  padding: t.$sp-18 0;
+  border-top: 1px solid t.$periwinkle-25;
+}
+
+.question__ask {
+  @include p.headline(t.$fs-28);
+  cursor: pointer;
+}
+
+.question__answer {
+  max-width: 70ch;
+  margin: t.$sp-10 0 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-160;
+}

@@ -19,7 +19,9 @@ const out = join(frontend, 'dist/design-diff');
 // One line per screen. `region: 'header'` compares the header alone, for the
 // headers of pages that are not built yet.
 const SCREENS = [
-  { name: 'home', artboard: 'core/Home', route: '/__design/home', ready: 'mx-canvas-home' },
+  { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
+  { name: 'how-it-works', artboard: 'core/HowItWorks', ready: 'mx-how-it-works details' },
+  { name: 'rules', artboard: 'core/Rules', ready: 'mx-rules .report' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },
   { name: 'talent-edit', artboard: 'core/TalentEdit', ready: 'mx-editor-view .card' },
   { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },

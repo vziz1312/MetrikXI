@@ -41,15 +41,17 @@ An artboard file is only a valid reference when it is rendered like in the canva
 - Data: names, ages, cities, clubs, quotes, dates and counts come from real data, not the artboard's mock data. Layout and text styling stay identical.
 - Under-18 accounts and anything needing a guardian: not available before the guardian phase. The sign-up screen, the guardian screen and the
   "Under 18?" lines ship together, exactly as drawn, when that phase is built. Until then keep the current sign-up unchanged.
-- Features that do not exist yet: a page that describes or shows a feature (Home, How it works, Rules, dashboards) is linked publicly only
-  when that feature works, so the words are true. Build order follows the phase plan.
+- Features that do not exist yet: a dashboard or other feature page is linked publicly only when that feature works. Home, How it works
+  and Rules are public already (step 10b), with approved wording and hidden pieces so that every word is true today. Each change is in
+  ../APPROVED-DIFFERENCES.md; the drawn words and pieces come back as the features arrive.
 - Contact details of anyone are never shown publicly (the artboards respect this already).
 
-## Owner decisions (build exactly as drawn; each is added to the pre-launch checklist, not changed silently)
+## Owner decisions (build as drawn unless ../APPROVED-DIFFERENCES.md says otherwise; never change silently)
 1. Percent fit and "% similar" values: build as drawn, using one simple documented formula proposed in the plan and approved by the owner.
 2. "Full profiles get three times more scout views." and similar claims: built as drawn; to be backed by data or removed before public launch.
-3. Promises such as "VAR check takes under a day" and "we review every report within 24 hours": built as drawn; owner to confirm they can keep them.
-4. "Concept, fictional data" in the nav and the footer tagline "Scout the pros. Or get scouted.": built as drawn unless the owner removes them.
+3. Promises such as "VAR check takes under a day" and "we review every report within 24 hours": not on the public pages (step 10b).
+   Bring one back only when the feature exists and the owner confirms they can keep it.
+4. "Concept, fictional data" is not on the real site. The footer tagline reads "Scout talent. Or get scouted.".
 
 ## Screen to route map
 | Artboard | Route | Phase |
@@ -63,7 +65,7 @@ An artboard file is only a valid reference when it is rendered like in the canva
 | features/Signal | /open-talent/profile/signal | 2a |
 | features/Main-TalentTwins | /open-talent/:id/twins | 2a |
 | features/Offside | match-day states | 2a |
-| core/Home, HowItWorks, Rules | /, /how-it-works, /rules | when their features exist |
+| core/Home, HowItWorks, Rules | /, /how-it-works, /rules | built (10b); full wording when their features exist |
 | core/TalentHome | /open-talent/dashboard | 2b |
 | core/ScoutHome, ScoutVerify | /scout/dashboard, /scout/verify | 3 |
 | core/ContactRequest, TalentInbox, Messages, Notifications, Settings, Admin | request flow, /open-talent/requests, /messages, /notifications, /account, /admin | 3 |

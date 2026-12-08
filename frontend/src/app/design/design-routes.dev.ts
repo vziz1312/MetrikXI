@@ -1,13 +1,15 @@
 // The artboards' own words, for the design build only (see angular.json).
 // Every person and number here is invented, as in the artboards.
-import { Component } from '@angular/core';
+import { Component, Type } from '@angular/core';
 import { Routes } from '@angular/router';
-import { CanvasHome } from '../canvas/home/canvas-home';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
 import { PageLayout } from '../layout/page-layout';
+import { Home } from '../pages/home/home';
+import { HowItWorks } from '../pages/how-it-works/how-it-works';
+import { Rules } from '../pages/rules/rules';
 
 const NOTE = 'Concept, fictional data';
 const links = (current: string, ...labels: string[]): HeaderLink[] =>
@@ -28,21 +30,23 @@ function header(path: string, view: HeaderView) {
   return { path, component: Blank, data: { layout } };
 }
 
+/** The real page, with `drawn` on so that what the site hides is compared too. */
+function publicPage(path: string, component: Type<unknown>, current: string) {
+  const layout: PageLayout = {
+    canvas: true,
+    header: { ...VISITOR, links: links(current, 'How it works', 'Talents', 'Rules') },
+    footer: true,
+    footerLinks: ['How it works', 'Privacy and rules', 'Contact', 'Instagram'].map((label) => ({
+      label,
+    })),
+  };
+  return { path, component, data: { layout, drawn: true } };
+}
+
 export const designRoutes: Routes = [
-  {
-    path: '__design/home',
-    component: CanvasHome,
-    data: {
-      layout: {
-        canvas: true,
-        header: VISITOR,
-        footer: true,
-        footerLinks: ['How it works', 'Privacy and rules', 'Contact', 'Instagram'].map((label) => ({
-          label,
-        })),
-      } satisfies PageLayout,
-    },
-  },
+  publicPage('__design/home', Home, ''),
+  publicPage('__design/how-it-works', HowItWorks, 'How it works'),
+  publicPage('__design/rules', Rules, 'Rules'),
   {
     path: '__design/offside',
     component: CanvasOffside,

@@ -47,7 +47,9 @@ async function openApp() {
 
 describe('App routes', () => {
   const pages = [
-    ['/', 'Get seen. Take the pitch.'],
+    ['/', 'Every talentdeserves a scout.'], // a line break, not a space
+    ['/how-it-works', 'How it works.'],
+    ['/rules', 'Privacy and rules.'],
     ['/pro/players', 'Find players.'],
     ['/pro/players/7', 'Player not found'],
     ['/pro/players/7/similar', 'Player not found'],
@@ -158,6 +160,39 @@ describe('App routes', () => {
     expect(page.querySelector('mx-canvas-footer')).toBeNull();
     expect(page.querySelector('mx-nav')?.classList).toContain('mx-canvas');
   });
+
+  it.each([
+    ['/', 'MetrikXI'],
+    ['/how-it-works', 'How it works · MetrikXI'],
+    ['/rules', 'Privacy and rules · MetrikXI'],
+  ])('%s is titled "%s" and has the canvas footer with its two links', async (url, title) => {
+    const { page, go } = await openApp();
+    await go(url);
+
+    expect(TestBed.inject(Title).getTitle()).toBe(title);
+    expect(page.querySelector('mx-footer')).toBeNull();
+    const footer = Array.from(page.querySelectorAll('mx-canvas-footer a'), (a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+    ]);
+    expect(footer).toEqual([
+      ['How it works', '/how-it-works'],
+      ['Privacy and rules', '/rules'],
+    ]);
+  });
+
+  it.each(['/', '/how-it-works', '/rules', '/login', '/register'])(
+    '%s has no Pro link and no link that goes nowhere',
+    async (url) => {
+      const { page, go } = await openApp();
+      await go(url);
+
+      const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href')!);
+      expect(addresses.filter((href) => /^\/(pro|about-data)/.test(href))).toEqual([]);
+      // "#main" is the skip link.
+      expect(addresses.filter((href) => href.startsWith('#') && href !== '#main')).toEqual([]);
+    },
+  );
 
   it('sets a title for each page', async () => {
     const { go } = await openApp();
