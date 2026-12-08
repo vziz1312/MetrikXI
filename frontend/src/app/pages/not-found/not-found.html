@@ -1,0 +1,44 @@
+<section class="card">
+  <div class="row">
+    <div class="text">
+      <div class="eyebrow">Error 404</div>
+      <h1>Off<span class="coral">side.</span></h1>
+      <p>
+        This page was past the last defender when the ball was played. Get back onside and try
+        again.
+      </p>
+      <div class="actions">
+        <a class="button button--coral mx-pill-link" routerLink="/">Back to kick-off</a>
+        @if (search()) {
+          <a class="button button--outline mx-pill-link" routerLink="/open-talent"
+            >Search talents</a
+          >
+        }
+      </div>
+    </div>
+    <svg
+      role="img"
+      aria-label="Offside line drawing: an attacker past the last defender"
+      width="320"
+      height="260"
+      viewBox="0 0 320 260"
+    >
+      <rect x="0" y="0" width="320" height="260" rx="20" fill="#0C1237" />
+      <line
+        x1="170"
+        y1="20"
+        x2="170"
+        y2="240"
+        stroke="#FF7A59"
+        stroke-width="4"
+        stroke-dasharray="10 8"
+      />
+      <circle cx="120" cy="140" r="26" fill="#B7C0F2" />
+      <circle cx="230" cy="110" r="26" fill="#FF7A59" />
+      <circle cx="262" cy="160" r="10" fill="#F5F3EE" />
+      <text x="186" y="40" fill="#FF7A59" font-family="Barlow" font-weight="700" font-size="16">
+        LAST DEFENDER
+      </text>
+    </svg>
+  </div>
+</section>

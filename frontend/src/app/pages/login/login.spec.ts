@@ -119,15 +119,27 @@ describe('Login page', () => {
   });
 
   it.each([
-    [
-      'registered=1',
-      'Check your inbox to confirm your email, then log in.',
-    ],
+    ['registered=1', 'Check your inbox to confirm your email, then log in.'],
     ['reset=1', 'Password changed. Log in with your new password.'],
-    ['expired=1', 'You were signed out. Log in again to continue.'],
   ])('explains why the person is here: %s', async (query, text) => {
     const t = await openPage(`/login?${query}`);
     expect(t.q('[role="status"]')?.textContent).toBe(text);
+  });
+
+  it('shows Final whistle when the session ended', async () => {
+    const t = await openPage('/login?expired=1');
+    const card = t.q('[role="status"] mx-matchday-card')!;
+    expect(card.querySelector('.label')?.textContent).toBe('Session ended');
+    expect(card.querySelector('.title')?.textContent).toBe('Final whistle.');
+    expect(card.querySelector('.line')?.textContent).toBe(
+      'You were logged out to keep your account safe. Log in to play on.',
+    );
+    expect(t.q('form')?.contains(card)).toBe(true);
+  });
+
+  it('shows no match-day card otherwise', async () => {
+    const t = await openPage('/login');
+    expect(t.q('mx-matchday-card')).toBeNull();
   });
 
   it('sends someone already signed in Home', async () => {

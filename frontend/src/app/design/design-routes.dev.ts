@@ -3,6 +3,7 @@
 import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CanvasHome } from '../canvas/home/canvas-home';
+import { CanvasOffside } from '../canvas/offside/canvas-offside';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
 import { PageLayout } from '../layout/page-layout';
 
@@ -37,6 +38,21 @@ export const designRoutes: Routes = [
         footerLinks: ['How it works', 'Privacy and rules', 'Contact', 'Instagram'].map((label) => ({
           label,
         })),
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/offside',
+    component: CanvasOffside,
+    data: {
+      layout: {
+        canvas: true,
+        // This artboard's own header. The real site has the one header everywhere.
+        header: {
+          links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
+          note: NOTE,
+          account: { initials: 'AT', label: 'Amine', tone: 'player' },
+        },
       } satisfies PageLayout,
     },
   },

@@ -48,3 +48,11 @@
   outline: 3px solid t.$periwinkle;
   outline-offset: 3px;
 }
+
+// The row match-day cards sit in. A card's width and height come from it.
+.mx-state-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px;
+}

@@ -9,6 +9,8 @@ import { Placeholder } from './pages/placeholder/placeholder';
 import { Player } from './pages/player/player';
 import { Scout } from './pages/scout/scout';
 import { ShadowXi } from './pages/shadow-xi/shadow-xi';
+import { PageLayout } from './layout/page-layout';
+import { TalentGate } from './talent/talent-gate/talent-gate';
 
 type Group = 'Pro database' | 'Open talent' | 'Account';
 
@@ -20,6 +22,18 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
     component: Placeholder,
     title: `${heading} · MetrikXI`,
     data: { heading, group, intro },
+  };
+}
+
+const CANVAS: PageLayout = { canvas: true };
+
+// A page that reads profiles: it shows the match-day states (see TalentGate).
+function talentPage(path: string, heading: string, intro: string): Route {
+  return {
+    path,
+    component: TalentGate,
+    title: `${heading} · MetrikXI`,
+    data: { heading, intro, layout: CANVAS },
   };
 }
 
@@ -48,7 +62,7 @@ export const routes: Routes = [
 
   // Open talent. Each placeholder is replaced by its artboard page in its own step.
   {
-    ...placeholder('open-talent', 'Talents', 'Open talent', 'Self-reported player profiles.'),
+    ...talentPage('open-talent', 'Talents', 'Self-reported player profiles.'),
     canActivate: discoverer,
   },
   placeholder(
@@ -75,11 +89,11 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
-    ...placeholder('open-talent/:id', 'Talent profile', 'Open talent', 'A self-reported profile.'),
+    ...talentPage('open-talent/:id', 'Talent profile', 'A self-reported profile.'),
     canMatch: [isProfile],
   },
   {
-    ...placeholder('open-talent/:id/twins', 'Talent twins', 'Open talent', 'Similar profiles.'),
+    ...talentPage('open-talent/:id/twins', 'Talent twins', 'Similar profiles.'),
     canMatch: [isProfile],
     canActivate: discoverer,
   },
@@ -125,5 +139,10 @@ export const routes: Routes = [
   ...designRoutes, // empty except in the design build
 
   // `**` matches anything left over, so it must stay last.
-  { path: '**', component: NotFound, title: 'Page not found · MetrikXI' },
+  {
+    path: '**',
+    component: NotFound,
+    title: 'Page not found · MetrikXI',
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
+  },
 ];

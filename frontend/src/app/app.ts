@@ -32,10 +32,16 @@ export class App {
       .subscribe((e) => {
         let route = router.routerState.snapshot.root;
         while (route.firstChild) route = route.firstChild;
-        this.layout.set(route.data['layout'] ?? { canvas: false });
+        const layout: PageLayout = route.data['layout'] ?? { canvas: false };
+        this.layout.set(layout);
 
-        // Search engines must not list people. (The API says so too, in a header.)
-        if (/^\/open-talent(?=[/?#]|$)/.test(e.urlAfterRedirects)) {
+        // Search engines must not list people (the API says so too, in a header),
+        // nor the "not found" and "session ended" screens.
+        const hidden =
+          layout.noindex ||
+          route.queryParamMap.has('expired') ||
+          /^\/open-talent(?=[/?#]|$)/.test(e.urlAfterRedirects);
+        if (hidden) {
           meta.updateTag({ name: 'robots', content: 'noindex' });
         } else {
           meta.removeTag('name="robots"');

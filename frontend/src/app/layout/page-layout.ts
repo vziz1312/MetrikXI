@@ -13,6 +13,8 @@ export interface FooterLink {
 export interface PageLayout {
   /** Built from an artboard. */
   canvas: boolean;
+  /** Ask search engines not to list this page. */
+  noindex?: boolean;
   /** The artboard footer: drawn on Home, How it works and Rules only. */
   footer?: boolean;
   /** Only the design build sets these two, to show an artboard's own words. */

@@ -1,17 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/**
+ * features/Offside: every address that leads nowhere, and a profile the API
+ * will not show (missing, private or unpublished all look the same).
+ */
 @Component({
   selector: 'mx-not-found',
   imports: [RouterLink],
+  templateUrl: './not-found.html',
   styleUrl: './not-found.scss',
-  template: `
-    <section class="mx-page">
-      <p class="code" aria-hidden="true">404</p>
-      <h1>Offside</h1>
-      <p>Page not found. Check the address, or head back to the start.</p>
-      <a class="mx-button mx-button--primary" routerLink="/">Back to Home</a>
-    </section>
-  `,
 })
-export class NotFound {}
+export class NotFound {
+  /** "Search talents". Hidden on the real site until searching works (step 11). */
+  readonly search = input<boolean>();
+}

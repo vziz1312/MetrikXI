@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APPROVED_WORDING, reword } from './approved-wording.mjs';
 import { compareTexts, openBrowser, serve } from './browser.mjs';
 
 const frontend = fileURLToPath(new URL('..', import.meta.url));
@@ -19,6 +20,7 @@ const out = join(frontend, 'dist/design-diff');
 // headers of pages that are not built yet.
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', route: '/__design/home', ready: 'mx-canvas-home' },
+  { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },
   { name: 'header-scout', artboard: 'core/ScoutHome', region: 'header' },
   { name: 'header-admin', artboard: 'core/Admin', region: 'header' },
@@ -39,6 +41,7 @@ const server = await serve({
   app: join(frontend, 'dist/design/browser'),
   spec,
   fonts: join(frontend, 'node_modules/@fontsource'),
+  reword,
 });
 const browser = await openBrowser();
 let failed = 0;
@@ -92,6 +95,8 @@ try {
         `${pixels.different} of ${pixels.total} pixels (${percent}%), ` +
         `${want.texts.length} pieces of text, ${problems.length} box/font/colour differences`,
     );
+    const reworded = APPROVED_WORDING[screen.artboard]?.length;
+    if (reworded) console.log(`    with ${reworded} approved sentences in place of the drawn ones`);
     problems.slice(0, 25).forEach((problem) => console.log(`    ${problem}`));
     if (problems.length > 25) console.log(`    ... and ${problems.length - 25} more`);
   }

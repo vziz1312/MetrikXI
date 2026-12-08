@@ -1,5 +1,94 @@
-.code {
+@use 'canvas-tokens' as t;
+
+// The card sits straight in <main>, as in the artboard.
+:host {
+  display: contents;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-32;
+}
+
+.text {
+  display: flex;
+  flex: 2 1 480px;
+  flex-direction: column;
+  gap: t.$sp-16;
+}
+
+.eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+h1 {
   margin: 0;
-  color: var(--mx-periwinkle);
-  font: 900 clamp(5rem, 28vw, 12rem) / 0.9 var(--mx-font-headline);
+  font-family: t.$font-headline;
+  // 150px as drawn; smaller only on a phone, where one long word would not fit.
+  font-size: min(t.$fs-150, 17vw);
+  font-weight: 900;
+  line-height: t.$lh-85;
+  text-transform: uppercase;
+}
+
+.coral {
+  color: t.$coral;
+}
+
+p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: t.$fs-20;
+  line-height: t.$lh-150;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+// Drawn as buttons. They are links here, because they go to another page.
+.button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border-radius: t.$r-24;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+.button--coral {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  color: t.$chalk;
+}
+
+svg {
+  flex: 0 1 320px;
+  // On a narrow phone the drawing shrinks instead of pushing the page sideways.
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
 }

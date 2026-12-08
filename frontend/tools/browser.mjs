@@ -37,7 +37,7 @@ function within(root, path) {
  * artboards ask Google for their fonts; here they get the app's own files, so
  * that both sides are drawn with the same ones.
  */
-export async function serve({ app, spec, fonts }) {
+export async function serve({ app, spec, fonts, reword = (_artboard, html) => html }) {
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://local').pathname);
     const send = (status, type, body) => {
@@ -56,7 +56,13 @@ export async function serve({ app, spec, fonts }) {
       const html = readFileSync(file, 'utf8')
         .replace('<script src="./support.js"></script>', '')
         .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/, links);
-      return send(200, TYPES['.html'], html);
+      const artboard = path.slice('/__spec/'.length).replace('.dc.html', '');
+      try {
+        return send(200, TYPES['.html'], reword(artboard, html));
+      } catch (error) {
+        console.error(error.message);
+        return send(500, 'text/plain', error.message);
+      }
     }
 
     const file = path.startsWith('/__fonts/')

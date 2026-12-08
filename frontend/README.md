@@ -21,7 +21,8 @@ It compares the app with the artboards in `design/canvas-spec` (pixels, and the 
 font and colour of every text) and fails on any difference. `npm run build` does not run it.
 It needs Chrome or Edge; set `CHROME_PATH` if it is not found. Screenshots are left in
 `dist/design-diff/`. A new screen is one line in `SCREENS` in `tools/design-diff.mjs`.
-Agreed exceptions: `design/APPROVED-DIFFERENCES.md`.
+Agreed exceptions: `design/APPROVED-DIFFERENCES.md`. An approved new sentence also goes in
+`tools/approved-wording.mjs`; the check accepts those sentences and nothing else.
 
 Brand colours, fonts and spacing: `src/styles/_tokens.scss`.
 

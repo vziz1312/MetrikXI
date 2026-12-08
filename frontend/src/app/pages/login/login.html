@@ -2,6 +2,10 @@
   <form class="mx-form" novalidate (submit)="onSubmit($event)">
     <h2>Log in</h2>
 
+    @if (ended()) {
+      <div class="mx-state-row" role="status"><mx-matchday-card kind="ended" /></div>
+    }
+
     @if (notice()) {
       <p class="mx-notice mx-notice--status" role="status">{{ notice() }}</p>
     }
