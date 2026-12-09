@@ -28,8 +28,8 @@ describe('askLink', () => {
     expect(body).not.toMatch(/under a day|hours|days/i);
   });
 
-  it('is empty in the repository: the owner fills in the address', () => {
-    expect(VERIFICATION_ADDRESS).toBe('');
+  it('has an address set, so the card has its link', () => {
+    expect(VERIFICATION_ADDRESS).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 });
 
