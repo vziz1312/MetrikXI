@@ -13,7 +13,7 @@ import pytest
 from auth_helpers import OTHER, add_user, sign_up
 from conftest import TEST_DATABASE, require_test_database
 
-from app import cli, database
+from app import cli, database, dev_guard
 from app.services import auth
 
 NEW = "Mn4$rT8!new-phrase"
@@ -33,6 +33,10 @@ def tool(migrated, monkeypatch):
             yield connection
 
     monkeypatch.setattr(cli, "connect", test_connection)
+    # The real guard would (rightly) refuse metrikxi_test. Here it only checks that it is
+    # asked, and that the connection is the test one. test_the_guard_* use the real one.
+    monkeypatch.setattr(cli, "require_dev_database", lambda connection: require_test_database(
+        connection))
     # An empty value beats anything in backend/.env: no mail server chosen, default address.
     monkeypatch.setenv("SMTP_HOST", "")
     monkeypatch.setenv("APP_BASE_URL", "http://localhost:4200")
@@ -299,3 +303,205 @@ def test_a_bad_base_address_stops_the_tool_with_a_message_and_saves_nothing(tool
         tool("reset_link", "ana@example.com")
 
     assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)
+
+
+# --- The guard, on every command ---------------------------------------------
+
+EVERY_COMMAND = [
+    ("make_admin", "ana@example.com"), ("reset_link", "ana@example.com"),
+    ("verify_link", "ana@example.com"), ("verify_scout", "ana@example.com"),
+    ("unverify_scout", "ana@example.com"), ("disable", "ana@example.com"),
+    ("enable", "ana@example.com"), ("show_log",),
+]
+
+
+@pytest.mark.parametrize("command", EVERY_COMMAND)
+def test_the_guard_refuses_every_command_before_anything_is_done(tool, db, monkeypatch, command):
+    """The real guard, against metrikxi_test, which is not the dev database."""
+    monkeypatch.setattr(cli, "require_dev_database", dev_guard.require_dev_database)
+    add_user(db, role="scout")
+    before = db.execute("SELECT xmin::text FROM accounts.users").fetchone()
+
+    with pytest.raises(SystemExit, match="Refusing to run"):
+        tool(*command, "--force") if command[0].endswith("_link") else tool(*command)
+
+    assert db.execute("SELECT xmin::text FROM accounts.users").fetchone() == before
+    assert db.execute("SELECT count(*) FROM accounts.admin_log").fetchone() == (0,)
+    assert db.execute("SELECT count(*) FROM accounts.email_tokens").fetchone() == (0,)
+
+
+def test_the_override_asks_for_the_database_name(tool, db, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "require_dev_database", dev_guard.require_dev_database)
+    add_user(db, role="scout")
+    monkeypatch.setattr("builtins.input", lambda prompt: "metrikxi_test")
+
+    tool("--allow-real-database", "verify_scout", "ana@example.com")
+
+    assert "is now verified" in capsys.readouterr().out
+
+
+def test_the_override_with_a_wrong_name_does_nothing(tool, db, monkeypatch):
+    monkeypatch.setattr(cli, "require_dev_database", dev_guard.require_dev_database)
+    add_user(db, role="scout")
+    monkeypatch.setattr("builtins.input", lambda prompt: "metrikxi")
+
+    with pytest.raises(SystemExit, match="not its name"):
+        tool("--allow-real-database", "verify_scout", "ana@example.com")
+
+    assert scout_verified(db) is False
+
+
+# --- verify_scout and unverify_scout -----------------------------------------
+
+
+def scout_verified(db, email="ana@example.com"):
+    return db.execute("SELECT scout_verified_at IS NOT NULL FROM accounts.users WHERE email = %s",
+                      (email,)).fetchone()[0]
+
+
+def log_rows(db):
+    return db.execute("SELECT action, email, database FROM accounts.admin_log "
+                      "ORDER BY log_id").fetchall()
+
+
+def test_verify_and_unverify_a_scout_and_log_both(tool, db, capsys):
+    add_user(db, role="scout")
+    db.execute("UPDATE accounts.users SET email_verified_at = now()")
+    add_user(db, "bob@example.com", "scout")
+
+    tool("verify_scout", " ANA@example.com ")
+    assert capsys.readouterr().out == "ana@example.com is now verified.\n"
+    assert scout_verified(db) is True
+    assert scout_verified(db, "bob@example.com") is False  # nobody else changes
+
+    tool("unverify_scout", "ana@example.com")
+    assert capsys.readouterr().out == "ana@example.com is no longer verified.\n"
+    assert scout_verified(db) is False
+    assert log_rows(db) == [("verify_scout", "ana@example.com", TEST_DATABASE),
+                            ("unverify_scout", "ana@example.com", TEST_DATABASE)]
+
+
+def test_a_repeat_changes_nothing_and_logs_nothing(tool, db, capsys):
+    add_user(db, role="scout")
+    tool("verify_scout", "ana@example.com")
+    first = db.execute("SELECT scout_verified_at FROM accounts.users").fetchone()
+    capsys.readouterr()
+
+    tool("verify_scout", "ana@example.com")
+
+    assert capsys.readouterr().out == "ana@example.com is already verified.\n"
+    assert db.execute("SELECT scout_verified_at FROM accounts.users").fetchone() == first
+    tool("unverify_scout", "ana@example.com")
+    tool("unverify_scout", "ana@example.com")
+    assert len(log_rows(db)) == 2
+
+
+@pytest.mark.parametrize("kind", ["player", "admin"])
+def test_only_a_scout_can_be_verified(tool, db, kind):
+    add_user(db, role=kind)
+
+    with pytest.raises(SystemExit, match=f"is a {kind}, not a scout"):
+        tool("verify_scout", "ana@example.com")
+
+    assert scout_verified(db) is False
+    assert log_rows(db) == []
+
+
+def test_verifying_a_scout_with_an_unconfirmed_email_says_so(tool, db, capsys):
+    add_user(db, role="scout")
+
+    tool("verify_scout", "ana@example.com")
+
+    assert "email address is not confirmed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("email, message", [
+    ("nobody@example.com", "No account has that address."),
+    ("not an address", "That is not a valid email address."),
+])
+def test_verify_scout_says_when_there_is_no_such_account(tool, db, email, message):
+    with pytest.raises(SystemExit, match=re.escape(message)):
+        tool("verify_scout", email)
+
+    assert log_rows(db) == []
+
+
+# --- disable and enable ------------------------------------------------------
+
+
+def test_disable_closes_an_account_and_enable_opens_it(tool, db, capsys):
+    add_user(db, role="scout")
+    db.execute("INSERT INTO accounts.sessions (token_hash, user_id, expires_at) "
+               "VALUES (decode(repeat('ab', 32), 'hex'), (SELECT user_id FROM accounts.users), "
+               "now() + interval '1 day')")
+
+    tool("disable", "ana@example.com")
+    assert "is disabled" in capsys.readouterr().out
+    assert db.execute("SELECT disabled_at IS NOT NULL FROM accounts.users").fetchone() == (True,)
+    assert db.execute("SELECT count(*) FROM accounts.sessions").fetchone() == (0,)
+
+    tool("enable", "ana@example.com")  # a disabled account is found, unlike by make_admin
+    assert "enabled again" in capsys.readouterr().out
+    assert db.execute("SELECT disabled_at IS NOT NULL FROM accounts.users").fetchone() == (False,)
+    assert [row[0] for row in log_rows(db)] == ["disable", "enable"]
+
+
+def test_disable_and_enable_twice_are_fine(tool, db, capsys):
+    add_user(db)
+    tool("enable", "ana@example.com")
+    tool("disable", "ana@example.com")
+    tool("disable", "ana@example.com")
+    out = capsys.readouterr().out
+
+    assert "already enabled" in out and "already disabled" in out
+    assert [row[0] for row in log_rows(db)] == ["disable"]
+
+
+def test_an_admin_is_not_closed_with_this_tool(tool, db):
+    add_user(db, role="admin")
+
+    with pytest.raises(SystemExit, match="lock yourself out"):
+        tool("disable", "ana@example.com")
+
+    assert db.execute("SELECT disabled_at FROM accounts.users").fetchone() == (None,)
+
+
+def test_a_disabled_account_cannot_log_in_and_its_profile_goes(client, db):
+    from talent_helpers import make_talent
+
+    sign_up(client, role="scout")
+    public_id = make_talent(db, "Ziad H.", email="z@example.com")
+    cli.set_disabled(db, "z@example.com", True)
+
+    assert db.execute("SELECT count(*) FROM accounts.admin_log").fetchone() == (1,)
+    from auth_helpers import log_in, new_browser
+    assert log_in(new_browser(), "z@example.com").status_code == 401
+    assert client.get(f"/talents/{public_id}").status_code == 404
+
+    cli.set_disabled(db, "z@example.com", False)
+    assert client.get(f"/talents/{public_id}").status_code == 200
+
+
+# --- show_log ----------------------------------------------------------------
+
+
+def test_show_log_lists_newest_first_and_can_filter(tool, db, capsys):
+    add_user(db, role="scout")
+    add_user(db, "bob@example.com", "scout")
+    tool("verify_scout", "ana@example.com")
+    tool("disable", "bob@example.com")
+    capsys.readouterr()
+
+    tool("show_log")
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split()[3] for line in lines] == ["disable", "verify_scout"]
+    assert "bob@example.com" in lines[0] and TEST_DATABASE in lines[0]
+
+    tool("show_log", "ana@example.com")
+    assert len(capsys.readouterr().out.splitlines()) == 1
+
+
+def test_show_log_when_empty(tool, db, capsys):
+    tool("show_log")
+
+    assert capsys.readouterr().out == "Nothing has been logged.\n"

@@ -6,9 +6,9 @@ import { Account } from '../../auth/auth-session';
 import { Home } from './home';
 
 // Every person here is invented.
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
-const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: true };
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
+const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
+const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: true, scout_verified: false };
 const settle = () => new Promise<void>((done) => setTimeout(done));
 
 /** me: who /auth/me says is signed in; null is nobody; 'pending' is no answer yet. */

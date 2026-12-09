@@ -13,7 +13,7 @@ const settleMore = async () => {
   for (let turn = 0; turn < 4; turn++) await settle();
 };
 
-export const ANA: Account = { display_name: 'Ana Invented', role: 'player', email_verified: false };
+export const ANA: Account = { display_name: 'Ana Invented', role: 'player', email_verified: false, scout_verified: false };
 
 /** The real app (routes, guards, interceptor) with a fake API behind it. */
 export async function openPage(url: string, me: Account | null = null) {

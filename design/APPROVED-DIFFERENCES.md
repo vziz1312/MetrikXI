@@ -129,14 +129,37 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 
 ### A scout whose email is not confirmed
 
-Approved by the owner: a scout must confirm their email before searching, or opening a
-profile whose public link is off (`can_discover` in `backend/app/talents/access.py`).
-Admins are not asked. A profile whose public link is on stays open to everyone.
+Approved by the owner: a scout must confirm their email, and since the scout
+verification step also be verified by MetrikXI, before searching or opening a profile
+whose public link is off (`can_discover` in `backend/app/talents/access.py`). Admins are
+not asked. A profile whose public link is on stays open to everyone.
 
 No artboard draws this. In place of the list, or of "Offside." on a profile address, the
 scout sees: "Email not confirmed" / "Confirm your email." / "Open the link we sent you. Then you can search players and open their profiles." with "Send the link again".
 
-The title is not "VAR check.": that would suggest scouts are vetted, and they are not.
+The title is not "VAR check.": that would suggest a process we do not promise.
+
+### A scout MetrikXI has not verified yet
+
+Approved by the owner. The email is confirmed, but `scout_verified_at` is empty. The
+owner verifies a scout by hand, on this computer, with `python -m app.cli verify_scout`
+(see `backend/README.md`). The card (`frontend/src/app/talent/scout-verify`) takes the
+place of the list on Discover, and of "Offside." on every profile address for which the
+API says 404 (hidden, missing, unpublished). It is one and the same card for all of them,
+so it tells nothing about which profiles exist. If the email is also unconfirmed, the
+email card comes first.
+
+| # | Where | Drawn (core/ScoutVerify) | Built | Why |
+|---|---|---|---|---|
+| S1 | Headline | VAR check. | Waiting for verification. | "VAR check" suggests a process and a promise |
+| S2 | Lead | Every scout is checked before talents can see a request from them. It usually takes under a day. | MetrikXI checks each scout by hand before they can search players and open their profiles. There is no set time for it. | No requests exist yet, and no time is promised |
+| S3 | Eyebrow | Scout account · 2 of 3 | Scout account | The steps are not "2 of 3" any more |
+| S4 | Form | Role chips, club, title, official email, proof link, "What do you scout for?", "Submit for VAR check" | Left out. Instead "Ask to be verified": an email link with a ready-made message (name, club, academy or agency, role, a public page that shows it) | Nothing receives a form. An email is the simplest honest way |
+| S5 | Status | Account created / Role and club (In progress) / Review by MetrikXI (Under a day) | Account created (Done) / Email confirmed (Done) / Review by MetrikXI (Waiting) | The club is not asked at sign-up. No time is promised |
+| S6 | Header | Dashboard, Shadow XI, Briefs, Messages, bell, "Concept, fictional data" | The real header | Those pages do not exist |
+| S7 | Button | (none) | "Check again" asks the API whether the scout is verified now | So a verified scout does not have to reload |
+| S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. It is empty until the owner sets it: the card then says "Requests for verification are not open yet." and shows no link | The address is the owner's to choose |
+| S9 | Route | /scout/verify | None: the card appears in place | Decided by the owner |
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
@@ -178,8 +201,9 @@ Added while building. Not approved yet.
 | 4 | Verification | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. | No endorsements, and no review time to promise. |
 | 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
-| 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Then you can search players and open their profiles. | It must not suggest scouts are checked. |
-| 8 | About this data (no artboard) | (not drawn) | Signed-in scouts with a confirmed email and MetrikXI admins can search published profiles. | Matches who the API lets search. |
+| 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Searching also needs MetrikXI to verify you. | A confirmed email is no longer enough. |
+| 8 | About this data (no artboard) | (not drawn) | Signed-in scouts with a confirmed email whom MetrikXI has verified, and MetrikXI admins, can search published profiles. | Matches who the API lets search. |
+| 9 | Scout not yet verified (core/ScoutVerify) | See "A scout MetrikXI has not verified yet", S1 to S9 | Waiting for verification. / MetrikXI checks each scout by hand before they can search players and open their profiles. There is no set time for it. | No promise about time. |
 
 ### Public pages wording
 
@@ -191,20 +215,20 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | H2 | Home, step 1 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
 | H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
 | H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
-| W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | Two sides, one pitch. Talents show what they can do; scouts find them. |
+| W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | As drawn, since scout verification exists. |
 | W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
-| W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. Scout checks are not built yet. |
+| W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. MetrikXI checks each scout by hand before they can search. |
 | W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
-| W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
+| W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
 | W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
-| W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | They are not checked yet. Anyone aged 18 or over can open a scout account. |
+| W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
 | R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. |
 | R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
-| R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are not checked yet / Anyone aged 18 or over can open a scout account. Be careful with anyone who contacts you. |
+| R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are checked by hand / MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
 | R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
 | R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay. |
 | R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
@@ -216,8 +240,8 @@ Look at each one again before launch.
 | # | Item | Detail |
 |---|---|---|
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
-| 2 | "Scouts are not checked yet" | How it works (scout step 1, "How are scouts checked?") and Rules 03. Revisit when scout verification exists, together with W1, W10 and R3. |
-| 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; today an account can only be closed by hand in the database. |
+| 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. Set `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`: it is empty, so the scout's card has no email link. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
+| 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; an account can be closed with `python -m app.cli disable` (logged in `accounts.admin_log`), not yet by a report. |
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
 | 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |

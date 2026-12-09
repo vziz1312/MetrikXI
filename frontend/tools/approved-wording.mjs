@@ -19,10 +19,6 @@ export const APPROVED_WORDING = {
   ],
   'core/HowItWorks': [
     [
-      'Two sides, one pitch. Talents show what they can do; verified scouts find them.',
-      'Two sides, one pitch. Talents show what they can do; scouts find them.',
-    ],
-    [
       'Sign up as a talent. Under 18? A parent says yes first.',
       'Sign up as a talent. For people aged 18 and over, for now.',
     ],
@@ -37,7 +33,7 @@ export const APPROVED_WORDING = {
     ['Get verified', 'Sign up'],
     [
       'Tell us your club or academy. VAR check takes under a day.',
-      'Create a scout account. Scout checks are not built yet.',
+      'Create a scout account. MetrikXI checks each scout by hand before they can search.',
     ],
     ['Drop talents into your Shadow XI.', 'Coming later: save talents to your Shadow XI.'],
     [
@@ -50,7 +46,7 @@ export const APPROVED_WORDING = {
     ],
     [
       'Verified scouts, and anyone with your link if you share it. You choose what is visible.',
-      'Nobody until you publish. Then scouts, MetrikXI admins and anyone with your link. You can turn the link off.',
+      'Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off.',
     ],
     [
       'Yes. A parent or guardian approves your account and is copied on every scout request.',
@@ -58,7 +54,7 @@ export const APPROVED_WORDING = {
     ],
     [
       'Every scout goes through a VAR check: club or academy, role and an official contact.',
-      'They are not checked yet. Anyone aged 18 or over can open a scout account.',
+      'MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search.',
     ],
     FOOTER,
   ],
@@ -71,10 +67,10 @@ export const APPROVED_WORDING = {
       'Your phone number, email and exact address. Contact happens inside MetrikXI.',
       'Your email and date of birth. We do not ask for your phone number or address.',
     ],
-    ['Scouts are checked', 'Scouts are not checked yet'],
+    ['Scouts are checked', 'Scouts are checked by hand'],
     [
       'Every scout passes a VAR check: club or academy, role and official contact.',
-      'Anyone aged 18 or over can open a scout account. Be careful with anyone who contacts you.',
+      'MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you.',
     ],
     [
       'A guardian approves the account and is copied on every request.',

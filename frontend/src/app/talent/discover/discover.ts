@@ -4,7 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthSession } from '../../auth/auth-session';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 import { ConfirmEmail } from '../confirm-email/confirm-email';
-import { unconfirmedScout } from '../session-check';
+import { ScoutVerify } from '../scout-verify/scout-verify';
+import { unconfirmedScout, waitingScout } from '../session-check';
 import { TalentApi } from '../talent-api';
 import { talentProblem } from '../talent-problem';
 import { cardFor, discoverModel } from './discover-model';
@@ -14,11 +15,13 @@ import { FilterName, Query, changed, searchFrom } from './filters';
 /** The Talents list at /open-talent, for scouts and admins. */
 @Component({
   selector: 'mx-discover',
-  imports: [ConfirmEmail, DiscoverView, MatchdayCard],
+  imports: [ConfirmEmail, DiscoverView, MatchdayCard, ScoutVerify],
   styles: ':host { display: contents; }',
   template: `
     @if (unconfirmed()) {
       <mx-confirm-email (confirmed)="answer.reload()" />
+    } @else if (waiting()) {
+      <mx-scout-verify (verified)="answer.reload()" />
     } @else {
       <mx-discover-view
         [model]="model()"
@@ -65,6 +68,11 @@ export class Discover {
   /** The API refused, and the reason is this scout's email address. */
   protected readonly unconfirmed = computed(
     () => this.forbidden() && unconfirmedScout(this.session.user()),
+  );
+
+  /** The API refused, and the reason is that MetrikXI has not verified this scout. */
+  protected readonly waiting = computed(
+    () => this.forbidden() && waitingScout(this.session.user()),
   );
 
   protected readonly model = computed(() => discoverModel(this.query(), this.search().ageError));

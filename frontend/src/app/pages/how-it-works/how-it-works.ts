@@ -29,7 +29,7 @@ export class HowItWorks {
     {
       who: 'For scouts',
       steps: [
-        { title: 'Sign up', line: 'Create a scout account. Scout checks are not built yet.' },
+        { title: 'Sign up', line: 'Create a scout account. MetrikXI checks each scout by hand before they can search.' },
         { title: 'Search', line: 'Filter by position, age, foot, city and signal.' },
         { title: 'Shortlist', line: 'Coming later: save talents to your Shadow XI.' },
         {
@@ -48,7 +48,7 @@ export class HowItWorks {
     {
       ask: 'Who can see my profile?',
       answer:
-        'Nobody until you publish. Then scouts, MetrikXI admins and anyone with your link. You can turn the link off.',
+        'Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off.',
     },
     {
       ask: 'I’m under 18. Can I join?',
@@ -56,7 +56,8 @@ export class HowItWorks {
     },
     {
       ask: 'How are scouts checked?',
-      answer: 'They are not checked yet. Anyone aged 18 or over can open a scout account.',
+      answer:
+        'MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search.',
     },
   ];
 }

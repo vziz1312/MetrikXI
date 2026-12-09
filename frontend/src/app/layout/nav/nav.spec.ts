@@ -8,9 +8,9 @@ import { LINKS, chipFor, headerFor } from './header-view';
 import { Nav } from './nav';
 
 // Every person here is invented.
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
-const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: true };
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
+const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
+const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: true, scout_verified: false };
 
 @Component({ template: '' })
 class Anywhere {}
@@ -180,7 +180,7 @@ describe('Header links', () => {
 
 describe('Header chip', () => {
   const chip = (display_name: string, role: string) =>
-    chipFor({ display_name, role, email_verified: true });
+    chipFor({ display_name, role, email_verified: true, scout_verified: false });
 
   it.each([
     ['Amine Trabelsi', 'player', 'AT', 'Amine'],

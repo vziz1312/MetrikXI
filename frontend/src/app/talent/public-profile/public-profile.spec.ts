@@ -4,9 +4,10 @@ import { openPage } from '../../auth/page-harness';
 import { TalentProfile } from '../talent-types';
 
 // Every person, ID and number here is invented.
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
-const UNCONFIRMED: Account = { ...SCOUT, email_verified: false };
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
+const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
+const UNCONFIRMED: Account = { ...SCOUT, email_verified: false, scout_verified: false };
+const WAITING: Account = { ...SCOUT, scout_verified: false }; // email confirmed, not verified
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const OTHER = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const PROFILE = `/api/talents/${ID}`;
@@ -209,6 +210,63 @@ describe('A scout who has not confirmed their email', () => {
     await t.reply(PROFILE, ZIAD);
 
     expect(heading(t)).toBe('ZiadInvented.');
+  });
+});
+
+describe('A scout whom MetrikXI has not verified yet', () => {
+  async function onProfile(id = ID) {
+    const t = await openPage(`/open-talent/${id}`, WAITING);
+    const asking = TestBed.inject(AuthSession).ensureLoaded();
+    await t.answerMe();
+    await asking;
+    return t;
+  }
+
+  // The API gives one and the same 404 for a hidden, a missing and an unpublished profile
+  // (backend: test_an_unverified_scout_learns_nothing_about_which_profiles_exist). So
+  // the page must show one and the same thing for all of them, and never "not found".
+  it.each([
+    ['a profile whose public link is off', ID],
+    ['an address nobody has', OTHER],
+    ['a profile that is not published', '3b241101-e2bb-4255-8caf-4136c566a962'],
+  ])('sees the waiting card, not "not found", for %s', async (_what, id) => {
+    const t = await onProfile(id);
+    await t.reply(`/api/talents/${id}`, { detail: 'Profile not found.' }, 404);
+    await t.reply('/api/auth/me', WAITING);
+
+    expect(heading(t)).toBe('Waiting for verification.');
+    expect(t.q('mx-not-found')).toBeNull();
+    expect(t.page.textContent).not.toMatch(/not found|no such|does not exist|private|hidden/i);
+    expect(all(t, '.step__note')).toEqual(['Done', 'Done', 'Waiting']);
+  });
+
+  it('still sees a profile whose public link is on', async () => {
+    const t = await onProfile();
+    await t.reply(PROFILE, ZIAD);
+
+    expect(heading(t)).toBe('ZiadInvented.');
+  });
+
+  it('sees the profile once MetrikXI has verified them', async () => {
+    const t = await onProfile();
+    await t.reply(PROFILE, null, 404);
+    await t.reply('/api/auth/me', WAITING);
+    t.q<HTMLButtonElement>('.button--outline')!.click();
+    await t.refresh();
+    await t.reply('/api/auth/me', SCOUT);
+    await t.reply(PROFILE, ZIAD);
+
+    expect(heading(t)).toBe('ZiadInvented.');
+  });
+
+  it('still gets "not found" when it is a player, a visitor, or a verified scout', async () => {
+    for (const me of [PLAYER, SCOUT, null]) {
+      TestBed.resetTestingModule();
+      const t = await openPage(`/open-talent/${ID}`, me);
+      await t.reply(PROFILE, null, 404);
+      if (me) await t.reply('/api/auth/me', me);
+      expect(heading(t)).not.toBe('Waiting for verification.');
+    }
   });
 });
 

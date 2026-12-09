@@ -4,10 +4,10 @@ import { openPage } from '../../auth/page-harness';
 import { TalentCard } from '../talent-types';
 
 // Every person, ID and number here is invented.
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
+const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
 const UNCONFIRMED: Account = { ...SCOUT, email_verified: false };
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
-const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: false };
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
+const ADMIN: Account = { display_name: 'Alex Admin', role: 'admin', email_verified: false, scout_verified: false };
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 const ZIAD: TalentCard = {
@@ -258,7 +258,7 @@ describe('A scout who has not confirmed their email', () => {
     const t = await refused();
     expect(t.q('h1')?.textContent).toBe('Confirm your email.');
     expect(t.q('.line')?.textContent?.trim()).toBe(
-      'Open the link we sent you. Then you can search players and open their profiles.',
+      'Open the link we sent you. Searching also needs MetrikXI to verify you.',
     );
     expect(t.q('aside, mx-discover-view')).toBeNull();
 
@@ -284,5 +284,65 @@ describe('A scout who has not confirmed their email', () => {
     await answer(t);
 
     expect(all(t, '.talent .name')).toEqual(['Ziad Invented']);
+  });
+});
+
+describe('A scout whom MetrikXI has not verified yet', () => {
+  const WAITING: Account = { ...SCOUT, scout_verified: false };
+
+  async function refused() {
+    const t = await openPage('/open-talent', WAITING);
+    await answer(t, null, { status: 403 });
+    await t.reply('/api/auth/me', WAITING);
+    return t;
+  }
+
+  it('sees a clear page where the list would be, with no promise about time', async () => {
+    const t = await refused();
+
+    expect(t.q('h1')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Waiting for verification.');
+    expect(t.page.textContent).toContain('MetrikXI checks each scout by hand');
+    expect(t.page.textContent).toContain('There is no set time for it.');
+    expect(t.page.textContent).not.toMatch(/under a day|within|hours|days|VAR/i);
+    expect(all(t, '.step__name')).toEqual([
+      'Account created',
+      'Email confirmed',
+      'Review by MetrikXI',
+    ]);
+    expect(t.q('mx-discover-view')).toBeNull();
+  });
+
+  it('is not told to confirm an email it has already confirmed', async () => {
+    const t = await refused();
+
+    expect(t.page.textContent).not.toContain('Confirm your email');
+  });
+
+  it('says so when it is still not verified, and gets the list once it is', async () => {
+    const t = await refused();
+
+    await press(t, 'Check again');
+    await t.reply('/api/auth/me', WAITING);
+    expect(t.q('.reply')?.textContent).toBe('You are not verified yet.');
+
+    await press(t, 'Check again');
+    await t.reply('/api/auth/me', SCOUT);
+    await answer(t);
+    expect(all(t, '.talent .name')).toEqual(['Ziad Invented']);
+  });
+
+  it('has no link to write to until the owner has set the address', async () => {
+    const t = await refused();
+
+    expect(t.q('a.button')).toBeNull(); // VERIFICATION_ADDRESS is empty in the repository
+    expect(t.page.textContent).toContain('Requests for verification are not open yet.');
+  });
+
+  it('is asked for the email first when both are missing', async () => {
+    const t = await openPage('/open-talent', { ...UNCONFIRMED, scout_verified: false });
+    await answer(t, null, { status: 403 });
+    await t.reply('/api/auth/me', { ...UNCONFIRMED, scout_verified: false });
+
+    expect(t.q('h1')?.textContent).toBe('Confirm your email.');
   });
 });

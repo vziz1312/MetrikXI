@@ -73,6 +73,8 @@ def test_a_missing_role_is_refused(client, db):
     {"admin": "yes"},
     {"user_id": 1},
     {"email_verified_at": "2030-01-01T00:00:00Z"},
+    {"scout_verified_at": "2030-01-01T00:00:00Z"},
+    {"scout_verified": True},
     {"disabled_at": None},
 ])
 def test_an_extra_field_is_refused(client, db, extra):
@@ -254,7 +256,7 @@ def test_logging_in_starts_a_session(client, db):
 
     assert response.status_code == 200
     assert response.json() == {"display_name": "Ana Invented", "role": "player",
-                               "email_verified": False}
+                               "email_verified": False, "scout_verified": False}
     assert response.headers["cache-control"] == "no-store"
     token = client.cookies.get("mx_session")
     assert auth.hash_token(token) in session_hashes(db)
@@ -394,7 +396,8 @@ def test_me_says_who_is_signed_in(client, db):
 
     assert response.status_code == 200
     assert response.json() == {"display_name": "Ana Invented", "role": "player",
-                               "email_verified": False, "email": "ana@example.com"}
+                               "email_verified": False, "scout_verified": False,
+                               "email": "ana@example.com"}
     assert response.headers["cache-control"] == "no-store"
     for private in ("1990", "argon2", "password", "date_of_birth", "user_id"):
         assert private not in response.text

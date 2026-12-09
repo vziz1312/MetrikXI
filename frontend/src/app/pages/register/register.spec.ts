@@ -151,6 +151,7 @@ describe('Sign up page', () => {
       display_name: 'A',
       role: 'player',
       email_verified: true,
+      scout_verified: false,
     });
     expect(t.router.url).toBe('/');
   });

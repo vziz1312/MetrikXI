@@ -11,6 +11,7 @@ export interface Account {
   display_name: string;
   role: string; // scout, player or admin
   email_verified: boolean;
+  scout_verified: boolean; // checked by MetrikXI; false for anyone but a scout
 }
 
 export interface SignUp {
@@ -128,5 +129,10 @@ export class AuthSession {
 
 /** Keeps only what the app needs, even if the API one day sends more. */
 function pick(me: Account): Account {
-  return { display_name: me.display_name, role: me.role, email_verified: me.email_verified };
+  return {
+    display_name: me.display_name,
+    role: me.role,
+    email_verified: me.email_verified,
+    scout_verified: me.scout_verified,
+  };
 }
