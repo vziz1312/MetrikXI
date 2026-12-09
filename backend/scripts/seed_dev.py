@@ -16,11 +16,10 @@ Only the accounts and talents tables are written. The Pro database is not touche
 import argparse
 from datetime import date, timedelta
 from typing import NamedTuple
-from urllib.parse import urlsplit
 
 import psycopg
 
-from app import cli, database, settings
+from app import cli, database, dev_guard
 from app.database import connect
 from app.repositories import accounts
 from app.services import passwords
@@ -28,43 +27,11 @@ from app.talents import age, clips, profile_rules, repository
 
 DEV_PASSWORD = "local-dev-only-XI"  # for invented accounts on this computer, nothing else
 MARK = " (fictional)"
-LOCAL_ADDRESSES = ("127.0.0.1", "::1")
 
-
-class Refused(Exception):
-    """This does not look like the local development database."""
-
-
-# --- The guard. There is deliberately no option to get round it. -------------
-
-
-def check_target(*, host, hostaddr, port, dbname, current_database, app_url):
-    """Raise Refused unless every sign says: the dev database on this computer."""
-    problems = []
-    if host not in settings.LOCAL_HOSTS or hostaddr not in LOCAL_ADDRESSES:
-        problems.append(f"the database server is not this computer ({host})")
-    if port != database.PORT:
-        problems.append(f"the port is {port}, not {database.PORT}")
-    if (dbname, current_database) != (database.DATABASE, database.DATABASE):
-        problems.append(f"the database is {current_database}, not {database.DATABASE}")
-    # A real server can also reach its database as "localhost". Its web address cannot be local.
-    if urlsplit(app_url).hostname not in settings.LOCAL_HOSTS:
-        problems.append("APP_BASE_URL is not a local address, so this looks like a real site")
-    if problems:
-        raise Refused("Refusing to run: " + "; ".join(problems) + ".")
-
-
-def require_dev_database(connection):
-    """Asked of the open connection itself, not of what we meant to open."""
-    info = connection.info
-    check_target(
-        host=info.host,
-        hostaddr=info.hostaddr,
-        port=info.port,
-        dbname=info.dbname,
-        current_database=connection.execute("SELECT current_database()").fetchone()[0],
-        app_url=settings.app_base_url(),
-    )
+# The guard lives in app/dev_guard.py. Its names stay here, where the tests look for them.
+Refused = dev_guard.Refused
+check_target = dev_guard.check_target
+require_dev_database = dev_guard.require_dev_database
 
 
 # --- Who is made ------------------------------------------------------------
@@ -75,7 +42,8 @@ class Person(NamedTuple):
     name: str  # ends with MARK
     role: str  # scout, admin or player
     age: int
-    verified: bool = True
+    verified: bool = True  # the email address is confirmed
+    scout_checked: bool = False  # for a scout: MetrikXI has verified them
     profile: dict | None = None  # the fields a player would type
     publish: bool = False
     clip_urls: tuple = ()
@@ -178,7 +146,10 @@ def _people():
         months_ahead=1,
     )
     return (
-        Person("seed.scout@example.com", f"Sami Scout{MARK}", "scout", 34),
+        Person("seed.scout@example.com", f"Sami Scout{MARK}", "scout", 34, scout_checked=True),
+        Person("seed.scout.pending@example.com", f"Pia Pending{MARK}", "scout", 31),
+        Person("seed.scout.unconfirmed@example.com", f"Uli Unconfirmed{MARK}", "scout", 29,
+               verified=False),
         Person("seed.admin@example.com", f"Amel Admin{MARK}", "admin", 36),
         Person("seed.unconfirmed@example.com", f"Nour Unconfirmed{MARK}", "player", 23,
                verified=False),
@@ -254,6 +225,8 @@ def seed(connection):
                 accounts.mark_email_verified(connection, user_id)
             if person.role == "admin":
                 cli.make_admin(connection, person.email)  # the one place that gives the role
+            if person.scout_checked:
+                accounts.set_scout_verified(connection, user_id, True)  # not logged: it is not the owner's act
             if person.profile:
                 _make_profile(connection, user_id, person)
             made += 1
@@ -303,7 +276,9 @@ def main(argv=None):
     for email in taken:
         print(f"Left alone, because it is not one of this script's accounts: {email}")
     print()
-    print("  seed.scout@example.com        scout, email confirmed")
+    print("  seed.scout@example.com        scout, email confirmed, verified")
+    print("  seed.scout.pending@example.com      scout, email confirmed, waiting for verification")
+    print("  seed.scout.unconfirmed@example.com  scout, email not confirmed")
     print("  seed.admin@example.com        admin")
     print("  seed.player@example.com       player with a published profile")
     print("  seed.unconfirmed@example.com  player, email not confirmed, no profile")

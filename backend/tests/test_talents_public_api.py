@@ -257,9 +257,44 @@ def test_confirming_the_email_opens_both_at_once(client, db):
 
     db.execute("UPDATE accounts.users SET email_verified_at = now() "
                "WHERE email = 'sami@example.com'")
+    # A confirmed email is not enough any more: MetrikXI must verify the scout too.
+    assert client.get(LIST).status_code == 403
+    assert detail(client, public_id).status_code == 404
+
+    db.execute("UPDATE accounts.users SET scout_verified_at = now() "
+               "WHERE email = 'sami@example.com'")
 
     assert names(client) == ["Ziad H."]
     assert detail(client, public_id).status_code == 200
+
+
+def test_a_scout_who_is_not_verified_cannot_search(client, db):
+    make_talent(db, "Real R.")
+    waiting = browser_for(db, "scout", checked=False)  # email confirmed, not verified
+
+    for query in ("", "?q=real", "?page=0", "?nonsense=1"):
+        response = waiting.get(LIST + query)
+        assert (response.status_code, response.json()) == (
+            403, {"detail": "You do not have access to this."}), query
+        assert_private_headers(response)
+
+
+def test_an_unverified_scout_learns_nothing_about_which_profiles_exist(client, db):
+    """Hidden, missing, unpublished, a draft, a disabled account: one and the same 404,
+    exactly what a stranger gets. The page can therefore show its card for all of them."""
+    linked = make_talent(db, "Link On")
+    unlinked = make_talent(db, "Link Off", public_link=False)
+    draft = make_talent(db, status="draft")
+    gone = make_talent(db, "Gone G.", disabled=True)
+    waiting = browser_for(db, "scout", checked=False, client=address(2))
+    stranger = new_browser(client=address(1))
+
+    for public_id in (unlinked, draft, gone, UNKNOWN_ID):
+        got = detail(waiting, public_id)
+        assert got.status_code == 404
+        assert whole(got) == whole(detail(stranger, public_id)) == whole(detail(stranger, UNKNOWN_ID))
+    # A profile whose link is on is open to everyone, as before.
+    assert detail(waiting, linked).status_code == 200
 
 
 def test_an_admin_needs_no_confirmed_email(client, db):
@@ -272,11 +307,13 @@ def test_an_admin_needs_no_confirmed_email(client, db):
 
 @pytest.mark.parametrize("user, allowed", [
     (None, False),
-    ({"role": "player", "email_verified": True}, False),
-    ({"role": "scout", "email_verified": False}, False),
-    ({"role": "scout", "email_verified": True}, True),
-    ({"role": "admin", "email_verified": False}, True),
-    ({"role": "admin", "email_verified": True}, True),
+    ({"role": "player", "email_verified": True, "scout_verified": True}, False),
+    ({"role": "scout", "email_verified": False, "scout_verified": False}, False),
+    ({"role": "scout", "email_verified": True, "scout_verified": False}, False),
+    ({"role": "scout", "email_verified": False, "scout_verified": True}, False),
+    ({"role": "scout", "email_verified": True, "scout_verified": True}, True),
+    ({"role": "admin", "email_verified": False, "scout_verified": False}, True),
+    ({"role": "admin", "email_verified": True, "scout_verified": False}, True),
 ])
 def test_who_can_discover(user, allowed):
     assert access.can_discover(user) is allowed
@@ -286,7 +323,7 @@ def test_one_function_decides_who_may_discover(db, scout, monkeypatch):
     public_id = make_talent(db, public_link=False)
     assert detail(scout, public_id).status_code == 200
 
-    # What Phase 3 will do for a scout who is not verified.
+    # Whatever the rule is, it is decided here and nowhere else.
     monkeypatch.setattr(access, "can_discover", lambda user: False)
 
     assert detail(scout, public_id).status_code == 404

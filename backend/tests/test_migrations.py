@@ -42,14 +42,17 @@ def write_files(directory, files):
 
 
 def test_first_run_applies_the_accounts_migration(unmigrated):
-    assert migrations.run_migrations(unmigrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
+    applied = ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql",
+               "004_scout_verification.sql"]
+    assert migrations.run_migrations(unmigrated) == applied
 
-    assert versions(unmigrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
+    assert versions(unmigrated) == applied
     tables = unmigrated.execute(
         "SELECT table_name FROM information_schema.tables "
         "WHERE table_schema = 'accounts' ORDER BY table_name"
     ).fetchall()
-    assert [t[0] for t in tables] == ["auth_attempts", "email_tokens", "sessions", "users"]
+    assert [t[0] for t in tables] == [
+        "admin_log", "auth_attempts", "email_tokens", "sessions", "users"]
 
 
 def test_second_run_changes_nothing(unmigrated):
@@ -237,7 +240,7 @@ def test_the_pro_test_fixture_keeps_the_accounts(migrated):
     reset_pro_tables(migrated)  # what the db fixture does before every test
 
     assert migrated.execute("SELECT count(*) FROM accounts.users").fetchone()[0] == 1
-    assert versions(migrated) == ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql"]
+    assert len(versions(migrated)) == 4
 
 
 # --- 003: the signal's choice -----------------------------------------------
@@ -256,7 +259,8 @@ def test_003_turns_an_existing_yes_into_trials(unmigrated, tmp_path):
             (answer, public_id),
         )
 
-    assert migrations.run_migrations(unmigrated) == ["003_signal_status.sql"]
+    assert migrations.run_migrations(unmigrated) == [
+        "003_signal_status.sql", "004_scout_verification.sql"]
 
     rows = unmigrated.execute(
         "SELECT p.display_name, s.status, s.open_to_trials, s.play_areas "
@@ -279,3 +283,30 @@ def test_the_write_connection_can_write_and_the_api_connection_cannot(monkeypatc
     assert write_connection.execute("SHOW transaction_read_only").fetchone()[0] == "off"
     read.close()
     write.close()
+
+
+# --- Scout verification (004) ----------------------------------------------
+
+
+def test_a_scout_from_before_the_migration_starts_unverified(unmigrated, tmp_path):
+    """Nobody was checked, so nobody is verified by the migration."""
+    only_first = tmp_path / "before"
+    only_first.mkdir()
+    for path in migrations.MIGRATIONS.iterdir():
+        if path.name < "004":
+            (only_first / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    migrations.run_migrations(unmigrated, only_first)
+    add_user(unmigrated, role="scout")
+
+    assert migrations.run_migrations(unmigrated) == ["004_scout_verification.sql"]
+
+    assert unmigrated.execute(
+        "SELECT scout_verified_at FROM accounts.users").fetchone() == (None,)
+
+
+def test_the_admin_log_accepts_only_known_actions(migrated):
+    row = ("INSERT INTO accounts.admin_log (action, user_id, email, database) "
+           "VALUES (%s, 1, 'ana@example.com', 'metrikxi')")
+    migrated.execute(row, ("verify_scout",))
+    with pytest.raises(psycopg.errors.CheckViolation):
+        migrated.execute(row, ("delete_everything",))

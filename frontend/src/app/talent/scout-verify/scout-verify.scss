@@ -1,0 +1,166 @@
+// core/ScoutVerify's own numbers.
+@use 'canvas-tokens' as t;
+
+:host {
+  display: contents;
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: t.$sp-24;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.main {
+  flex: 1.4 1 480px;
+}
+
+.status {
+  flex: 1 1 340px;
+}
+
+.label {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-48;
+  font-weight: 900;
+  line-height: t.$lh-92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: t.$fs-80;
+  }
+}
+
+.coral {
+  color: t.$coral;
+}
+
+.lead {
+  margin: 0;
+  max-width: 62ch;
+  color: t.$periwinkle;
+  font-size: t.$fs-19;
+  line-height: t.$lh-150;
+}
+
+.ask,
+.status__title {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.ask {
+  font-size: t.$fs-26;
+}
+
+.status__title {
+  font-size: t.$fs-34;
+}
+
+.line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+.reply:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-14;
+  padding: t.$sp-12 0;
+  border-top: 1px solid t.$periwinkle-20;
+}
+
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: t.$tap-36;
+  height: t.$tap-36;
+  border-radius: t.$r-round;
+  font: 900 t.$fs-20 t.$font-headline;
+  text-transform: uppercase;
+}
+
+.mark--done {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.mark--now {
+  border: 2px solid t.$coral;
+  color: t.$coral;
+}
+
+.step__name {
+  display: block;
+  font-weight: 700;
+}
+
+.step__note {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}

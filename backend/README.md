@@ -88,7 +88,7 @@ Needs the accounts migration (see above). Everything here is JSON, and the brows
 | Endpoint | Does |
 |---|---|
 | `POST /auth/register` | Creates an account. Always answers 202 with the same message, whether or not the address already has one, and never logs anyone in. |
-| `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified`. A wrong password, an unknown email and a disabled account all get the same 401. |
+| `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified` and `scout_verified` (true only for a scout MetrikXI has verified). A wrong password, an unknown email and a disabled account all get the same 401. |
 | `POST /auth/logout` | Ends this browser's session. Always 204. |
 | `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
 
@@ -140,6 +140,11 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli make_admin ana@example.com
 .\.venv\Scripts\python.exe -m app.cli reset_link ana@example.com
 .\.venv\Scripts\python.exe -m app.cli verify_link ana@example.com
+.\.venv\Scripts\python.exe -m app.cli verify_scout sami@example.com
+.\.venv\Scripts\python.exe -m app.cli unverify_scout sami@example.com
+.\.venv\Scripts\python.exe -m app.cli disable ana@example.com
+.\.venv\Scripts\python.exe -m app.cli enable ana@example.com
+.\.venv\Scripts\python.exe -m app.cli show_log
 ```
 
 | Command | Does |
@@ -147,8 +152,15 @@ From `backend`, with the database running:
 | `make_admin <email>` | Makes an existing, enabled account an admin. It never creates an account. |
 | `reset_link <email>` | Prints a password reset link, for when no email can be sent. |
 | `verify_link <email>` | Prints an address confirmation link. |
+| `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
+| `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
+| `show_log [email]` | What was done with the four commands above, newest first: when, what, which address, which database. Stored in `accounts.admin_log`, written in the same transaction as the change. A repeat that changes nothing writes nothing. |
 
-All three use the `metrikxi` database unless you add `--database NAME` before the command. The two link commands print the link on the screen only, never to a log, with a reminder that it works once, lasts 30 minutes and is a secret: send it only to that person, by a private route. A new link replaces any older one. They refuse when a mail server has been chosen (`SMTP_HOST` is set), because then people get their links by email; `--force` overrides that.
+**Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
+
+To act on a real server on purpose, later: log in to that server, run the command there (inside the backend's environment, with that server's `POSTGRES_*` settings) and add `--allow-real-database` before the command. You are then asked to type the database's name. There is deliberately no web endpoint for any of this. Reaching a database from another computer needs host and port settings that `app/database.py` does not have yet. Do not rely on an SSH tunnel to look "local": it would pass the host check, and only `APP_BASE_URL` and the name would stand in the way.
+
+All of them use the `metrikxi` database unless you add `--database NAME` before the command (refused unless `--allow-real-database` is given). The two link commands print the link on the screen only, never to a log, with a reminder that it works once, lasts 30 minutes and is a secret: send it only to that person, by a private route. A new link replaces any older one. They refuse when a mail server has been chosen (`SMTP_HOST` is set), because then people get their links by email; `--force` overrides that.
 
 ### Reading the emails in development
 
@@ -156,7 +168,7 @@ All three use the `metrikxi` database unless you add `--database NAME` before th
 
 ### Test accounts for development
 
-From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts and profiles in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database).
+From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts and profiles in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database). `seed.scout` is verified, `seed.scout.pending` has a confirmed email and waits for verification, and `seed.scout.unconfirmed` has neither.
 
 ### Limits
 

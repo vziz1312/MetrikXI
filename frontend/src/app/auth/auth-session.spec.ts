@@ -60,6 +60,7 @@ describe('AuthSession', () => {
       display_name: 'Ana Invented',
       role: 'player',
       email_verified: true,
+      scout_verified: false,
       email: 'ana@example.com',
     });
     await Promise.all([first, second]);
@@ -69,6 +70,7 @@ describe('AuthSession', () => {
       display_name: 'Ana Invented',
       role: 'player',
       email_verified: true,
+      scout_verified: false,
     });
     expect(JSON.stringify(session.user())).not.toContain('ana@example.com');
     http.verify();
@@ -95,7 +97,7 @@ describe('AuthSession', () => {
       password: 'a-made-up-password',
     });
     expect(request.request.urlWithParams).toBe('/api/auth/login');
-    request.flush({ display_name: 'Ana Invented', role: 'player', email_verified: false });
+    request.flush({ display_name: 'Ana Invented', role: 'player', email_verified: false, scout_verified: false });
     await done;
     expect(session.signedIn()).toBe(true);
     expect(session.user()?.display_name).toBe('Ana Invented');
@@ -116,7 +118,7 @@ describe('AuthSession', () => {
     await settle();
     http
       .expectOne('/api/auth/login')
-      .flush({ display_name: 'A', role: 'scout', email_verified: true });
+      .flush({ display_name: 'A', role: 'scout', email_verified: true, scout_verified: true });
     await login;
 
     const out = session.logOut();
@@ -133,7 +135,7 @@ describe('AuthSession', () => {
     await settle();
     http
       .expectOne('/api/auth/login')
-      .flush({ display_name: 'A', role: 'scout', email_verified: true });
+      .flush({ display_name: 'A', role: 'scout', email_verified: true, scout_verified: true });
     await login;
     expect(local).not.toHaveBeenCalled();
     local.mockRestore();

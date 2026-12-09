@@ -157,7 +157,7 @@ describe('App routes', () => {
   });
 
   it('asks search engines not to list the list either, with filters or without', async () => {
-    const scout = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
+    const scout = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
     const { go } = await openApp(scout);
     const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
 

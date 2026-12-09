@@ -95,6 +95,7 @@ class SessionUser(BaseModel):
     display_name: str
     role: str  # scout, player or admin
     email_verified: bool
+    scout_verified: bool  # checked by MetrikXI; always false for anyone but a scout
 
 
 class CurrentUser(SessionUser):

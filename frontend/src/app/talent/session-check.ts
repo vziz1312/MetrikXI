@@ -13,6 +13,10 @@ export async function checkSession(session: AuthSession, router: Router): Promis
   }
 }
 
-/** The one case in which the API holds a scout back (backend/app/talents/access.py). */
+/** A reason for which the API holds a scout back (backend/app/talents/access.py). */
 export const unconfirmedScout = (user: Account | null): boolean =>
   user?.role === 'scout' && !user.email_verified;
+
+/** The other one: the email is confirmed, but MetrikXI has not verified the scout. */
+export const waitingScout = (user: Account | null): boolean =>
+  user?.role === 'scout' && user.email_verified && !user.scout_verified;

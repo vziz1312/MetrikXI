@@ -105,7 +105,7 @@ def test_there_is_no_way_to_name_another_database():
 
 
 def test_everyone_is_clearly_fictional_and_at_example_com():
-    assert len(seed_dev.PEOPLE) == 36
+    assert len(seed_dev.PEOPLE) == 38
     addresses = [person.email for person in seed_dev.PEOPLE]
     assert len(set(addresses)) == len(addresses)
     for person in seed_dev.PEOPLE:
@@ -120,7 +120,7 @@ def test_everyone_is_clearly_fictional_and_at_example_com():
 def test_it_makes_what_the_filters_and_visibility_rules_need(client, db):
     made, taken = seed_dev.seed(db)
 
-    assert (made, taken) == (36, [])
+    assert (made, taken) == (38, [])
     published = "FROM talents.profiles WHERE status = 'published'"
     assert one(db, f"SELECT count(*) {published}") > 24  # a second page
     assert one(db, "SELECT count(*) FROM talents.profiles WHERE status = 'draft'") >= 3
@@ -158,6 +158,16 @@ def test_the_four_logins_work_as_described(client, db):
     assert first["has_next"] is True
     assert first["items"][0]["display_name"] == "Yassine Testani (fictional)"
 
+    # The scouts: one verified, one waiting, one whose email is not confirmed.
+    assert (me["scout_verified"], first["items"] != []) == (True, True)
+    waiting, me = browser("scout.pending")
+    assert (me["role"], me["email_verified"], me["scout_verified"]) == ("scout", True, False)
+    assert waiting.get("/talents").status_code == 403
+    unconfirmed_scout, me = browser("scout.unconfirmed")
+    assert (me["email_verified"], me["scout_verified"]) == (False, False)
+    assert unconfirmed_scout.get("/talents").status_code == 403
+    assert one(db, "SELECT count(*) FROM accounts.admin_log") == 0  # seeding is not the owner's act
+
     _, me = browser("admin")
     assert (me["role"], me["email_verified"]) == ("admin", True)
 
@@ -194,11 +204,11 @@ def test_remove_deletes_only_what_the_script_made(tool, db, monkeypatch, capsys)
 
     tool()
     assert "Left alone" in capsys.readouterr().out
-    assert one(db, "SELECT count(*) FROM accounts.users") == before[0] + 35
+    assert one(db, "SELECT count(*) FROM accounts.users") == before[0] + 37
 
     tool("--remove")
 
-    assert capsys.readouterr().out == "Removed 35 fictional accounts.\n"
+    assert capsys.readouterr().out == "Removed 37 fictional accounts.\n"
     assert emails(db) == {"ana@example.com", "real@example.com", "seed.scout@example.com"}
     assert totals(db) == before
     assert count(db, "sessions") == 0

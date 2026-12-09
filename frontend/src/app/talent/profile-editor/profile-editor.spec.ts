@@ -3,8 +3,8 @@ import { openPage } from '../../auth/page-harness';
 import { OwnProfile } from '../talent-types';
 
 // Every person and ID here is invented.
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true };
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
+const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const ME = '/api/talents/me';
 const SAVE = '/api/talents/me/profile';

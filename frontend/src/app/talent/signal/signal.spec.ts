@@ -13,7 +13,7 @@ import {
 } from './signal-model';
 
 // Every person and ID here is invented. Months far from today keep these true.
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true };
+const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
 const ME = '/api/talents/me';
 const SAVE = '/api/talents/me/profile';
 const SIGNAL = '/api/talents/me/signal';

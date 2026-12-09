@@ -14,7 +14,7 @@ import { describeProblem } from '../../auth/problems';
       <div class="label">Email not confirmed</div>
       <h1 class="title">Confirm your email.</h1>
       <p class="line">
-        Open the link we sent you. Then you can search players and open their profiles.
+        Open the link we sent you. Searching also needs MetrikXI to verify you.
       </p>
       <div class="actions">
         <button type="button" class="button send" [disabled]="busy()" (click)="send()">

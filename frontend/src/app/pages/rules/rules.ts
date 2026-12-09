@@ -23,8 +23,8 @@ export class Rules {
       line: 'Your email and date of birth. We do not ask for your phone number or address.',
     },
     {
-      title: 'Scouts are not checked yet',
-      line: 'Anyone aged 18 or over can open a scout account. Be careful with anyone who contacts you.',
+      title: 'Scouts are checked by hand',
+      line: 'MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you.',
     },
     { title: 'Under 18', line: 'MetrikXI is for people aged 18 and over, for now.' },
     {

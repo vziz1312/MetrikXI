@@ -44,7 +44,7 @@ describe('Offside', () => {
     const asking = TestBed.inject(AuthSession).refresh();
     TestBed.inject(HttpTestingController)
       .expectOne('/api/auth/me')
-      .flush({ display_name: 'Sam Invented', role, email_verified: true });
+      .flush({ display_name: 'Sam Invented', role, email_verified: true, scout_verified: false });
     await asking;
 
     const fixture = TestBed.createComponent(NotFound);

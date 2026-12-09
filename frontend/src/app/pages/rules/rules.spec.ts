@@ -13,8 +13,11 @@ describe('Rules', () => {
     expect(numbers).toEqual(['01', '02', '03', '04', '05', '06']);
   });
 
-  it('says that scouts are not checked', () => {
-    expect(render().textContent).toContain('Scouts are not checked yet');
+  it('says that scouts are checked by hand, and that a check is no guarantee', () => {
+    const text = render().textContent!;
+    expect(text).toContain('Scouts are checked by hand');
+    expect(text).toContain('A check is not a guarantee');
+    expect(text).not.toContain('not checked');
   });
 
   it('offers no way to report until there is one', () => {

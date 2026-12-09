@@ -22,15 +22,17 @@ describe('How it works', () => {
     expect(page.querySelectorAll('details[open]')).toHaveLength(0);
   });
 
-  it('says plainly that scouts are not checked and under 18s cannot join', () => {
+  it('says scouts are checked by hand before they can search, and under 18s cannot join', () => {
     const page = render();
-    expect(page.textContent).toContain('They are not checked yet.');
-    expect(page.textContent).toContain('Scout checks are not built yet.');
+    expect(page.textContent).toContain('MetrikXI checks each scout by hand');
+    expect(page.textContent).toContain('Until then they cannot search.');
+    expect(page.textContent).toContain('verified scouts find them');
+    expect(page.textContent).not.toContain('not checked');
     expect(page.textContent).toContain('Not yet. MetrikXI is for people aged 18 and over');
   });
 
   it('promises no check, guardian, trial card or review time', () => {
     const text = render().textContent!;
-    expect(text).not.toMatch(/verified|VAR check|guardian|parent|trial card|under a day/i);
+    expect(text).not.toMatch(/VAR check|guardian|parent|trial card|under a day/i);
   });
 });

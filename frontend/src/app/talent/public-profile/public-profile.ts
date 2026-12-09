@@ -8,7 +8,8 @@ import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 import { ConfirmEmail } from '../confirm-email/confirm-email';
 import { profileModel } from '../profile-model';
 import { ProfileView } from '../profile-view/profile-view';
-import { checkSession, unconfirmedScout } from '../session-check';
+import { ScoutVerify } from '../scout-verify/scout-verify';
+import { checkSession, unconfirmedScout, waitingScout } from '../session-check';
 import { TalentApi } from '../talent-api';
 import { talentProblem } from '../talent-problem';
 
@@ -19,7 +20,7 @@ import { talentProblem } from '../talent-problem';
  */
 @Component({
   selector: 'mx-public-profile',
-  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView],
+  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView, ScoutVerify],
   styles: ':host { display: contents; }',
   template: `
     @if (answer.isLoading()) {
@@ -27,9 +28,12 @@ import { talentProblem } from '../talent-problem';
     } @else if (view(); as model) {
       <mx-profile-view [view]="model" />
     } @else if (problem() === 'not-found') {
-      <!-- The same for every 404, so it tells nothing about the profile. -->
+      <!-- The same for every 404 (hidden, missing, unpublished), so it tells nothing about
+           the profile. A scout held back for either reason gets a card, never "not found". -->
       @if (unconfirmed()) {
         <mx-confirm-email (confirmed)="answer.reload()" />
+      } @else if (waiting()) {
+        <mx-scout-verify (verified)="answer.reload()" />
       } @else {
         <mx-not-found />
       }
@@ -63,6 +67,7 @@ export class PublicProfile {
   });
 
   protected readonly unconfirmed = computed(() => unconfirmedScout(this.session.user()));
+  protected readonly waiting = computed(() => waitingScout(this.session.user()));
 
   constructor() {
     const title = inject(Title);

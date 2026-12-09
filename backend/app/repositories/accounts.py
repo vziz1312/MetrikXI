@@ -20,7 +20,8 @@ def user_for_login(connection, email):
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
             "SELECT user_id, password_hash, disabled_at, display_name, role, "
-            "email_verified_at IS NOT NULL AS email_verified "
+            "email_verified_at IS NOT NULL AS email_verified, "
+            "(role = 'scout' AND scout_verified_at IS NOT NULL) AS scout_verified "
             "FROM accounts.users WHERE email = %s",
             (email,),
         ).fetchone()
@@ -69,7 +70,8 @@ def user_for_session(connection, token_hash, idle_limit):
             "AND s.token_hash = %s AND s.expires_at > now() "
             "AND s.last_seen_at > now() - %s AND u.disabled_at IS NULL "
             "RETURNING u.user_id, u.email, u.display_name, u.role, "
-            "u.email_verified_at IS NOT NULL AS email_verified",
+            "u.email_verified_at IS NOT NULL AS email_verified, "
+            "(u.role = 'scout' AND u.scout_verified_at IS NOT NULL) AS scout_verified",
             (token_hash, idle_limit),
         ).fetchone()
 
@@ -150,3 +152,55 @@ def mark_email_verified(connection, user_id):
         "updated_at = now() WHERE user_id = %s",
         (user_id,),
     )
+
+
+# --- The owner's commands (app/cli.py) --------------------------------------
+
+
+def account_for_admin(connection, email):
+    """One account by address, disabled or not, and locked until the transaction ends."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            "SELECT user_id, email, role, disabled_at IS NOT NULL AS disabled, "
+            "email_verified_at IS NOT NULL AS email_verified, "
+            "scout_verified_at IS NOT NULL AS scout_verified "
+            "FROM accounts.users WHERE email = %s FOR UPDATE",
+            (email,),
+        ).fetchone()
+
+
+def set_scout_verified(connection, user_id, verified):
+    connection.execute(
+        "UPDATE accounts.users SET scout_verified_at = CASE WHEN %s THEN now() END, "
+        "updated_at = now() WHERE user_id = %s",
+        (verified, user_id),
+    )
+
+
+def set_disabled(connection, user_id, disabled):
+    """Closing also ends every session, so opening again needs a new log-in."""
+    connection.execute(
+        "UPDATE accounts.users SET disabled_at = CASE WHEN %s THEN now() END, "
+        "updated_at = now() WHERE user_id = %s",
+        (disabled, user_id),
+    )
+    if disabled:
+        connection.execute("DELETE FROM accounts.sessions WHERE user_id = %s", (user_id,))
+
+
+def write_admin_log(connection, *, action, user_id, email, database):
+    connection.execute(
+        "INSERT INTO accounts.admin_log (action, user_id, email, database) "
+        "VALUES (%s, %s, %s, %s)",
+        (action, user_id, email, database),
+    )
+
+
+def read_admin_log(connection, email=None, limit=50):
+    """Newest first."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            "SELECT at, action, email, database FROM accounts.admin_log "
+            "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
+            (email, email, limit),
+        ).fetchall()
