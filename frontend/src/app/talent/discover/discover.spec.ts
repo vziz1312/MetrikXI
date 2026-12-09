@@ -1,6 +1,7 @@
 import { HttpRequest } from '@angular/common/http';
 import { Account } from '../../auth/auth-session';
 import { openPage } from '../../auth/page-harness';
+import { VERIFICATION_ADDRESS } from '../../site-config';
 import { TalentCard } from '../talent-types';
 
 // Every person, ID and number here is invented.
@@ -331,11 +332,15 @@ describe('A scout whom MetrikXI has not verified yet', () => {
     expect(all(t, '.talent .name')).toEqual(['Ziad Invented']);
   });
 
-  it('has no link to write to until the owner has set the address', async () => {
+  it('has a link that opens an email to MetrikXI', async () => {
     const t = await refused();
 
-    expect(t.q('a.button')).toBeNull(); // VERIFICATION_ADDRESS is empty in the repository
-    expect(t.page.textContent).toContain('Requests for verification are not open yet.');
+    const link = t.q<HTMLAnchorElement>('a.button')!;
+    expect(link.textContent?.trim()).toBe('Email MetrikXI');
+    const [to, query] = link.getAttribute('href')!.split('?');
+    expect(to).toBe(`mailto:${VERIFICATION_ADDRESS}`);
+    expect(query).toMatch(/^subject=Scout%20verification&body=/);
+    expect(t.page.textContent).not.toContain('not open yet');
   });
 
   it('is asked for the email first when both are missing', async () => {

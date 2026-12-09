@@ -158,7 +158,7 @@ email card comes first.
 | S5 | Status | Account created / Role and club (In progress) / Review by MetrikXI (Under a day) | Account created (Done) / Email confirmed (Done) / Review by MetrikXI (Waiting) | The club is not asked at sign-up. No time is promised |
 | S6 | Header | Dashboard, Shadow XI, Briefs, Messages, bell, "Concept, fictional data" | The real header | Those pages do not exist |
 | S7 | Button | (none) | "Check again" asks the API whether the scout is verified now | So a verified scout does not have to reload |
-| S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. It is empty until the owner sets it: the card then says "Requests for verification are not open yet." and shows no link | The address is the owner's to choose |
+| S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. The owner has set it, so the card says "Email us your name, the club, academy or agency you work for, your role there and a public page that shows it. Write from the address you signed up with." above the link. Were it empty, the card would say "Requests for verification are not open yet." and show no link | The address is the owner's to choose |
 | S9 | Route | /scout/verify | None: the card appears in place | Decided by the owner |
 
 | # | Where | Drawn | Built | Why |
@@ -240,7 +240,7 @@ Look at each one again before launch.
 | # | Item | Detail |
 |---|---|---|
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
-| 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. Set `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`: it is empty, so the scout's card has no email link. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
+| 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; an account can be closed with `python -m app.cli disable` (logged in `accounts.admin_log`), not yet by a report. |
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
