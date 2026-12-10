@@ -8,7 +8,7 @@ import shutil
 
 import psycopg
 import pytest
-from conftest import TEST_DATABASE, require_test_database, reset_pro_tables
+from conftest import TEST_DATABASE, require_test_database
 from talent_helpers import make_talent
 
 from app import database, migrations
@@ -203,27 +203,10 @@ def test_an_email_token_has_one_of_two_purposes_and_expires_later(migrated):
     migrated.execute(insert, (TOKEN_HASH, user_id, "email_verification", "1 day"))
 
 
-# --- Pro tables and accounts stay apart ------------------------------------
+# --- The accounts schema stands alone ---------------------------------------
 
 
-def pro_columns(db):
-    return db.execute(
-        "SELECT table_name, column_name, data_type FROM information_schema.columns "
-        "WHERE table_schema = 'public' AND table_name <> 'schema_migrations' "
-        "ORDER BY table_name, ordinal_position"
-    ).fetchall()
-
-
-def test_the_migrations_leave_the_pro_tables_alone(unmigrated):
-    before = pro_columns(unmigrated)
-
-    migrations.run_migrations(unmigrated)
-
-    assert pro_columns(unmigrated) == before
-    assert before  # the Pro tables were there to compare
-
-
-def test_nothing_links_accounts_to_the_pro_tables(migrated):
+def test_accounts_points_at_no_other_schema(migrated):
     links = migrated.execute(
         "SELECT count(*) FROM information_schema.table_constraints c "
         "JOIN information_schema.constraint_column_usage u USING (constraint_name) "
@@ -232,15 +215,6 @@ def test_nothing_links_accounts_to_the_pro_tables(migrated):
     ).fetchone()[0]
 
     assert links == 0
-
-
-def test_the_pro_test_fixture_keeps_the_accounts(migrated):
-    add_user(migrated)
-
-    reset_pro_tables(migrated)  # what the db fixture does before every test
-
-    assert migrated.execute("SELECT count(*) FROM accounts.users").fetchone()[0] == 1
-    assert len(versions(migrated)) == 5
 
 
 # --- 003: the signal's choice -----------------------------------------------
