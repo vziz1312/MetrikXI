@@ -45,9 +45,7 @@ async function openApp(me: object | null = null) {
         me ? r.flush(me) : r.flush({}, { status: 401, statusText: 'Unauthorized' }),
       );
     await navigating;
-    // Home asks the API for its health; answer it so the page can settle.
     fixture.detectChanges();
-    http.match('/api/health').forEach((request) => request.flush({ status: 'ok' }));
     // Open talent profiles: the one with this ID exists, any other does not.
     http
       .match((request) => request.url.startsWith('/api/talents/'))
