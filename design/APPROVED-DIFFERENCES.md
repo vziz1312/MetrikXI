@@ -44,7 +44,7 @@ both artboards as they are, so they are compared with 0 differences.
 | 14 | Own view | "2 of 5 confirmed by coach" | "Self-rated" | |
 | 15 | Own view | Form guide, Coach's word | Left out | No data |
 | 16 | Own view | Every value filled | An empty skill says "Unknown"; an empty height or club has no chip | Never 0 |
-| 17 | Own view | No bio, country or second position | An "About" card with them (steps 11 and 12, difference 14) |
+| 17 | Own view | No bio, country or second position | An "About" card with them (steps 11 and 12, difference 14) | |
 | 18 | Own view | No draft state | "Draft: only you can see this", where "Open to trials" sits | |
 | 19 | Own view | Visitor header | The player header | Difference 3 above |
 | 20 | Editor, Review | `core/Settings`: "Anyone with your link can see your profile." | "Once published, anyone with your link can see your profile. Turned off, only signed-in scouts and MetrikXI admins can." | True for a draft and with the link off |
@@ -53,6 +53,13 @@ both artboards as they are, so they are compared with 0 differences.
 | 23 | Editor | A tick on Basics | A tick means the step is saved and valid; optional values may be empty. "Profile complete" still counts skills only when all five are filled | |
 | 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
 | 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
+| 26 | Editor, undrawn steps | (undrawn) | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it | |
+| 27 | Editor | (undrawn) | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw | |
+| 28 | Editor, Review | (undrawn) | The "Goal!" card from `features/Offside` appears above the steps after publishing | |
+| 29 | Own view | (undrawn) | "No profile yet." with "Build your profile"; a "No clips yet" tile | |
+| 30 | Own view | (undrawn) | The country is shown in the place chip only when there is no city | |
+| 31 | Own view, header | "Talents" highlighted | "My profile" is highlighted | A player's header does not have "Talents" |
+| 32 | Editor, ticks | (undrawn) | Skills and Highlights need at least one saved value for a tick | |
 
 ## Your signal (step 15)
 
@@ -158,6 +165,7 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 | 14 | Profile and own view | No About | An "About" card: country, other positions and the player's words, as plain text with their line breaks | Scouts would never see them |
 | 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. No admin link, as drawn | |
 | 16 | Header, visitor on a profile | "Log in" | Comes back to that profile after logging in. Only a path of this site | A scout may be sent a profile whose public link is off |
+| 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
 
 ### A scout whose email is not confirmed
 
@@ -193,10 +201,6 @@ email card comes first.
 | S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. The owner has set it, so the card says "Email us your name, the club, academy or agency you work for, your role there and a public page that shows it. Write from the address you signed up with." above the link. Were it empty, the card would say "Requests for verification are not open yet." and show no link | The address is the owner's to choose |
 | S9 | Route | /scout/verify | None: the card appears in place | Decided by the owner |
 
-| # | Where | Drawn | Built | Why |
-|---|---|---|---|---|
-| 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
-
 ### Small choices made while building
 
 Approved by the owner.
@@ -227,20 +231,6 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 | 8 | Confirm-email card, from Report profile | (undrawn) | "Open the link we sent you. Then you can report a profile." | The scout line speaks of searching |
 | 9 | Report form errors | (undrawn) | "Say what is wrong." and "This profile is no longer available." | |
 | 10 | Report email | (undrawn) | Subject "Report a problem"; it asks what is wrong, where it was seen, and whether the person is under 18 | An under-18 report must be handled first |
-
-## Waiting for the owner's approval (step 13)
-
-Added while building. Not approved yet.
-
-| # | Where | What |
-|---|---|---|
-| 1 | Editor, undrawn steps | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it |
-| 2 | Editor | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw |
-| 3 | Editor, Review | The "Goal!" card from `features/Offside` appears above the steps after publishing |
-| 4 | Own view | "No profile yet." with "Build your profile"; a "No clips yet" tile |
-| 5 | Own view | The country is shown in the place chip only when there is no city |
-| 6 | Own view, header | "My profile" is highlighted. The artboard highlights "Talents", which a player's header does not have |
-| 7 | Editor, ticks | Skills and Highlights need at least one saved value for a tick |
 
 ## Approved wording
 
