@@ -106,7 +106,7 @@ export class ProfileEditor {
     });
   }
 
-  protected async leave(target: StepKey | 'back' | 'next'): Promise<void> {
+  protected async leave(target: StepKey | 'back' | 'next' | 'quiz'): Promise<void> {
     if (this.busy()) return;
     const from = this.step();
     if (!(await this.attempt(() => this.save(from)))) return;
@@ -119,6 +119,10 @@ export class ProfileEditor {
       return;
     }
     this.justPublished.set(false);
+    if (to === 'quiz') {
+      await this.router.navigate(['/open-talent/profile/quiz']);
+      return;
+    }
     if (to === 'signal') {
       await this.router.navigate(['/open-talent/profile/signal']);
       return;

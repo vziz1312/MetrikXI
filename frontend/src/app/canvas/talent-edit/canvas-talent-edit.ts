@@ -10,7 +10,13 @@ import { EditorView, StepLink } from '../../talent/profile-editor/editor-view';
   // The artboard's frame is at least this tall (less the header).
   styles:
     ':host { display: block; min-height: 1071px; } :host ::ng-deep mx-editor-view { display: flex; flex-direction: column; gap: 28px; }',
-  template: ` <mx-editor-view step="position" [steps]="steps" [percent]="45" [(draft)]="draft" /> `,
+  template: `<mx-editor-view
+    step="position"
+    [steps]="steps"
+    [percent]="45"
+    [(draft)]="draft"
+    [quizLink]="false"
+  />`,
 })
 export class CanvasTalentEdit {
   protected readonly steps: StepLink[] = [

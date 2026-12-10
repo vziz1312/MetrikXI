@@ -125,6 +125,11 @@
         @if (errors()['position']; as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
+        @if (quizLink()) {
+          <a class="quiz-link" href="/open-talent/profile/quiz" (click)="openQuiz($event)"
+            >Not sure? Pick your side</a
+          >
+        }
 
         <div class="group" role="group" aria-label="Second position">
           <div class="label">Second position (optional)</div>

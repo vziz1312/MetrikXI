@@ -916,6 +916,7 @@ def test_the_talent_routes_are_exactly_these():
         ("/talents/me/publish", ["post"]),
         ("/talents/me/unpublish", ["post"]),
         ("/talents/me/signal", ["get", "put"]),
+        ("/talents/me/quiz", ["get", "put"]),  # private to the player
         ("/talents/me/clips", ["put"]),
         ("/talents", ["get"]),
         ("/talents/{public_id}", ["get"]),

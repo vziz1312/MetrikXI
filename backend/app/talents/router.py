@@ -12,9 +12,12 @@ from fastapi import APIRouter, Depends
 
 from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
-from app.talents import age, clips, errors, limits, profile_rules, repository, signal_rules
+from app.talents import (
+    age, clips, errors, limits, profile_rules, quiz_rules, repository, signal_rules,
+)
 from app.talents.schemas import (
-    ClipOut, ClipsIn, ClipsOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, SignalIn, SignalOut,
+    ClipOut, ClipsIn, ClipsOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, QuizIn, QuizOut,
+    SignalIn, SignalOut,
 )
 
 # The headers on these answers come from app.talents.routing, set up in app.main.
@@ -148,6 +151,35 @@ def replace_my_signal(body: SignalIn, user: Player, connection: Connection):
             connection, current["profile_id"], status.value, areas.value, month.value
         )
     return signal_of(connection, current["profile_id"])
+
+
+def quiz_of(connection, user_id):
+    return QuizOut(answers=quiz_rules.known(repository.get_quiz_answers(connection, user_id)))
+
+
+@router.get("/me/quiz", response_model=QuizOut)
+def my_quiz(user: Player, connection: Connection):
+    return quiz_of(connection, user["user_id"])
+
+
+@router.put("/me/quiz", response_model=QuizOut, dependencies=[Depends(require_json)])
+def replace_my_quiz(body: QuizIn, user: Player, connection: Connection):
+    """Replace all the answers. No profile is needed, and none is made or changed."""
+    try:
+        limits.count_profile_write(connection, user["user_id"])
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+    problems = [
+        profile_rules.Problem(field, checked.error, quiz_rules.message(checked.error))
+        for field, checked in quiz_rules.clean_answers(body.answers)
+    ]
+    if problems:
+        raise errors.unprocessable(problems)
+
+    with connection.transaction():
+        repository.replace_quiz_answers(connection, user["user_id"], body.answers)
+    return quiz_of(connection, user["user_id"])
 
 
 @router.put("/me/clips", response_model=ClipsOut, dependencies=[Depends(require_json)])

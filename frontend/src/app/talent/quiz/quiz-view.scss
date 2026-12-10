@@ -1,0 +1,115 @@
+// features/Quiz, with the artboard's own numbers.
+@use 'canvas-tokens' as t;
+@use './quiz-shared' as quiz;
+
+@include quiz.page;
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-16;
+}
+
+.progress__count {
+  color: t.$periwinkle;
+  font: 700 t.$fs-14 Barlow;
+  letter-spacing: t.$ls-14;
+}
+
+.progress__bars {
+  display: flex;
+  flex: 1;
+  gap: t.$sp-8;
+}
+
+.progress__bar {
+  flex: 1;
+  height: 10px;
+  border-radius: t.$r-5;
+  background: t.$navy;
+}
+
+.progress__bar--done {
+  background: t.$coral;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: t.$sp-18;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-20;
+  padding: t.$sp-22;
+  border: 2px solid t.$periwinkle;
+  border-radius: t.$r-22;
+  background: t.$card;
+  color: t.$chalk;
+  text-align: left;
+}
+
+svg {
+  flex: none;
+}
+
+.zone {
+  fill: t.$coral;
+}
+
+.choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-8;
+}
+
+.choice__title {
+  font-family: t.$font-headline;
+  font-size: t.$fs-44;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.choice__line {
+  color: t.$periwinkle;
+  font: 500 t.$fs-17 Barlow;
+}
+
+.choice[aria-pressed='true'] {
+  background: t.$coral;
+  color: t.$navy;
+
+  .choice__line {
+    color: t.$navy;
+  }
+
+  .zone {
+    fill: t.$navy;
+  }
+}
+
+// There is no phone design: one card across, then a smaller pitch and title.
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .choice {
+    gap: t.$sp-14;
+    padding: t.$sp-16;
+  }
+
+  svg {
+    width: 72px;
+    height: auto;
+  }
+
+  .choice__title {
+    font-size: t.$fs-32;
+  }
+}

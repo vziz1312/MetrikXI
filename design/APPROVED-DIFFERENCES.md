@@ -82,6 +82,38 @@ The design check draws all three of its states.
 
 The list keeps the drawn "Trials" chip only. "Abroad" stays out of the filters.
 
+## Pick your side (steps 8 and 14)
+
+Approved by the owner. "Quiz" is `features/Quiz` at `/open-talent/profile/quiz`. The
+design check draws it with each of the four cards picked, progress row and "Next
+question" included.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Quiz | "QUESTION 2 OF 5" and five bars | Left out. One question: "Where do you feel alive?" | The other four are not drawn |
+| 2 | Quiz | "Next question" | "Save answer" | There is no next question |
+| 3 | Quiz | "On the wing" picked | Nothing picked, and "Save answer" is off until a card is tapped | No answer is chosen for anyone |
+| 4 | Quiz, lead | …place you on the pitch and fill in your profile for you. | …place you on the pitch and help you fill in your position. | Only the position is filled, and only after a tap |
+| 5 | Quiz, after saving | (undrawn) | The answer, positions to tap, "Change answer" and "Not now". The profile changes only on a tap | A result is needed; there is no score or type |
+| 6 | Editor, Position step | (nothing) | "Not sure? Pick your side", under the pitch. It saves the step first | No artboard links to the quiz |
+| 7 | Quiz, buttons | "Back", "Skip quiz" (no destinations) | "Back" opens My profile. "Skip quiz" opens the editor's Position step and saves nothing | |
+| 8 | Quiz header | Visitor-style links | The player header | Difference 3 above |
+
+The answer is private: only the player is ever sent it.
+
+### Words and choices made while building
+
+Approved by the owner.
+
+| # | Where | What |
+|---|---|---|
+| 1 | Rules, rule 01 | "Not your quiz answer, which only you see." The card is titled "What scouts see", so the approved words needed "Not" in front to stay true |
+| 2 | Quiz, after saving | Headline "You picked on the wing." (or the other three), "Tap the position you play. Nothing changes on your profile until you do.", and "Positions to choose from" |
+| 3 | Quiz, after saving | "Your profile says: Striker." when a position is saved, and "Your profile is public, so a new position shows at once." when published |
+| 4 | Quiz, suggestions | In the box: ST. On the wing: LW, RW. In the middle: CM, DM, AM. At the back: CB, LB, RB. No card for a goalkeeper |
+| 5 | Quiz, after saving | A tapped position, and "Not now", open the editor's Position step |
+| 6 | Quiz | There is no button to remove a saved answer; it can be changed. The API can remove it |
+
 ## Public pages (step 10b)
 
 Approved by the owner. `core/Home` is `/`, `core/HowItWorks` is `/how-it-works` and
@@ -245,7 +277,7 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
 | W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
 | W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
-| R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. |
+| R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
 | R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
 | R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are checked by hand / MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
 | R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
@@ -266,6 +298,7 @@ Look at each one again before launch.
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
 | 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
+| 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 
 ## Narrow screens (there is no mobile design)
 
@@ -281,6 +314,9 @@ Only to avoid sideways scrolling or a broken row:
   rules stack into one. How it works' two sides wrap as the artboard's own row does.
 - The same three pages, below 600px: smaller headlines (Home 64px, the others 56px,
   "Pick your side." 56px with 28px padding) and no fixed height on Home's top block.
+
+Quiz (steps 8 and 14): below 760px the four cards are one across; below 600px a
+smaller headline; below 480px a smaller pitch and title in each card.
 
 Signal (step 15): below 900px the three cards and the two panels stack; below 600px a
 smaller headline and less padding.

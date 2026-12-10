@@ -106,6 +106,29 @@ def save_signal(connection, profile_id, status, play_areas, available_from):
     )
 
 
+def get_quiz_answers(connection, user_id):
+    """This person's answers as stored, question key to answer key."""
+    return dict(connection.execute(
+        "SELECT question_key, answer_key FROM talents.quiz_answers WHERE user_id = %s",
+        (user_id,),
+    ).fetchall())
+
+
+def replace_quiz_answers(connection, user_id, answers):
+    """Make the answers exactly these. Safe when two requests arrive together."""
+    connection.execute(
+        "DELETE FROM talents.quiz_answers WHERE user_id = %s AND NOT (question_key = ANY(%s))",
+        (user_id, list(answers)),
+    )
+    for question, answer in answers.items():
+        connection.execute(
+            "INSERT INTO talents.quiz_answers (user_id, question_key, answer_key) "
+            "VALUES (%s, %s, %s) ON CONFLICT (user_id, question_key) DO UPDATE SET "
+            "answer_key = EXCLUDED.answer_key, answered_at = now()",
+            (user_id, question, answer),
+        )
+
+
 def replace_clips(connection, profile_id, clips):
     """Make the clip links exactly these, in this order, in slots 1, 2, 3."""
     connection.execute("DELETE FROM talents.clip_links WHERE profile_id = %s", (profile_id,))

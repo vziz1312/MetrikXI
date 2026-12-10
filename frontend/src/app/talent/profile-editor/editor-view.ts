@@ -97,8 +97,10 @@ export class EditorView {
   readonly busy = input(false);
   readonly justPublished = input(false);
   readonly emailSent = input('');
+  /** The way to Pick your side. Not drawn, so the design build leaves it out. */
+  readonly quizLink = input(true);
 
-  readonly leave = output<StepKey | 'back' | 'next'>();
+  readonly leave = output<StepKey | 'back' | 'next' | 'quiz'>();
   readonly publish = output<void>();
   readonly unpublish = output<void>();
   readonly publicLink = output<boolean>();
@@ -195,6 +197,11 @@ export class EditorView {
     return key === 'signal'
       ? '/open-talent/profile/signal'
       : `/open-talent/profile/edit?step=${key}`;
+  }
+
+  protected openQuiz(event: Event): void {
+    event.preventDefault();
+    this.leave.emit('quiz');
   }
 
   protected goTo(event: Event, key: string): void {

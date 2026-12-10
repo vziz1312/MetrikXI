@@ -219,6 +219,17 @@ h1:focus {
   }
 }
 
+// Not drawn: the way to the quiz.
+.quiz-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-44;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .chip--link {
   text-decoration: none;
 }

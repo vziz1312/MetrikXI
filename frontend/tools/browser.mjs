@@ -91,7 +91,12 @@ export async function serve({ app, spec, fonts, reword = (_artboard, html) => ht
         .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/, links);
       const artboard = path.slice('/__spec/'.length).replace('.dc.html', '');
       try {
-        const drawn = fillTemplate(html, Object.fromEntries(address.searchParams));
+        // A state that is a number, such as the picked card, is one in the script too.
+        const state = [...address.searchParams].map(([name, value]) => [
+          name,
+          /^\d+$/.test(value) ? Number(value) : value,
+        ]);
+        const drawn = fillTemplate(html, Object.fromEntries(state));
         return send(200, TYPES['.html'], reword(artboard, drawn));
       } catch (error) {
         console.error(error.message);

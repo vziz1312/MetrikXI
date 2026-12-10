@@ -1,0 +1,43 @@
+// Not drawn: the quiz's intro and buttons, with the editor's card and chips.
+@use 'canvas-tokens' as t;
+@use './quiz-shared' as quiz;
+
+@include quiz.page;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-10;
+}
+
+.chip {
+  min-width: t.$tap-48;
+  min-height: t.$tap-44;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-50;
+  border-radius: t.$r-22;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-14 t.$font-body;
+
+  &[aria-pressed='true'] {
+    border-color: t.$coral;
+    background: t.$coral;
+    color: t.$navy;
+  }
+}
+
+.hint {
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}

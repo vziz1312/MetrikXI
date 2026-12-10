@@ -2,12 +2,12 @@
 
 Answers list every field they may contain. A field that is not listed here is
 never sent: not the email address, not the date of birth, not the account's ID,
-not quiz answers, not reports. Every value on a profile is self-reported, and
+not reports. Quiz answers are sent only to the player who gave them. Every value on a profile is self-reported, and
 the answer says so.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
@@ -88,6 +88,24 @@ class ClipsIn(BaseModel):
 
 class ClipsOut(BaseModel):
     clips: list[ClipOut]
+
+
+class QuizIn(BaseModel):
+    """All the quiz answers, question key to answer key. An empty object removes them.
+
+    The values are not typed here: an error from this model would repeat the key
+    that was sent. app/talents/quiz_rules.py checks both.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    answers: Annotated[dict[str, Any], Field(max_length=20)]
+
+
+class QuizOut(BaseModel):
+    """A player's own answers. No other answer anywhere carries them."""
+
+    answers: dict[str, str]
 
 
 class PublicListItem(BaseModel):
