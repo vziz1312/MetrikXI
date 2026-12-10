@@ -9,6 +9,10 @@ Run from backend/:
     python -m app.cli unverify_scout sami@example.com
     python -m app.cli disable ana@example.com           close an account
     python -m app.cli enable ana@example.com
+    python -m app.cli list_reports [--all]              open reports of profiles
+    python -m app.cli show_report 7                     one report, in full
+    python -m app.cli resolve_report 7 dismissed        or reviewed, or action_taken
+    python -m app.cli purge_report 7                    delete a handled report
     python -m app.cli show_log [ana@example.com]        what was done, and when
 
 Every command first checks that it is aimed at the local development database
@@ -20,14 +24,19 @@ Add --database NAME to use another database than metrikxi (refused as well, unle
 """
 
 import argparse
+import getpass
 
 from psycopg.rows import dict_row
 
 from app import settings
 from app.database import DatabaseNotConfigured, connect
 from app.dev_guard import Refused, require_dev_database
-from app.repositories import accounts
+from app.repositories import accounts, reports_admin
 from app.services import auth, mail_links
+
+
+HANDLED = ("reviewed", "dismissed", "action_taken")
+PREVIEW = 70  # characters of a note shown in the list
 
 
 class CommandError(Exception):
@@ -82,9 +91,11 @@ def _current_database(connection):
     return connection.execute("SELECT current_database()").fetchone()[0]
 
 
-def _record(connection, action, user):
-    accounts.write_admin_log(connection, action=action, user_id=user["user_id"],
-                             email=user["email"], database=_current_database(connection))
+def _record(connection, action, user, report_id=None):
+    """`user` is the account the action is about, or None for an action about no one."""
+    accounts.write_admin_log(connection, action=action,
+                             user_id=user and user["user_id"], email=user and user["email"],
+                             database=_current_database(connection), report_id=report_id)
 
 
 def set_scout_verified(connection, raw_email, verified):
@@ -130,8 +141,101 @@ def show_log(connection, raw_email=None):
     rows = accounts.read_admin_log(connection, email)
     if not rows:
         return ["Nothing has been logged."]
-    return [f"{row['at']:%Y-%m-%d %H:%M:%S %Z}  {row['action']:<15}  {row['email']}  "
-            f"({row['database']})" for row in rows]
+    return [f"{row['at']:%Y-%m-%d %H:%M:%S %Z}  {row['action']:<15}  {row['email'] or '-'}  "
+            f"({row['database']})"
+            + (f"  report {row['report_id']}" if row["report_id"] else "") for row in rows]
+
+
+def _when(moment):
+    return f"{moment:%Y-%m-%d %H:%M %Z}"
+
+
+def _indented(text):
+    """What a person wrote, set in from the margin so no line of it can pass for ours."""
+    return [f"    {line}" for line in text.split("\n")]
+
+
+def list_reports(connection, every=False):
+    """Open reports, oldest first, as lines of text. Looking is logged too."""
+    with connection.transaction():
+        rows = reports_admin.list_reports(connection, every=every)
+        _record(connection, "list_reports", None)
+    if not rows:
+        return ["There are no reports." if every else "There are no open reports."]
+    lines = []
+    for row in rows:
+        note = " ".join(row["note"].split())
+        if len(note) > PREVIEW:
+            note = note[:PREVIEW] + "…"
+        lines.append(f"{row['report_id']:>5}  {_when(row['created_at'])}  {row['status']:<12}  "
+                     f"{row['display_name']}  (open on this profile: {row['open_on_profile']})")
+        lines.append(f"       {note}")
+    return lines
+
+
+def _find_report(connection, report_id):
+    """Call inside a transaction: the report stays locked until it ends."""
+    report = None
+    if 0 < report_id < 2**63:
+        report = reports_admin.get_report(connection, report_id)
+    if report is None:
+        raise CommandError("No report has that number.")
+    return report
+
+
+def show_report(connection, report_id):
+    """Everything about one report. The reporter's address goes to this screen only."""
+    with connection.transaction():
+        report = _find_report(connection, report_id)
+        _record(connection, "show_report", report, report_id)
+    state = "disabled" if report["disabled"] else report["profile_status"]
+    handled = ("not yet" if report["handled_at"] is None
+               else f"{_when(report['handled_at'])} by {report['handled_by']}")
+    lines = [
+        f"Report {report_id}: {report['status']}",
+        f"  Received:         {_when(report['created_at'])}",
+        f"  Handled:          {handled}",
+        f"  Profile:          /open-talent/{report['public_id']} ({state})",
+        f"  Reported account: {report['email']}",
+        f"  Reported by:      {report['reporter_email'] or 'an account that was deleted'}",
+        "  What they wrote:",
+        *_indented(report["note"]),
+        "  The profile when it was reported:",
+    ]
+    copy = report["profile_copy"]
+    for name, label in (("display_name", "Name"), ("city", "City"),
+                        ("current_club", "Club"), ("bio", "About")):
+        if copy.get(name):
+            lines += _indented(f"{label}: {copy[name]}")
+    lines += [f"    Clip: {url}" for url in copy.get("clips", [])]
+    return lines
+
+
+def resolve_report(connection, report_id, status):
+    """Mark a report handled, and log it. It changes nothing about the account."""
+    if status not in HANDLED:
+        raise CommandError(f"The status must be one of: {', '.join(HANDLED)}.")
+    with connection.transaction():
+        report = _find_report(connection, report_id)
+        if report["status"] == status:
+            return f"Report {report_id} is already {status}."
+        reports_admin.set_status(connection, report_id, status, getpass.getuser())
+        _record(connection, "resolve_report", report, report_id)
+    if status == "action_taken" and not report["disabled"]:
+        return (f"Report {report_id} is now action_taken. The account is still open: "
+                f"to close it, run disable {report['email']}")
+    return f"Report {report_id} is now {status}."
+
+
+def purge_report(connection, report_id):
+    """Delete a handled report: its note and its copy of the profile go with it."""
+    with connection.transaction():
+        report = _find_report(connection, report_id)
+        if report["status"] == "open":
+            raise CommandError("That report is still open. Resolve it first.")
+        reports_admin.delete_report(connection, report_id)
+        _record(connection, "purge_report", report, report_id)
+    return f"Report {report_id} is deleted, with its copy of the profile."
 
 
 def confirm_real_database(connection):
@@ -186,6 +290,15 @@ def main(argv=None):
                        ("disable", "Close an account: no log-in, no public profile."),
                        ("enable", "Open a closed account again.")]:
         commands.add_parser(name, help=text).add_argument("email")
+    commands.add_parser("list_reports", help="Open reports of profiles.").add_argument(
+        "--all", action="store_true", help="The handled reports too.")
+    for name, text in [("show_report", "One report, in full."),
+                       ("resolve_report", "Mark a report handled."),
+                       ("purge_report", "Delete a handled report and its copy of the profile.")]:
+        command = commands.add_parser(name, help=text)
+        command.add_argument("report_id", type=int)
+        if name == "resolve_report":
+            command.add_argument("status", choices=HANDLED)
     commands.add_parser("show_log", help="What was done with this tool.").add_argument(
         "email", nargs="?")
     args = parser.parse_args(argv)
@@ -203,6 +316,14 @@ def main(argv=None):
                 print(set_scout_verified(connection, args.email, args.command == "verify_scout"))
             elif args.command in ("disable", "enable"):
                 print(set_disabled(connection, args.email, args.command == "disable"))
+            elif args.command == "list_reports":
+                print("\n".join(list_reports(connection, args.all)))
+            elif args.command == "show_report":
+                print("\n".join(show_report(connection, args.report_id)))
+            elif args.command == "resolve_report":
+                print(resolve_report(connection, args.report_id, args.status))
+            elif args.command == "purge_report":
+                print(purge_report(connection, args.report_id))
             elif args.command == "show_log":
                 print("\n".join(show_log(connection, args.email)))
             else:

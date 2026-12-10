@@ -12,6 +12,8 @@ from contextlib import contextmanager
 import pytest
 from auth_helpers import OTHER, add_user, sign_up
 from conftest import TEST_DATABASE, require_test_database
+from psycopg.types.json import Jsonb
+from talent_helpers import make_talent
 
 from app import cli, database, dev_guard
 from app.services import auth
@@ -311,7 +313,8 @@ EVERY_COMMAND = [
     ("make_admin", "ana@example.com"), ("reset_link", "ana@example.com"),
     ("verify_link", "ana@example.com"), ("verify_scout", "ana@example.com"),
     ("unverify_scout", "ana@example.com"), ("disable", "ana@example.com"),
-    ("enable", "ana@example.com"), ("show_log",),
+    ("enable", "ana@example.com"), ("show_log",), ("list_reports",), ("show_report", "1"),
+    ("resolve_report", "1", "dismissed"), ("purge_report", "1"),
 ]
 
 
@@ -505,3 +508,148 @@ def test_show_log_when_empty(tool, db, capsys):
     tool("show_log")
 
     assert capsys.readouterr().out == "Nothing has been logged.\n"
+
+
+# --- Reports -----------------------------------------------------------------
+
+
+NOTE = "The photo is not this player."
+
+
+def add_report(db, note=NOTE, email="ana@example.com", copy=None):
+    """A report on ana's profile by bob. Returns its number."""
+    public_id = make_talent(db, "Ana A.", email=email, bio="Winger.")
+    reporter = add_user(db, email="bob@example.com")
+    return db.execute(
+        "INSERT INTO talents.profile_reports (profile_id, reporter_user_id, note, profile_copy) "
+        "SELECT profile_id, %s, %s, %s FROM talents.profiles WHERE public_id = %s "
+        "RETURNING report_id",
+        (reporter, note, Jsonb(copy or {"display_name": "Ana A.", "bio": "Winger.",
+                                        "clips": ["https://youtu.be/invented1"]}), public_id),
+    ).fetchone()[0]
+
+
+def report_log(db):
+    return db.execute("SELECT action, email, report_id FROM accounts.admin_log "
+                      "ORDER BY log_id").fetchall()
+
+
+def test_list_reports_shows_open_ones_without_the_reporter(tool, db, capsys):
+    number = add_report(db, note="Under 18.\nSays so in the clip. " + "x" * 100)
+
+    tool("list_reports")
+
+    out = capsys.readouterr().out
+    assert f"{number}  " in out and "Ana A.  (open on this profile: 1)" in out
+    assert "Under 18. Says so in the clip." in out and "…" in out
+    assert "bob@example.com" not in out
+    assert report_log(db) == [("list_reports", None, None)]
+
+
+def test_list_reports_all_includes_the_handled_ones(tool, db, capsys):
+    number = add_report(db)
+    tool("resolve_report", str(number), "dismissed")
+    capsys.readouterr()
+
+    tool("list_reports")
+    assert capsys.readouterr().out == "There are no open reports.\n"
+    tool("list_reports", "--all")
+    assert "dismissed" in capsys.readouterr().out
+
+
+def test_show_report_shows_the_copy_and_the_reporter_and_is_logged(tool, db, capsys):
+    number = add_report(db)
+
+    tool("show_report", str(number))
+
+    out = capsys.readouterr().out
+    for words in (f"Report {number}: open", "Reported account: ana@example.com",
+                  "Reported by:      bob@example.com", NOTE, "Name: Ana A.", "About: Winger.",
+                  "Clip: https://youtu.be/invented1", "(published)"):
+        assert words in out, words
+    assert report_log(db) == [("show_report", "ana@example.com", number)]
+
+
+def test_a_line_in_a_note_cannot_pass_for_one_of_the_tools(tool, db, capsys):
+    number = add_report(db, note="x\nReported by:      someone@example.com")
+
+    tool("show_report", str(number))
+
+    assert "\n    Reported by:      someone@example.com\n" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("status", ["reviewed", "dismissed", "action_taken"])
+def test_resolve_report_records_who_and_when_and_logs_it(tool, db, monkeypatch, status):
+    monkeypatch.setattr(cli.getpass, "getuser", lambda: "invented-owner")
+    number = add_report(db)
+
+    tool("resolve_report", str(number), status)
+
+    row = db.execute("SELECT status, handled_by, handled_at IS NOT NULL "
+                     "FROM talents.profile_reports").fetchone()
+    assert row == (status, "invented-owner", True)
+    assert report_log(db) == [("resolve_report", "ana@example.com", number)]
+
+
+def test_resolve_report_changes_nothing_about_the_account(tool, db, capsys):
+    number = add_report(db)
+
+    tool("resolve_report", str(number), "action_taken")
+
+    assert "run disable ana@example.com" in capsys.readouterr().out
+    assert db.execute("SELECT count(*) FROM accounts.users WHERE disabled_at IS NOT NULL"
+                      ).fetchone() == (0,)
+
+
+def test_resolve_report_twice_logs_once_and_it_is_never_opened_again(tool, db, capsys):
+    number = add_report(db)
+    tool("resolve_report", str(number), "reviewed")
+    tool("resolve_report", str(number), "reviewed")
+
+    assert "already reviewed" in capsys.readouterr().out
+    assert len(report_log(db)) == 1
+    with pytest.raises(SystemExit):
+        tool("resolve_report", str(number), "open")
+
+
+def test_purge_report_deletes_a_handled_report_and_its_copy(tool, db, capsys):
+    number = add_report(db)
+    tool("resolve_report", str(number), "dismissed")
+
+    tool("purge_report", str(number))
+
+    assert db.execute("SELECT count(*) FROM talents.profile_reports").fetchone() == (0,)
+    assert report_log(db)[-1] == ("purge_report", "ana@example.com", number)
+    # Nothing of the report or the copy is left in the log.
+    log = str(db.execute("SELECT * FROM accounts.admin_log").fetchall())
+    assert "Winger" not in log and NOTE not in log and "bob@" not in log
+
+
+def test_an_open_report_cannot_be_purged(tool, db):
+    number = add_report(db)
+
+    with pytest.raises(SystemExit, match="still open"):
+        tool("purge_report", str(number))
+
+    assert db.execute("SELECT count(*) FROM talents.profile_reports").fetchone() == (1,)
+
+
+@pytest.mark.parametrize("command", ["show_report", "purge_report"])
+@pytest.mark.parametrize("number", ["999", "0", "99999999999999999999"])
+def test_a_report_that_is_not_there(tool, db, command, number):
+    with pytest.raises(SystemExit, match="No report has that number."):
+        tool(command, number)
+    assert report_log(db) == []
+
+
+def test_show_log_names_the_report(tool, db, capsys):
+    number = add_report(db)
+    tool("list_reports")
+    tool("show_report", str(number))
+    capsys.readouterr()
+
+    tool("show_log")
+
+    newest, older = capsys.readouterr().out.splitlines()
+    assert "show_report" in newest and newest.endswith(f"report {number}")
+    assert "list_reports" in older and "  -  " in older

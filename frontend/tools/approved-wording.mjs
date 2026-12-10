@@ -78,11 +78,15 @@ export const APPROVED_WORDING = {
     ],
     [
       'No scout may ask you for money. Report it and they get a red card.',
-      'No scout may ask you for money. If one does, do not pay.',
+      'No scout may ask you for money. If one does, do not pay, and report it.',
     ],
     [
       'Fake profiles, harassment or money requests mean a permanent ban.',
       'Fake profiles, harassment or money requests are not allowed and can get an account closed.',
+    ],
+    [
+      'Report a profile or a message. We review every report within 24 hours.',
+      'Report a profile or a problem.',
     ],
     FOOTER,
   ],

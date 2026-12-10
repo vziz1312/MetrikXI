@@ -144,6 +144,10 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli unverify_scout sami@example.com
 .\.venv\Scripts\python.exe -m app.cli disable ana@example.com
 .\.venv\Scripts\python.exe -m app.cli enable ana@example.com
+.\.venv\Scripts\python.exe -m app.cli list_reports
+.\.venv\Scripts\python.exe -m app.cli show_report 7
+.\.venv\Scripts\python.exe -m app.cli resolve_report 7 dismissed
+.\.venv\Scripts\python.exe -m app.cli purge_report 7
 .\.venv\Scripts\python.exe -m app.cli show_log
 ```
 
@@ -154,13 +158,39 @@ From `backend`, with the database running:
 | `verify_link <email>` | Prints an address confirmation link. |
 | `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
-| `show_log [email]` | What was done with the four commands above, newest first: when, what, which address, which database. Stored in `accounts.admin_log`, written in the same transaction as the change. A repeat that changes nothing writes nothing. |
+| `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
+| `show_report <number>` | One report in full: the note, the profile copy, the reported account and who reported. |
+| `resolve_report <number> <status>` | Marks it `reviewed`, `dismissed` or `action_taken`, with your computer's user name and the time. It changes nothing about the account. |
+| `purge_report <number>` | Deletes a handled report, with its note and profile copy. An open one is refused. |
+| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A repeat that changes nothing writes nothing. |
 
 **Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
 
 To act on a real server on purpose, later: log in to that server, run the command there (inside the backend's environment, with that server's `POSTGRES_*` settings) and add `--allow-real-database` before the command. You are then asked to type the database's name. There is deliberately no web endpoint for any of this. Reaching a database from another computer needs host and port settings that `app/database.py` does not have yet. Do not rely on an SSH tunnel to look "local": it would pass the host check, and only `APP_BASE_URL` and the name would stand in the way.
 
 All of them use the `metrikxi` database unless you add `--database NAME` before the command (refused unless `--allow-real-database` is given). The two link commands print the link on the screen only, never to a log, with a reminder that it works once, lasts 30 minutes and is a secret: send it only to that person, by a private route. A new link replaces any older one. They refuse when a mail server has been chosen (`SMTP_HOST` is set), because then people get their links by email; `--force` overrides that.
+
+### Reports of a profile
+
+| Endpoint | Does |
+|---|---|
+| `POST /talents/{public_id}/reports` | Body `{"note"}`, 1 to 300 characters. 202 `{"message": "Report received."}`. |
+
+Only a signed-in person with a confirmed email can report, and only a profile they can open: every other address, their own included, gets the same 404 as the profile page. One open report per person and profile; a second one gets the same 202 and changes nothing. 401 signed out, 403 for an unconfirmed email (before the profile is looked up), 422 for a bad note, 429 over a limit. Nothing in the API reads a report back, and the reported player is never told who reported. A report hides nothing by itself.
+
+**Nobody is emailed about a new report: run `list_reports` every day, and handle one that says the person is under 18 first.**
+
+#### What is kept, and for how long
+
+A report holds the note, who sent it, and a copy of the profile's public text (name, city, club, about) and clip links as they were at that moment, so that a later edit does not hide what was reported.
+
+- The copy is part of the report's row and is stored nowhere else.
+- **Deleting the reported account (or its profile) deletes its reports, with their copies**, through the foreign keys. This is tested.
+- **Purging a report** (`purge_report`) deletes it with its copy. Handled reports are kept until you do.
+- Deleting the reporter's account keeps the report and removes their link to it.
+- `accounts.admin_log` stays after all of these. It holds the reported account's email address, the report number, the action and the time, and nothing from the note or the copy.
+
+Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and so does every command that writes or reads the log (`verify_scout`, `disable`, `show_log` and the rest).
 
 ### Reading the emails in development
 
@@ -179,6 +209,8 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 | Failed log-ins, per email and network address | 5 per 15 minutes |
 | Failed log-ins, per network address | 20 per 15 minutes |
 | Sign-ups that pass validation, per network address | 5 per hour |
+| Reports of a profile, per person | 5 per hour |
+| Reports of a profile, per network address | 10 per hour |
 
 - A correct log-in does not count, and clears that email and address's failures.
 - Only that one source is slowed down. Nothing is written to the account, so its owner can still log in from anywhere else.

@@ -188,11 +188,11 @@ def set_disabled(connection, user_id, disabled):
         connection.execute("DELETE FROM accounts.sessions WHERE user_id = %s", (user_id,))
 
 
-def write_admin_log(connection, *, action, user_id, email, database):
+def write_admin_log(connection, *, action, user_id, email, database, report_id=None):
     connection.execute(
-        "INSERT INTO accounts.admin_log (action, user_id, email, database) "
-        "VALUES (%s, %s, %s, %s)",
-        (action, user_id, email, database),
+        "INSERT INTO accounts.admin_log (action, user_id, email, database, report_id) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (action, user_id, email, database, report_id),
     )
 
 
@@ -200,7 +200,7 @@ def read_admin_log(connection, email=None, limit=50):
     """Newest first."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT at, action, email, database FROM accounts.admin_log "
+            "SELECT at, action, email, database, report_id FROM accounts.admin_log "
             "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
             (email, email, limit),
         ).fetchall()

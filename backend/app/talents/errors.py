@@ -41,6 +41,11 @@ def profile_not_found():
     return HTTPException(status_code=404, detail="Profile not found.")
 
 
+def confirm_email_first():
+    """403 for a report from someone whose email address is not confirmed."""
+    return HTTPException(status_code=403, detail="Confirm your email address first.")
+
+
 PROFILE_REQUIRED = "profile_required"
 
 

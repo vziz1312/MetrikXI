@@ -1,8 +1,27 @@
-import { Component, booleanAttribute, input } from '@angular/core';
+import { Component } from '@angular/core';
+import { REPORT_ADDRESS } from '../../site-config';
+
+const SUBJECT = 'Report a problem';
+const BODY = [
+  'Hello MetrikXI,',
+  '',
+  'What is wrong:',
+  'Where I saw it (a profile address, a name or a page):',
+  'Is the person under 18? (yes, no, not sure):',
+].join('\n');
+
+/** The link that opens a ready-made email. Empty until an address is set. */
+export function problemLink(address: string): string | null {
+  if (!address.trim()) return null;
+  return (
+    `mailto:${address.trim()}` +
+    `?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(BODY)}`
+  );
+}
 
 /**
- * core/Rules. Most sentences are not the drawn ones, so that they are true today,
- * and "Report a problem" is hidden: see design/APPROVED-DIFFERENCES.md.
+ * core/Rules. Most sentences are not the drawn ones, so that they are true today:
+ * see design/APPROVED-DIFFERENCES.md. "Report a problem" opens an email.
  */
 @Component({
   selector: 'mx-rules',
@@ -10,8 +29,7 @@ import { Component, booleanAttribute, input } from '@angular/core';
   styleUrl: './rules.scss',
 })
 export class Rules {
-  /** Set by the design build only: draw the hidden section, to compare with the artboard. */
-  readonly drawn = input(false, { transform: booleanAttribute });
+  protected readonly link = problemLink(REPORT_ADDRESS);
 
   protected readonly rules = [
     {
@@ -29,7 +47,7 @@ export class Rules {
     { title: 'Under 18', line: 'MetrikXI is for people aged 18 and over, for now.' },
     {
       title: 'Never pay to play',
-      line: 'No scout may ask you for money. If one does, do not pay.',
+      line: 'No scout may ask you for money. If one does, do not pay, and report it.',
     },
     {
       title: 'Red card rules',

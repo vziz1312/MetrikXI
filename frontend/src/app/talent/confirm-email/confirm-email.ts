@@ -1,10 +1,11 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { AuthSession } from '../../auth/auth-session';
 import { describeProblem } from '../../auth/problems';
 
 /**
- * For a scout whose email address is not confirmed: they cannot search yet. Not
- * drawn in any artboard: the match-day card, with the words for this case.
+ * For someone whose email address is not confirmed: a scout cannot search yet, and
+ * nobody can report a profile. Not drawn in any artboard: the match-day card, with
+ * the words for this case (`line` says what confirming opens).
  */
 @Component({
   selector: 'mx-confirm-email',
@@ -13,9 +14,7 @@ import { describeProblem } from '../../auth/problems';
     <section class="card">
       <div class="label">Email not confirmed</div>
       <h1 class="title">Confirm your email.</h1>
-      <p class="line">
-        Open the link we sent you. Searching also needs MetrikXI to verify you.
-      </p>
+      <p class="line">{{ line() }}</p>
       <div class="actions">
         <button type="button" class="button send" [disabled]="busy()" (click)="send()">
           Send the link again
@@ -30,6 +29,8 @@ import { describeProblem } from '../../auth/problems';
 })
 export class ConfirmEmail {
   private readonly session = inject(AuthSession);
+
+  readonly line = input('Open the link we sent you. Searching also needs MetrikXI to verify you.');
 
   /** Ask the API again: the address may have been confirmed. */
   readonly confirmed = output<void>();

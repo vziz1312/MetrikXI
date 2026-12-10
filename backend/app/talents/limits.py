@@ -22,6 +22,11 @@ PUBLISH_BY_USER = rate_limit.Rule("talent_publish_user", 10, timedelta(hours=1))
 CLIP_WRITE_BY_USER = rate_limit.Rule("talent_clip_write_user", 20, timedelta(hours=1))
 
 
+# Reports of a profile, counted for the person and for the network address.
+REPORT_BY_USER = rate_limit.Rule("talent_report_user", 5, timedelta(hours=1))
+REPORT_BY_IP = rate_limit.Rule("talent_report_ip", 10, timedelta(hours=1))
+
+
 # Public reading, counted by network address. A name search counts against both.
 PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
 SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))

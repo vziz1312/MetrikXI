@@ -65,6 +65,12 @@
   background: t.$coral;
   color: t.$navy;
   font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+// The page's own link colour must not win on this one.
+a.report__button {
+  color: t.$navy;
 }
 
 @media (max-width: p.$stack) {

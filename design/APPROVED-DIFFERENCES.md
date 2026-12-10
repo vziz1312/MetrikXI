@@ -97,7 +97,7 @@ sentences are in "Public pages wording" below.
 | 4 | Home, player card | No label | "Example card · invented player" above it, in the page's small label style | The player is invented |
 | 5 | Home buttons | Buttons and links that go nowhere | Talent buttons open `/register?role=player`, scout buttons `/register?role=scout` | |
 | 6 | Home, signed in | (undrawn) | A player sees one "My profile" button; a scout or admin none. "Pick your side." is left out for all three. Nothing is drawn until the API says who it is | Sign up would send them back to Home |
-| 7 | Rules | "Something wrong?" and "Report a problem" | Hidden until the owner gives a contact address | No way to report |
+| 7 | Rules | "Something wrong?" and "Report a problem" | Shown since step 7 (resolved). The button opens a ready-made email; the line is reworded (R7) | See "Reports (step 7)" |
 | 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
 | 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro, no Shadow XI |
 | 10 | Older footer | "About this data" under every older page | Only under the Pro database pages and About this data | Difference 1 above |
@@ -177,6 +177,25 @@ Approved by the owner.
 | 4 | Discover | "Whole region" appears once a country is chosen; "Any country" is the empty choice; "Page 1" between Previous and Next |
 | 5 | Discover | A filter change replaces the address; each page is its own step back |
 
+## Reports (step 7)
+
+Approved by the owner. No artboard draws a way to report a profile, a report form or
+a list of reasons. The design check still compares `core/TalentProfile` and
+`core/Rules` with 0 differences.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Profile, other people's | No report link | "Report profile", underlined, below About. It opens the form in place | There must be a way to report |
+| 2 | Report form | (undrawn) | One box, "What is wrong?", up to 300 characters, and "The player is not told who reported." | The design draws no reasons |
+| 3 | After sending | (undrawn) | "Report sent. MetrikXI will review this profile." | |
+| 4 | Report, signed out or unconfirmed email | (undrawn) | Log in and back, or the confirm-email card | Only a confirmed email may report |
+| 5 | Rules, "Report a problem" | A button that leads nowhere | Opens an email to `REPORT_ADDRESS` in `frontend/src/app/site-config.ts` | Scouts, and anything but a profile, have no form |
+| 6 | Admin | `core/Admin`, the moderation desk, its queue and Approve, Ask more, Red card | Not built; its header links stay hidden. The owner uses `app.cli` (see `backend/README.md`) | No web admin in this step |
+| 7 | Report form | (undrawn) | The heading "Report this profile" and the buttons "Send report" and "Cancel" | |
+| 8 | Confirm-email card, from Report profile | (undrawn) | "Open the link we sent you. Then you can report a profile." | The scout line speaks of searching |
+| 9 | Report form errors | (undrawn) | "Say what is wrong." and "This profile is no longer available." | |
+| 10 | Report email | (undrawn) | Subject "Report a problem"; it asks what is wrong, where it was seen, and whether the person is under 18 | An under-18 report must be handled first |
+
 ## Waiting for the owner's approval (step 13)
 
 Added while building. Not approved yet.
@@ -230,8 +249,9 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
 | R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are checked by hand / MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
 | R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
-| R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay. |
+| R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay, and report it. |
 | R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
+| R7 | "Something wrong?" | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
 
 ## Pre-launch list
 
@@ -241,10 +261,11 @@ Look at each one again before launch.
 |---|---|---|
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
-| 3 | Hidden until reporting exists | Rules: "Something wrong?" and "Report a problem" (needs a contact address from the owner). Revisit Rules 05 and 06 too; an account can be closed with `python -m app.cli disable` (logged in `accounts.admin_log`), not yet by a report. |
+| 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
 | 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
+| 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
 
 ## Narrow screens (there is no mobile design)
 

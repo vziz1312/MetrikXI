@@ -771,8 +771,8 @@ def test_the_answer_has_only_the_listed_keys(ana, db):
     bea_profile = db.execute(
         "SELECT profile_id FROM talents.profiles p JOIN accounts.users u USING (user_id) "
         "WHERE u.email = 'bea@example.com'").fetchone()[0]
-    db.execute("INSERT INTO talents.profile_reports (profile_id, reporter_user_id, reason) "
-               "VALUES (%s, %s, 'other')", (bea_profile, other))
+    db.execute("INSERT INTO talents.profile_reports (profile_id, reporter_user_id, note, profile_copy) "
+               "VALUES (%s, %s, 'Invented.', '{}')", (bea_profile, other))
 
     for response in (ana.get(ME_URL), patch(ana, {"city": "Sfax"}), bea.get(ME_URL)):
         body = response.json()

@@ -10,6 +10,7 @@ from app.problems import code_for
 from app.routers import auth, players, recovery
 from app.services.passwords import TooBusy
 from app.talents import public as public_talents
+from app.talents import reports as talent_reports
 from app.talents import router as talents
 from app.talents.routing import TalentHeaders
 
@@ -21,6 +22,7 @@ app.include_router(auth.router)
 app.include_router(recovery.router)
 app.include_router(talents.router)  # "/talents/me..." must come before the public routes
 app.include_router(public_talents.router)
+app.include_router(talent_reports.router)
 app.add_middleware(TalentHeaders)
 
 
