@@ -7,7 +7,7 @@ every time, and only call something approved once the owner has said so.
 
 | # | Difference | Detail |
 |---|---|---|
-| 1 | No Pro database link anywhere | Includes the scout header. Pro pages stay as they are, unlinked, until the later cleanup branch (tag `archive/pro-database` first). |
+| 1 | No Pro database link anywhere | Includes the scout header. The Pro database and its pages were removed; they are archived under the tag `archive/pro-database`. |
 | 2 | A header link is hidden until its feature works | Includes the bell. With no links, the link group is left out; the header keeps its drawn height (83px at 1280). Turn a link on in `frontend/src/app/layout/nav/header-view.ts`. |
 | 3 | TalentEdit's player header on every player page | Replaces the other player headers, such as those on the features artboards. |
 | 4 | "Concept, fictional data" is not on the real site | The design build still shows it, so it can be compared. |
@@ -139,7 +139,7 @@ sentences are in "Public pages wording" below.
 | 7 | Rules | "Something wrong?" and "Report a problem" | Shown since step 7 (resolved). The button opens a ready-made email; the line is reworded (R7) | See "Reports (step 7)" |
 | 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
 | 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro, no Shadow XI |
-| 10 | Older footer | "About this data" under every older page | Only under the Pro database pages and About this data | Difference 1 above |
+| 10 | Older footer | "About this data" under every older page | No link: only the MetrikXI name. The About this data page was removed with the Pro database | Difference 1 above |
 | 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
 
 ## Talents list and profile (steps 11 and 12)
@@ -243,7 +243,7 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 | 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
 | 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Searching also needs MetrikXI to verify you. | A confirmed email is no longer enough. |
-| 8 | About this data (no artboard) | (not drawn) | Signed-in scouts with a confirmed email whom MetrikXI has verified, and MetrikXI admins, can search published profiles. | Matches who the API lets search. |
+| 8 | About this data (no artboard) | (not drawn) | No longer used: the page was removed with the Pro database. | Kept so the numbers below do not change. |
 | 9 | Scout not yet verified (core/ScoutVerify) | See "A scout MetrikXI has not verified yet", S1 to S9 | Waiting for verification. / MetrikXI checks each scout by hand before they can search players and open their profiles. There is no set time for it. | No promise about time. |
 
 ### Public pages wording

@@ -12,8 +12,6 @@ description: MetrikXI visual identity. Use for any page, component or style.
   frontend/src/styles/_canvas-tokens.scss.
 - Fonts: Big Shoulders Display 900 uppercase headlines, Barlow body.
 - Pill buttons. Short motion, disabled for reduced motion.
-  One exception: Orbit's decorative dashed rings may spin very slowly,
-  with a pause button, off under reduced motion. Players and text stay still.
-- Football language and shapes: shirts, pitch, orbit.
-- Keep "Pro database" and "Open talent" visibly separate.
+- Football language and shapes: shirts, pitch.
+- Label Open talent data as self-reported.
 - No new colors, no generic dashboard look. Must work on phones.

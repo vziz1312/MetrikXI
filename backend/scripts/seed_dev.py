@@ -10,7 +10,7 @@ a secret, so the script refuses to run anywhere but the local dev database.
 
 Running it twice adds nothing. An account that already exists is left as it is,
 so your own experiments stay; use --remove, then run it again, to start over.
-Only the accounts and talents tables are written. The Pro database is not touched.
+Only the accounts and talents tables are written.
 """
 
 import argparse

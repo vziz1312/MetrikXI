@@ -1,6 +1,6 @@
 /**
  * What the talent API sends and takes (backend/app/talents/schemas.py).
- * Open talent only: nothing here is shared with the Pro database.
+ * Everything here is self-reported by the player.
  * Every value on a profile is what the player says, and `source` says so.
  */
 

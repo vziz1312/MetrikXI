@@ -46,9 +46,8 @@ def get_connection():
 def get_write_connection():
     """One connection per API request that may change the accounts tables.
 
-    Only accounts code should use it. Nothing stops this connection from
-    writing the Pro tables, because it is the same database user; a separate
-    database role could enforce that later.
+    For code that changes accounts or talent profiles. It is the same database
+    user as the read-only connection; a separate role could limit it later.
     """
     with connect(DATABASE) as connection:
         yield connection
