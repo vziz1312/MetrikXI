@@ -10,7 +10,8 @@ description: Workflow and safety rules. Use for every task in MetrikXI.
 - Run tests and show the result. Never claim untested work works.
 - No new dependency without asking. Free tools only.
 - Never invent player statistics.
-- Keep pro data and self-reported talent data separate.
+- Talent data is self-reported: label it so, and never mix it with data
+  from another source or present it as measured.
 - Under-18 players need guardian approval. Never expose contacts.
 - Never commit secrets, .env files or database files.
 - Never add Claude, AI or co-author references to commit messages

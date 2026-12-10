@@ -1,7 +1,6 @@
 """SQL for talent profiles. Values are always passed as parameters.
 
-Every function takes a connection from get_write_connection. Nothing here
-reads a Pro table.
+Every function takes a connection from get_write_connection.
 """
 
 from psycopg import sql

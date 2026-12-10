@@ -510,12 +510,12 @@ def test_a_logout_from_another_origin_ends_nothing(client, db):
 # --- Nothing here weakens the rest -----------------------------------------
 
 
-def test_the_pro_api_still_needs_no_login(client, db):
+def test_health_needs_no_login(client, db):
     assert TestClient(app).get("/health").status_code == 200
 
 
-def test_the_pro_api_422_keeps_its_shape_without_the_input(client, db):
-    response = TestClient(app).get("/players", params={"page": "oops"})
+def test_a_422_keeps_its_shape_without_the_input(client, db):
+    response = client.post("/auth/register", json={"email": "oops"})
 
     assert response.status_code == 422
     assert all(set(problem) == {"loc", "msg", "type", "code"} for problem in response.json()["detail"])

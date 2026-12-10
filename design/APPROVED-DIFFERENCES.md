@@ -7,7 +7,7 @@ every time, and only call something approved once the owner has said so.
 
 | # | Difference | Detail |
 |---|---|---|
-| 1 | No Pro database link anywhere | Includes the scout header. Pro pages stay as they are, unlinked, until the later cleanup branch (tag `archive/pro-database` first). |
+| 1 | No Pro database link anywhere | Includes the scout header. The Pro database and its pages were removed; they are archived under the tag `archive/pro-database`. |
 | 2 | A header link is hidden until its feature works | Includes the bell. With no links, the link group is left out; the header keeps its drawn height (83px at 1280). Turn a link on in `frontend/src/app/layout/nav/header-view.ts`. |
 | 3 | TalentEdit's player header on every player page | Replaces the other player headers, such as those on the features artboards. |
 | 4 | "Concept, fictional data" is not on the real site | The design build still shows it, so it can be compared. |
@@ -44,7 +44,7 @@ both artboards as they are, so they are compared with 0 differences.
 | 14 | Own view | "2 of 5 confirmed by coach" | "Self-rated" | |
 | 15 | Own view | Form guide, Coach's word | Left out | No data |
 | 16 | Own view | Every value filled | An empty skill says "Unknown"; an empty height or club has no chip | Never 0 |
-| 17 | Own view | No bio, country or second position | An "About" card with them (steps 11 and 12, difference 14) |
+| 17 | Own view | No bio, country or second position | An "About" card with them (steps 11 and 12, difference 14) | |
 | 18 | Own view | No draft state | "Draft: only you can see this", where "Open to trials" sits | |
 | 19 | Own view | Visitor header | The player header | Difference 3 above |
 | 20 | Editor, Review | `core/Settings`: "Anyone with your link can see your profile." | "Once published, anyone with your link can see your profile. Turned off, only signed-in scouts and MetrikXI admins can." | True for a draft and with the link off |
@@ -53,6 +53,13 @@ both artboards as they are, so they are compared with 0 differences.
 | 23 | Editor | A tick on Basics | A tick means the step is saved and valid; optional values may be empty. "Profile complete" still counts skills only when all five are filled | |
 | 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
 | 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
+| 26 | Editor, undrawn steps | (undrawn) | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it | |
+| 27 | Editor | (undrawn) | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw | |
+| 28 | Editor, Review | (undrawn) | The "Goal!" card from `features/Offside` appears above the steps after publishing | |
+| 29 | Own view | (undrawn) | "No profile yet." with "Build your profile"; a "No clips yet" tile | |
+| 30 | Own view | (undrawn) | The country is shown in the place chip only when there is no city | |
+| 31 | Own view, header | "Talents" highlighted | "My profile" is highlighted | A player's header does not have "Talents" |
+| 32 | Editor, ticks | (undrawn) | Skills and Highlights need at least one saved value for a tick | |
 
 ## Your signal (step 15)
 
@@ -132,7 +139,7 @@ sentences are in "Public pages wording" below.
 | 7 | Rules | "Something wrong?" and "Report a problem" | Shown since step 7 (resolved). The button opens a ready-made email; the line is reworded (R7) | See "Reports (step 7)" |
 | 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
 | 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro, no Shadow XI |
-| 10 | Older footer | "About this data" under every older page | Only under the Pro database pages and About this data | Difference 1 above |
+| 10 | Older footer | "About this data" under every older page | No link: only the MetrikXI name. The About this data page was removed with the Pro database | Difference 1 above |
 | 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
 
 ## Talents list and profile (steps 11 and 12)
@@ -158,6 +165,7 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 | 14 | Profile and own view | No About | An "About" card: country, other positions and the player's words, as plain text with their line breaks | Scouts would never see them |
 | 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. No admin link, as drawn | |
 | 16 | Header, visitor on a profile | "Log in" | Comes back to that profile after logging in. Only a path of this site | A scout may be sent a profile whose public link is off |
+| 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
 
 ### A scout whose email is not confirmed
 
@@ -193,10 +201,6 @@ email card comes first.
 | S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. The owner has set it, so the card says "Email us your name, the club, academy or agency you work for, your role there and a public page that shows it. Write from the address you signed up with." above the link. Were it empty, the card would say "Requests for verification are not open yet." and show no link | The address is the owner's to choose |
 | S9 | Route | /scout/verify | None: the card appears in place | Decided by the owner |
 
-| # | Where | Drawn | Built | Why |
-|---|---|---|---|---|
-| 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
-
 ### Small choices made while building
 
 Approved by the owner.
@@ -228,20 +232,6 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 | 9 | Report form errors | (undrawn) | "Say what is wrong." and "This profile is no longer available." | |
 | 10 | Report email | (undrawn) | Subject "Report a problem"; it asks what is wrong, where it was seen, and whether the person is under 18 | An under-18 report must be handled first |
 
-## Waiting for the owner's approval (step 13)
-
-Added while building. Not approved yet.
-
-| # | Where | What |
-|---|---|---|
-| 1 | Editor, undrawn steps | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it |
-| 2 | Editor | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw |
-| 3 | Editor, Review | The "Goal!" card from `features/Offside` appears above the steps after publishing |
-| 4 | Own view | "No profile yet." with "Build your profile"; a "No clips yet" tile |
-| 5 | Own view | The country is shown in the place chip only when there is no city |
-| 6 | Own view, header | "My profile" is highlighted. The artboard highlights "Talents", which a player's header does not have |
-| 7 | Editor, ticks | Skills and Highlights need at least one saved value for a tick |
-
 ## Approved wording
 
 | # | Card | Drawn | Used instead | Why |
@@ -253,7 +243,7 @@ Added while building. Not approved yet.
 | 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
 | 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Searching also needs MetrikXI to verify you. | A confirmed email is no longer enough. |
-| 8 | About this data (no artboard) | (not drawn) | Signed-in scouts with a confirmed email whom MetrikXI has verified, and MetrikXI admins, can search published profiles. | Matches who the API lets search. |
+| 8 | About this data (no artboard) | (not drawn) | No longer used: the page was removed with the Pro database. | Kept so the numbers below do not change. |
 | 9 | Scout not yet verified (core/ScoutVerify) | See "A scout MetrikXI has not verified yet", S1 to S9 | Waiting for verification. / MetrikXI checks each scout by hand before they can search players and open their profiles. There is no set time for it. | No promise about time. |
 
 ### Public pages wording

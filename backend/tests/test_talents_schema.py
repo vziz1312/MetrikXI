@@ -10,7 +10,6 @@ import psycopg
 import pytest
 from auth_helpers import add_user
 from psycopg import sql
-from test_migrations import pro_columns
 
 from app import migrations
 
@@ -93,15 +92,6 @@ def test_talents_point_only_at_accounts_users_and_themselves(migrated):
     ).fetchall()
 
     assert links == [("accounts", "users")]
-
-
-def test_the_migration_leaves_the_pro_tables_alone(unmigrated):
-    before = pro_columns(unmigrated)
-
-    migrations.run_migrations(unmigrated)
-
-    assert pro_columns(unmigrated) == before
-    assert before
 
 
 def test_deleting_a_user_deletes_everything_of_theirs(migrated):

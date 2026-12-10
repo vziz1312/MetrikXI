@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from app.services import similarity
 from app.talents import positions
 from app.talents.positions import (
     clean_foot, clean_position, clean_secondary_positions, position_group,
@@ -18,7 +17,7 @@ def codes_in(text):
     return re.findall(r"'(\w+)'", text)
 
 
-# --- Agreement with the migration and with the Pro database ----------------
+# --- Agreement with the migration ------------------------------------------
 
 
 def test_the_position_codes_match_the_migration():
@@ -47,12 +46,6 @@ def test_the_groups_match_the_migration():
             found[code] = group
 
     assert found == positions.GROUP_OF
-
-
-def test_the_group_words_are_the_pro_databases():
-    pro = {"Goalkeeper", *similarity.OUTFIELD_POSITIONS}
-
-    assert set(positions.GROUPS) == pro
 
 
 def test_every_position_is_in_exactly_one_group():

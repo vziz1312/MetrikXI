@@ -1,8 +1,7 @@
 """Positions, groups and feet. Pure: no database, no web code.
 
 The codes match the CHECK in db/migrations/002_talents.sql, and the group words
-are the Pro database's own (Goalkeeper, Defender, Midfield, Attack), so a talent
-group and a Pro position can be told apart and matched.
+are Goalkeeper, Defender, Midfield and Attack.
 """
 
 from app.talents.checked import Checked

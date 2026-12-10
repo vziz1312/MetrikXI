@@ -539,7 +539,7 @@ def test_a_public_profile_can_still_be_edited(ana, db):
 @pytest.mark.parametrize("field, value", [
     ("status", "published"), ("public_id", str(uuid.uuid4())), ("user_id", 1),
     ("profile_id", 1), ("email", "ana@example.com"), ("date_of_birth", "1990-01-01"),
-    ("birth_year", 1990), ("age", 30), ("missing", []), ("source", "Pro database"),
+    ("birth_year", 1990), ("age", 30), ("missing", []), ("source", "verified"),
     ("published_at", "2030-01-01T00:00:00Z"), ("signal", {}), ("clips", []),
     ("position_group", "Attack"), ("email_verified", True), ("role", "admin"),
     ("unknown", 1),
@@ -830,9 +830,3 @@ def test_another_signed_in_person_cannot_reach_it_either(ana):
 
 
 
-def test_the_pro_routes_know_nothing_about_talents(ana, db):
-    patch(ana, FULL)
-
-    for url in ("/players", "/players?q=Ziad"):
-        response = ana.get(url)
-        assert "Ziad" not in response.text

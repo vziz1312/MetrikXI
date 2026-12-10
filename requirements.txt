@@ -1,7 +1,0 @@
-requests
-python-dotenv
-pandas
-fastapi
-uvicorn[standard]
-pytest
-httpx2
