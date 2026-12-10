@@ -8,6 +8,7 @@ import { CanvasQuiz } from '../canvas/quiz/canvas-quiz';
 import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
+import { CanvasTwins } from '../canvas/twins/canvas-twins';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
 import { PageLayout } from '../layout/page-layout';
 import { Home } from '../pages/home/home';
@@ -67,6 +68,7 @@ export const designRoutes: Routes = [
   },
   { path: '__design/signal', component: CanvasSignal, data: { layout: FEATURE } },
   { path: '__design/quiz', component: CanvasQuiz, data: { layout: FEATURE } },
+  { path: '__design/twins', component: CanvasTwins, data: { layout: FEATURE } },
   {
     path: '__design/talent-edit',
     component: CanvasTalentEdit,

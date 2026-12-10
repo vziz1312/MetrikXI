@@ -13,6 +13,11 @@ export async function checkSession(session: AuthSession, router: Router): Promis
   }
 }
 
+/** The same people the API lets search (backend/app/talents/access.py). */
+export const canDiscover = (user: Account | null): boolean =>
+  user?.role === 'admin' ||
+  (user?.role === 'scout' && user.email_verified && user.scout_verified);
+
 /** A reason for which the API holds a scout back (backend/app/talents/access.py). */
 export const unconfirmedScout = (user: Account | null): boolean =>
   user?.role === 'scout' && !user.email_verified;

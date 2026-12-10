@@ -17,7 +17,8 @@ const spec = join(frontend, '../design/canvas-spec');
 const out = join(frontend, 'dist/design-diff');
 
 // One line per screen. `region: 'header'` compares the header alone, for the
-// headers of pages that are not built yet.
+// headers of pages that are not built yet. `board` is the artboard's name in
+// canvas.json, where that is not its file name.
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
   { name: 'how-it-works', artboard: 'core/HowItWorks', ready: 'mx-how-it-works details' },
@@ -33,6 +34,12 @@ const SCREENS = [
     state: { pick },
     route: `/__design/signal?pick=${pick}`,
   })),
+  {
+    name: 'twins',
+    artboard: 'features/Main-TalentTwins',
+    board: 'Main',
+    ready: 'mx-twins-view .twin',
+  },
   { name: 'quiz', artboard: 'features/Quiz', ready: 'mx-quiz-view .grid' },
   // The artboard's other three picked cards (its script block).
   ...[0, 2, 3].map((pick) => ({
@@ -71,7 +78,7 @@ let failed = 0;
 
 try {
   for (const screen of SCREENS) {
-    const board = boards[`${screen.artboard.split('/')[1]}.dc.html`];
+    const board = boards[`${screen.board ?? screen.artboard.split('/')[1]}.dc.html`];
     const header = screen.region === 'header';
     const size = { width: board.w, height: board.h };
 
