@@ -93,9 +93,9 @@ describe('authInterceptor', () => {
     const t = await signedIn();
     t.http.verify();
     TestBed.inject(HttpClient)
-      .get('/api/players')
+      .get('/api/talents')
       .subscribe({ error: () => undefined });
-    t.http.expectOne('/api/players').flush({}, { status: 401, statusText: 'Unauthorized' });
+    t.http.expectOne('/api/talents').flush({}, { status: 401, statusText: 'Unauthorized' });
     await settle();
 
     expect(t.session.signedIn()).toBe(false);
@@ -118,9 +118,9 @@ describe('authInterceptor', () => {
     const t = await signedIn();
     let status = 0;
     TestBed.inject(HttpClient)
-      .get('/api/players')
+      .get('/api/talents')
       .subscribe({ error: (e) => (status = e.status) });
-    t.http.expectOne('/api/players').flush({}, { status: 500, statusText: 'Error' });
+    t.http.expectOne('/api/talents').flush({}, { status: 500, statusText: 'Error' });
     await settle();
 
     expect(status).toBe(500);
@@ -131,9 +131,9 @@ describe('authInterceptor', () => {
     const t = await setup();
     await visit(t, '/login', null);
     TestBed.inject(HttpClient)
-      .get('/api/players')
+      .get('/api/talents')
       .subscribe({ error: () => undefined });
-    t.http.expectOne('/api/players').flush({}, { status: 401, statusText: 'Unauthorized' });
+    t.http.expectOne('/api/talents').flush({}, { status: 401, statusText: 'Unauthorized' });
     await settle();
     expect(t.router.url).toBe('/login');
   });

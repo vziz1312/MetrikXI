@@ -1,20 +1,15 @@
 import { CanMatchFn, Route, Routes } from '@angular/router';
 import { guestGuard, roleGuard } from './auth/auth-guards';
 import { designRoutes } from './design/design-routes';
-import { FaceOff } from './pages/face-off/face-off';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
-import { Orbit } from './pages/orbit/orbit';
 import { Placeholder } from './pages/placeholder/placeholder';
-import { Player } from './pages/player/player';
-import { Scout } from './pages/scout/scout';
-import { ShadowXi } from './pages/shadow-xi/shadow-xi';
 import { PUBLIC_PAGE, PageLayout } from './layout/page-layout';
 import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
 import { PUBLIC_ID } from './talent/public-address';
 import { TalentGate } from './talent/talent-gate/talent-gate';
 
-type Group = 'Pro database' | 'Open talent' | 'Account';
+type Group = 'Open talent' | 'Account';
 
 // One line per page that is not built yet. `data` is handed to the
 // Placeholder component as its inputs.
@@ -56,18 +51,6 @@ export const routes: Routes = [
     title: 'Privacy and rules · MetrikXI',
     data: { layout: PUBLIC_PAGE },
   },
-
-  { path: 'pro/players', component: Scout, title: 'Scout · MetrikXI' },
-  { path: 'pro/players/:id', component: Player, title: 'Player profile · MetrikXI' },
-  { path: 'pro/players/:id/similar', component: Orbit, title: 'Orbit · MetrikXI' },
-  { path: 'pro/compare', component: FaceOff, title: 'Face-off · MetrikXI' },
-  { path: 'pro/shortlists', component: ShadowXi, title: 'Shadow XI · MetrikXI' },
-  {
-    path: 'about-data',
-    loadComponent: () => import('./pages/about-data/about-data').then((m) => m.AboutData),
-    title: 'About this data · MetrikXI',
-  },
-  placeholder('pro/reports', 'Reports', 'Pro database', 'Structured scouting reports.'),
 
   // Open talent. Each placeholder is replaced by its artboard page in its own step.
   {

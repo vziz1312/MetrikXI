@@ -54,14 +54,14 @@ describe('Login page', () => {
   });
 
   it('sends the details in the body, then opens the page the person came from', async () => {
-    const t = await openPage('/login?returnUrl=%2Fpro%2Fshortlists');
+    const t = await openPage('/login?returnUrl=%2Frules');
     await fillIn(t, '  ana@example.com ');
     await t.submit();
     const request = await t.reply('/api/auth/login', { ...ANA });
     expect(request.body).toEqual({ email: 'ana@example.com', password: PASSWORD });
     expect(request.urlWithParams).toBe('/api/auth/login');
     await t.refresh();
-    expect(t.router.url).toBe('/pro/shortlists');
+    expect(t.router.url).toBe('/rules');
   });
 
   it('goes Home when there is nowhere to return to', async () => {

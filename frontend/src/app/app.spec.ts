@@ -48,9 +48,6 @@ async function openApp(me: object | null = null) {
     // Home asks the API for its health; answer it so the page can settle.
     fixture.detectChanges();
     http.match('/api/health').forEach((request) => request.flush({ status: 'ok' }));
-    http
-      .match((request) => request.url === '/api/players')
-      .forEach((request) => request.flush({ total: 0, items: [] }));
     // Open talent profiles: the one with this ID exists, any other does not.
     http
       .match((request) => request.url.startsWith('/api/talents/'))
@@ -63,10 +60,6 @@ async function openApp(me: object | null = null) {
     http
       .match((request) => request.url === '/api/talents')
       .forEach((request) => request.flush({ items: [], has_next: false }));
-    // The profile and Orbit pages: answer "no such player".
-    http
-      .match((request) => /^\/api\/players\/7(\/similar)?$/.test(request.url))
-      .forEach((request) => request.flush(null, { status: 404, statusText: 'Not Found' }));
     await fixture.whenStable();
   };
   await go('/');
@@ -78,13 +71,6 @@ describe('App routes', () => {
     ['/', 'Every talentdeserves a scout.'], // a line break, not a space
     ['/how-it-works', 'How it works.'],
     ['/rules', 'Privacy and rules.'],
-    ['/pro/players', 'Find players.'],
-    ['/pro/players/7', 'Player not found'],
-    ['/pro/players/7/similar', 'Player not found'],
-    ['/pro/compare', 'Face-off'],
-    ['/pro/shortlists', 'Build your shadow XI.'],
-    ['/pro/reports', 'Reports'],
-    ['/about-data', 'About this data.'],
     ['/open-talent', 'Back in the tunnel.'], // scouts only: a visitor is asked to log in
     ['/open-talent/profile', 'Pick your side.'], // a visitor is invited to sign up
     ['/login', 'Back in the tunnel.'],
@@ -138,6 +124,14 @@ describe('App routes', () => {
     [`/open-talent/${ID}0`, 'Offside.'],
     ['/__design/home', 'Offside.'], // the artboard pages are not on the real site
     ['/__design/offside', 'Offside.'],
+    // The Pro database was removed: its old addresses lead nowhere.
+    ['/pro/players', 'Offside.'],
+    ['/pro/players/7', 'Offside.'],
+    ['/pro/players/7/similar', 'Offside.'],
+    ['/pro/compare', 'Offside.'],
+    ['/pro/shortlists', 'Offside.'],
+    ['/pro/reports', 'Offside.'],
+    ['/about-data', 'Offside.'],
   ])('for a visitor %s shows "%s"', async (url, heading) => {
     const { page, go } = await openApp();
     await go(url);
@@ -150,7 +144,7 @@ describe('App routes', () => {
 
     await go(`/open-talent/${ID}`);
     expect(robots()).toBe('noindex');
-    await go('/about-data');
+    await go('/rules');
     expect(robots()).toBeUndefined();
     await go('/open-talent/no-such-page');
     expect(robots()).toBe('noindex');
@@ -193,7 +187,7 @@ describe('App routes', () => {
 
   it('keeps the older styles and footer on pages without an artboard', async () => {
     const { page, go } = await openApp();
-    await go('/about-data');
+    await go('/login');
     expect(page.querySelector('main')?.classList).toContain('mx-legacy');
     expect(page.querySelector('main')?.classList).not.toContain('mx-canvas');
     expect(page.querySelector('mx-footer')?.classList).toContain('mx-legacy');
@@ -236,8 +230,8 @@ describe('App routes', () => {
 
   it('sets a title for each page', async () => {
     const { go } = await openApp();
-    await go('/pro/compare');
-    expect(TestBed.inject(Title).getTitle()).toBe('Face-off · MetrikXI');
+    await go('/login');
+    expect(TestBed.inject(Title).getTitle()).toBe('Log in · MetrikXI');
   });
 });
 
@@ -248,7 +242,7 @@ describe('App focus', () => {
     const main = page.querySelector('main');
     expect(document.activeElement).not.toBe(main);
 
-    await go('/pro/players');
+    await go('/rules');
     expect(document.activeElement).toBe(main);
     page.remove();
   });
@@ -256,11 +250,11 @@ describe('App focus', () => {
   it('keeps focus where it is when only the query changes', async () => {
     const { page, go } = await openApp();
     document.body.appendChild(page);
-    await go('/pro/players');
-    const box = page.querySelector<HTMLInputElement>('input[name="name"]')!;
+    await go('/login');
+    const box = page.querySelector<HTMLInputElement>('#login-email')!;
     box.focus();
 
-    await go('/pro/players?name=test');
+    await go('/login?returnUrl=%2Frules');
     expect(document.activeElement).toBe(box);
     page.remove();
   });

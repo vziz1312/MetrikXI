@@ -2,7 +2,7 @@ import { safeReturnUrl } from './return-url';
 
 describe('safeReturnUrl', () => {
   it('keeps a path inside the app, with its query', () => {
-    expect(safeReturnUrl('/pro/players?name=silva')).toBe('/pro/players?name=silva');
+    expect(safeReturnUrl('/open-talent?name=silva')).toBe('/open-talent?name=silva');
     expect(safeReturnUrl('/open-talent/profile')).toBe('/open-talent/profile');
   });
 
@@ -20,7 +20,7 @@ describe('safeReturnUrl', () => {
     'data:text/html,x',
     ' /open-talent',
     '/\t/evil.example',
-    'pro/players',
+    'open-talent',
     '',
     '/ok\nnext',
   ])('sends %j to Home', (value) => {
