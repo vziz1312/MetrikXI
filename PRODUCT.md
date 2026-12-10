@@ -14,7 +14,7 @@ Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.m
 
 Two sides of football recruitment:
 
-- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Under-18 players are planned, but only with guardian approval; until then, adults only (see Build order).
+- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Adults only (18 and over). Under-18 players are paused until a lawyer has advised (see Build order).
 - **Scouts and recruiters** at clubs, academies and agencies, who search, evaluate and shortlist players and write scouting reports.
 
 ## Product Purpose
@@ -36,9 +36,11 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 | 1. Accounts | Sign-up, log-in, sessions, password reset, email confirmation, roles. Adults only. | Built |
 | 2. Open talent profiles | Self-reported profile, publish and unpublish, Talents list and profile, signal, one-question quiz. Always labelled self-reported; contacts never exposed. | Built |
 | 3. Trust and contact | Owner verifies scouts, reports and moderation, contact requests, inbox. | Scout verification and profile reports built, by command. Requests, inbox and an admin page are not. |
-| 4. Minors | Under-18 profiles, guardian approval, and the date-of-birth handling they need. | Not started |
+| 4. Minors | Under-18 profiles, guardian approval, and the date-of-birth handling they need. | **Paused: not to be built before legal advice** |
 | 5. Scout tools | Saved shortlists and scouting reports. | Not started |
-| 6. Before going public | Privacy review, hosting, backups, mail provider, admin 2FA. | Not started |
+| 6. Before going public | Privacy review, legal questions, hosting, backups, mail provider, admin 2FA. | Not started |
+
+**Phase 4 is paused (decided 10 December 2026).** Tunisian Law 2004-63, article 28, requires the guardian's consent and the family judge's authorisation to process a child's data, and article 87 makes breaking that rule a criminal offence. Nothing for minors or guardians is to be built until a lawyer has advised. The site stays adults only. The plan, its open decisions and the legal questions are in [docs/phase-4-minors-guardian-plan.md](docs/phase-4-minors-guardian-plan.md).
 
 ## Operating Context
 
@@ -90,7 +92,7 @@ Open talent moderation (decided): Open talent data always stays marked as self-r
 Rules:
 
 - Self-reported data is always labelled so, and never mixed with data from another source or presented as measured.
-- Under-18 Open talent profiles require guardian approval (Phase 4; until then adults only). Player contact details are never exposed.
+- Adults only. Under-18 Open talent profiles are paused until a lawyer has advised (Phase 4); guardian approval alone would not be enough. Player contact details are never exposed.
 - Never invent player statistics.
 
 Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80% similar. Same position group; goalkeepers have none.

@@ -99,6 +99,37 @@ def test_only_adults_can_sign_up(client, db, born, allowed):
         assert born not in response.text
 
 
+def stored_rows(db):
+    """Every table of ours that holds at least one row, with how many."""
+    tables = db.execute(
+        "SELECT table_schema || '.' || table_name FROM information_schema.tables "
+        "WHERE table_schema IN ('accounts', 'talents')"
+    ).fetchall()
+    counts = {name: db.execute(f"SELECT count(*) FROM {name}").fetchone()[0] for (name,) in tables}
+    return {name: rows for name, rows in counts.items() if rows}
+
+
+@pytest.mark.parametrize("role", ["player", "scout"])
+def test_a_refused_under_18_sign_up_leaves_nothing_behind(
+    client, db, mailbox, caplog, capfd, monkeypatch, role,
+):
+    monkeypatch.setattr(passwords, "hash_password", pytest.fail)  # not even a hash is made
+    caplog.set_level("DEBUG")  # every logger, not only ours
+    sent = {"email": "young@example.com", "display_name": "Young Invented",
+            "date_of_birth": "2012-06-16"}  # 18 tomorrow
+
+    response = sign_up(client, role=role, **sent)
+
+    assert response.status_code == 422
+    assert stored_rows(db) == {}  # no account, link, session or rate counter
+    assert mailbox.outbox == []
+    assert [record for record in caplog.records if record.name == "metrikxi"] == []
+    written = caplog.text + "".join(capfd.readouterr())
+    for private in (*sent.values(), GOOD):
+        assert private not in written
+        assert private not in response.text
+
+
 @pytest.mark.parametrize("born", [
     20000101, "2000-13-01", "2000-02-30", "01/01/2000", "1990-01-01T00:00:00",
     "１９９０-01-01", " 1990-01-01", "1990-01-01\n", "yesterday", "", None, True,
