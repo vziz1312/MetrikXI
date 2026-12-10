@@ -43,7 +43,7 @@ def write_files(directory, files):
 
 def test_first_run_applies_the_accounts_migration(unmigrated):
     applied = ["001_accounts.sql", "002_talents.sql", "003_signal_status.sql",
-               "004_scout_verification.sql"]
+               "004_scout_verification.sql", "005_reports.sql"]
     assert migrations.run_migrations(unmigrated) == applied
 
     assert versions(unmigrated) == applied
@@ -240,7 +240,7 @@ def test_the_pro_test_fixture_keeps_the_accounts(migrated):
     reset_pro_tables(migrated)  # what the db fixture does before every test
 
     assert migrated.execute("SELECT count(*) FROM accounts.users").fetchone()[0] == 1
-    assert len(versions(migrated)) == 4
+    assert len(versions(migrated)) == 5
 
 
 # --- 003: the signal's choice -----------------------------------------------
@@ -260,7 +260,7 @@ def test_003_turns_an_existing_yes_into_trials(unmigrated, tmp_path):
         )
 
     assert migrations.run_migrations(unmigrated) == [
-        "003_signal_status.sql", "004_scout_verification.sql"]
+        "003_signal_status.sql", "004_scout_verification.sql", "005_reports.sql"]
 
     rows = unmigrated.execute(
         "SELECT p.display_name, s.status, s.open_to_trials, s.play_areas "
@@ -298,7 +298,8 @@ def test_a_scout_from_before_the_migration_starts_unverified(unmigrated, tmp_pat
     migrations.run_migrations(unmigrated, only_first)
     add_user(unmigrated, role="scout")
 
-    assert migrations.run_migrations(unmigrated) == ["004_scout_verification.sql"]
+    assert migrations.run_migrations(unmigrated) == [
+        "004_scout_verification.sql", "005_reports.sql"]
 
     assert unmigrated.execute(
         "SELECT scout_verified_at FROM accounts.users").fetchone() == (None,)

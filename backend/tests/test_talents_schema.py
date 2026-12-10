@@ -614,53 +614,67 @@ def test_deleting_a_twin_deletes_the_saved_row(migrated):
 # --- Reports ---------------------------------------------------------------
 
 
-def report(db, profile_id, reporter, reason="fake_profile", note=None):
+def report(db, profile_id, reporter, note="Photo is not them."):
     db.execute(
-        "INSERT INTO talents.profile_reports (profile_id, reporter_user_id, reason, note) "
-        "VALUES (%s, %s, %s, %s)", (profile_id, reporter, reason, note),
+        "INSERT INTO talents.profile_reports (profile_id, reporter_user_id, note, profile_copy) "
+        "VALUES (%s, %s, %s, '{}')", (profile_id, reporter, note),
     )
 
 
-@pytest.mark.parametrize(
-    "reason", ["fake_profile", "contact_details", "inappropriate", "under_18", "other"]
-)
-def test_the_five_reasons_are_accepted(migrated, reason):
-    me, other = two_players(migrated)
-
-    report(migrated, make_profile(migrated, other), me, reason)
+def handle(db, status="dismissed"):
+    db.execute("UPDATE talents.profile_reports SET status = %s, handled_at = now(), "
+               "handled_by = 'owner'", (status,))
 
 
-@pytest.mark.parametrize("reason", ["", "spam", "Fake_Profile"])
-def test_any_other_reason_is_refused(migrated, reason):
-    me, other = two_players(migrated)
-
-    with pytest.raises(psycopg.errors.CheckViolation):
-        report(migrated, make_profile(migrated, other), me, reason)
-
-
-def test_a_report_starts_open_and_a_note_is_optional_and_plain(migrated):
+def test_a_report_starts_open_and_needs_a_plain_note(migrated):
     me, other = two_players(migrated)
     profile_id = make_profile(migrated, other)
     report(migrated, profile_id, me)
 
-    assert migrated.execute("SELECT status, note FROM talents.profile_reports").fetchone() == (
-        "open", None,
-    )
-    third = add_user(migrated, email="three@example.com")
-    report(migrated, profile_id, third, note="Photo is not them.")
+    assert migrated.execute(
+        "SELECT status, handled_at, handled_by FROM talents.profile_reports"
+    ).fetchone() == ("open", None, None)
+    with pytest.raises(psycopg.errors.NotNullViolation):
+        report(migrated, profile_id, add_user(migrated, email="none@example.com"), note=None)
     for index, bad in enumerate(["", "a" * 301, "<b>x</b>", "bell\x07"]):
         reporter = add_user(migrated, email=f"r{index}@example.com")
         with pytest.raises(psycopg.errors.CheckViolation):
             report(migrated, profile_id, reporter, note=bad)
 
 
-def test_one_person_reports_a_profile_once(migrated):
+@pytest.mark.parametrize("status", ["reviewed", "dismissed", "action_taken"])
+def test_a_handled_report_says_who_and_when(migrated, status):
+    me, other = two_players(migrated)
+    report(migrated, make_profile(migrated, other), me)
+
+    handle(migrated, status)
+
+
+@pytest.mark.parametrize("change", [
+    "status = 'closed', handled_at = now(), handled_by = 'owner'",
+    "status = 'dismissed'",
+    "status = 'dismissed', handled_at = now()",
+    "handled_at = now(), handled_by = 'owner'",
+])
+def test_a_status_that_does_not_fit_is_refused(migrated, change):
+    me, other = two_players(migrated)
+    report(migrated, make_profile(migrated, other), me)
+
+    with pytest.raises(psycopg.errors.CheckViolation):
+        migrated.execute(f"UPDATE talents.profile_reports SET {change}")
+
+
+def test_one_open_report_per_person_and_profile(migrated):
     me, other = two_players(migrated)
     profile_id = make_profile(migrated, other)
     report(migrated, profile_id, me)
 
     with pytest.raises(psycopg.errors.UniqueViolation):
-        report(migrated, profile_id, me, "other")
+        report(migrated, profile_id, me, "Again.")
+
+    handle(migrated)
+    report(migrated, profile_id, me, "It happened again.")
+    assert count(migrated, "profile_reports") == 2
 
 
 def test_a_report_outlives_the_person_who_made_it(migrated):

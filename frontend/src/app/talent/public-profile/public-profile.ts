@@ -8,6 +8,7 @@ import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 import { ConfirmEmail } from '../confirm-email/confirm-email';
 import { profileModel } from '../profile-model';
 import { ProfileView } from '../profile-view/profile-view';
+import { ReportProfile } from '../report-profile/report-profile';
 import { ScoutVerify } from '../scout-verify/scout-verify';
 import { checkSession, unconfirmedScout, waitingScout } from '../session-check';
 import { TalentApi } from '../talent-api';
@@ -16,17 +17,19 @@ import { talentProblem } from '../talent-problem';
 /**
  * One published profile as someone other than its owner sees it, from the list or
  * from a shared link. Request contact and Save to Shadow XI do not exist yet, so
- * nothing is put in the view's `actions`.
+ * nothing is put in the view's `actions`. "Report profile" goes below.
  */
 @Component({
   selector: 'mx-public-profile',
-  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView, ScoutVerify],
+  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView, ReportProfile, ScoutVerify],
   styles: ':host { display: contents; }',
   template: `
     @if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
     } @else if (view(); as model) {
-      <mx-profile-view [view]="model" />
+      <mx-profile-view [view]="model">
+        <mx-report-profile below [publicId]="id()" />
+      </mx-profile-view>
     } @else if (problem() === 'not-found') {
       <!-- The same for every 404 (hidden, missing, unpublished), so it tells nothing about
            the profile. A scout held back for either reason gets a card, never "not found". -->

@@ -359,8 +359,9 @@ def test_no_private_value_is_in_any_public_answer(client, db):
     # Every column of a report holds something the scan below would notice.
     db.execute(
         "INSERT INTO talents.profile_reports "
-        "(profile_id, reporter_user_id, reason, note, status, created_at) "
-        "VALUES (%s, %s, 'fake_profile', 'Secret report note', 'dismissed', '2011-01-09')",
+        "(profile_id, reporter_user_id, note, profile_copy, status, created_at, handled_at, "
+        "handled_by) VALUES (%s, %s, 'Secret report note', '{\"bio\": \"Secret copy\"}', "
+        "'action_taken', '2011-01-09', '2011-01-10', 'secret-owner')",
         (profile, reporter))
     db.execute("INSERT INTO talents.saved_twins (user_id, twin_profile_id) VALUES (%s, %s)",
                (user, profile))
@@ -395,7 +396,7 @@ def test_no_private_value_is_in_any_public_answer(client, db):
         "secret", "@example.com", "1993-11-27", "19931127", "27/11/1993", "1991-08-19",
         "1987-02-03", "private account name", "ana invented", "hidden d.", "date_of_birth",
         "user_id", "profile_id", "password", "quiz", "reports", "report_id", "reporter",
-        "reason", "fake_profile", "dismissed", "2011-01-09", "saved", "created_at",
+        "profile_copy", "handled", "action_taken", "2011-01-09", "saved", "created_at",
         "updated_at", "published_at", "public_link", "email",
     ]:
         assert private not in text, private
@@ -918,6 +919,7 @@ def test_the_talent_routes_are_exactly_these():
         ("/talents/me/clips", ["put"]),
         ("/talents", ["get"]),
         ("/talents/{public_id}", ["get"]),
+        ("/talents/{public_id}/reports", ["post"]),  # writes only: nothing reads one
     ]
 
 

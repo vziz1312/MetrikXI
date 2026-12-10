@@ -15,16 +15,16 @@
   }
 </div>
 
-@if (drawn()) {
+@if (link) {
   <section class="card">
     <div class="report">
       <div>
         <h2 class="report__title">Something wrong?</h2>
         <p class="report__line">
-          Report a profile or a message. We review every report within 24 hours.
+          Report a profile or a problem.
         </p>
       </div>
-      <button type="button" class="report__button">Report a problem</button>
+      <a class="report__button mx-pill-link" [href]="link">Report a problem</a>
     </div>
   </section>
 }

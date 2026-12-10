@@ -77,7 +77,8 @@ describe('Someone else’s profile', () => {
   it('offers nothing that does not exist', async () => {
     const t = await show({}, SCOUT);
 
-    expect(t.page.querySelectorAll('button')).toHaveLength(0);
+    const buttons = Array.from(t.page.querySelectorAll('button'), (b) => b.textContent!.trim());
+    expect(buttons).toEqual(['Report profile']);
     for (const words of ['Request contact', 'Shadow XI', 'endorsed', 'Form guide', 'Coach']) {
       expect(t.page.textContent).not.toContain(words);
     }

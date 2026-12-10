@@ -1,0 +1,103 @@
+// Not drawn: the drawn card, boxes and pill buttons, as on the other talent pages.
+@use 'canvas-tokens' as t;
+
+// The link and the card sit straight in the page's column.
+:host {
+  display: contents;
+}
+
+.open {
+  align-self: flex-start;
+  min-height: t.$tap-44;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-14;
+  margin: 0;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+h2 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-34;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+label {
+  font-weight: 700;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: t.$sp-12 t.$sp-14;
+  border: 1px solid t.$periwinkle-45;
+  border-radius: t.$r-12;
+  background: t.$navy;
+  color: t.$chalk;
+  font: 500 t.$fs-16 t.$font-body;
+  resize: vertical;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.sent {
+  font-weight: 700;
+}

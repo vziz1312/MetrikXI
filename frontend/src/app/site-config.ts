@@ -6,3 +6,9 @@
  * link and says that requests are not open. Never guess an address here.
  */
 export const VERIFICATION_ADDRESS = 'metrikxi.contact@gmail.com';
+
+/**
+ * REPORT_ADDRESS: where "Report a problem" on the Rules page sends its email. The
+ * owner chose the same inbox. If it is emptied, the Rules page hides the section.
+ */
+export const REPORT_ADDRESS = 'metrikxi.contact@gmail.com';

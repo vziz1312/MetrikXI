@@ -36,6 +36,11 @@ export class TalentApi {
     return this.http.get<TalentProfile>(`${TALENTS}/${encodeURIComponent(publicId)}`);
   }
 
+  /** Report someone's profile. Nothing about a report is ever read back. */
+  report(publicId: string, note: string): Observable<unknown> {
+    return this.http.post(`${TALENTS}/${encodeURIComponent(publicId)}/reports`, { note });
+  }
+
   // --- The signed-in player's own profile. null until they start one. ---
 
   mine(): Observable<OwnProfile | null> {

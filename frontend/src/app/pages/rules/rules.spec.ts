@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Rules } from './rules';
+import { Rules, problemLink } from './rules';
 
 function render() {
   const fixture = TestBed.createComponent(Rules);
@@ -20,9 +20,22 @@ describe('Rules', () => {
     expect(text).not.toContain('not checked');
   });
 
-  it('offers no way to report until there is one', () => {
+  it('opens an email to report a problem', () => {
     const page = render();
-    expect(page.querySelector('button')).toBeNull();
-    expect(page.textContent).not.toMatch(/report|24 hours|guardian|VAR check|permanent ban/i);
+    const link = page.querySelector('a.report__button')!;
+    expect(link.textContent).toBe('Report a problem');
+    expect(link.getAttribute('href')).toMatch(
+      /^mailto:metrikxi\.contact@gmail\.com\?subject=Report%20a%20problem&body=/,
+    );
+    expect(page.textContent).toContain('Something wrong?');
+    expect(page.textContent).toContain('Report a profile or a problem.');
+  });
+
+  it('promises no review time, ban or guardian', () => {
+    expect(render().textContent).not.toMatch(/24 hours|guardian|VAR check|permanent ban|message/i);
+  });
+
+  it('has no link without an address', () => {
+    expect(problemLink('  ')).toBeNull();
   });
 });
