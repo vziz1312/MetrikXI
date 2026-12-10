@@ -207,6 +207,14 @@ A report holds the note, who sent it, and a copy of the profile's public text (n
 
 Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and so does every command that writes or reads the log (`verify_scout`, `disable`, `show_log` and the rest).
 
+### Talent twins
+
+`GET /talents/{public_id}/twins` is for admins and for scouts who are confirmed and verified (401 and 403 otherwise). Filters, all off by default: `same_region`, `age_near` (two years either way) and `has_clip`.
+
+It answers `{"source", "state", "total", "items"}`. `state` is `ok`, `goalkeeper` or `not_enough_skills` (fewer than 3 rated). `total` counts every twin; `items` holds the closest 12. A profile the caller cannot open gives the same 404 as the profile page.
+
+Similarity is 100 minus twice the average gap between the skills both players have rated, rounded down; only scores above 80 are twins. The rules are in `app/talents/twin_rules.py`. Reads count against the 120 a minute per network address that the list and the profiles share.
+
 ### Reading the emails in development
 
 `docker compose up -d --wait` also starts Mailpit, a development inbox. The API sends to it on `127.0.0.1:1025`, and you read the emails (and click the links) at http://127.0.0.1:8025. Both ports are open only on this computer, and messages are kept inside the container only. Mailpit is for development: nothing it receives leaves your computer.
