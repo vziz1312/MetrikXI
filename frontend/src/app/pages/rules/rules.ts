@@ -34,7 +34,7 @@ export class Rules {
   protected readonly rules = [
     {
       title: 'What scouts see',
-      line: 'Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself.',
+      line: 'Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see.',
     },
     {
       title: 'What nobody sees',

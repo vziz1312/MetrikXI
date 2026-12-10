@@ -1,0 +1,95 @@
+<div class="quiz">
+  @if (progress(); as progress) {
+    <div class="progress">
+      <div class="progress__count">QUESTION {{ progress.current }} OF {{ progress.total }}</div>
+      <div class="progress__bars">
+        @for (bar of bars(progress.total); track bar) {
+          <div class="progress__bar" [class.progress__bar--done]="bar < progress.current"></div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="intro">
+    <div class="eyebrow">Pick your side · talent</div>
+    <h1 tabindex="-1">Where do you feel <span>alive?</span></h1>
+    <p>
+      No wrong answers. We use this to place you on the pitch and help you fill in your position.
+    </p>
+  </div>
+
+  <div class="grid" role="group" aria-label="Where do you feel alive?">
+    @for (choice of choices; track choice.id) {
+      <button
+        type="button"
+        class="choice"
+        [attr.aria-pressed]="picked() === choice.id"
+        (click)="pick.emit(choice.id)"
+      >
+        <svg aria-hidden="true" width="120" height="190" viewBox="0 0 200 190">
+          <rect
+            x="2"
+            y="2"
+            width="196"
+            height="186"
+            rx="8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            opacity=".5"
+          />
+          <line
+            x1="2"
+            y1="95"
+            x2="198"
+            y2="95"
+            stroke="currentColor"
+            stroke-width="3"
+            opacity=".5"
+          />
+          <rect
+            class="zone"
+            [attr.x]="choice.zone[0]"
+            [attr.y]="choice.zone[1]"
+            [attr.width]="choice.zone[2]"
+            [attr.height]="choice.zone[3]"
+            rx="6"
+            opacity=".85"
+          />
+        </svg>
+        <span class="choice__text">
+          <span class="choice__title">{{ choice.title }}</span>
+          <span class="choice__line">{{ choice.line }}</span>
+        </span>
+      </button>
+    }
+  </div>
+
+  @if (problem()) {
+    <p class="error" role="alert">{{ problem() }}</p>
+  }
+
+  <div class="buttons">
+    <button type="button" class="button button--outline" [disabled]="busy()" (click)="back.emit()">
+      Back
+    </button>
+    <div class="buttons__end">
+      <button
+        type="button"
+        class="button button--outline"
+        [disabled]="busy()"
+        (click)="skip.emit()"
+      >
+        Skip quiz
+      </button>
+      <button
+        type="button"
+        class="button"
+        [disabled]="busy() || picked() === null"
+        (click)="save.emit()"
+      >
+        {{ saveLabel() }}
+      </button>
+    </div>
+  </div>
+</div>

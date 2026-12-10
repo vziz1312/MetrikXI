@@ -33,6 +33,15 @@ const SCREENS = [
     state: { pick },
     route: `/__design/signal?pick=${pick}`,
   })),
+  { name: 'quiz', artboard: 'features/Quiz', ready: 'mx-quiz-view .grid' },
+  // The artboard's other three picked cards (its script block).
+  ...[0, 2, 3].map((pick) => ({
+    name: `quiz-pick-${pick}`,
+    artboard: 'features/Quiz',
+    ready: 'mx-quiz-view .grid',
+    state: { pick },
+    route: `/__design/quiz?pick=${pick}`,
+  })),
   { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },
   { name: 'discover', artboard: 'core/Discover', ready: 'mx-discover-view .grid' },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },

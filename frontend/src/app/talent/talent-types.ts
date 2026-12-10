@@ -22,6 +22,10 @@ export interface Signal {
 /** What is sent. The month may be sent as 2030-09. */
 export type SignalChange = Omit<Signal, 'open_to_trials'>;
 
+/** Pick your side: the keys the API knows. Private to the player. */
+export type QuizAnswer = 'box' | 'wing' | 'middle' | 'back';
+export type QuizAnswers = { alive?: QuizAnswer };
+
 export interface Clip {
   url: string;
   platform: 'youtube' | 'instagram' | 'tiktok' | 'vimeo';

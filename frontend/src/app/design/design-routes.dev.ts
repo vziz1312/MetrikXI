@@ -4,6 +4,7 @@ import { Component, Type } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CanvasDiscover } from '../canvas/discover/canvas-discover';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
+import { CanvasQuiz } from '../canvas/quiz/canvas-quiz';
 import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
@@ -21,6 +22,16 @@ const VISITOR: HeaderView = {
   links: links('', 'How it works', 'Talents', 'Rules'),
   note: NOTE,
   account: 'guest',
+};
+
+// The features artboards' own header. The real site has the one header everywhere.
+const FEATURE: PageLayout = {
+  canvas: true,
+  header: {
+    links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
+    note: NOTE,
+    account: { initials: 'AT', label: 'Amine', tone: 'player' },
+  },
 };
 
 /** A page with nothing in it, for comparing a header on its own. */
@@ -52,33 +63,10 @@ export const designRoutes: Routes = [
   {
     path: '__design/offside',
     component: CanvasOffside,
-    data: {
-      layout: {
-        canvas: true,
-        // This artboard's own header. The real site has the one header everywhere.
-        header: {
-          links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
-          note: NOTE,
-          account: { initials: 'AT', label: 'Amine', tone: 'player' },
-        },
-      } satisfies PageLayout,
-    },
+    data: { layout: FEATURE },
   },
-  {
-    path: '__design/signal',
-    component: CanvasSignal,
-    data: {
-      layout: {
-        canvas: true,
-        // This artboard's own header, as for Offside.
-        header: {
-          links: links('Talents', 'Talents', 'Challenges', 'Briefs', 'Map'),
-          note: NOTE,
-          account: { initials: 'AT', label: 'Amine', tone: 'player' },
-        },
-      } satisfies PageLayout,
-    },
-  },
+  { path: '__design/signal', component: CanvasSignal, data: { layout: FEATURE } },
+  { path: '__design/quiz', component: CanvasQuiz, data: { layout: FEATURE } },
   {
     path: '__design/talent-edit',
     component: CanvasTalentEdit,

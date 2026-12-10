@@ -93,7 +93,10 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
-    ...placeholder('open-talent/profile/quiz', 'Pick your side', 'Open talent', 'A short quiz.'),
+    path: 'open-talent/profile/quiz',
+    loadComponent: () => import('./talent/quiz/quiz-page').then((m) => m.QuizPage),
+    title: 'Pick your side · MetrikXI',
+    data: { layout: CANVAS },
     canActivate: player,
   },
   {

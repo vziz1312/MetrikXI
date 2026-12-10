@@ -5,6 +5,7 @@ import {
   Clip,
   OwnProfile,
   ProfilePatch,
+  QuizAnswers,
   Signal,
   SignalChange,
   TalentFilters,
@@ -66,6 +67,18 @@ export class TalentApi {
   /** The whole signal: what is left out is not kept. */
   saveSignal(signal: SignalChange): Observable<Signal> {
     return this.http.put<Signal>(`${ME}/signal`, signal);
+  }
+
+  /** The player's own quiz answers. Empty until they save one. */
+  quiz(): Observable<QuizAnswers> {
+    return this.http.get<{ answers: QuizAnswers }>(`${ME}/quiz`).pipe(map((r) => r.answers));
+  }
+
+  /** All the answers: what is left out is not kept. */
+  saveQuiz(answers: QuizAnswers): Observable<QuizAnswers> {
+    return this.http
+      .put<{ answers: QuizAnswers }>(`${ME}/quiz`, { answers })
+      .pipe(map((r) => r.answers));
   }
 
   /** The whole list, three links at most. */

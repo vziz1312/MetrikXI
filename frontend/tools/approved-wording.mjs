@@ -61,7 +61,7 @@ export const APPROVED_WORDING = {
   'core/Rules': [
     [
       'Name, position, foot, age, city, skills, clips and your signal. Nothing else.',
-      'Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself.',
+      'Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see.',
     ],
     [
       'Your phone number, email and exact address. Contact happens inside MetrikXI.',
@@ -89,6 +89,12 @@ export const APPROVED_WORDING = {
       'Report a profile or a problem.',
     ],
     FOOTER,
+  ],
+  'features/Quiz': [
+    [
+      'No wrong answers. We use this to place you on the pitch and fill in your profile for you.',
+      'No wrong answers. We use this to place you on the pitch and help you fill in your position.',
+    ],
   ],
   'features/Signal': [
     [
