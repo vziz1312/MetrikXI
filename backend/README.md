@@ -127,7 +127,9 @@ It is safe to run again and prints what it applied. `--database NAME` uses anoth
 
 ### Deleting an account
 
-`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. The owner runs it with `app.cli delete_account` (see below). The API and the page come next.
+`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. A scout or player does it with `POST /auth/me/delete` (see "Accounts API"), and the owner with `app.cli delete_account` (see below). The page comes next.
+
+A request that is writing about an account or profile at the moment it is deleted saves nothing and gets a 409.
 
 | Goes | Stays |
 |---|---|
@@ -150,6 +152,7 @@ Needs the accounts migration (see above). Everything here is JSON, and the brows
 | `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified` and `scout_verified` (true only for a scout MetrikXI has verified). A wrong password, an unknown email and a disabled account all get the same 401. |
 | `POST /auth/logout` | Ends this browser's session. Always 204. |
 | `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
+| `POST /auth/me/delete` | Body `{"password"}`. Deletes the signed-in person's own account at once (see "Deleting an account"), clears the cookie and answers 204. Then emails them that it was deleted; if that email fails, the account stays deleted and the answer is the same. A wrong password is a 422, 5 of them per 15 minutes is a 429, and an admin gets a 403. |
 
 Sign-up takes `email` (plain letters, digits and usual symbols), `password` (see above), `role` (`scout` or `player`; `admin` is refused, as is any extra field), `display_name` (1 to 80 characters) and `date_of_birth` (`YYYY-MM-DD`). The date is only used to check that the person is 18 or over; it is never kept for someone who is not, and never returned.
 
@@ -277,6 +280,7 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 |---|---|
 | Failed log-ins, per email and network address | 5 per 15 minutes |
 | Failed log-ins, per network address | 20 per 15 minutes |
+| Wrong passwords when deleting one's own account, per account | 5 per 15 minutes |
 | Sign-ups that pass validation, per network address | 5 per hour |
 | Reports of a profile, per person | 5 per hour |
 | Reports of a profile, per network address | 10 per hour |

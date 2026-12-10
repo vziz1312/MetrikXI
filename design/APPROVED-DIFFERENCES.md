@@ -331,6 +331,12 @@ Approved by the owner. The artboard is `core/Settings`, card "Danger zone". The 
 | 5 | After "Delete account" | (undrawn) | "Type your password to confirm", then "Delete my account" or "Cancel" | So a borrowed session cannot delete the account |
 | 6 | Afterwards | (undrawn) | Signed out, "Your account was deleted.", and a confirmation email | |
 
+Waiting for approval, the words of that email (`account_deleted_mail` in
+`backend/app/services/mailer.py`). Subject: "Your MetrikXI account was deleted". Text: "The
+MetrikXI account for this address was deleted. Backup copies made earlier may still hold your
+data. If you did not do this, someone knew your password. If you use it anywhere else, change
+it there."
+
 ## Pre-launch list
 
 Look at each one again before launch.

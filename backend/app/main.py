@@ -47,6 +47,17 @@ def too_busy(request: Request, error: TooBusy):
     )
 
 
+@app.exception_handler(psycopg.errors.ForeignKeyViolation)
+def deleted_meanwhile(request: Request, error: psycopg.errors.ForeignKeyViolation):
+    # Every foreign key points at an account or a profile, so this means one was
+    # deleted while the request was writing about it. Nothing was saved. The
+    # constraint's name is logged, never the values.
+    logger.warning("A write met a deleted row: %s", error.diag.constraint_name)
+    return JSONResponse(
+        status_code=409, content={"detail": "That is no longer there. Reload the page."}
+    )
+
+
 @app.exception_handler(psycopg.OperationalError)
 @app.exception_handler(DatabaseNotConfigured)
 def database_unavailable(request: Request, error: Exception):

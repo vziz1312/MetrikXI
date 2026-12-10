@@ -8,7 +8,7 @@ app/talents/public.py.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
@@ -65,6 +65,8 @@ def edit_my_profile(body: ProfilePatch, user: Player, connection: Connection):
     with connection.transaction():  # all of it or none of it
         repository.ensure_profile(connection, user["user_id"])
         current = repository.lock_profile(connection, user["user_id"])
+        if current is None:  # the account was deleted a moment ago
+            raise HTTPException(status_code=401, detail="Not signed in.")
         outcome = profile_rules.validate_patch(sent, current)
         if outcome.problems:
             # Leaving the block undoes the draft too, if this was the first call.

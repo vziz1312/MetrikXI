@@ -27,6 +27,13 @@ def user_for_login(connection, email):
         ).fetchone()
 
 
+def password_hash(connection, user_id):
+    row = connection.execute(
+        "SELECT password_hash FROM accounts.users WHERE user_id = %s", (user_id,)
+    ).fetchone()
+    return row[0] if row else None
+
+
 def replace_password_hash(connection, user_id, password_hash):
     connection.execute(
         "UPDATE accounts.users SET password_hash = %s, updated_at = now() WHERE user_id = %s",

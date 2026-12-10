@@ -4,7 +4,7 @@ Two senders sit behind one interface, so the rest of the code never knows which:
 SmtpSender talks to a mail server (Mailpit in development) and MemorySender keeps
 messages in a list, for tests.
 
-An email here carries a secret link. Nothing in this module logs a message, an
+Some emails here carry a secret link. Nothing in this module logs a message, an
 address or a link.
 """
 
@@ -106,6 +106,19 @@ def email_verification_mail(to, link):
             "Confirm that this address is yours by opening this link "
             f"within {LINK_LIFETIME_TEXT}:\n{link}\n\n"
             "The link works once. If you did not sign up to MetrikXI, ignore this email.\n"
+        ),
+    )
+
+
+def account_deleted_mail(to):
+    return Mail(
+        to=to,
+        subject="Your MetrikXI account was deleted",
+        body=(
+            "The MetrikXI account for this address was deleted. "
+            "Backup copies made earlier may still hold your data.\n\n"
+            "If you did not do this, someone knew your password. If you use it anywhere "
+            "else, change it there.\n"
         ),
     )
 

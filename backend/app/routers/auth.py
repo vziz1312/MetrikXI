@@ -1,4 +1,4 @@
-"""Sign-up, log-in, log-out and who-am-I. Sessions are kept in the database."""
+"""Sign-up, log-in, log-out, who-am-I and deleting your own account. Sessions are kept in the database."""
 
 from datetime import date
 from typing import Annotated, Literal
@@ -11,9 +11,9 @@ from app.problems import INVALID_VALUE
 from app.repositories import accounts as repository
 from app.schemas import CurrentUser, Message, SessionUser
 from app.security import (
-    COOKIE_NAME, Connection, check_origin, client_ip, current_user, require_json,
+    COOKIE_NAME, Connection, check_origin, client_ip, current_user, require_json, require_role,
 )
-from app.services import auth, mail_links, mailer, passwords, rate_limit
+from app.services import account_deletion, auth, mail_links, mailer, passwords, rate_limit
 
 # check_origin guards every change made through this router.
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_origin)])
@@ -53,6 +53,12 @@ class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     email: Annotated[str, Field(max_length=500)]
+    password: SecretText
+
+
+class DeleteAccountRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     password: SecretText
 
 
@@ -176,11 +182,58 @@ def logout(request: Request, connection: Connection):
     token = request.cookies.get(COOKIE_NAME)
     if token:
         repository.delete_session(connection, auth.hash_token(token))
+    return signed_out()
+
+
+def signed_out():
+    """An empty answer that takes the session cookie out of the browser."""
     response = Response(status_code=204)
     response.delete_cookie(
         COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=settings.cookie_secure()
     )
     return response
+
+
+@router.post("/me/delete", status_code=204, dependencies=[Depends(require_json)])
+def delete_my_account(body: DeleteAccountRequest,
+                      user: Annotated[dict, Depends(require_role("scout", "player"))],
+                      connection: Connection, background: BackgroundTasks, sender: Sender):
+    """Delete your own account, at once and for good.
+
+    The password is asked again, so that an open browser is not enough. An admin
+    gets a 403.
+    """
+    # Counted by account, not by network address: whoever holds the session
+    # gets five guesses, wherever they call from.
+    try:
+        counted = rate_limit.attempt(
+            connection, rate_limit.DELETE_FAILURES_BY_USER, str(user["user_id"])
+        )
+    except rate_limit.Limited as limited:
+        raise too_many(limited)
+    stored = repository.password_hash(connection, user["user_id"])
+    if stored is None:  # deleted a moment ago, from somewhere else
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    try:
+        matched = passwords.verify_password(body.password, stored)
+    except passwords.TooBusy:
+        rate_limit.give_back(connection, counted)  # nothing was checked
+        raise
+    if not matched:
+        refuse([("password", "Wrong password.")])  # 422: they are still signed in
+    rate_limit.give_back(connection, counted)  # only wrong tries count
+
+    try:
+        deleted = account_deletion.delete_account(connection, user["user_id"])
+    except account_deletion.AdminAccount:  # made an admin a moment ago
+        raise HTTPException(status_code=403, detail="You do not have access to this.")
+    if not deleted:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    # Only now that it is done. A mail server that fails changes nothing.
+    background.add_task(
+        mailer.send_safely, sender, mailer.account_deleted_mail(user["email"]), "account_deleted"
+    )
+    return signed_out()
 
 
 @router.get("/me", response_model=CurrentUser)
