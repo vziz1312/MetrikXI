@@ -275,6 +275,15 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 | R7 | "Something wrong?" | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
 
+## Talent twins (steps 16 and 17)
+
+Approved by the owner. "Twins" is `features/Main-TalentTwins` at `/open-talent/:id/twins`.
+
+**Postponed: Save, until Shadow XI exists.** The artboard draws "Save" on every twin,
+but no artboard draws a place to see what was saved. Step 18 (save and remove, API and
+button) is not built, and the real page shows no "Save". The table
+`talents.saved_twins` stays, unused.
+
 ## Pre-launch list
 
 Look at each one again before launch.

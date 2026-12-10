@@ -58,7 +58,8 @@ Built:
 Planned:
 
 - **Contact requests and inbox**.
-- **Talent twins**: similar profiles. Only a placeholder page exists.
+- **Talent twins**: players with close self-rated skills, for scouts and admins. The API exists; the page is still a placeholder.
+- **Saving a twin**: postponed until Shadow XI exists.
 - **Shortlists** (Shadow XI) and **scouting reports**.
 
 Data source: what players report about themselves. There is no outside dataset.
@@ -92,7 +93,9 @@ Rules:
 - Under-18 Open talent profiles require guardian approval (Phase 4; until then adults only). Player contact details are never exposed.
 - Never invent player statistics.
 
-Open decisions: how Talent twins will find similar profiles (its artboard still names the removed Orbit model); whether players can be compared side by side.
+Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80. Same position group; goalkeepers have none.
+
+Open decisions: whether players can be compared side by side.
 
 ## Names and Navigation
 
