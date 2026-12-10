@@ -54,11 +54,11 @@ Built:
 - **Player profile**: what the player says about themselves, up to three highlight links, and "Report profile".
 - **My profile and editor**: build, publish and unpublish; turn the public link on or off.
 - **Signal** and **Pick your side** (a quiz that suggests a position).
+- **Talent twins**: players with close self-rated skills, for scouts and admins.
 
 Planned:
 
 - **Contact requests and inbox**.
-- **Talent twins**: players with close self-rated skills, for scouts and admins. The API exists; the page is still a placeholder.
 - **Saving a twin**: postponed until Shadow XI exists.
 - **Shortlists** (Shadow XI) and **scouting reports**.
 
@@ -93,7 +93,7 @@ Rules:
 - Under-18 Open talent profiles require guardian approval (Phase 4; until then adults only). Player contact details are never exposed.
 - Never invent player statistics.
 
-Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80. Same position group; goalkeepers have none.
+Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80% similar. Same position group; goalkeepers have none.
 
 Open decisions: whether players can be compared side by side.
 
@@ -107,7 +107,7 @@ The interface uses these names.
 | (from the list) | Player profile | `/open-talent/:id` |
 | My profile | Own profile | `/open-talent/profile` |
 | (from My profile) | Editor, quiz, signal | `/open-talent/profile/edit`, `/quiz`, `/signal` |
-| (placeholder) | Talent twins | `/open-talent/:id/twins` |
+| (from a profile, scouts and admins) | Talent twins | `/open-talent/:id/twins` |
 | How it works | | `/how-it-works` |
 | Rules, "Privacy and rules" | | `/rules` |
 | Log in | Sign-in | `/login` |

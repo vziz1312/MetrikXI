@@ -213,7 +213,7 @@ Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and
 
 It answers `{"source", "state", "total", "items"}`. `state` is `ok`, `goalkeeper` or `not_enough_skills` (fewer than 3 rated). `total` counts every twin; `items` holds the closest 12. A profile the caller cannot open gives the same 404 as the profile page.
 
-Similarity is 100 minus twice the average gap between the skills both players have rated, rounded down; only scores above 80 are twins. The rules are in `app/talents/twin_rules.py`. Reads count against the 120 a minute per network address that the list and the profiles share.
+Similarity is 100 minus twice the average gap between the skills both players have rated, rounded down; only players above 80% similar are twins. The rules are in `app/talents/twin_rules.py`. Reads count against the 120 a minute per network address that the list and the profiles share.
 
 ### Reading the emails in development
 
