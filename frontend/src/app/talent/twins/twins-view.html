@@ -1,0 +1,166 @@
+<div class="top">
+  <div class="intro">
+    <div class="eyebrow">Scout view · self-rated skills</div>
+    <h1>Talent <span>twins.</span></h1>
+    <p>
+      Like one player? Find others with close ratings. We compare self-rated skills between players
+      in the same position group.
+    </p>
+  </div>
+  @if (view().summary; as summary) {
+    <div class="summary">
+      <svg
+        role="img"
+        width="120"
+        height="120"
+        viewBox="0 0 120 120"
+        [attr.aria-label]="summary.label"
+      >
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#0C1237" stroke-width="12" />
+        @if (summary.ring) {
+          <circle
+            cx="60"
+            cy="60"
+            r="50"
+            fill="none"
+            stroke="#FF7A59"
+            stroke-width="12"
+            stroke-linecap="round"
+            transform="rotate(-90 60 60)"
+            [attr.stroke-dasharray]="summary.ring"
+          />
+        }
+      </svg>
+      <div>
+        <div class="summary__count">{{ summary.count }}</div>
+        <div class="summary__line">above 80% similar</div>
+      </div>
+    </div>
+  }
+</div>
+
+<div class="body">
+  <section class="card liked">
+    <div class="who">
+      <div class="avatar avatar--liked" aria-hidden="true">{{ view().player.initials }}</div>
+      <div>
+        <div class="eyebrow">Compared with</div>
+        <h2>{{ view().player.name }}</h2>
+        <div class="who__line">{{ view().player.line }}</div>
+      </div>
+    </div>
+    @for (skill of view().player.skills; track skill.label) {
+      <div class="skill">
+        <div class="skill__name">{{ skill.label }}</div>
+        <div class="bar">
+          @if (skill.value !== null) {
+            <div class="bar__fill" [style.width.%]="skill.value"></div>
+          }
+        </div>
+        @if (skill.value !== null) {
+          <div class="skill__value">{{ skill.value }}</div>
+        } @else {
+          <div class="skill__unknown">Unknown</div>
+        }
+      </div>
+    }
+    @if (view().player.chips.length) {
+      <div class="chips">
+        @for (chip of view().player.chips; track chip.label) {
+          <span class="chip" [class.chip--on]="chip.main">{{ chip.label }}</span>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card twins">
+    <div class="head">
+      <h2>Their talent twins</h2>
+      @if (view().filters; as filters) {
+        <div class="filters">
+          <button
+            type="button"
+            class="chip chip--on"
+            [attr.aria-pressed]="filters.same_region"
+            (click)="toggle.emit('same_region')"
+          >
+            {{ filters.same_region ? 'Same region' : 'Any region' }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="filters.age_near"
+            [attr.aria-pressed]="filters.age_near"
+            (click)="toggle.emit('age_near')"
+          >
+            Same age ±2
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.chip--on]="filters.has_clip"
+            [attr.aria-pressed]="filters.has_clip"
+            (click)="toggle.emit('has_clip')"
+          >
+            Has clip
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="mx-state-row"><mx-matchday-card kind="loading" /></div>
+    } @else if (failed()) {
+      <div class="mx-state-row"><mx-matchday-card kind="error" (retry)="retry.emit()" /></div>
+    } @else {
+      @for (twin of view().rows; track twin.id; let first = $first) {
+        <div class="twin" [class.twin--best]="first">
+          <div class="avatar" [class.avatar--liked]="first" aria-hidden="true">
+            {{ twin.initials }}
+          </div>
+          <div class="twin__who">
+            <h3>{{ twin.name }}</h3>
+            <div class="twin__line">{{ twin.line }}</div>
+            @if (twin.tags.length) {
+              <div class="tags">
+                @for (tag of twin.tags; track tag) {
+                  <span class="chip">{{ tag }}</span>
+                }
+              </div>
+            }
+            @if (twin.compared) {
+              <div class="twin__compared">{{ twin.compared }}</div>
+            }
+          </div>
+          <div class="score">
+            <div class="score__number">{{ twin.similarity }}%</div>
+            <div class="score__word">SIMILAR</div>
+          </div>
+          <div class="buttons">
+            @if (drawn()) {
+              <button type="button" class="button button--outline">View profile</button>
+              <button type="button" class="button">Save</button>
+            } @else {
+              <a
+                class="button button--outline mx-pill-link"
+                [routerLink]="['/open-talent', twin.id]"
+                [attr.aria-label]="'View profile of ' + twin.name"
+                >View profile</a
+              >
+            }
+          </div>
+        </div>
+      }
+      @if (view().message) {
+        <p class="message" role="status">{{ view().message }}</p>
+      }
+      @if (view().capped) {
+        <p class="note">{{ view().capped }}</p>
+      }
+    }
+
+    @if (!drawn()) {
+      <p class="note">% similar shows how close two players' self-rated skills are.</p>
+    }
+  </section>
+</div>

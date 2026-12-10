@@ -1,0 +1,332 @@
+// features/Main-TalentTwins, with the artboard's own numbers.
+@use 'canvas-tokens' as t;
+
+:host {
+  display: contents;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: t.$sp-24;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-14;
+}
+
+.eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: t.$fs-80;
+  line-height: t.$lh-92;
+  text-wrap: balance;
+
+  span {
+    color: t.$coral;
+  }
+}
+
+h2 {
+  font-size: t.$fs-40;
+  line-height: t.$lh-100;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  font-size: t.$fs-30;
+  overflow-wrap: anywhere;
+}
+
+.intro p {
+  max-width: 62ch;
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-19;
+  line-height: t.$lh-150;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-16;
+  padding: t.$sp-14 t.$sp-22;
+  border-radius: t.$r-20;
+  background: t.$card;
+}
+
+.summary__count {
+  font-family: t.$font-headline;
+  font-size: t.$fs-44;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.summary__line {
+  color: t.$periwinkle;
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: t.$sp-24;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  min-width: 0;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.liked {
+  flex: 1 1 360px;
+  align-self: flex-start;
+}
+
+.twins {
+  flex: 1.4 1 520px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-16;
+}
+
+.who__line {
+  color: t.$periwinkle;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: t.$r-round;
+  background: t.$periwinkle;
+  color: t.$navy;
+  font-family: t.$font-headline;
+  font-size: t.$fs-23;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.avatar--liked {
+  background: t.$coral;
+}
+
+.who .avatar {
+  width: 72px;
+  height: 72px;
+  font-size: t.$fs-30;
+}
+
+.skill {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-14;
+}
+
+.skill__name {
+  width: 110px;
+  font: 700 t.$fs-13 t.$font-body;
+  letter-spacing: t.$ls-10;
+}
+
+.bar {
+  flex: 1;
+  height: 12px;
+  border-radius: t.$r-6;
+  background: t.$navy;
+}
+
+.bar__fill {
+  height: 12px;
+  border-radius: t.$r-6;
+  background: t.$coral;
+}
+
+.skill__value {
+  width: 40px;
+  font-family: t.$font-headline;
+  font-size: t.$fs-28;
+  font-weight: 900;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.skill__unknown {
+  color: t.$periwinkle;
+  font: 700 t.$fs-13 t.$font-body;
+}
+
+.chips,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-10;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-8;
+}
+
+.chip {
+  box-sizing: content-box; // as the drawn spans: the border adds to the 36px
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-36;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-50;
+  border-radius: t.$r-18;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-14 t.$font-body;
+}
+
+.chip--on {
+  border: 0;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: t.$sp-10;
+}
+
+.twin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-16;
+  padding: t.$sp-18;
+  border-radius: t.$r-18;
+  background: t.$navy;
+}
+
+.twin--best {
+  border: 3px solid t.$coral;
+}
+
+.twin__who {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: t.$sp-6;
+  min-width: 0;
+}
+
+.twin__line {
+  color: t.$periwinkle;
+  font-size: t.$fs-15;
+}
+
+.twin__compared {
+  color: t.$periwinkle;
+  font-size: t.$fs-13;
+}
+
+.score {
+  text-align: right;
+}
+
+.score__number {
+  color: t.$coral;
+  font-family: t.$font-headline;
+  font-size: t.$fs-46;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+.score__word {
+  color: t.$periwinkle;
+  font: 700 t.$fs-11 Barlow;
+  letter-spacing: t.$ls-12;
+}
+
+.buttons {
+  display: flex;
+  gap: t.$sp-10;
+}
+
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.message {
+  margin: 0;
+  line-height: t.$lh-150;
+}
+
+.note {
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}
+
+// There is no phone design: only what stops sideways scrolling.
+@media (max-width: 600px) {
+  h1 {
+    font-size: t.$fs-56;
+  }
+
+  .card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: t.$sp-18;
+  }
+
+  .skill__name {
+    width: 90px;
+  }
+}

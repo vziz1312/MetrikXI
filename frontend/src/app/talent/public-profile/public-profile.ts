@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthSession } from '../../auth/auth-session';
 import { NotFound } from '../../pages/not-found/not-found';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
@@ -10,24 +10,37 @@ import { profileModel } from '../profile-model';
 import { ProfileView } from '../profile-view/profile-view';
 import { ReportProfile } from '../report-profile/report-profile';
 import { ScoutVerify } from '../scout-verify/scout-verify';
-import { checkSession, unconfirmedScout, waitingScout } from '../session-check';
+import { canDiscover, checkSession, unconfirmedScout, waitingScout } from '../session-check';
 import { TalentApi } from '../talent-api';
 import { talentProblem } from '../talent-problem';
 
 /**
  * One published profile as someone other than its owner sees it, from the list or
- * from a shared link. Request contact and Save to Shadow XI do not exist yet, so
- * nothing is put in the view's `actions`. "Report profile" goes below.
+ * from a shared link. Request contact and Save to Shadow XI do not exist yet; the
+ * view's `actions` holds the way to Talent twins. "Report profile" goes below.
  */
 @Component({
   selector: 'mx-public-profile',
-  imports: [ConfirmEmail, MatchdayCard, NotFound, ProfileView, ReportProfile, ScoutVerify],
-  styles: ':host { display: contents; }',
+  imports: [
+    ConfirmEmail,
+    MatchdayCard,
+    NotFound,
+    ProfileView,
+    ReportProfile,
+    RouterLink,
+    ScoutVerify,
+  ],
+  styleUrl: './public-profile.scss',
   template: `
     @if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
     } @else if (view(); as model) {
       <mx-profile-view [view]="model">
+        @if (twins()) {
+          <a actions class="twins mx-pill-link" [routerLink]="['/open-talent', id(), 'twins']"
+            >Talent twins</a
+          >
+        }
         <mx-report-profile below [publicId]="id()" />
       </mx-profile-view>
     } @else if (problem() === 'not-found') {
@@ -68,6 +81,11 @@ export class PublicProfile {
     const profile = this.answer.value();
     return profile ? profileModel(profile) : null;
   });
+
+  /** The way to Talent twins: for those who may search, and never for a goalkeeper. */
+  protected readonly twins = computed(
+    () => canDiscover(this.session.user()) && this.answer.value()?.position !== 'GK',
+  );
 
   protected readonly unconfirmed = computed(() => unconfirmedScout(this.session.user()));
   protected readonly waiting = computed(() => waitingScout(this.session.user()));

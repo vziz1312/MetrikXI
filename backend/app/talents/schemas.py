@@ -156,6 +156,30 @@ class PublicProfile(BaseModel):
     clips: list[ClipOut]
 
 
+class TwinItem(BaseModel):
+    """One twin of a player: a published profile and how close its skills are."""
+
+    public_id: UUID
+    display_name: str
+    position: str
+    strong_foot: str
+    age: int
+    city: str
+    similarity: int  # 81 to 100, from the two players' self-rated skills only
+    skills_compared: int  # how many of the five both have rated
+    shared_skills: list[str]  # the closest skills, closest first, two at most
+    same_foot: bool
+
+
+class TwinsOut(BaseModel):
+    """A player's twins. `total` counts every twin, `items` holds the closest ones."""
+
+    source: str = SOURCE
+    state: Literal["ok", "goalkeeper", "not_enough_skills"]
+    total: int
+    items: list[TwinItem]
+
+
 class OwnProfile(BaseModel):
     """A player's own profile, draft or published."""
 

@@ -66,6 +66,38 @@ export interface TalentPage {
   has_next: boolean;
 }
 
+/** One twin of a player, from the two players' self-rated skills. */
+export interface Twin {
+  public_id: string;
+  display_name: string;
+  position: string;
+  strong_foot: StrongFoot;
+  age: number;
+  city: string;
+  /** 81 to 100. */
+  similarity: number;
+  /** How many of the five both have rated. */
+  skills_compared: number;
+  /** The closest skills, closest first, two at most. */
+  shared_skills: string[];
+  same_foot: boolean;
+}
+
+export interface TwinPage {
+  source: string;
+  state: 'ok' | 'goalkeeper' | 'not_enough_skills';
+  /** Every twin; `items` holds the closest 12. */
+  total: number;
+  items: Twin[];
+}
+
+/** The three chips. False means off. */
+export interface TwinFilters {
+  same_region: boolean;
+  age_near: boolean;
+  has_clip: boolean;
+}
+
 export interface TalentProfile extends PublicFacts, Details {
   signal: Signal;
   clips: Clip[];

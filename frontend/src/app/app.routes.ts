@@ -7,7 +7,6 @@ import { Placeholder } from './pages/placeholder/placeholder';
 import { PUBLIC_PAGE, PageLayout } from './layout/page-layout';
 import { myProfileGuard, ownAddressGuard } from './talent/own-profile-guards';
 import { PUBLIC_ID } from './talent/public-address';
-import { TalentGate } from './talent/talent-gate/talent-gate';
 
 type Group = 'Open talent' | 'Account';
 
@@ -100,9 +99,9 @@ export const routes: Routes = [
   },
   {
     path: 'open-talent/:id/twins',
-    component: TalentGate,
+    loadComponent: () => import('./talent/twins/twins-page').then((m) => m.TwinsPage),
     title: 'Talent twins · MetrikXI',
-    data: { heading: 'Talent twins', intro: 'Similar profiles.', layout: CANVAS },
+    data: { layout: CANVAS },
     canMatch: [isProfile],
     canActivate: discoverer,
   },

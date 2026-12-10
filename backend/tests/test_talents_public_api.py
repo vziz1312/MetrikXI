@@ -921,6 +921,7 @@ def test_the_talent_routes_are_exactly_these():
         ("/talents", ["get"]),
         ("/talents/{public_id}", ["get"]),
         ("/talents/{public_id}/reports", ["post"]),  # writes only: nothing reads one
+        ("/talents/{public_id}/twins", ["get"]),
     ]
 
 

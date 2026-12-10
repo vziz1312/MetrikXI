@@ -11,6 +11,8 @@ import {
   TalentFilters,
   TalentPage,
   TalentProfile,
+  TwinFilters,
+  TwinPage,
 } from './talent-types';
 
 const TALENTS = '/api/talents';
@@ -35,6 +37,15 @@ export class TalentApi {
 
   profile(publicId: string): Observable<TalentProfile> {
     return this.http.get<TalentProfile>(`${TALENTS}/${encodeURIComponent(publicId)}`);
+  }
+
+  /** Scouts and admins only. A chip that is off is not sent. */
+  twins(publicId: string, filters: TwinFilters): Observable<TwinPage> {
+    let params = new HttpParams();
+    for (const [name, on] of Object.entries(filters)) {
+      if (on) params = params.set(name, true);
+    }
+    return this.http.get<TwinPage>(`${TALENTS}/${encodeURIComponent(publicId)}/twins`, { params });
   }
 
   /** Report someone's profile. Nothing about a report is ever read back. */

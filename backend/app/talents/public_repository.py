@@ -98,6 +98,48 @@ def list_profiles(connection, **filters):
         return cursor.execute(query, params).fetchall()
 
 
+# Who may be compared with a player: anyone visible, other than the player, whose
+# main or other positions include one of the player's group. A main goalkeeper is
+# never compared. public_link is not asked: only discoverers reach this.
+_CANDIDATES = (
+    f"SELECT {_COLUMNS}, p.pace, p.dribbling, p.passing, p.finishing, p.physical "
+    f"{_FROM} WHERE {VISIBLE} AND p.public_id <> %(public_id)s AND p.position <> 'GK' "
+    "AND (p.position = ANY(%(codes)s) OR p.secondary_positions && %(codes)s::text[])"
+)
+
+
+def twin_candidates_query(*, public_id, codes, born_by, born_after=None, born_from=None,
+                          countries=None, has_clip=False):
+    """The candidates statement and its parameters.
+
+    born_after and born_from carry the age filter: born later than the first,
+    and on or before the second.
+    """
+    params = {"public_id": public_id, "codes": list(codes), "born_by": born_by}
+    query = _CANDIDATES
+
+    if born_after is not None:
+        query += " AND u.date_of_birth > %(born_after)s"
+        params["born_after"] = born_after
+    if born_from is not None:
+        query += " AND u.date_of_birth <= %(born_from)s"
+        params["born_from"] = born_from
+    if countries is not None:
+        query += " AND p.country = ANY(%(countries)s)"
+        params["countries"] = list(countries)
+    if has_clip:
+        query += " AND " + _HAS_CLIP
+
+    # Newest first, so that equal scores keep this order.
+    return query + " ORDER BY p.published_at DESC, p.profile_id", params
+
+
+def twin_candidates(connection, **filters):
+    query, params = twin_candidates_query(**filters)
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(query, params).fetchall()
+
+
 # One statement, so the profile, its signal and its clips are all from the same
 # moment: an unpublish cannot land between them.
 _DETAIL = (

@@ -823,9 +823,11 @@ def test_another_signed_in_person_cannot_reach_it_either(ana):
     bea = another_browser("bea@example.com")
 
     assert bea.get(ME_URL).json() == {"profile": None}
-    for url in (f"/talents/{profile['public_id']}", f"/talents/{profile['public_id']}/twins"):
+    # Twins are for scouts and admins: a player gets 403 whatever the address.
+    for url, status in ((f"/talents/{profile['public_id']}", 404),
+                        (f"/talents/{profile['public_id']}/twins", 403)):
         response = bea.get(url)
-        assert response.status_code == 404
+        assert response.status_code == status
         assert "Ziad" not in response.text
 
 

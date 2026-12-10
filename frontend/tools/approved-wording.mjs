@@ -90,6 +90,15 @@ export const APPROVED_WORDING = {
     ],
     FOOTER,
   ],
+  'features/Main-TalentTwins': [
+    ['Scout view · built on the Orbit similarity model', 'Scout view · self-rated skills'],
+    [
+      'Like one player? Find the ones who play like him. We compare skills, position, foot and form across every talent profile on MetrikXI.',
+      'Like one player? Find others with close ratings. We compare self-rated skills between players in the same position group.',
+    ],
+    ['You liked', 'Compared with'],
+    ['His talent twins', 'Their talent twins'],
+  ],
   'features/Quiz': [
     [
       'No wrong answers. We use this to place you on the pitch and fill in your profile for you.',

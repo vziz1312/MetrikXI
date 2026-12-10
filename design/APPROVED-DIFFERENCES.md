@@ -275,6 +275,48 @@ The exact sentences are also in `frontend/tools/approved-wording.mjs`.
 | R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 | R7 | "Something wrong?" | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
 
+## Talent twins (steps 16 and 17)
+
+Approved by the owner. "Twins" is `features/Main-TalentTwins` at `/open-talent/:id/twins`.
+
+**Postponed: Save, until Shadow XI exists.** The artboard draws "Save" on every twin,
+but no artboard draws a place to see what was saved. Step 18 (save and remove, API and
+button) is not built, and the real page shows no "Save". The table
+`talents.saved_twins` stays, unused.
+
+**% similar** is 100 minus twice the average gap between the skills both players have
+rated (3 at least), rounded down. A twin is above 80% similar, in the same position
+group; goalkeepers have none (`backend/app/talents/twin_rules.py`).
+
+The design build draws the artboard with its mock data (invented people, some under 18),
+its "Save" buttons and without the sentence of difference 6, so it is compared with
+0 differences, the sentences under "Approved wording" aside. The real page never has an
+under-18 profile.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | Eyebrow | Scout view · built on the Orbit similarity model | Scout view · self-rated skills | The Orbit model was removed |
+| 2 | Lead | Like one player? Find the ones who play like him. We compare skills, position, foot and form across every talent profile on MetrikXI. | Like one player? Find others with close ratings. We compare self-rated skills between players in the same position group. | No form data, and nothing measures how anyone plays |
+| 3 | Left card | You liked | Compared with | There is no "like" |
+| 4 | Right card | His talent twins | Their talent twins | No gender is stored |
+| 5 | Player chips | Open to trials, Coach endorsed, 2 clips | The signal's title (none until chosen) and the number of clips | No endorsements |
+| 6 | Right card, bottom | (nothing) | "% similar shows how close two players' self-rated skills are." | So the number means what it says |
+| 7 | Twin tags | Includes "Crossing" | Up to two of the five skills (5 points apart or less), then the foot if it is the same | Crossing is not a skill |
+| 8 | Twin, fewer than five skills compared | (undrawn) | "Compared on 4 of 5 skills" | An unknown skill is left out, never 0 |
+| 9 | Every twin | View profile, Save | "View profile" only | Saving is postponed |
+| 10 | Filter chips | Plain labels, "Any region" filled | Buttons, filled when on. "Any region" stays filled and turns into "Same region". The choice is kept in the address | |
+| 11 | Summary card | 4 twins, 94% ring | Every twin counted; the ring is the closest one's score. "1 twin"; an empty ring for "0 twins"; no card for a goalkeeper or too few skills | |
+| 12 | Twin list | Four rows, no paging | The closest 12, then "Showing the 12 closest." | No paging is drawn |
+| 13 | States | (undrawn) | "No twins yet. No one in this position group is above 80% similar.", "No twins with these filters. Turn one off to see more.", "Goalkeepers have no twins: the five skills say little about keeping.", "Twins need at least 3 rated skills. This player has not rated enough yet.", and the loading, error, not-found, confirm-email and verification cards | |
+| 14 | Another player's profile (`core/TalentProfile`) | No way to the twins | A "Talent twins" button, for verified scouts and admins, never on a goalkeeper | No artboard links to Talent twins |
+| 15 | Header | "Talents" highlighted | A scout's "Discover" is highlighted | As on a profile |
+| 16 | Narrow screens | (no phone design) | Below 600px: a smaller headline, less padding in the cards, full-width cards | No sideways scrolling |
+
+Approved by the owner after building: the exact sentences in rows 8, 12 and 13, the empty-ring summary in row 11 and the phone sizes in row 16.
+
+`canvas.json` lists this board as `Main.dc.html`, so `design-diff.mjs` names it for this
+screen.
+
 ## Pre-launch list
 
 Look at each one again before launch.
@@ -284,7 +326,7 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
-| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. |
+| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
 | 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
 | 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |

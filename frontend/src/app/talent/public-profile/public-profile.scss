@@ -1,0 +1,20 @@
+// The way to Talent twins is not drawn: core/TalentProfile's outline button.
+@use 'canvas-tokens' as t;
+
+:host {
+  display: contents;
+}
+
+.twins {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 2px solid t.$periwinkle;
+  border-radius: t.$r-24;
+  color: t.$chalk;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
