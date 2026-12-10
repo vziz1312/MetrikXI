@@ -127,7 +127,7 @@ It is safe to run again and prints what it applied. `--database NAME` uses anoth
 
 ### Deleting an account
 
-`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. A scout or player does it with `POST /auth/me/delete` (see "Accounts API"), and the owner with `app.cli delete_account` (see below). The page comes next.
+`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. A scout or player does it with `POST /auth/me/delete` (see "Accounts API"), and the owner with `app.cli delete_account` (see below). On the site it is the page `/account`, from the name menu.
 
 A request that is writing about an account or profile at the moment it is deleted saves nothing and gets a 409.
 

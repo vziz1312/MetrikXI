@@ -138,6 +138,15 @@ export const routes: Routes = [
     title: 'Confirm your email · MetrikXI',
   },
 
+  // Players and scouts only: an admin account is not deleted from the site.
+  {
+    path: 'account',
+    loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
+    title: 'Account · MetrikXI',
+    data: { layout: CANVAS },
+    canActivate: [roleGuard('player', 'scout')],
+  },
+
   // Only admins get in. The API checks the role too: this just spares others a dead end.
   {
     ...placeholder('admin', 'Admin', 'Account', 'Admin tools are coming later.'),

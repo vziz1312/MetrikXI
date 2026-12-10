@@ -12,7 +12,7 @@ every time, and only call something approved once the owner has said so.
 | 3 | TalentEdit's player header on every player page | Replaces the other player headers, such as those on the features artboards. |
 | 4 | "Concept, fictional data" is not on the real site | The design build still shows it, so it can be compared. |
 | 5 | Barlow 500 where 600 was used before | Only the 400, 500 and 700 files are loaded. |
-| 6 | Account menu under the name chip | Not drawn. Role, Confirm your email, Admin, Log out. |
+| 6 | Account menu under the name chip | Not drawn. Role, Confirm your email, Account (players and scouts), Admin, Log out. |
 | 7 | A very long first name is cut off with "…" | So it cannot stretch the header. |
 | 8 | The footer shows only links whose pages exist | "How it works" and "Privacy and rules". No Contact page yet, and no Instagram link until the owner gives the real address. |
 | 9 | The real not-found page has no "Match-day states" strip | The strip in `features/Offside` shows every state side by side. On a real 404 it would say "Goal!" and "Red card." to anyone. The design build still draws it, so it is compared. |
@@ -319,8 +319,9 @@ screen.
 
 ## Delete your account
 
-Approved by the owner. The artboard is `core/Settings`, card "Danger zone". The page,
-`/account`, is not built yet.
+Approved by the owner. The artboard is `core/Settings`, card "Danger zone". The page is
+`/account`, for players and scouts. `design:check` does not compare it: the card differs on
+purpose (rows 2 and 4), and there is no design build of the page.
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
@@ -331,11 +332,25 @@ Approved by the owner. The artboard is `core/Settings`, card "Danger zone". The 
 | 5 | After "Delete account" | (undrawn) | "Type your password to confirm", then "Delete my account" or "Cancel" | So a borrowed session cannot delete the account |
 | 6 | Afterwards | (undrawn) | Signed out, "Your account was deleted.", and a confirmation email | |
 
-Waiting for approval, the words of that email (`account_deleted_mail` in
+Approved by the owner, the words of that email (`account_deleted_mail` in
 `backend/app/services/mailer.py`). Subject: "Your MetrikXI account was deleted". Text: "The
 MetrikXI account for this address was deleted. Backup copies made earlier may still hold your
 data. If you did not do this, someone knew your password. If you use it anywhere else, change
 it there."
+
+Approved by the owner, the choices made while building the page:
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 7 | Card heading | An `h2` under the page title "Settings." | The same look, as the page's `h1`. No page title | The card is all there is on the page |
+| 8 | Card width | Half the page, beside "Notifications" | At most 596px, the same width, on the left. The full width on a phone | Alone it would stretch across the page |
+| 9 | Name menu | (undrawn) | A link "Account", for players and scouts only | The way to the page |
+| 10 | After deleting | (undrawn) | In the same card: "Your account was deleted." and "Go to the home page" | |
+| 11 | Empty box | (undrawn) | "Type your password." | |
+| 12 | Wrong password | (undrawn) | "Wrong password." under the box | The API's words |
+| 13 | After 5 wrong tries | (undrawn) | "Too many wrong passwords. Try again in about 15 minutes." (the real time left) | |
+| 14 | 409 | (undrawn) | "Something changed while we were deleting, so nothing was deleted. Reload the page and try again." | |
+| 15 | Account made an admin meanwhile | (undrawn) | "This account cannot be deleted here." | |
 
 ## Pre-launch list
 
