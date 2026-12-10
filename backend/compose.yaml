@@ -12,7 +12,6 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db:/schema:ro
     configs:
       - source: create_test_db
         target: /docker-entrypoint-initdb.d/create_test_db.sql
