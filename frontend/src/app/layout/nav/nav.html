@@ -71,6 +71,9 @@
             @if (session.user()?.email_verified === false) {
               <a class="panel__item" routerLink="/verify-email">Confirm your email</a>
             }
+            @if (role() === 'player' || role() === 'scout') {
+              <a class="panel__item" routerLink="/account">Account</a>
+            }
             @if (role() === 'admin') {
               <a class="panel__item" routerLink="/admin">Admin</a>
             }

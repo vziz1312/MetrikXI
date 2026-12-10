@@ -92,6 +92,12 @@ export class AuthSession {
     }
   }
 
+  /** Deletes the signed-in person's account for good. Signed out only if it worked. */
+  async deleteAccount(password: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${AUTH}/me/delete`, { password }));
+    this.forget();
+  }
+
   /** Drops what is remembered here. The interceptor calls it when a session has ended. */
   forget(): void {
     this.account.set(null);

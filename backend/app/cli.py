@@ -9,6 +9,7 @@ Run from backend/:
     python -m app.cli unverify_scout sami@example.com
     python -m app.cli disable ana@example.com           close an account
     python -m app.cli enable ana@example.com
+    python -m app.cli delete_account ana@example.com    delete it for good; asks first
     python -m app.cli list_reports [--all]              open reports of profiles
     python -m app.cli show_report 7                     one report, in full
     python -m app.cli resolve_report 7 dismissed        or reviewed, or action_taken
@@ -32,11 +33,13 @@ from app import settings
 from app.database import DatabaseNotConfigured, connect
 from app.dev_guard import Refused, require_dev_database
 from app.repositories import accounts, reports_admin
-from app.services import auth, mail_links
+from app.services import account_deletion, auth, mail_links
 
 
 HANDLED = ("reviewed", "dismissed", "action_taken")
 PREVIEW = 70  # characters of a note shown in the list
+ADMIN_KEPT = ("An admin account is not deleted with this tool, so that you cannot lock "
+              "yourself out.")
 
 
 class CommandError(Exception):
@@ -87,15 +90,12 @@ def find_account(connection, raw_email):
     return user
 
 
-def _current_database(connection):
-    return connection.execute("SELECT current_database()").fetchone()[0]
-
-
 def _record(connection, action, user, report_id=None):
     """`user` is the account the action is about, or None for an action about no one."""
     accounts.write_admin_log(connection, action=action,
                              user_id=user and user["user_id"], email=user and user["email"],
-                             database=_current_database(connection), report_id=report_id)
+                             database=accounts.current_database(connection),
+                             report_id=report_id)
 
 
 def set_scout_verified(connection, raw_email, verified):
@@ -131,6 +131,53 @@ def set_disabled(connection, raw_email, disabled):
     return f"{user['email']} is enabled again. They must log in again."
 
 
+def _deletion_lines(user, summary):
+    """What the owner is about to delete. It holds nothing of what any report says."""
+    opened = summary["open_reports"]
+    lines = [
+        f"Account {user['user_id']}: {user['email']}",
+        f"  Role:                {user['role']}",
+        f"  Account:             {'disabled' if user['disabled'] else 'open'}",
+        f"  Profile:             {summary['profile'] or 'none'}",
+        f"  Reports about them:  {summary['reports_about']}, of which {len(opened)} open "
+        "(all deleted with the account)",
+        f"  Reports they made:   {summary['reports_made']} (kept, without their name)",
+    ]
+    if opened:
+        numbers = ", ".join(str(number) for number in opened)
+        lines += [
+            f"WARNING: open reports about this account: {numbers}. Deleting erases them, with "
+            "their copies of the profile.",
+            "To read one first, do not type the address now, and run show_report <number>.",
+        ]
+    lines.append("This deletes the account for good. It cannot be undone.")
+    return lines
+
+
+def delete_account(connection, raw_email):
+    """Delete an account for good, after showing it and asking for the address again."""
+    with connection.transaction():  # nothing stays locked while the owner reads and types
+        user = find_account(connection, raw_email)
+        if user["role"] == "admin":
+            raise CommandError(ADMIN_KEPT)
+        summary = accounts.deletion_summary(connection, user["user_id"])
+    print("\n".join(_deletion_lines(user, summary)))
+    try:
+        typed = input("Type the email address again to delete it: ")
+    except EOFError:  # no one there to type it
+        typed = ""
+    if auth.normalize_email(typed) != user["email"]:
+        raise CommandError("That is not the same address. Nothing was deleted.")
+    try:  # by number: only the account that was shown, whatever happened meanwhile
+        deleted = account_deletion.delete_account(connection, user["user_id"])
+    except account_deletion.AdminAccount:
+        raise CommandError(ADMIN_KEPT)
+    if not deleted:
+        return "That account was already deleted."
+    return (f"{user['email']} is deleted (account {user['user_id']}). The log keeps the number, "
+            "not the address.")
+
+
 def show_log(connection, raw_email=None):
     """The log, newest first, as lines of text."""
     email = None
@@ -141,7 +188,12 @@ def show_log(connection, raw_email=None):
     rows = accounts.read_admin_log(connection, email)
     if not rows:
         return ["Nothing has been logged."]
-    return [f"{row['at']:%Y-%m-%d %H:%M:%S %Z}  {row['action']:<15}  {row['email'] or '-'}  "
+    def who(row):  # a deleted account has a number and no address
+        if row["email"]:
+            return row["email"]
+        return f"account {row['user_id']}" if row["user_id"] else "-"
+
+    return [f"{row['at']:%Y-%m-%d %H:%M:%S %Z}  {row['action']:<15}  {who(row)}  "
             f"({row['database']})"
             + (f"  report {row['report_id']}" if row["report_id"] else "") for row in rows]
 
@@ -240,7 +292,7 @@ def purge_report(connection, report_id):
 
 def confirm_real_database(connection):
     """For --allow-real-database: make the owner type the name of what they are changing."""
-    name = _current_database(connection)
+    name = accounts.current_database(connection)
     typed = input(f"This is not the local development database: it is '{name}'. "
                   "Type its name to go on: ")
     if typed.strip() != name:
@@ -288,7 +340,8 @@ def main(argv=None):
     for name, text in [("verify_scout", "Let a scout search and open profiles."),
                        ("unverify_scout", "Take that away again."),
                        ("disable", "Close an account: no log-in, no public profile."),
-                       ("enable", "Open a closed account again.")]:
+                       ("enable", "Open a closed account again."),
+                       ("delete_account", "Delete an account for good. Asks first.")]:
         commands.add_parser(name, help=text).add_argument("email")
     commands.add_parser("list_reports", help="Open reports of profiles.").add_argument(
         "--all", action="store_true", help="The handled reports too.")
@@ -316,6 +369,8 @@ def main(argv=None):
                 print(set_scout_verified(connection, args.email, args.command == "verify_scout"))
             elif args.command in ("disable", "enable"):
                 print(set_disabled(connection, args.email, args.command == "disable"))
+            elif args.command == "delete_account":
+                print(delete_account(connection, args.email))
             elif args.command == "list_reports":
                 print("\n".join(list_reports(connection, args.all)))
             elif args.command == "show_report":

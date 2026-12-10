@@ -109,7 +109,7 @@ describe('Header links', () => {
     const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
     for (const address of addresses) {
-      expect(['/', '/open-talent', '/admin', '/verify-email']).toContain(address);
+      expect(['/', '/open-talent', '/account', '/admin', '/verify-email']).toContain(address);
     }
   });
 
@@ -297,7 +297,10 @@ describe('Nav account area', () => {
     const { fixture, page } = await render({ ...PLAYER, email_verified: false });
     page.querySelector<HTMLButtonElement>('.chip')!.click();
     fixture.detectChanges();
-    expect(links(page, '#account-panel')).toEqual([['Confirm your email', '/verify-email']]);
+    expect(links(page, '#account-panel')).toEqual([
+      ['Confirm your email', '/verify-email'],
+      ['Account', '/account'],
+    ]);
   });
 
   it('closes with Escape and returns focus to its button', async () => {
@@ -382,5 +385,22 @@ describe('Nav account area', () => {
   it('truncates a very long name in the button, not the layout', async () => {
     const { page } = await render({ ...PLAYER, display_name: 'A'.repeat(80) });
     expect(page.querySelector('.chip__label')?.textContent).toBe('A'.repeat(80));
+  });
+});
+
+describe('The way to the account page', () => {
+  const menu = async (me: Account) => {
+    const { page, refresh } = await render(me);
+    page.querySelector<HTMLButtonElement>('.chip')!.click();
+    await refresh();
+    return links(page, '.panel');
+  };
+
+  it.each([PLAYER, SCOUT])('is in the name menu of a $role', async (me) => {
+    expect(await menu(me)).toContainEqual(['Account', '/account']);
+  });
+
+  it('is not there for an admin', async () => {
+    expect(await menu(ADMIN)).toEqual([['Admin', '/admin']]);
   });
 });

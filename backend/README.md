@@ -63,7 +63,24 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 ### Restore
 
-This puts the database back as it was in the backup: anything written since is lost. Stop the API first.
+This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back.** Stop the API first, and keep it stopped until step 4 is done.
+
+**1. Save the list of deletions, before restoring.** The restore replaces the log, so afterwards the list is gone. It holds account numbers and times, no addresses:
+
+```powershell
+$db = 'metrikxi'
+$list = "data\deletions-$(Get-Date -Format yyyy-MM-dd-HHmm).txt"
+New-Item -ItemType Directory -Force data | Out-Null
+$rows = docker exec metrikxi-db psql -U metrikxi -d $db -v ON_ERROR_STOP=1 -At -c "SELECT user_id, at FROM accounts.admin_log WHERE action = 'delete_account' ORDER BY at"
+"psql exit: $LASTEXITCODE"    # must be 0
+Set-Content -Path $list -Value $rows
+"Saved to $list"
+Get-Content $list             # empty if nothing was ever deleted
+```
+
+If the database is too damaged to read, use the last list you saved.
+
+**2. Restore.**
 
 ```powershell
 $db = 'metrikxi'
@@ -80,6 +97,22 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 The restore is one transaction: if it fails, nothing changes. It replaces what is in the backup and leaves other tables alone, so it can fail on a database that has gained tables since the backup was made. To try a backup without touching your data, create an empty database (`docker exec metrikxi-db createdb -U metrikxi metrikxi_rehearsal`) and set `$db = 'metrikxi_rehearsal'`.
 
+**3. Bring the tables up to date**, in case the backup is older than a migration:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.migrations
+cd ..
+```
+
+**4. Delete those accounts again.** Look up the numbers from your list (replace `12, 15`):
+
+```powershell
+docker exec metrikxi-db psql -U metrikxi -d $db -c "SELECT user_id, email, created_at FROM accounts.users WHERE user_id IN (12, 15)"
+```
+
+For each address it shows, run `delete_account` from `backend`. A number with no row needs nothing: that account was made after the backup. Do this before anyone can sign up, because a new account could be given such a number.
+
 ## Accounts database
 
 Accounts live in the `accounts` schema and Open talent profiles in the `talents` schema. Numbered SQL files in `db/migrations` build them. Each file is applied once, in order, in its own transaction, and a file that was already applied must not be edited: add a new numbered file instead.
@@ -91,6 +124,19 @@ With the database running, from `backend`:
 ```
 
 It is safe to run again and prints what it applied. `--database NAME` uses another database. A database made before the Pro database was removed (tag `archive/pro-database`) may still hold its tables; nothing reads them.
+
+### Deleting an account
+
+`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. A scout or player does it with `POST /auth/me/delete` (see "Accounts API"), and the owner with `app.cli delete_account` (see below). On the site it is the page `/account`, from the name menu.
+
+A request that is writing about an account or profile at the moment it is deleted saves nothing and gets a 409.
+
+| Goes | Stays |
+|---|---|
+| The account: email, name, date of birth, password hash | Reports the person **made**, without their link to them. The note stays as written |
+| Sessions and emailed links | The admin log: action, time, account number and report number. Their email address in it is blanked |
+| Profile, signal, clip links, quiz answer, saved twins | Hashed rate limit counters, which expire and are removed at a later counted attempt |
+| Reports **about** the person, open ones too, with their profile copies | Backups, and emails already sent. Restoring a backup brings deleted accounts back |
 
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
 
@@ -106,6 +152,7 @@ Needs the accounts migration (see above). Everything here is JSON, and the brows
 | `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified` and `scout_verified` (true only for a scout MetrikXI has verified). A wrong password, an unknown email and a disabled account all get the same 401. |
 | `POST /auth/logout` | Ends this browser's session. Always 204. |
 | `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
+| `POST /auth/me/delete` | Body `{"password"}`. Deletes the signed-in person's own account at once (see "Deleting an account"), clears the cookie and answers 204. Then emails them that it was deleted; if that email fails, the account stays deleted and the answer is the same. A wrong password is a 422, 5 of them per 15 minutes is a 429, and an admin gets a 403. |
 
 Sign-up takes `email` (plain letters, digits and usual symbols), `password` (see above), `role` (`scout` or `player`; `admin` is refused, as is any extra field), `display_name` (1 to 80 characters) and `date_of_birth` (`YYYY-MM-DD`). The date is only used to check that the person is 18 or over; it is never kept for someone who is not, and never returned.
 
@@ -159,6 +206,7 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli unverify_scout sami@example.com
 .\.venv\Scripts\python.exe -m app.cli disable ana@example.com
 .\.venv\Scripts\python.exe -m app.cli enable ana@example.com
+.\.venv\Scripts\python.exe -m app.cli delete_account ana@example.com
 .\.venv\Scripts\python.exe -m app.cli list_reports
 .\.venv\Scripts\python.exe -m app.cli show_report 7
 .\.venv\Scripts\python.exe -m app.cli resolve_report 7 dismissed
@@ -173,11 +221,12 @@ From `backend`, with the database running:
 | `verify_link <email>` | Prints an address confirmation link. |
 | `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
+| `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state and the report counts, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
 | `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
 | `show_report <number>` | One report in full: the note, the profile copy, the reported account and who reported. |
 | `resolve_report <number> <status>` | Marks it `reviewed`, `dismissed` or `action_taken`, with your computer's user name and the time. It changes nothing about the account. |
 | `purge_report <number>` | Deletes a handled report, with its note and profile copy. An open one is refused. |
-| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A repeat that changes nothing writes nothing. |
+| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A deleted account appears as `account <number>`, and filtering by its old address finds nothing. A repeat that changes nothing writes nothing. |
 
 **Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
 
@@ -203,7 +252,7 @@ A report holds the note, who sent it, and a copy of the profile's public text (n
 - **Deleting the reported account (or its profile) deletes its reports, with their copies**, through the foreign keys. This is tested.
 - **Purging a report** (`purge_report`) deletes it with its copy. Handled reports are kept until you do.
 - Deleting the reporter's account keeps the report and removes their link to it.
-- `accounts.admin_log` stays after all of these. It holds the reported account's email address, the report number, the action and the time, and nothing from the note or the copy.
+- `accounts.admin_log` stays after all of these. It holds the reported account's number and email address, the report number, the action and the time, and nothing from the note or the copy. Deleting an account blanks the address (see "Deleting an account").
 
 Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and so does every command that writes or reads the log (`verify_scout`, `disable`, `show_log` and the rest).
 
@@ -231,6 +280,7 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 |---|---|
 | Failed log-ins, per email and network address | 5 per 15 minutes |
 | Failed log-ins, per network address | 20 per 15 minutes |
+| Wrong passwords when deleting one's own account, per account | 5 per 15 minutes |
 | Sign-ups that pass validation, per network address | 5 per hour |
 | Reports of a profile, per person | 5 per hour |
 | Reports of a profile, per network address | 10 per hour |

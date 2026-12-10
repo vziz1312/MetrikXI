@@ -33,6 +33,8 @@ VERIFY_BY_USER = Rule("verify_user", 3, timedelta(hours=1))
 VERIFY_BY_IP = Rule("verify_ip", 10, timedelta(hours=1))
 # Links that did not work (unknown, used or expired). A link that works gives its attempt back.
 LINK_FAILURES_BY_IP = Rule("link_failures_ip", 10, timedelta(hours=1))
+# Wrong passwords when deleting one's own account. The right one gives its attempt back.
+DELETE_FAILURES_BY_USER = Rule("delete_failures_user", 5, timedelta(minutes=15))
 
 KEEP_FOR = timedelta(hours=2)  # longer than any window above
 
