@@ -32,7 +32,7 @@ def test_every_way_of_connecting_is_stopped(database_guard, arguments, options):
 def test_a_request_that_was_not_redirected_is_caught(database_guard):
     # No client fixture, so the API still points at the real database.
     with pytest.raises(RuntimeError, match="only open metrikxi_test"):
-        new_browser().get("/players")
+        new_browser().get("/talents/00000000-0000-4000-8000-000000000000")
 
     assert database_guard == [database.DATABASE]
     database_guard.clear()

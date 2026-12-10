@@ -830,9 +830,3 @@ def test_another_signed_in_person_cannot_reach_it_either(ana):
 
 
 
-def test_the_pro_routes_know_nothing_about_talents(ana, db):
-    patch(ana, FULL)
-
-    for url in ("/players", "/players?q=Ziad"):
-        response = ana.get(url)
-        assert "Ziad" not in response.text
