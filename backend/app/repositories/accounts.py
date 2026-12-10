@@ -200,7 +200,7 @@ def read_admin_log(connection, email=None, limit=50):
     """Newest first."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT at, action, email, database, report_id FROM accounts.admin_log "
+            "SELECT at, action, user_id, email, database, report_id FROM accounts.admin_log "
             "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
             (email, email, limit),
         ).fetchall()
@@ -215,6 +215,24 @@ def lock_role(connection, user_id):
         "SELECT role FROM accounts.users WHERE user_id = %s FOR UPDATE", (user_id,)
     ).fetchone()
     return row[0] if row else None
+
+
+def deletion_summary(connection, user_id):
+    """For the owner to read before deleting: the profile's state and the reports."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            "SELECT p.status AS profile, "
+            "(SELECT count(*) FROM talents.profile_reports r "
+            "WHERE r.profile_id = p.profile_id) AS reports_about, "
+            "ARRAY(SELECT r.report_id FROM talents.profile_reports r "
+            "WHERE r.profile_id = p.profile_id AND r.status = 'open' "
+            "ORDER BY r.report_id) AS open_reports, "
+            "(SELECT count(*) FROM talents.profile_reports r "
+            "WHERE r.reporter_user_id = u.user_id) AS reports_made "
+            "FROM accounts.users u LEFT JOIN talents.profiles p ON p.user_id = u.user_id "
+            "WHERE u.user_id = %s",
+            (user_id,),
+        ).fetchone()
 
 
 def delete_user(connection, user_id):

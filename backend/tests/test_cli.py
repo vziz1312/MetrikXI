@@ -313,7 +313,7 @@ EVERY_COMMAND = [
     ("make_admin", "ana@example.com"), ("reset_link", "ana@example.com"),
     ("verify_link", "ana@example.com"), ("verify_scout", "ana@example.com"),
     ("unverify_scout", "ana@example.com"), ("disable", "ana@example.com"),
-    ("enable", "ana@example.com"), ("show_log",), ("list_reports",), ("show_report", "1"),
+    ("enable", "ana@example.com"), ("delete_account", "ana@example.com"), ("show_log",), ("list_reports",), ("show_report", "1"),
     ("resolve_report", "1", "dismissed"), ("purge_report", "1"),
 ]
 
@@ -653,3 +653,162 @@ def test_show_log_names_the_report(tool, db, capsys):
     newest, older = capsys.readouterr().out.splitlines()
     assert "show_report" in newest and newest.endswith(f"report {number}")
     assert "list_reports" in older and "  -  " in older
+
+
+# --- delete_account -----------------------------------------------------------
+
+
+@pytest.fixture
+def typed(monkeypatch):
+    """What the owner types when asked. Records the questions."""
+    asked = []
+
+    def answer(text):
+        monkeypatch.setattr("builtins.input", lambda prompt: asked.append(prompt) or text)
+        return asked
+
+    return answer
+
+
+def number_of(db, email):
+    return db.execute("SELECT user_id FROM accounts.users WHERE email = %s", (email,)).fetchone()[0]
+
+
+def accounts_left(db):
+    rows = db.execute("SELECT email FROM accounts.users ORDER BY email").fetchall()
+    return [row[0] for row in rows]
+
+
+def file_report(db, about, by, note="Invented complaint.", status="open"):
+    return db.execute(
+        "INSERT INTO talents.profile_reports "
+        "(profile_id, reporter_user_id, note, profile_copy, status, handled_at, handled_by) "
+        "SELECT profile_id, %s, %s, '{}', %s, CASE WHEN %s <> 'open' THEN now() END, "
+        "CASE WHEN %s <> 'open' THEN 'owner' END FROM talents.profiles WHERE user_id = %s "
+        "RETURNING report_id",
+        (number_of(db, by), note, status, status, status, number_of(db, about)),
+    ).fetchone()[0]
+
+
+def test_delete_account_shows_it_asks_and_deletes(tool, db, capsys, typed):
+    make_talent(db, "Ziad H.", email="ana@example.com")
+    make_talent(db, "Ben B.", email="bob@example.com")
+    first = file_report(db, "ana@example.com", "bob@example.com")
+    file_report(db, "ana@example.com", "bob@example.com", status="dismissed")
+    file_report(db, "bob@example.com", "ana@example.com")
+    number = number_of(db, "ana@example.com")
+    questions = typed("  ANA@Example.com ")
+
+    tool("delete_account", "ana@example.com")
+
+    out = capsys.readouterr().out
+    assert f"Account {number}: ana@example.com\n" in out
+    assert "Role:                player" in out and "Profile:             published" in out
+    assert "Reports about them:  2, of which 1 open" in out
+    assert "Reports they made:   1 (kept, without their name)" in out
+    assert f"WARNING: open reports about this account: {first}." in out
+    assert "Invented complaint." not in out
+    assert f"is deleted (account {number})" in out
+    assert len(questions) == 1
+    assert accounts_left(db) == ["bob@example.com"]
+    assert log_rows(db) == [("delete_account", None, TEST_DATABASE)]
+
+
+@pytest.mark.parametrize("kind", ["player", "scout"])
+def test_delete_account_with_no_profile_or_reports_warns_of_nothing(tool, db, capsys, typed, kind):
+    add_user(db, role=kind)
+    typed("ana@example.com")
+
+    tool("delete_account", "ana@example.com")
+
+    out = capsys.readouterr().out
+    assert "Profile:             none" in out and "Account:             open" in out
+    assert "Reports about them:  0, of which 0 open" in out
+    assert "WARNING" not in out
+    assert accounts_left(db) == []
+
+
+def test_a_disabled_account_can_be_deleted(tool, db, capsys, typed):
+    add_user(db)
+    tool("disable", "ana@example.com")
+    typed("ana@example.com")
+
+    tool("delete_account", "ana@example.com")
+
+    assert "Account:             disabled" in capsys.readouterr().out
+    assert accounts_left(db) == []
+
+
+@pytest.mark.parametrize("answer", ["", "yes", "bob@example.com", "ana@example.co"])
+def test_a_different_answer_deletes_nothing(tool, db, typed, answer):
+    add_user(db)
+    add_user(db, "bob@example.com")
+    typed(answer)
+
+    with pytest.raises(SystemExit, match="Nothing was deleted"):
+        tool("delete_account", "ana@example.com")
+
+    assert accounts_left(db) == ["ana@example.com", "bob@example.com"]
+    assert log_rows(db) == []
+
+
+def test_no_one_to_answer_deletes_nothing(tool, db, monkeypatch):
+    add_user(db)
+
+    def end_of_input(prompt):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", end_of_input)
+
+    with pytest.raises(SystemExit, match="Nothing was deleted"):
+        tool("delete_account", "ana@example.com")
+
+    assert accounts_left(db) == ["ana@example.com"]
+
+
+@pytest.mark.parametrize("email, kind, message", [
+    ("ana@example.com", "admin", "lock yourself out"),
+    ("nobody@example.com", "player", "No account has that address."),
+    ("not an address", "player", "That is not a valid email address."),
+])
+def test_delete_account_refuses_before_asking(tool, db, typed, email, kind, message):
+    add_user(db, role=kind)
+    questions = typed(email)
+
+    with pytest.raises(SystemExit, match=re.escape(message)):
+        tool("delete_account", email)
+
+    assert questions == []
+    assert accounts_left(db) == ["ana@example.com"]
+    assert log_rows(db) == []
+
+
+def test_nothing_is_locked_while_the_owner_is_asked(tool, db, monkeypatch):
+    add_user(db)
+
+    def while_asked(prompt):  # another connection can still change the row
+        db.execute("SET lock_timeout = '2s'")
+        db.execute("UPDATE accounts.users SET updated_at = now()")
+        return "ana@example.com"
+
+    monkeypatch.setattr("builtins.input", while_asked)
+
+    tool("delete_account", "ana@example.com")
+
+    assert accounts_left(db) == []
+
+
+def test_show_log_names_a_deleted_account_by_number(tool, db, capsys, typed):
+    add_user(db)
+    number = number_of(db, "ana@example.com")
+    tool("disable", "ana@example.com")
+    typed("ana@example.com")
+    tool("delete_account", "ana@example.com")
+    capsys.readouterr()
+
+    tool("show_log")
+
+    out = capsys.readouterr().out
+    assert "ana@example.com" not in out
+    assert [line.split()[3:6] for line in out.splitlines()] == [
+        ["delete_account", "account", str(number)], ["disable", "account", str(number)]]

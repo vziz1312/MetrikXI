@@ -63,7 +63,24 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 ### Restore
 
-This puts the database back as it was in the backup: anything written since is lost. Stop the API first.
+This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back.** Stop the API first, and keep it stopped until step 4 is done.
+
+**1. Save the list of deletions, before restoring.** The restore replaces the log, so afterwards the list is gone. It holds account numbers and times, no addresses:
+
+```powershell
+$db = 'metrikxi'
+$list = "data\deletions-$(Get-Date -Format yyyy-MM-dd-HHmm).txt"
+New-Item -ItemType Directory -Force data | Out-Null
+$rows = docker exec metrikxi-db psql -U metrikxi -d $db -v ON_ERROR_STOP=1 -At -c "SELECT user_id, at FROM accounts.admin_log WHERE action = 'delete_account' ORDER BY at"
+"psql exit: $LASTEXITCODE"    # must be 0
+Set-Content -Path $list -Value $rows
+"Saved to $list"
+Get-Content $list             # empty if nothing was ever deleted
+```
+
+If the database is too damaged to read, use the last list you saved.
+
+**2. Restore.**
 
 ```powershell
 $db = 'metrikxi'
@@ -80,6 +97,22 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 The restore is one transaction: if it fails, nothing changes. It replaces what is in the backup and leaves other tables alone, so it can fail on a database that has gained tables since the backup was made. To try a backup without touching your data, create an empty database (`docker exec metrikxi-db createdb -U metrikxi metrikxi_rehearsal`) and set `$db = 'metrikxi_rehearsal'`.
 
+**3. Bring the tables up to date**, in case the backup is older than a migration:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.migrations
+cd ..
+```
+
+**4. Delete those accounts again.** Look up the numbers from your list (replace `12, 15`):
+
+```powershell
+docker exec metrikxi-db psql -U metrikxi -d $db -c "SELECT user_id, email, created_at FROM accounts.users WHERE user_id IN (12, 15)"
+```
+
+For each address it shows, run `delete_account` from `backend`. A number with no row needs nothing: that account was made after the backup. Do this before anyone can sign up, because a new account could be given such a number.
+
 ## Accounts database
 
 Accounts live in the `accounts` schema and Open talent profiles in the `talents` schema. Numbered SQL files in `db/migrations` build them. Each file is applied once, in order, in its own transaction, and a file that was already applied must not be edited: add a new numbered file instead.
@@ -94,7 +127,7 @@ It is safe to run again and prints what it applied. `--database NAME` uses anoth
 
 ### Deleting an account
 
-`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. Nothing calls it yet: the owner command, the API and the page come next.
+`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. The owner runs it with `app.cli delete_account` (see below). The API and the page come next.
 
 | Goes | Stays |
 |---|---|
@@ -170,6 +203,7 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli unverify_scout sami@example.com
 .\.venv\Scripts\python.exe -m app.cli disable ana@example.com
 .\.venv\Scripts\python.exe -m app.cli enable ana@example.com
+.\.venv\Scripts\python.exe -m app.cli delete_account ana@example.com
 .\.venv\Scripts\python.exe -m app.cli list_reports
 .\.venv\Scripts\python.exe -m app.cli show_report 7
 .\.venv\Scripts\python.exe -m app.cli resolve_report 7 dismissed
@@ -184,11 +218,12 @@ From `backend`, with the database running:
 | `verify_link <email>` | Prints an address confirmation link. |
 | `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
+| `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state and the report counts, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
 | `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
 | `show_report <number>` | One report in full: the note, the profile copy, the reported account and who reported. |
 | `resolve_report <number> <status>` | Marks it `reviewed`, `dismissed` or `action_taken`, with your computer's user name and the time. It changes nothing about the account. |
 | `purge_report <number>` | Deletes a handled report, with its note and profile copy. An open one is refused. |
-| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A repeat that changes nothing writes nothing. |
+| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A deleted account appears as `account <number>`, and filtering by its old address finds nothing. A repeat that changes nothing writes nothing. |
 
 **Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
 
