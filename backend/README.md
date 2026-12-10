@@ -92,6 +92,17 @@ With the database running, from `backend`:
 
 It is safe to run again and prints what it applied. `--database NAME` uses another database. A database made before the Pro database was removed (tag `archive/pro-database`) may still hold its tables; nothing reads them.
 
+### Deleting an account
+
+`delete_account` in `app/services/account_deletion.py` deletes one account at once, in one transaction. It needs migration `006_account_deletion.sql`. Admin accounts are refused. Nothing calls it yet: the owner command, the API and the page come next.
+
+| Goes | Stays |
+|---|---|
+| The account: email, name, date of birth, password hash | Reports the person **made**, without their link to them. The note stays as written |
+| Sessions and emailed links | The admin log: action, time, account number and report number. Their email address in it is blanked |
+| Profile, signal, clip links, quiz answer, saved twins | Hashed rate limit counters, which expire and are removed at a later counted attempt |
+| Reports **about** the person, open ones too, with their profile copies | Backups, and emails already sent. Restoring a backup brings deleted accounts back |
+
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
 
 The API's normal connection is read-only. Code that changes accounts uses `get_write_connection` in `app/database.py`.
@@ -203,7 +214,7 @@ A report holds the note, who sent it, and a copy of the profile's public text (n
 - **Deleting the reported account (or its profile) deletes its reports, with their copies**, through the foreign keys. This is tested.
 - **Purging a report** (`purge_report`) deletes it with its copy. Handled reports are kept until you do.
 - Deleting the reporter's account keeps the report and removes their link to it.
-- `accounts.admin_log` stays after all of these. It holds the reported account's email address, the report number, the action and the time, and nothing from the note or the copy.
+- `accounts.admin_log` stays after all of these. It holds the reported account's number and email address, the report number, the action and the time, and nothing from the note or the copy. Deleting an account blanks the address (see "Deleting an account").
 
 Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and so does every command that writes or reads the log (`verify_scout`, `disable`, `show_log` and the rest).
 

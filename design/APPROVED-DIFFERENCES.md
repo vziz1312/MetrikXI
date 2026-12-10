@@ -317,6 +317,20 @@ Approved by the owner after building: the exact sentences in rows 8, 12 and 13, 
 `canvas.json` lists this board as `Main.dc.html`, so `design-diff.mjs` names it for this
 screen.
 
+## Delete your account
+
+Approved by the owner. The artboard is `core/Settings`, card "Danger zone". The page,
+`/account`, is not built yet.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | When it happens | "Delete removes everything for good after 14 days." | At once | Nothing in the app can run a deletion on a timer |
+| 2 | Pause | "Pause hides your profile until you come back." and "Pause my profile" | Left out | Unpublishing the profile already does that |
+| 3 | The page | A Settings page with four cards | `/account`, with the "Danger zone" card only, reached from the name menu | The other cards have no feature behind them |
+| 4 | Card text | "Pause hides your profile until you come back. Delete removes everything for good after 14 days." | "Delete removes your account and profile for good, at once. This cannot be undone. Backup copies made earlier may still hold your data." | "Removes everything" would be untrue: see `backend/README.md` |
+| 5 | After "Delete account" | (undrawn) | "Type your password to confirm", then "Delete my account" or "Cancel" | So a borrowed session cannot delete the account |
+| 6 | Afterwards | (undrawn) | Signed out, "Your account was deleted.", and a confirmation email | |
+
 ## Pre-launch list
 
 Look at each one again before launch.
@@ -331,7 +345,8 @@ Look at each one again before launch.
 | 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
-| 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
+| 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
+| 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. |
 
 ## Narrow screens (there is no mobile design)
 

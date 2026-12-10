@@ -204,3 +204,27 @@ def read_admin_log(connection, email=None, limit=50):
             "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
             (email, email, limit),
         ).fetchall()
+
+
+# --- Deleting an account (app/services/account_deletion.py) -----------------
+
+
+def lock_role(connection, user_id):
+    """The account's role, or None. The row stays locked until the transaction ends."""
+    row = connection.execute(
+        "SELECT role FROM accounts.users WHERE user_id = %s FOR UPDATE", (user_id,)
+    ).fetchone()
+    return row[0] if row else None
+
+
+def delete_user(connection, user_id):
+    """The foreign keys take everything that is theirs with the row (001 and 002)."""
+    connection.execute("DELETE FROM accounts.users WHERE user_id = %s", (user_id,))
+
+
+def blank_log_emails(connection, user_id):
+    connection.execute("UPDATE accounts.admin_log SET email = NULL WHERE user_id = %s", (user_id,))
+
+
+def current_database(connection):
+    return connection.execute("SELECT current_database()").fetchone()[0]
