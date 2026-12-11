@@ -69,9 +69,9 @@ describe('App routes', () => {
     ['/', 'Every talentdeserves a scout.'], // a line break, not a space
     ['/how-it-works', 'How it works.'],
     ['/rules', 'Privacy and rules.'],
-    ['/open-talent', 'Back in the tunnel.'], // scouts only: a visitor is asked to log in
+    ['/open-talent', 'Log in'], // scouts only: a visitor is asked to log in
     ['/open-talent/profile', 'Pick your side.'], // a visitor is invited to sign up
-    ['/login', 'Back in the tunnel.'],
+    ['/login', 'Log in'],
     ['/register', 'Pick your side.'],
     ['/forgot-password', 'Lost the ball?'],
     ['/reset-password', 'A fresh start.'],
@@ -87,7 +87,6 @@ describe('App routes', () => {
 
   // A themed headline always has a plain sentence under it.
   it.each([
-    ['/login', 'Log in to continue.'],
     ['/register', 'Create your account.'],
     ['/forgot-password', 'Reset your password.'],
     ['/reset-password', 'Choose a new password.'],
@@ -102,8 +101,8 @@ describe('App routes', () => {
     const { page, go } = await openApp();
     await go('/login');
     expect(page.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('Log in');
-    expect(page.querySelector('.panel a[href="/register"]')?.textContent?.trim()).toBe(
-      'Create an account',
+    expect(page.querySelector('form a[href="/register"]')?.textContent?.trim()).toBe(
+      'Pick your side',
     );
   });
 
@@ -112,10 +111,10 @@ describe('App routes', () => {
   it.each([
     [`/open-talent/${ID}`, 'ZiadInvented.'],
     [`/open-talent/${ID.toUpperCase()}`, 'ZiadInvented.'],
-    [`/open-talent/${ID}/twins`, 'Back in the tunnel.'],
-    ['/open-talent/profile/edit', 'Back in the tunnel.'],
-    ['/open-talent/profile/quiz', 'Back in the tunnel.'],
-    ['/open-talent/profile/signal', 'Back in the tunnel.'],
+    [`/open-talent/${ID}/twins`, 'Log in'],
+    ['/open-talent/profile/edit', 'Log in'],
+    ['/open-talent/profile/quiz', 'Log in'],
+    ['/open-talent/profile/signal', 'Log in'],
     ['/open-talent/00000000-0000-4000-8000-000000000000', 'Offside.'], // the API says 404
     ['/open-talent/dashboard', 'Offside.'],
     ['/open-talent/not-an-id', 'Offside.'],
@@ -149,7 +148,12 @@ describe('App routes', () => {
   });
 
   it('asks search engines not to list the list either, with filters or without', async () => {
-    const scout = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
+    const scout = {
+      display_name: 'Sam Scout',
+      role: 'scout',
+      email_verified: true,
+      scout_verified: true,
+    };
     const { go } = await openApp(scout);
     const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
 
@@ -160,19 +164,33 @@ describe('App routes', () => {
     }
   });
 
-  it('asks search engines not to list the not-found and session-ended screens', async () => {
+  it('asks search engines not to list the not-found page or Log in', async () => {
     const { go } = await openApp();
     const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
 
     await go('/no-such-page');
     expect(robots()).toBe('noindex');
     await go('/login');
-    expect(robots()).toBeUndefined();
+    expect(robots()).toBe('noindex');
     await go('/login?expired=1');
     expect(robots()).toBe('noindex');
     await go('/');
     expect(robots()).toBeUndefined();
   });
+
+  it.each(['/login', '/login?registered=1', '/login?reset=1', '/login?expired=1'])(
+    '%s is drawn from its artboard, with no footer, and is not listed by search engines',
+    async (url) => {
+      const { page, go } = await openApp();
+      await go(url);
+
+      expect(page.querySelector('main')?.classList).toContain('mx-canvas-main');
+      expect(page.querySelector('mx-footer, mx-canvas-footer')).toBeNull();
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+        'noindex',
+      );
+    },
+  );
 
   it('draws the not-found page as its artboard does: canvas styles and no footer', async () => {
     const { page, go } = await openApp();
@@ -185,7 +203,7 @@ describe('App routes', () => {
 
   it('keeps the older styles and footer on pages without an artboard', async () => {
     const { page, go } = await openApp();
-    await go('/login');
+    await go('/forgot-password');
     expect(page.querySelector('main')?.classList).toContain('mx-legacy');
     expect(page.querySelector('main')?.classList).not.toContain('mx-canvas');
     expect(page.querySelector('mx-footer')?.classList).toContain('mx-legacy');

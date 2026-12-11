@@ -3,12 +3,12 @@
 //
 //   node --test tools/design-diff.test.mjs      (npm run design:check runs it first)
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadApproved, readApproved } from './approved-wording.mjs';
+import { applyApproved, loadApproved, readApproved } from './approved-wording.mjs';
 import { compareScreen, fillTemplate, openBrowser, serve } from './browser.mjs';
 
 const fonts = fileURLToPath(new URL('../node_modules/@fontsource', import.meta.url));
@@ -35,8 +35,8 @@ Approved by the owner.
 | # | Where |
 |---|---|
 | T1 | Sentence |
-| T2 | Step |
-| T3 | Name box |
+| T2 | "Step 1" |
+| T3 | A "Full name" box |
 
 ## Ideas, NOT APPROVED
 
@@ -68,11 +68,11 @@ Markup, row Rows T2:
 Markup, row Rows T3:
 
 \`\`\`drawn
-<button>
+<button>Go</button>
 \`\`\`
 
 \`\`\`built
-<label>Full name</label><button>
+<label>Full name</label><button>Go</button>
 \`\`\`
 `;
 
@@ -179,6 +179,64 @@ describe('the list in the document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
     assert.equal(approved['core/Rules'].length, 9);
+  });
+
+  it('applies every real change to its artboard, HTML checked against its row', () => {
+    for (const [artboard, changes] of Object.entries(loadApproved())) {
+      const file = new URL(`../../design/canvas-spec/${artboard}.dc.html`, import.meta.url);
+      applyApproved(readFileSync(file, 'utf8'), changes, 'markup');
+    }
+  });
+});
+
+describe('HTML that is added or removed', () => {
+  const artboard =
+    '<div style="gap:12px"><label style="gap:10px"><input type="checkbox">Remember</label>' +
+    '<a href="#">Help</a></div><button style="color:red">Go</button>';
+  const apply = (words, drawn, built) =>
+    applyApproved(artboard, [{ row: 'T1', words, kind: 'markup', drawn, built }], 'markup');
+  const [row, rest] = ['<div style="gap:12px">', '<a href="#">Help</a></div>'];
+  const whole = `${row}<label style="gap:10px"><input type="checkbox">Remember</label>${rest}`;
+
+  it('passes when the row says it', () => {
+    assert.ok(apply('"Remember" removed', whole, row + rest));
+  });
+
+  for (const [what, words, built, unsaid] of [
+    ['removes words', 'Something else', row + rest, /"Remember"/],
+    ['also drops a link', '"Remember" removed', `${row}</div>`, /"Help"/],
+    [
+      'also moves something',
+      '"Remember" removed',
+      `<div style="gap:12px;order:2">${rest}`,
+      /"order:2"/,
+    ],
+    [
+      'also changes where a link goes',
+      '"Remember" removed',
+      `${row}<a href="/x">Help</a></div>`,
+      /href="\/x"/,
+    ],
+    ['adds words', '"Remember" removed', `${row}<b>New</b>${rest}`, /"New"/],
+    [
+      'adds a style of its own',
+      '"Remember" removed, "New" added',
+      `${row}<b style="color:blue">New</b>${rest}`,
+      /"color:blue"/,
+    ],
+  ]) {
+    it(`stops a block that ${what}`, () => {
+      assert.throws(() => apply(words, whole, built), unsaid);
+    });
+  }
+
+  it('lets an added element copy a style the artboard already draws', () => {
+    const built = '<button style="color:red">Go</button><button style="color:red">More</button>';
+    assert.ok(apply('"More" added', '<button style="color:red">Go</button>', built));
+  });
+
+  it('stops a block that cuts an element in half', () => {
+    assert.throws(() => apply('anything', row, ''), /whole elements/);
   });
 });
 

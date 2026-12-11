@@ -23,6 +23,7 @@ const out = join(frontend, 'dist/design-diff');
 // canvas.json, where that is not its file name.
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
+  { name: 'login', artboard: 'core/LogIn', ready: 'mx-login .card' },
   { name: 'how-it-works', artboard: 'core/HowItWorks', ready: 'mx-how-it-works details' },
   { name: 'rules', artboard: 'core/Rules', ready: 'mx-rules .report' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },

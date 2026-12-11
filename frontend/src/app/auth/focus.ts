@@ -7,7 +7,11 @@ import { ApplicationRef } from '@angular/core';
  */
 export function focusFirstProblem(app: ApplicationRef, host: HTMLElement): void {
   app.tick();
-  host.querySelector<HTMLElement>('[aria-invalid="true"], .mx-notice--error[tabindex]')?.focus();
+  host
+    .querySelector<HTMLElement>(
+      '[aria-invalid="true"], .mx-notice--error[tabindex], .notice--error[tabindex]',
+    )
+    ?.focus();
 }
 
 /** Moves focus to a message that has just appeared (it needs tabindex="-1"). */

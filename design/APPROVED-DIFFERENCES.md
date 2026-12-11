@@ -362,7 +362,7 @@ apply. Consent is not stored (pre-launch list).
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
-| LI1 | Log in | "Keep me logged in" checkbox | Removed. "Forgot password?" stays on the right, in a row of the same 44px height | Owner's decision. A session already lasts up to 30 days, or 7 unused |
+| LI1 | Log in | "Keep me logged in" checkbox | Removed. "Forgot password?" stays on the right (`justify-content:flex-end`), in a row of the same 44px height (`min-height:44px`) | Owner's decision. A session already lasts up to 30 days, or 7 unused |
 | LI2 | Log in, coral panel | Your profile, your requests and this week’s challenge are waiting. | Log in to pick up where you left off. | No requests or challenges exist |
 | LI3 | Log in | Boxes filled in | Empty, no placeholders | The values are mock data |
 | LI4 | Log in | `h2` "Log in", no `h1` | The same look, as the page's `h1` | A page needs one main heading |
@@ -375,7 +375,7 @@ apply. Consent is not stored (pre-launch list).
 | SU6 | Sign up | Boxes filled in | Empty. Only "DD/MM/YYYY" as the date's placeholder | The values are mock data |
 | SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. Used only to confirm your age." | The rules should be known before a try |
 | SU8 | Sign up, Talent card | Show your skills and get found. Free, always. | Show your skills and get found. Free. | No promise about the future |
-| B1 | Both | No "Show password" | Kept, as a small text button under Password | Existing behaviour |
+| B1 | Both | No "Show password" | Kept, as a small text button under Password: `align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px` | Existing behaviour |
 | B2 | Both | (undrawn) | Errors under their box and above the button, "Working…" on the button | Existing behaviour |
 | B3 | Both | No footer | No footer (the older one goes) | As drawn; listed because the page changes |
 | B4 | Both | Titles "Log in", "Sign up · Pick your side" | "Log in · MetrikXI", "Sign up · MetrikXI" | Every page is titled this way |
@@ -393,6 +393,9 @@ applied**: any other difference fails. The artboard files are never edited.
 Add an entry only once the owner has approved it. "Row" is the section it was approved in
 (the start of its heading) and the row's number there; the check refuses a row that is
 missing or not approved. A sentence must be a whole piece of text, found exactly once.
+For HTML, the cited row must also say what changes: the words of anything removed or
+added, and every changed attribute and style. An added element may instead copy a style
+the artboard already draws.
 To remove or add an element, write under the artboard:
 
     Markup, row SU1:
@@ -473,6 +476,32 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Approved wording 5 | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. |
 | Approved wording 6 | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. |
 
+### core/LogIn
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Log in and Sign up LI2 | Your profile, your requests and this week’s challenge are waiting. | Log in to pick up where you left off. |
+
+Markup, row Log in and Sign up LI1:
+
+```drawn
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" style="width:22px;height:22px;accent-color:#FF7A59">Keep me logged in</label><a href="#">Forgot password?</a></div>
+```
+
+```built
+<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;align-items:center;min-height:44px"><a href="#">Forgot password?</a></div>
+```
+
+Markup, row Log in and Sign up B1:
+
+```drawn
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
+```
+
 ## Pre-launch list
 
 Look at each one again before launch.
@@ -515,6 +544,9 @@ smaller headline and less padding.
 
 Discover (steps 11 and 12): below 900px the cards are two across and the filter column
 takes the full width; below 600px one across and a smaller headline.
+
+Log in (B5): below 600px a 56px headline, 24px padding in both panels and no 640px
+minimum height.
 
 ## Noted, nothing changed
 

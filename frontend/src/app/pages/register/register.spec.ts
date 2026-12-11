@@ -94,7 +94,7 @@ describe('Sign up page', () => {
     expect(request.urlWithParams).toBe('/api/auth/register');
     await t.until('/login?registered=1');
     expect(t.router.url).toBe('/login?registered=1');
-    expect(t.q('h2')?.textContent).toBe('Log in');
+    expect(t.q('h1')?.textContent).toBe('Log in');
     expect(t.q('[role="status"]')?.textContent).toContain('Check your inbox to confirm your email');
   });
 

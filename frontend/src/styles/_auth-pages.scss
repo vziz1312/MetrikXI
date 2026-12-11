@@ -1,0 +1,76 @@
+// What core/LogIn and core/SignUp share: the card, the small label, the box and
+// the two buttons. The numbers are the artboards'.
+@use 'canvas-tokens' as t;
+
+@mixin card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+// A label over its box. What is not drawn (errors, "Show password") goes below the box.
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-6;
+}
+
+@mixin label {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+@mixin box {
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-45;
+  border-radius: t.$r-12;
+  background: t.$navy;
+  color: t.$chalk;
+  font: 500 t.$fs-16 t.$font-body;
+}
+
+@mixin primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+// "Show password": not drawn, kept (APPROVED-DIFFERENCES.md, B1).
+@mixin text-button {
+  align-self: flex-start;
+  min-height: t.$tap-44;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$periwinkle;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+// Messages are not drawn: chalk boxes, as in the editor. The brand's error
+// colour is only readable on chalk, and the ring there has to be navy.
+@mixin notice {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+
+  &:focus-visible {
+    outline-color: t.$navy;
+  }
+}

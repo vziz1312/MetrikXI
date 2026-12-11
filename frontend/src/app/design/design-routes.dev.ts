@@ -13,6 +13,7 @@ import { HeaderLink, HeaderView } from '../layout/nav/header-view';
 import { PageLayout } from '../layout/page-layout';
 import { Home } from '../pages/home/home';
 import { HowItWorks } from '../pages/how-it-works/how-it-works';
+import { Login } from '../pages/login/login';
 import { Rules } from '../pages/rules/rules';
 
 const NOTE = 'Concept, fictional data';
@@ -61,6 +62,14 @@ export const designRoutes: Routes = [
   publicPage('__design/home', Home, ''),
   publicPage('__design/how-it-works', HowItWorks, 'How it works'),
   publicPage('__design/rules', Rules, 'Rules'),
+  {
+    path: '__design/login',
+    component: Login,
+    data: {
+      layout: { canvas: true, header: VISITOR } satisfies PageLayout,
+      drawn: { email: 'amine@mail.com', password: '············' },
+    },
+  },
   {
     path: '__design/offside',
     component: CanvasOffside,
