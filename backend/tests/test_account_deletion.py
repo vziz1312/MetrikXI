@@ -22,8 +22,8 @@ CLIP = "https://youtu.be/abc"
 # deleting an account does to it.
 TABLES = [
     "accounts.admin_log", "accounts.auth_attempts", "accounts.email_tokens",
-    "accounts.sessions", "accounts.users", "talents.clip_links", "talents.profile_reports",
-    "talents.profiles", "talents.quiz_answers", "talents.saved_twins", "talents.signals",
+    "accounts.sessions", "accounts.users", "talents.clip_links", "talents.contact_requests",
+    "talents.profile_reports", "talents.profiles", "talents.quiz_answers", "talents.saved_twins", "talents.signals",
 ]
 
 
@@ -136,8 +136,11 @@ def test_other_peoples_rows_are_untouched(people):
     delete_account(people, ana)
 
     after = snapshot(people)
-    # These three change on purpose, and have their own tests below.
-    changed = {"accounts.admin_log", "talents.profile_reports", "talents.saved_twins"}
+    # These change on purpose, and have their own tests below. Contact requests go
+    # with either account (cascade, proved in test_requests_schema.py); the fixture
+    # holds none yet. Step 7 adds them here, with test_requests_deletion.py.
+    changed = {"accounts.admin_log", "talents.contact_requests", "talents.profile_reports",
+               "talents.saved_twins"}
     for table in set(TABLES) - changed:
         assert set(after[table]) <= set(before[table]), table  # nothing was rewritten
         kept = len(before[table]) if table == "accounts.auth_attempts" else 2
@@ -238,7 +241,8 @@ def test_006_keeps_the_log_lines_already_there(unmigrated, tmp_path):
         "('list_reports', NULL, NULL, 'metrikxi')")
     before = log_rows(unmigrated)
 
-    assert migrations.run_migrations(unmigrated) == ["006_account_deletion.sql"]
+    assert migrations.run_migrations(unmigrated) == [
+        "006_account_deletion.sql", "007_contact_requests.sql"]
 
     assert log_rows(unmigrated) == before
 
