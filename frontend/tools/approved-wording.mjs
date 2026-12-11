@@ -218,7 +218,8 @@ export function checkMarkup(change, artboard) {
       if (!before.tag) continue;
       for (const name of new Set([...Object.keys(before.attrs), ...Object.keys(after.attrs)])) {
         if (name !== 'style' && before.attrs[name] !== after.attrs[name]) {
-          say(`${name}="${after.attrs[name] ?? before.attrs[name]}"`);
+          const value = after.attrs[name] ?? before.attrs[name];
+          say(value ? `${name}="${value}"` : name);
         }
       }
       const [was, is] = [declarations(before), declarations(after)];

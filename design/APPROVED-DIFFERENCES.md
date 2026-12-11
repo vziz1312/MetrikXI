@@ -369,12 +369,13 @@ apply. Consent is not stored (pre-launch list).
 | LI5 | Log in | (undrawn) | Under the heading: the "Session ended" card, "Check your inbox to confirm your email, then log in.", "Password changed. Log in with your new password." | Existing behaviour |
 | SU1 | Sign up | "Step 1 of 3" | Removed | There is no step 2 or 3 for adults |
 | SU2 | Sign up | Under 18? We will ask a parent or guardian to approve your account on the next step. (Talent only) | On both sides: "MetrikXI is for people aged 18 and over, for now." | Adults only, no guardian |
-| SU3 | Sign up | No name box | A "Full name" box, first in the row of boxes, drawn like the others | The account cannot be created without a name |
+| SU3 | Sign up | No name box | A "Full name" box (a label and its `<input>`), first in the row of boxes, drawn like the others | The account cannot be created without a name |
 | SU4 | Sign up | "Talent" picked | Nothing picked unless the link has `?role=` | No side is chosen for anyone |
-| SU5 | Sign up | Privacy box ticked | Unticked and required | Consent that is ticked in advance is not consent |
+| SU5 | Sign up | Privacy box ticked | Unticked (`checked` removed) and required | Consent that is ticked in advance is not consent |
 | SU6 | Sign up | Boxes filled in | Empty. Only "DD/MM/YYYY" as the date's placeholder | The values are mock data |
-| SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. Used only to confirm your age." | The rules should be known before a try |
+| SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. Used only to confirm your age. Format: DD/MM/YYYY." | The rules should be known before a try |
 | SU8 | Sign up, Talent card | Show your skills and get found. Free, always. | Show your skills and get found. Free. | No promise about the future |
+| SU9 | Sign up, date errors | (undrawn) | Not typed as DD/MM/YYYY: "Write the date as DD/MM/YYYY, for example 14/03/2007." Impossible, future or too old: "Enter a valid date of birth." Under 18: "MetrikXI is for people aged 18 and over for now." Empty: "Enter your date of birth." | The format and the age are different mistakes |
 | B1 | Both | No "Show password" | Kept, as a small text button under Password: `align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px` | Existing behaviour |
 | B2 | Both | (undrawn) | Errors under their box and above the button, "Working…" on the button | Existing behaviour |
 | B3 | Both | No footer | No footer (the older one goes) | As drawn; listed because the page changes |
@@ -502,6 +503,81 @@ Markup, row Log in and Sign up B1:
 <input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
 ```
 
+### core/SignUp
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Log in and Sign up SU8 | Show your skills and get found. Free, always. | Show your skills and get found. Free. |
+
+Markup, row Log in and Sign up SU1:
+
+```drawn
+<div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Step 1 of 3</div>
+```
+
+```built
+```
+
+Markup, row Log in and Sign up SU2:
+
+```drawn
+<sc-if value="{{isTalent}}" hint-placeholder-val="{{true}}"><p style="margin:0;color:#B7C0F2">Under 18? We will ask a parent or guardian to approve your account on the next step.</p></sc-if>
+```
+
+```built
+<p style="margin:0;color:#B7C0F2">MetrikXI is for people aged 18 and over, for now.</p>
+```
+
+Markup, row Log in and Sign up SU3:
+
+```drawn
+<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label>
+```
+
+```built
+<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Full name</div><input type="text" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label>
+```
+
+Markup, row Log in and Sign up SU5:
+
+```drawn
+<input type="checkbox" checked style="width:22px;height:22px;accent-color:#FF7A59">
+```
+
+```built
+<input type="checkbox" style="width:22px;height:22px;accent-color:#FF7A59">
+```
+
+Markup, row Log in and Sign up SU7:
+
+```drawn
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p>
+```
+
+Markup, row Log in and Sign up SU7:
+
+```drawn
+<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">Private. Used only to confirm your age. Format: DD/MM/YYYY.</p>
+```
+
+Markup, row Log in and Sign up B1:
+
+```drawn
+<p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p>
+```
+
+```built
+<p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
+```
+
 ## Pre-launch list
 
 Look at each one again before launch.
@@ -547,6 +623,8 @@ takes the full width; below 600px one across and a smaller headline.
 
 Log in (B5): below 600px a 56px headline, 24px padding in both panels and no 640px
 minimum height.
+
+Sign up (B5): below 600px a 56px headline and 24px padding in the two cards and the form.
 
 ## Noted, nothing changed
 

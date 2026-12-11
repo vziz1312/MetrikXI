@@ -120,6 +120,8 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./pages/register/register').then((m) => m.Register),
     title: 'Sign up · MetrikXI',
+    // Not listed by search engines. No footer, as drawn.
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
     canActivate: [guestGuard],
   },
   {

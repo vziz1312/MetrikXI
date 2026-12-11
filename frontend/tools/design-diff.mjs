@@ -24,6 +24,14 @@ const out = join(frontend, 'dist/design-diff');
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
   { name: 'login', artboard: 'core/LogIn', ready: 'mx-login .card' },
+  // core/SignUp with each side picked (its script block).
+  ...['talent', 'scout'].map((side) => ({
+    name: `signup-${side}`,
+    artboard: 'core/SignUp',
+    ready: 'mx-register .card',
+    state: { side },
+    route: `/__design/signup?role=${side}`,
+  })),
   { name: 'how-it-works', artboard: 'core/HowItWorks', ready: 'mx-how-it-works details' },
   { name: 'rules', artboard: 'core/Rules', ready: 'mx-rules .report' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },

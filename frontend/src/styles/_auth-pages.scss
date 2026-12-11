@@ -32,6 +32,11 @@
   background: t.$navy;
   color: t.$chalk;
   font: 500 t.$fs-16 t.$font-body;
+
+  // The brand's muted colour, which is for navy and card only.
+  &::placeholder {
+    color: var(--mx-muted);
+  }
 }
 
 @mixin primary-button {
@@ -61,7 +66,8 @@
 }
 
 // Messages are not drawn: chalk boxes, as in the editor. The brand's error
-// colour is only readable on chalk, and the ring there has to be navy.
+// colour is only readable on chalk. A focused message keeps the page's ring,
+// which is drawn outside the box, on the dark card.
 @mixin notice {
   margin: 0;
   padding: t.$sp-8 t.$sp-14;
@@ -69,8 +75,4 @@
   background: t.$chalk;
   color: t.$navy;
   font: 700 t.$fs-15 t.$font-body;
-
-  &:focus-visible {
-    outline-color: t.$navy;
-  }
 }

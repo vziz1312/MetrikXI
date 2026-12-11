@@ -1,125 +1,174 @@
-<mx-account-shell headA="Pick your" headB="side." line="Create your account." shirtTop="SQUAD">
-  <form class="mx-form" novalidate (submit)="onSubmit($event)">
-    <h2>Sign up</h2>
-    <p class="intro">For people aged 18 and over, for now.</p>
+<div class="top">
+  <div class="top__title">
+    <h1>Pick your <span>side.</span></h1>
+    <p class="lead">Talent or scout. You can’t be both on one account, so both sides stay fair.</p>
+  </div>
+</div>
 
-    <fieldset class="sides" [attr.aria-describedby]="error('role') ? 'register-role-note' : null">
-      <legend>Are you playing on the pitch, or watching from the touchline?</legend>
-      <label class="side">
-        <input
-          type="radio"
-          value="player"
-          [attr.aria-invalid]="error('role') ? 'true' : null"
-          [formField]="form.role"
-          (change)="clear('role')"
-        />
-        <span class="side__title">I play</span>
-        <span class="side__text">Create your profile and get discovered.</span>
-      </label>
-      <label class="side">
-        <input
-          type="radio"
-          value="scout"
-          [attr.aria-invalid]="error('role') ? 'true' : null"
-          [formField]="form.role"
-          (change)="clear('role')"
-        />
-        <span class="side__title">I scout</span>
-        <span class="side__text">Discover new talent.</span>
-      </label>
-      @if (error('role')) {
-        <p class="note-error" id="register-role-note">{{ error('role') }}</p>
-      }
-    </fieldset>
-
-    <mx-form-field label="Full name" inputId="register-name" [error]="error('display_name')">
-      <input
-        id="register-name"
-        class="mx-input"
-        type="text"
-        autocomplete="name"
-        placeholder="Your name"
-        aria-describedby="register-name-note"
-        [attr.aria-invalid]="error('display_name') ? 'true' : null"
-        [formField]="form.display_name"
-        (input)="clear('display_name')"
-      />
-    </mx-form-field>
-
-    <mx-form-field label="Email" inputId="register-email" [error]="error('email')">
-      <input
-        id="register-email"
-        class="mx-input"
-        type="email"
-        autocomplete="email"
-        inputmode="email"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder="name@example.com"
-        aria-describedby="register-email-note"
-        [attr.aria-invalid]="error('email') ? 'true' : null"
-        [formField]="form.email"
-        (input)="clear('email')"
-      />
-    </mx-form-field>
-
-    <mx-form-field
-      label="Password"
-      inputId="register-password"
-      hint="At least 10 characters. Avoid common passwords."
-      [error]="error('password')"
-    >
-      <input
-        id="register-password"
-        class="mx-input"
-        autocomplete="new-password"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder="At least 10 characters"
-        aria-describedby="register-password-note"
-        [type]="show() ? 'text' : 'password'"
-        [attr.aria-invalid]="error('password') ? 'true' : null"
-        [formField]="form.password"
-        (input)="clear('password')"
-      />
-    </mx-form-field>
-
+<form novalidate (submit)="onSubmit($event)">
+  <div class="sides" role="group" aria-label="Your side">
     <button
       type="button"
-      class="mx-text-button mx-form__peek"
-      [attr.aria-pressed]="show()"
-      (click)="show.set(!show())"
+      class="side"
+      data-side="player"
+      [attr.aria-pressed]="model().role === 'player'"
+      [attr.aria-invalid]="error('role') ? 'true' : null"
+      [attr.aria-describedby]="error('role') ? 'register-role-note' : null"
+      (click)="pick('player')"
     >
-      Show password
+      <svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="34" fill="#0C1237" />
+        <circle cx="36" cy="36" r="26" fill="#F5F3EE" />
+        <path d="M36 24 L47 32 L43 45 L29 45 L25 32 Z" fill="#0C1237" />
+      </svg>
+      <span class="side__words">
+        <span class="side__title">Talent</span>
+        <span class="side__text">Show your skills and get found. Free.</span>
+      </span>
     </button>
-
-    <mx-form-field
-      label="Date of birth"
-      inputId="register-birth"
-      hint="Private. Used only to confirm your age."
-      [error]="error('date_of_birth')"
+    <button
+      type="button"
+      class="side"
+      data-side="scout"
+      [attr.aria-pressed]="model().role === 'scout'"
+      [attr.aria-invalid]="error('role') ? 'true' : null"
+      [attr.aria-describedby]="error('role') ? 'register-role-note' : null"
+      (click)="pick('scout')"
     >
-      <input
-        id="register-birth"
-        class="mx-input"
-        type="date"
-        autocomplete="bday"
-        aria-describedby="register-birth-note"
-        [attr.aria-invalid]="error('date_of_birth') ? 'true' : null"
-        [formField]="form.date_of_birth"
-        (input)="clear('date_of_birth')"
-      />
-    </mx-form-field>
+      <svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="34" fill="#0C1237" />
+        <circle cx="32" cy="32" r="13" fill="none" stroke="#FF7A59" stroke-width="6" />
+        <line
+          x1="42"
+          y1="42"
+          x2="52"
+          y2="52"
+          stroke="#FF7A59"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="side__words">
+        <span class="side__title">Scout</span>
+        <span class="side__text">Find players who fit. Verified accounts only.</span>
+      </span>
+    </button>
+  </div>
 
-    @if (general()) {
-      <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ general() }}</p>
+  @if (error('role')) {
+    <p class="notice notice--error" id="register-role-note">{{ error('role') }}</p>
+  }
+
+  <section class="card">
+    <div class="fields">
+      <div class="field field--name">
+        <label for="register-name">Full name</label>
+        <input
+          id="register-name"
+          type="text"
+          autocomplete="name"
+          [attr.aria-describedby]="error('display_name') ? 'register-name-note' : null"
+          [attr.aria-invalid]="error('display_name') ? 'true' : null"
+          [formField]="form.display_name"
+          (input)="clear('display_name')"
+        />
+        @if (error('display_name')) {
+          <p class="notice notice--error" id="register-name-note">{{ error('display_name') }}</p>
+        }
+      </div>
+
+      <div class="field field--email">
+        <label for="register-email">Email</label>
+        <input
+          id="register-email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          autocapitalize="off"
+          spellcheck="false"
+          [attr.aria-describedby]="error('email') ? 'register-email-note' : null"
+          [attr.aria-invalid]="error('email') ? 'true' : null"
+          [formField]="form.email"
+          (input)="clear('email')"
+        />
+        @if (error('email')) {
+          <p class="notice notice--error" id="register-email-note">{{ error('email') }}</p>
+        }
+      </div>
+
+      <div class="field field--password">
+        <label for="register-password">Password</label>
+        <input
+          id="register-password"
+          autocomplete="new-password"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-describedby="register-password-note"
+          [type]="show() ? 'text' : 'password'"
+          [attr.aria-invalid]="error('password') ? 'true' : null"
+          [formField]="form.password"
+          (input)="clear('password')"
+        />
+        @if (error('password')) {
+          <p class="notice notice--error" id="register-password-note">{{ error('password') }}</p>
+        } @else {
+          <p class="hint" id="register-password-note">
+            At least 10 characters. Avoid common passwords.
+          </p>
+        }
+        <button type="button" class="peek" [attr.aria-pressed]="show()" (click)="show.set(!show())">
+          Show password
+        </button>
+      </div>
+
+      <div class="field field--birth">
+        <label for="register-birth">Date of birth</label>
+        <input
+          id="register-birth"
+          type="text"
+          autocomplete="bday"
+          inputmode="numeric"
+          placeholder="DD/MM/YYYY"
+          aria-describedby="register-birth-note"
+          [attr.aria-invalid]="error('date_of_birth') ? 'true' : null"
+          [formField]="form.date_of_birth"
+          (input)="clear('date_of_birth')"
+        />
+        @if (error('date_of_birth')) {
+          <p class="notice notice--error" id="register-birth-note">{{ error('date_of_birth') }}</p>
+        } @else {
+          <p class="hint" id="register-birth-note">
+            Private. Used only to confirm your age. Format: DD/MM/YYYY.
+          </p>
+        }
+      </div>
+    </div>
+
+    <p class="adults">MetrikXI is for people aged 18 and over, for now.</p>
+
+    <!-- A new tab, so that what is typed here is not lost. -->
+    <label class="agree">
+      <input
+        type="checkbox"
+        [attr.aria-describedby]="error('agreed') ? 'register-agreed-note' : null"
+        [attr.aria-invalid]="error('agreed') ? 'true' : null"
+        [formField]="form.agreed"
+      />
+      I agree to the <a routerLink="/rules" target="_blank">Privacy and rules</a>
+    </label>
+    @if (error('agreed')) {
+      <p class="notice notice--error" id="register-agreed-note">{{ error('agreed') }}</p>
     }
 
-    <div class="mx-form__actions">
-      <button type="submit" class="mx-button mx-button--primary" [disabled]="busy()">
-        {{ busy() ? 'Working…' : 'Create account' }}
+    @if (general()) {
+      <p class="notice notice--error" role="alert" tabindex="-1">{{ general() }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="submit" [disabled]="busy()">
+        {{ busy() ? 'Working…' : 'Create my account' }}
       </button>
-      <a class="mx-link mx-link--chalk" routerLink="/login">Already in? Log in</a>
+      <span class="already">Already on the pitch? <a routerLink="/login">Log in</a></span>
     </div>
-  </form>
-</mx-account-shell>
+  </section>
+</form>

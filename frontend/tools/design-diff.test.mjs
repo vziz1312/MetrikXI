@@ -230,6 +230,16 @@ describe('HTML that is added or removed', () => {
     });
   }
 
+  it('wants a bare attribute named too, such as a tick that is taken away', () => {
+    const was = '<input type="checkbox" checked>';
+    const source = `<div>${was}</div>`;
+    const change = (words) => [
+      { row: 'T1', words, kind: 'markup', drawn: was, built: '<input type="checkbox">' },
+    ];
+    assert.throws(() => applyApproved(source, change('Something else'), 'markup'), /"checked"/);
+    assert.ok(applyApproved(source, change('checked removed'), 'markup'));
+  });
+
   it('lets an added element copy a style the artboard already draws', () => {
     const built = '<button style="color:red">Go</button><button style="color:red">More</button>';
     assert.ok(apply('"More" added', '<button style="color:red">Go</button>', built));

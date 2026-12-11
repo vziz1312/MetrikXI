@@ -87,7 +87,6 @@ describe('App routes', () => {
 
   // A themed headline always has a plain sentence under it.
   it.each([
-    ['/register', 'Create your account.'],
     ['/forgot-password', 'Reset your password.'],
     ['/reset-password', 'Choose a new password.'],
     ['/verify-email', 'Confirm your email address.'],
@@ -178,7 +177,14 @@ describe('App routes', () => {
     expect(robots()).toBeUndefined();
   });
 
-  it.each(['/login', '/login?registered=1', '/login?reset=1', '/login?expired=1'])(
+  it.each([
+    '/login',
+    '/login?registered=1',
+    '/login?reset=1',
+    '/login?expired=1',
+    '/register',
+    '/register?role=scout',
+  ])(
     '%s is drawn from its artboard, with no footer, and is not listed by search engines',
     async (url) => {
       const { page, go } = await openApp();

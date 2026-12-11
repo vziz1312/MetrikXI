@@ -7,6 +7,7 @@ const utc = (year: number, month: number, day: number, hour = 12, minute = 0) =>
 const TODAY = utc(2026, 12, 6);
 const TOO_YOUNG = 'MetrikXI is for people aged 18 and over for now.';
 const NOT_A_DATE = 'Enter a valid date of birth.';
+const WRITE_AS = 'Write the date as DD/MM/YYYY, for example 14/03/2007.';
 
 describe('birthDateProblem', () => {
   it('accepts an adult', () => {
@@ -64,9 +65,9 @@ describe('a date typed as DD/MM/YYYY', () => {
     '14/03/2007/',
     '١٤/٠٣/٢٠٠٧',
     'soon',
-  ])('does not read %j', (typed) => {
+  ])('does not read %j, and says how to write it', (typed) => {
     expect(isoBirthDate(typed)).toBe('');
-    expect(typedBirthDateProblem(typed, TODAY)).toBe(NOT_A_DATE);
+    expect(typedBirthDateProblem(typed, TODAY)).toBe(WRITE_AS);
   });
 
   it.each([

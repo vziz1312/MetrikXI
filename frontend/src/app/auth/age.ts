@@ -11,12 +11,14 @@ export function isoBirthDate(typed: string): string {
   return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
 }
 
+const WRITE_AS = 'Write the date as DD/MM/YYYY, for example 14/03/2007.';
+
 /** birthDateProblem for what is typed in a DD/MM/YYYY box. */
 export function typedBirthDateProblem(typed: string, today: Date): string {
   if (!typed.trim()) return birthDateProblem('', today);
   const iso = isoBirthDate(typed);
   // Anything unread stops here: "2007-03-14" typed in the box must not pass.
-  return iso ? birthDateProblem(iso, today) : 'Enter a valid date of birth.';
+  return iso ? birthDateProblem(iso, today) : WRITE_AS;
 }
 
 /**

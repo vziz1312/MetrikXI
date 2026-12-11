@@ -14,6 +14,7 @@ import { PageLayout } from '../layout/page-layout';
 import { Home } from '../pages/home/home';
 import { HowItWorks } from '../pages/how-it-works/how-it-works';
 import { Login } from '../pages/login/login';
+import { Register } from '../pages/register/register';
 import { Rules } from '../pages/rules/rules';
 
 const NOTE = 'Concept, fictional data';
@@ -68,6 +69,14 @@ export const designRoutes: Routes = [
     data: {
       layout: { canvas: true, header: VISITOR } satisfies PageLayout,
       drawn: { email: 'amine@mail.com', password: '············' },
+    },
+  },
+  {
+    path: '__design/signup',
+    component: Register,
+    data: {
+      layout: { canvas: true, header: VISITOR } satisfies PageLayout,
+      drawn: { email: 'amine@mail.com', password: '············', date_of_birth: '14/03/2007' },
     },
   },
   {

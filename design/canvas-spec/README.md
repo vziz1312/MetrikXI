@@ -40,7 +40,8 @@ An artboard file is only a valid reference when it is rendered like in the canva
 ## Differences that cannot be avoided (the only ones allowed)
 - Data: names, ages, cities, clubs, quotes, dates and counts come from real data, not the artboard's mock data. Layout and text styling stay identical.
 - Under-18 accounts and anything needing a guardian: not available before the guardian phase. The sign-up screen, the guardian screen and the
-  "Under 18?" lines ship together, exactly as drawn, when that phase is built. Until then keep the current sign-up unchanged.
+  "Under 18?" lines ship together, exactly as drawn, when that phase is built. Until then Sign up is built from its artboard for
+  adults only, with the differences in ../APPROVED-DIFFERENCES.md.
 - Features that do not exist yet: a dashboard or other feature page is linked publicly only when that feature works. Home, How it works
   and Rules are public already (step 10b), with approved wording and hidden pieces so that every word is true today. Each change is in
   ../APPROVED-DIFFERENCES.md; the drawn words and pieces come back as the features arrive.
@@ -56,7 +57,8 @@ An artboard file is only a valid reference when it is rendered like in the canva
 ## Screen to route map
 | Artboard | Route | Phase |
 |---|---|---|
-| core/SignUp, core/Guardian | /register, /register/guardian | 4 |
+| core/SignUp | /register | built for adults |
+| core/Guardian | /register/guardian | 4 |
 | core/LogIn | /login | adapt existing |
 | core/TalentEdit | /open-talent/profile/edit | 2a |
 | core/TalentProfile | /open-talent/:id | 2a |

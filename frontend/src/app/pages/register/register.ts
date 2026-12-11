@@ -1,4 +1,12 @@
-import { ApplicationRef, Component, ElementRef, inject, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import {
   FormField,
   email,
@@ -10,36 +18,46 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { birthDateProblem } from '../../auth/age';
+import { isoBirthDate, typedBirthDateProblem } from '../../auth/age';
 import { AuthSession } from '../../auth/auth-session';
 import { focusFirstProblem } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
-import { AccountShell } from '../../shared/account-shell/account-shell';
-import { LabelledField } from '../../shared/form-field/form-field';
 
-type Field = 'role' | 'display_name' | 'email' | 'password' | 'date_of_birth';
+type Field = 'role' | 'display_name' | 'email' | 'password' | 'date_of_birth' | 'agreed';
+type Side = '' | 'player' | 'scout';
 
+/** ?role= in the address. "talent" is the artboard's word for a player; Home uses "player". */
+const SIDES: Record<string, Side> = { talent: 'player', player: 'player', scout: 'scout' };
+
+/**
+ * core/SignUp. What differs from the drawing is listed in
+ * design/APPROVED-DIFFERENCES.md.
+ */
 @Component({
   selector: 'mx-register',
-  imports: [AccountShell, LabelledField, FormField, RouterLink],
+  imports: [FormField, RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })
-export class Register {
+export class Register implements OnInit {
   private readonly session = inject(AuthSession);
   private readonly router = inject(Router);
   private readonly app = inject(ApplicationRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  // Field names match the API's, so its messages find their field.
+  /** Set by the design build only: the artboard's own words in the boxes, to compare. */
+  readonly drawn = input<{ email: string; password: string; date_of_birth: string }>();
+
+  // Field names match the API's, so its messages find their field. The date is
+  // held as typed, DD/MM/YYYY. "agreed" stays here: it is not stored yet.
   protected readonly model = signal({
-    // Home's doors may link here with ?role=player or ?role=scout. Only a
-    // preselection: the API checks the role again and never accepts "admin".
-    role: this.wantedRole(),
+    // Only a preselection: the API checks the role again and never accepts "admin".
+    role: this.wantedSide(),
     display_name: '',
     email: '',
     password: '',
     date_of_birth: '',
+    agreed: false,
   });
 
   protected readonly form = form(this.model, (p) => {
@@ -52,9 +70,12 @@ export class Register {
     minLength(p.password, 10, { message: 'Use at least 10 characters.' });
     maxLength(p.password, 128, { message: 'Use at most 128 characters.' });
     validate(p.date_of_birth, ({ value }) => {
-      const message = birthDateProblem(value(), new Date());
+      const message = typedBirthDateProblem(value(), new Date());
       return message ? { kind: 'birth', message } : undefined;
     });
+    validate(p.agreed, ({ value }) =>
+      value() ? undefined : { kind: 'agreed', message: 'Tick the box to create your account.' },
+    );
   });
 
   protected readonly show = signal(false);
@@ -62,14 +83,25 @@ export class Register {
   protected readonly general = signal('');
   protected readonly server = signal<Record<string, string>>({});
 
-  private wantedRole(): '' | 'scout' | 'player' {
-    const wanted = inject(ActivatedRoute).snapshot.queryParamMap.get('role');
-    return wanted === 'scout' || wanted === 'player' ? wanted : '';
+  private wantedSide(): Side {
+    const wanted = inject(ActivatedRoute).snapshot.queryParamMap.get('role') ?? '';
+    return Object.hasOwn(SIDES, wanted) ? SIDES[wanted] : '';
+  }
+
+  ngOnInit(): void {
+    const drawn = this.drawn();
+    if (drawn) this.model.update((model) => ({ ...model, ...drawn }));
+  }
+
+  protected pick(side: Side): void {
+    this.model.update((model) => ({ ...model, role: side }));
+    this.clear('role');
   }
 
   protected error(name: Field): string {
     const state = this.form[name]();
-    return this.server()[name] ?? (state.touched() ? (state.errors()[0]?.message ?? '') : '');
+    const server = name === 'agreed' ? undefined : this.server()[name];
+    return server ?? (state.touched() ? (state.errors()[0]?.message ?? '') : '');
   }
 
   protected clear(name: Field): void {
@@ -92,7 +124,7 @@ export class Register {
           password: m.password,
           role: m.role as 'scout' | 'player',
           display_name: m.display_name.trim(),
-          date_of_birth: m.date_of_birth,
+          date_of_birth: isoBirthDate(m.date_of_birth),
         });
         // Straight to Log in. The reply is the same for a new and a taken address,
         // so the page cannot say which it was.
