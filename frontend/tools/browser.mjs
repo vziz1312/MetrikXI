@@ -5,6 +5,7 @@ import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSy
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { applyApproved } from './approved-wording.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -35,8 +36,9 @@ function within(root, path) {
 /**
  * Some artboards draw their states with a script (see canvas-spec/README.md),
  * which needs a runtime we do not have. This runs that script for one `state`
- * and writes its values into the page: <sc-for> lists and {{ names }}. An
- * artboard without them comes back as it was. The script is our own file.
+ * and writes its values into the page: <sc-if> parts, <sc-for> lists and
+ * {{ names }}. An artboard without them comes back as it was. The script is our
+ * own file.
  */
 export function fillTemplate(html, state = {}) {
   if (!html.includes('{{')) return html;
@@ -56,7 +58,15 @@ export function fillTemplate(html, state = {}) {
     });
 
   const body = html.replace(/<script type="text\/x-dc"[\s\S]*?<\/script>/, '');
-  const listed = body.replace(
+  // Kept or left out whole. The hint-placeholder-val beside it is for the canvas only.
+  const chosen = body.replace(
+    /<sc-if value="\{\{(\w+)\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g,
+    (_whole, name, inner) => {
+      if (!(name in values)) throw new Error(`The artboard's script gives no "${name}".`);
+      return values[name] ? inner : '';
+    },
+  );
+  const listed = chosen.replace(
     /<sc-for list="\{\{(\w+)\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,
     (_whole, list, as, inner) =>
       values[list].map((item) => fill(inner, { ...values, [as]: item })).join(''),
@@ -68,8 +78,12 @@ export function fillTemplate(html, state = {}) {
  * Serves the built app, and the artboards beside it, from one origin. The
  * artboards ask Google for their fonts; here they get the app's own files, so
  * that both sides are drawn with the same ones.
+ *
+ * `approved` is the list from readApproved. `applied` on the result counts, per
+ * artboard, the changes made the last time it was drawn.
  */
-export async function serve({ app, spec, fonts, reword = (_artboard, html) => html }) {
+export async function serve({ app, spec, fonts, approved = {} }) {
+  const applied = new Map();
   const server = createServer((request, response) => {
     const address = new URL(request.url, 'http://local');
     const path = decodeURIComponent(address.pathname);
@@ -86,9 +100,6 @@ export async function serve({ app, spec, fonts, reword = (_artboard, html) => ht
       const links = FONTS.map(
         ([family, weight]) => `<link rel="stylesheet" href="/__fonts/${family}/${weight}.css">`,
       ).join('');
-      const html = readFileSync(file, 'utf8')
-        .replace('<script src="./support.js"></script>', '')
-        .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/, links);
       const artboard = path.slice('/__spec/'.length).replace('.dc.html', '');
       try {
         // A state that is a number, such as the picked card, is one in the script too.
@@ -96,8 +107,16 @@ export async function serve({ app, spec, fonts, reword = (_artboard, html) => ht
           name,
           /^\d+$/.test(value) ? Number(value) : value,
         ]);
-        const drawn = fillTemplate(html, Object.fromEntries(state));
-        return send(200, TYPES['.html'], reword(artboard, drawn));
+        const changes = approved[artboard];
+        // Elements change in the source, before the script fills it; sentences
+        // after, as some of them come from the script.
+        const source = applyApproved(readFileSync(file, 'utf8'), changes, 'markup')
+          .replace('<script src="./support.js"></script>', '')
+          .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/, links);
+        const drawn = fillTemplate(source, Object.fromEntries(state));
+        const page = applyApproved(drawn, changes, 'text');
+        applied.set(artboard, changes?.length ?? 0);
+        return send(200, TYPES['.html'], page);
       } catch (error) {
         console.error(error.message);
         return send(500, 'text/plain', error.message);
@@ -114,6 +133,7 @@ export async function serve({ app, spec, fonts, reword = (_artboard, html) => ht
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   return {
     url: `http://127.0.0.1:${server.address().port}`,
+    applied,
     close: () => new Promise((done) => server.close(done)),
   };
 }
@@ -338,4 +358,30 @@ export function compareTexts(expected, actual) {
     }
   });
   return problems;
+}
+
+/**
+ * Draws the artboard and the app at the same size and compares them. `header`
+ * compares the header alone.
+ */
+export async function compareScreen(browser, { want, got, size, header = false }) {
+  const draw = async ({ url, root, ready }) => {
+    await browser.open(url, { ...size, ready });
+    const box = await browser.measure(root);
+    const area = header ? box : { x: 0, y: 0, ...size };
+    return { box, texts: await browser.texts(root), png: await browser.screenshot(area) };
+  };
+  const artboard = await draw(want);
+  const app = await draw(got);
+
+  const problems = compareTexts(artboard.texts, app.texts);
+  const sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
+  for (const key of sizes) {
+    if (artboard.box[key] !== app.box[key]) {
+      problems.unshift(`${key}: artboard ${artboard.box[key]}, app ${app.box[key]}`);
+    }
+  }
+  const pixels = await browser.pixels(artboard.png, app.png);
+  const ok = pixels.different === 0 && pixels.sameSize && problems.length === 0;
+  return { ok, problems, pixels, artboard, app };
 }

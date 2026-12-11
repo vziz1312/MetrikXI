@@ -1,0 +1,218 @@
+// Proves that the design check applies only what the document lists: with a small
+// invented artboard, the same server, browser and comparison as the real check.
+//
+//   node --test tools/design-diff.test.mjs      (npm run design:check runs it first)
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { loadApproved, readApproved } from './approved-wording.mjs';
+import { compareScreen, fillTemplate, openBrowser, serve } from './browser.mjs';
+
+const fonts = fileURLToPath(new URL('../node_modules/@fontsource', import.meta.url));
+
+/** A page the way an artboard is written, or the way the app would build it. */
+const page = (body, font) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T</title>
+${font}
+<style>body{margin:0;background:#172260;color:#F5F3EE;font:400 16px Barlow}</style>
+</head><body><main>${body}</main></body></html>`;
+
+const DRAWN =
+  '<h1>Hello there</h1><p>Old sentence.</p><p>Step 1</p><button>Go</button>' +
+  '<div style="width:40px;height:40px;background:#111A4C"></div>';
+// What the app builds: one new sentence, one element gone, one added.
+const BUILT = DRAWN.replace('Old sentence.', 'New sentence.')
+  .replace('<p>Step 1</p>', '')
+  .replace('<button>', '<label>Full name</label><button>');
+
+const DOCUMENT = `## Rows
+
+Approved by the owner.
+
+| # | Where |
+|---|---|
+| T1 | Sentence |
+| T2 | Step |
+| T3 | Name box |
+
+## Ideas, NOT APPROVED
+
+Approved by the owner.
+
+| # | Where |
+|---|---|
+| P1 | Anything |
+
+## What the design check applies
+
+Approved by the owner.
+
+### core/Test
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Rows T1 | Old sentence. | New sentence. |
+
+Markup, row Rows T2:
+
+\`\`\`drawn
+<p>Step 1</p>
+\`\`\`
+
+\`\`\`built
+\`\`\`
+
+Markup, row Rows T3:
+
+\`\`\`drawn
+<button>
+\`\`\`
+
+\`\`\`built
+<label>Full name</label><button>
+\`\`\`
+`;
+
+describe('the design check', () => {
+  let folder, server, browser;
+  const listed = readApproved(DOCUMENT);
+  const APPS = {
+    listed: BUILT,
+    word: BUILT.replace('Hello there', 'Hello here'),
+    colour: BUILT.replace('<h1>', '<h1 style="color:#FF7A59">'),
+    pixel: BUILT.replace('background:#111A4C', 'background:#0C1237'),
+    extra: BUILT.replace('<button>', '<p>One more line.</p><button>'),
+  };
+
+  before(async () => {
+    folder = mkdtempSync(join(tmpdir(), 'mx-design-test-'));
+    mkdirSync(join(folder, 'spec/core'), { recursive: true });
+    mkdirSync(join(folder, 'app'));
+    const google = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow">';
+    writeFileSync(join(folder, 'spec/core/Test.dc.html'), page(DRAWN, google));
+    const local = ['400', '700']
+      .map((weight) => `<link rel="stylesheet" href="/__fonts/barlow/${weight}.css">`)
+      .join('');
+    for (const [name, body] of Object.entries(APPS)) {
+      writeFileSync(join(folder, 'app', `${name}.html`), page(body, local));
+    }
+    server = await serve({
+      app: join(folder, 'app'),
+      spec: join(folder, 'spec'),
+      fonts,
+      approved: listed,
+    });
+    browser = await openBrowser();
+  });
+
+  after(async () => {
+    await browser?.close();
+    await server?.close();
+    if (folder) rmSync(folder, { recursive: true, force: true });
+  });
+
+  const compare = (name, from = server) =>
+    compareScreen(browser, {
+      size: { width: 600, height: 400 },
+      want: { url: `${from.url}/__spec/core/Test.dc.html`, root: 'body', ready: 'main' },
+      got: { url: `${server.url}/${name}.html`, root: 'body', ready: 'main' },
+    });
+
+  it('passes an app that differs only in the listed ways, and counts them', async () => {
+    const result = await compare('listed');
+    assert.deepEqual(result.problems, []);
+    assert.equal(result.pixels.different, 0);
+    assert.equal(result.ok, true);
+    assert.equal(server.applied.get('core/Test'), 3);
+  });
+
+  for (const [name, what] of [
+    ['word', 'a changed word'],
+    ['colour', 'a changed colour'],
+    ['pixel', 'a changed pixel with the same words'],
+    ['extra', 'an added line'],
+  ]) {
+    it(`fails on ${what} that is not listed`, async () => {
+      assert.equal((await compare(name)).ok, false);
+    });
+  }
+
+  it('fails on those same differences when they are not listed', async () => {
+    const bare = await serve({ app: join(folder, 'app'), spec: join(folder, 'spec'), fonts });
+    try {
+      const result = await compare('listed', bare);
+      assert.equal(result.ok, false);
+      assert.equal(bare.applied.get('core/Test'), 0);
+    } finally {
+      await bare.close();
+    }
+  });
+});
+
+describe('the list in the document', () => {
+  it('refuses a row that is not approved, or is not there', () => {
+    for (const [row, message] of [
+      ['Ideas, P1', /not approved/],
+      ['Rows T9', /found in 0 sections/],
+    ]) {
+      assert.throws(() => readApproved(DOCUMENT.replace('| Rows T1 |', `| ${row} |`)), message);
+    }
+  });
+
+  it('refuses a line it does not understand, rather than skipping it', () => {
+    const broken = DOCUMENT.replace('Markup, row Rows T2:', 'Markup for Rows T2:');
+    assert.throws(() => readApproved(broken), /not understood/);
+  });
+
+  it('refuses the whole part when it is not marked approved', () => {
+    const broken = DOCUMENT.replace(
+      '## What the design check applies\n\nApproved by the owner.',
+      '## What the design check applies\n\nWaiting.',
+    );
+    assert.throws(() => readApproved(broken), /not marked approved/);
+  });
+
+  it('reads the real document', () => {
+    const approved = loadApproved();
+    assert.equal(approved['core/Home'].length, 4);
+    assert.equal(approved['core/Rules'].length, 9);
+  });
+});
+
+describe('the artboards of Log in and Sign up', () => {
+  const spec = fileURLToPath(new URL('../../design/canvas-spec', import.meta.url));
+
+  it('can be drawn, Sign up with both sides', async () => {
+    const server = await serve({ app: spec, spec, fonts });
+    const browser = await openBrowser();
+    const words = async (address) => {
+      await browser.open(`${server.url}/__spec/core/${address}`, {
+        width: 1280,
+        height: 900,
+        ready: 'main',
+      });
+      return (await browser.texts('body')).map((item) => item.text);
+    };
+    try {
+      assert.ok((await words('LogIn.dc.html')).includes('Keep me logged in'));
+      const talent = await words('SignUp.dc.html');
+      const scout = await words('SignUp.dc.html?side=scout');
+      assert.ok(talent.some((text) => text.startsWith('Under 18?')));
+      assert.ok(scout.includes('Create my account'));
+      assert.ok(!scout.some((text) => text.startsWith('Under 18?')));
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  });
+
+  it('stops on an <sc-if> the script has no value for', () => {
+    const html =
+      '<sc-if value="{{missing}}">x</sc-if><script type="text/x-dc">' +
+      'class Component extends DCLogic { renderVals() { return {}; } }</script>';
+    assert.throws(() => fillTemplate(html), /gives no "missing"/);
+  });
+});
