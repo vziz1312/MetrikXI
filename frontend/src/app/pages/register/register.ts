@@ -20,6 +20,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { isoBirthDate, typedBirthDateProblem } from '../../auth/age';
 import { AuthSession } from '../../auth/auth-session';
+import { shapeBirthDate } from '../../auth/date-typing';
 import { focusFirstProblem } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
 
@@ -96,6 +97,27 @@ export class Register implements OnInit {
   protected pick(side: Side): void {
     this.model.update((model) => ({ ...model, role: side }));
     this.clear('role');
+  }
+
+  /** What the date box held after the last edit: needed to tell what the next one did. */
+  private birthShown = '';
+
+  protected onBirthInput(event: Event): void {
+    const box = event.target as HTMLInputElement;
+    const kind = (event as InputEvent).inputType;
+    const { value, caret } = shapeBirthDate(
+      this.birthShown,
+      box.value,
+      box.selectionStart ?? box.value.length,
+      kind,
+    );
+    if (value !== box.value) {
+      box.value = value;
+      box.setSelectionRange(caret, caret);
+    }
+    this.birthShown = value;
+    this.model.update((model) => ({ ...model, date_of_birth: value }));
+    this.clear('date_of_birth');
   }
 
   protected error(name: Field): string {

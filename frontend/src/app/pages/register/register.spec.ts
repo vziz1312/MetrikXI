@@ -192,6 +192,51 @@ describe('Sign up page', () => {
     await t.expectNoRequest('/api/auth/register');
   });
 
+  /** One edit of the date box, as a browser reports it. */
+  async function edit(t: Opened, value: string, inputType: string, caret = value.length) {
+    const box = t.q<HTMLInputElement>('#register-birth')!;
+    box.value = value;
+    box.setSelectionRange(caret, caret);
+    box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+    await t.refresh();
+    return box;
+  }
+
+  it('adds the slashes while typing, and Backspace gets past one', async () => {
+    const t = await openPage('/register');
+    const box = t.q<HTMLInputElement>('#register-birth')!;
+    for (const key of '14032007') await edit(t, box.value + key, 'insertText');
+    expect(box.value).toBe('14/03/2007');
+    await edit(t, box.value + '9', 'insertText');
+    expect(box.value).toBe('14/03/2007');
+
+    // The caret is just after the first slash.
+    await edit(t, '1403/2007', 'deleteContentBackward', 2);
+    expect(box.value).toBe('10/32/007');
+    expect(box.selectionStart).toBe(1);
+  });
+
+  it.each(['14032007', '14/03/2007', ' 14/03/2007 '])('sends a pasted %j', async (text) => {
+    const t = await openPage('/register');
+    await fillIn(t);
+    expect((await edit(t, text, 'insertFromPaste')).value).toBe('14/03/2007');
+    await t.submit();
+    const request = await t.reply('/api/auth/register', { message: REPLY }, 202);
+    expect(request.body).toEqual({ ...DETAILS, date_of_birth: '2007-03-14' });
+  });
+
+  it('refuses a pasted 2007-03-14 without converting it', async () => {
+    const t = await openPage('/register');
+    await fillIn(t);
+    const box = await edit(t, '2007-03-14', 'insertFromPaste');
+    await t.submit();
+    expect(box.value).toBe('2007-03-14');
+    expect(t.q('#register-birth-note')?.textContent?.trim()).toBe(
+      'Write the date as DD/MM/YYYY, for example 14/03/2007.',
+    );
+    await t.expectNoRequest('/api/auth/register');
+  });
+
   it('checks the password length before sending', async () => {
     const t = await openPage('/register');
     await fillIn(t);

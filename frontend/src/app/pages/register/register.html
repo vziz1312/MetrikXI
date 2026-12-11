@@ -132,7 +132,7 @@
           aria-describedby="register-birth-note"
           [attr.aria-invalid]="error('date_of_birth') ? 'true' : null"
           [formField]="form.date_of_birth"
-          (input)="clear('date_of_birth')"
+          (input)="onBirthInput($event)"
         />
         @if (error('date_of_birth')) {
           <p class="notice notice--error" id="register-birth-note">{{ error('date_of_birth') }}</p>
