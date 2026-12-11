@@ -356,7 +356,7 @@ Approved by the owner, the choices made while building the page:
 
 ## Log in and Sign up
 
-Approved by the owner on 11 December 2026. Not built yet. "Log in" is `core/LogIn` at
+Approved by the owner on 11 December 2026. Both pages are built, and the design check compares them. "Log in" is `core/LogIn` at
 `/login`; "Sign up" is `core/SignUp` at `/register`. Header: differences 2 and 4 above
 apply. Consent is not stored (pre-launch list).
 
