@@ -234,6 +234,8 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 
 ## Approved wording
 
+Approved by the owner.
+
 | # | Card | Drawn | Used instead | Why |
 |---|---|---|---|---|
 | 1 | Empty search | No one fits yet. Widen the age or the area, or save this as a radar. | No one fits yet. Widen the age or the area. | There is no radar. |
@@ -248,7 +250,7 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 
 ### Public pages wording
 
-The exact sentences are also in `frontend/tools/approved-wording.mjs`.
+The exact sentences the design check uses are in "What the design check applies", below.
 
 | # | Where | Drawn | Used instead |
 |---|---|---|---|
@@ -352,6 +354,230 @@ Approved by the owner, the choices made while building the page:
 | 14 | 409 | (undrawn) | "Something changed while we were deleting, so nothing was deleted. Reload the page and try again." | |
 | 15 | Account made an admin meanwhile | (undrawn) | "This account cannot be deleted here." | |
 
+## Log in and Sign up
+
+Approved by the owner on 11 December 2026. Both pages are built, and the design check compares them. "Log in" is `core/LogIn` at
+`/login`; "Sign up" is `core/SignUp` at `/register`. Header: differences 2 and 4 above
+apply. Consent is not stored (pre-launch list).
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| LI1 | Log in | "Keep me logged in" checkbox | Removed. "Forgot password?" stays on the right (`justify-content:flex-end`), in a row of the same 44px height (`min-height:44px`) | Owner's decision. A session already lasts up to 30 days, or 7 unused |
+| LI2 | Log in, coral panel | Your profile, your requests and this week’s challenge are waiting. | Log in to pick up where you left off. | No requests or challenges exist |
+| LI3 | Log in | Boxes filled in | Empty, no placeholders | The values are mock data |
+| LI4 | Log in | `h2` "Log in", no `h1` | The same look, as the page's `h1` | A page needs one main heading |
+| LI5 | Log in | (undrawn) | Under the heading: the "Session ended" card, "Check your inbox to confirm your email, then log in.", "Password changed. Log in with your new password." | Existing behaviour |
+| SU1 | Sign up | "Step 1 of 3" | Removed | There is no step 2 or 3 for adults |
+| SU2 | Sign up | Under 18? We will ask a parent or guardian to approve your account on the next step. (Talent only) | On both sides: "MetrikXI is for people aged 18 and over, for now." | Adults only, no guardian |
+| SU3 | Sign up | No name box | A "Full name" box (a label and its `<input>`), first in the row of boxes, drawn like the others | The account cannot be created without a name |
+| SU4 | Sign up | "Talent" picked | Nothing picked unless the link has `?role=` | No side is chosen for anyone |
+| SU5 | Sign up | Privacy box ticked | Unticked (`checked` removed) and required | Consent that is ticked in advance is not consent |
+| SU6 | Sign up | Boxes filled in | Empty. Only "DD/MM/YYYY" as the date's placeholder | The values are mock data |
+| SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. Used only to confirm your age. Format: DD/MM/YYYY." | The rules should be known before a try |
+| SU8 | Sign up, Talent card | Show your skills and get found. Free, always. | Show your skills and get found. Free. | No promise about the future |
+| SU9 | Sign up, date errors | (undrawn) | Not typed as DD/MM/YYYY: "Write the date as DD/MM/YYYY, for example 14/03/2007." Impossible, future or too old: "Enter a valid date of birth." Under 18: "MetrikXI is for people aged 18 and over for now." Empty: "Enter your date of birth." | The format and the age are different mistakes |
+| B1 | Both | No "Show password" | Kept, as a small text button under Password: `align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px` | Existing behaviour |
+| B2 | Both | (undrawn) | Errors under their box and above the button, "Working…" on the button | Existing behaviour |
+| B3 | Both | No footer | No footer (the older one goes) | As drawn; listed because the page changes |
+| B4 | Both | Titles "Log in", "Sign up · Pick your side" | "Log in · MetrikXI", "Sign up · MetrikXI" | Every page is titled this way |
+| B5 | Both, narrow screens | (no phone design) | Smaller headlines and less padding below 600px; boxes and cards one across | No sideways scrolling |
+| B6 | Both, not visible | (nothing) | Search engines are asked not to list them (`noindex`) | Owner's decision |
+
+Kept as drawn: "Find players who fit. Verified accounts only."
+
+## What the design check applies
+
+Approved by the owner. `design:check` reads this section and changes its own copy of an
+artboard with it, then compares as strictly as ever. **Nothing outside this section is
+applied**: any other difference fails. The artboard files are never edited.
+
+Add an entry only once the owner has approved it. "Row" is the section it was approved in
+(the start of its heading) and the row's number there; the check refuses a row that is
+missing or not approved. A sentence must be a whole piece of text, found exactly once.
+For HTML, the cited row must also say what changes: the words of anything removed or
+added, and every changed attribute and style. An added element may instead copy a style
+the artboard already draws.
+To remove or add an element, write under the artboard:
+
+    Markup, row SU1:
+
+followed by a ```drawn block (the artboard's exact HTML, found once) and a ```built block
+(what replaces it, empty to remove it).
+
+### core/Home
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Public pages wording H1 | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
+| Public pages wording H2 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
+| Public pages wording H4 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
+| Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+
+### core/HowItWorks
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Public pages wording W2 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
+| Public pages wording W3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
+| Public pages wording W4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
+| Public pages wording W5 | Get verified | Sign up |
+| Public pages wording W5 | Tell us your club or academy. VAR check takes under a day. | Create a scout account. MetrikXI checks each scout by hand before they can search. |
+| Public pages wording W7 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
+| Public pages wording W8 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
+| Public pages wording W9 | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
+| Public pages wording W10 | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
+| Public pages wording W11 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
+| Public pages wording W12 | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
+| Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+
+### core/Rules
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Public pages wording R1 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
+| Public pages wording R2 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
+| Public pages wording R3 | Scouts are checked | Scouts are checked by hand |
+| Public pages wording R3 | Every scout passes a VAR check: club or academy, role and official contact. | MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
+| Public pages wording R4 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
+| Public pages wording R5 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay, and report it. |
+| Public pages wording R6 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
+| Public pages wording R7 | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
+| Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+
+### features/Main-TalentTwins
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Talent twins 1 | Scout view · built on the Orbit similarity model | Scout view · self-rated skills |
+| Talent twins 2 | Like one player? Find the ones who play like him. We compare skills, position, foot and form across every talent profile on MetrikXI. | Like one player? Find others with close ratings. We compare self-rated skills between players in the same position group. |
+| Talent twins 3 | You liked | Compared with |
+| Talent twins 4 | His talent twins | Their talent twins |
+
+### features/Quiz
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Pick your side 4 | No wrong answers. We use this to place you on the pitch and fill in your profile for you. | No wrong answers. We use this to place you on the pitch and help you fill in your position. |
+
+### features/Signal
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Your signal 5 | Tell scouts where you stand, so the right ones reach out at the right time. You can change it any day. | Tell scouts where you stand. You can change it any day. |
+| Your signal 5 | Invite me to a trial or a training session. | I want a trial or a training session. |
+| Your signal 4 | Keep my profile visible, but no requests for now. | Keep my profile visible. I am not looking right now. |
+
+### features/Offside
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Approved wording 1 | No one fits yet. Widen the age or the area, or save this as a radar. | No one fits yet. Widen the age or the area. |
+| Approved wording 2 | Grabbing your profile from the dressing room. | Grabbing it from the dressing room. |
+| Approved wording 4 | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. |
+| Approved wording 5 | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. |
+| Approved wording 6 | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. |
+
+### core/LogIn
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Log in and Sign up LI2 | Your profile, your requests and this week’s challenge are waiting. | Log in to pick up where you left off. |
+
+Markup, row Log in and Sign up LI1:
+
+```drawn
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" style="width:22px;height:22px;accent-color:#FF7A59">Keep me logged in</label><a href="#">Forgot password?</a></div>
+```
+
+```built
+<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;align-items:center;min-height:44px"><a href="#">Forgot password?</a></div>
+```
+
+Markup, row Log in and Sign up B1:
+
+```drawn
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
+```
+
+### core/SignUp
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Log in and Sign up SU8 | Show your skills and get found. Free, always. | Show your skills and get found. Free. |
+
+Markup, row Log in and Sign up SU1:
+
+```drawn
+<div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Step 1 of 3</div>
+```
+
+```built
+```
+
+Markup, row Log in and Sign up SU2:
+
+```drawn
+<sc-if value="{{isTalent}}" hint-placeholder-val="{{true}}"><p style="margin:0;color:#B7C0F2">Under 18? We will ask a parent or guardian to approve your account on the next step.</p></sc-if>
+```
+
+```built
+<p style="margin:0;color:#B7C0F2">MetrikXI is for people aged 18 and over, for now.</p>
+```
+
+Markup, row Log in and Sign up SU3:
+
+```drawn
+<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label>
+```
+
+```built
+<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Full name</div><input type="text" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 260px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Email</div><input type="email" value="amine@mail.com" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label>
+```
+
+Markup, row Log in and Sign up SU5:
+
+```drawn
+<input type="checkbox" checked style="width:22px;height:22px;accent-color:#FF7A59">
+```
+
+```built
+<input type="checkbox" style="width:22px;height:22px;accent-color:#FF7A59">
+```
+
+Markup, row Log in and Sign up SU7:
+
+```drawn
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="password" value="············" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p>
+```
+
+Markup, row Log in and Sign up SU7:
+
+```drawn
+<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow">
+```
+
+```built
+<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">Private. Used only to confirm your age. Format: DD/MM/YYYY.</p>
+```
+
+Markup, row Log in and Sign up B1:
+
+```drawn
+<p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p>
+```
+
+```built
+<p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
+```
+
 ## Pre-launch list
 
 Look at each one again before launch.
@@ -368,6 +594,9 @@ Look at each one again before launch.
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. |
+| 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
+| 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
+| 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
 
 ## Narrow screens (there is no mobile design)
 
@@ -392,6 +621,11 @@ smaller headline and less padding.
 
 Discover (steps 11 and 12): below 900px the cards are two across and the filter column
 takes the full width; below 600px one across and a smaller headline.
+
+Log in (B5): below 600px a 56px headline, 24px padding in both panels and no 640px
+minimum height.
+
+Sign up (B5): below 600px a 56px headline and 24px padding in the two cards and the form.
 
 ## Noted, nothing changed
 

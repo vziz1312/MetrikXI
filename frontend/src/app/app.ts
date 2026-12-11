@@ -36,7 +36,7 @@ export class App {
         this.layout.set(layout);
 
         // Search engines must not list people (the API says so too, in a header),
-        // nor the "not found" and "session ended" screens.
+        // nor Log in, Sign up and the "not found" screen.
         const hidden =
           layout.noindex ||
           route.queryParamMap.has('expired') ||

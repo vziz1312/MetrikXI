@@ -1,5 +1,7 @@
 // Compares the app with the artboards in design/canvas-spec and fails on any
 // difference: pixels, and the words, box, font and colour of every piece of text.
+// The only exceptions are the ones listed in design/APPROVED-DIFFERENCES.md,
+// "What the design check applies".
 //
 //   npm run design:check           build the design build, then compare
 //   node tools/design-diff.mjs --no-build
@@ -9,8 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APPROVED_WORDING, reword } from './approved-wording.mjs';
-import { compareTexts, openBrowser, serve } from './browser.mjs';
+import { loadApproved } from './approved-wording.mjs';
+import { compareScreen, openBrowser, serve } from './browser.mjs';
 
 const frontend = fileURLToPath(new URL('..', import.meta.url));
 const spec = join(frontend, '../design/canvas-spec');
@@ -21,6 +23,15 @@ const out = join(frontend, 'dist/design-diff');
 // canvas.json, where that is not its file name.
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
+  { name: 'login', artboard: 'core/LogIn', ready: 'mx-login .card' },
+  // core/SignUp with each side picked (its script block).
+  ...['talent', 'scout'].map((side) => ({
+    name: `signup-${side}`,
+    artboard: 'core/SignUp',
+    ready: 'mx-register .card',
+    state: { side },
+    route: `/__design/signup?role=${side}`,
+  })),
   { name: 'how-it-works', artboard: 'core/HowItWorks', ready: 'mx-how-it-works details' },
   { name: 'rules', artboard: 'core/Rules', ready: 'mx-rules .report' },
   { name: 'offside', artboard: 'features/Offside', ready: 'mx-canvas-offside mx-matchday-card' },
@@ -67,11 +78,18 @@ if (!process.argv.includes('--no-build')) {
 
 const boards = JSON.parse(readFileSync(join(spec, 'canvas.json'), 'utf8')).boards;
 mkdirSync(out, { recursive: true });
+const approved = loadApproved();
+// A mistyped artboard name would be a change that is silently never made.
+for (const artboard of Object.keys(approved)) {
+  if (!SCREENS.some((screen) => screen.artboard === artboard)) {
+    throw new Error(`APPROVED-DIFFERENCES.md lists "${artboard}", which no screen compares.`);
+  }
+}
 const server = await serve({
   app: join(frontend, 'dist/design/browser'),
   spec,
   fonts: join(frontend, 'node_modules/@fontsource'),
-  reword,
+  approved,
 });
 const browser = await openBrowser();
 let failed = 0;
@@ -80,54 +98,36 @@ try {
   for (const screen of SCREENS) {
     const board = boards[`${screen.board ?? screen.artboard.split('/')[1]}.dc.html`];
     const header = screen.region === 'header';
-    const size = { width: board.w, height: board.h };
-
-    const draw = async (url, selector, ready) => {
-      await browser.open(url, { ...size, ready });
-      const box = await browser.measure(selector);
-      const area = header ? box : { x: 0, y: 0, width: board.w, height: board.h };
-      return {
-        box,
-        texts: await browser.texts(selector),
-        png: await browser.screenshot(area),
-      };
-    };
-
     const query = new URLSearchParams(screen.state ?? {});
-    const want = await draw(
-      `${server.url}/__spec/${screen.artboard}.dc.html?${query}`,
-      header ? 'nav' : 'body',
-      'main',
-    );
-    const got = await draw(
-      server.url + (screen.route ?? `/__design/${screen.name}`),
-      header ? 'mx-nav nav' : 'body',
-      screen.ready ?? '.chip',
-    );
+    const { ok, problems, pixels, artboard, app } = await compareScreen(browser, {
+      size: { width: board.w, height: board.h },
+      header,
+      want: {
+        url: `${server.url}/__spec/${screen.artboard}.dc.html?${query}`,
+        root: header ? 'nav' : 'body',
+        ready: 'main',
+      },
+      got: {
+        url: server.url + (screen.route ?? `/__design/${screen.name}`),
+        root: header ? 'mx-nav nav' : 'body',
+        ready: screen.ready ?? '.chip',
+      },
+    });
 
-    const problems = compareTexts(want.texts, got.texts);
-    const sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
-    for (const key of sizes) {
-      if (want.box[key] !== got.box[key]) {
-        problems.unshift(`${key}: artboard ${want.box[key]}, app ${got.box[key]}`);
-      }
-    }
-    const pixels = await browser.pixels(want.png, got.png);
-
-    writeFileSync(join(out, `${screen.name}.artboard.png`), want.png);
-    writeFileSync(join(out, `${screen.name}.app.png`), got.png);
+    writeFileSync(join(out, `${screen.name}.artboard.png`), artboard.png);
+    writeFileSync(join(out, `${screen.name}.app.png`), app.png);
     writeFileSync(join(out, `${screen.name}.diff.png`), pixels.image);
 
-    const ok = pixels.different === 0 && pixels.sameSize && problems.length === 0;
     if (!ok) failed++;
     const percent = ((100 * pixels.different) / pixels.total).toFixed(4);
     console.log(
       `${ok ? 'SAME     ' : 'DIFFERENT'} ${screen.name} (${screen.artboard}): ` +
         `${pixels.different} of ${pixels.total} pixels (${percent}%), ` +
-        `${want.texts.length} pieces of text, ${problems.length} box/font/colour differences`,
+        `${artboard.texts.length} pieces of text, ${problems.length} box/font/colour differences`,
     );
-    const reworded = APPROVED_WORDING[screen.artboard]?.length;
-    if (reworded) console.log(`    with ${reworded} approved sentences in place of the drawn ones`);
+    // A header is compared with the artboard's own: the changes below it are not seen.
+    const count = header ? 0 : server.applied.get(screen.artboard);
+    console.log(`    approved differences applied: ${count}`);
     problems.slice(0, 25).forEach((problem) => console.log(`    ${problem}`));
     if (problems.length > 25) console.log(`    ... and ${problems.length - 25} more`);
   }

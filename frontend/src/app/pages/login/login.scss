@@ -1,0 +1,139 @@
+// core/LogIn. The numbers are the artboard's.
+@use 'canvas-tokens' as t;
+@use 'auth-pages' as auth;
+
+// The two panels sit in the page's own <main>.
+:host {
+  display: contents;
+}
+
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: t.$sp-24;
+  min-height: 640px;
+}
+
+.hero {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: t.$sp-24;
+  padding: t.$sp-44;
+  border-radius: t.$r-26;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.hero__brand,
+.hero__title {
+  font-family: t.$font-headline;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.hero__brand {
+  font-size: t.$fs-30;
+
+  span {
+    color: t.$chalk;
+  }
+}
+
+.hero__title {
+  font-size: t.$fs-96;
+  line-height: t.$lh-86;
+}
+
+.hero__line {
+  max-width: 36ch;
+  margin: 0;
+  font-size: t.$fs-18;
+}
+
+.card {
+  @include auth.card;
+  flex: 1 1 420px;
+  justify-content: center;
+  padding: t.$sp-44;
+}
+
+h1 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-56;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+// Drawn to share the card's spare height, which leaves the empty space under
+// the boxes.
+.field {
+  @include auth.field;
+  flex: 1 1 100%;
+}
+
+label {
+  @include auth.label;
+}
+
+input {
+  @include auth.box;
+}
+
+.peek {
+  @include auth.text-button;
+}
+
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: t.$sp-12;
+  min-height: t.$tap-44;
+}
+
+.submit {
+  @include auth.primary-button;
+}
+
+.new {
+  margin: 0;
+  color: t.$periwinkle;
+}
+
+.notice {
+  @include auth.notice;
+}
+
+.notice--error {
+  color: var(--mx-error);
+}
+
+// The card of "Session ended" is the same colour as this one, so it gets an edge.
+.ended {
+  display: flex;
+  border: 1px solid t.$periwinkle-20;
+  border-radius: t.$r-22;
+}
+
+// There is no phone design (APPROVED-DIFFERENCES.md, B5).
+@media (max-width: 599px) {
+  .panels {
+    min-height: 0;
+  }
+
+  .hero,
+  .card {
+    padding: t.$sp-24;
+  }
+
+  .hero__title,
+  h1 {
+    font-size: t.$fs-56;
+  }
+}

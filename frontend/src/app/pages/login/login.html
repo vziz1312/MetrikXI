@@ -1,67 +1,71 @@
-<mx-account-shell headA="Back in the" headB="tunnel." line="Log in to continue." shirtTop="WELCOME">
-  <form class="mx-form" novalidate (submit)="onSubmit($event)">
-    <h2>Log in</h2>
+<div class="panels">
+  <section class="hero">
+    <div class="hero__brand">Metrik<span>XI</span></div>
+    <div class="hero__title">Back on<br />the pitch.</div>
+    <p class="hero__line">Log in to pick up where you left off.</p>
+  </section>
+
+  <form class="card" novalidate (submit)="onSubmit($event)">
+    <h1>Log in</h1>
 
     @if (ended()) {
-      <div class="mx-state-row" role="status"><mx-matchday-card kind="ended" /></div>
+      <div class="ended" role="status"><mx-matchday-card kind="ended" /></div>
     }
 
     @if (notice()) {
-      <p class="mx-notice mx-notice--status" role="status">{{ notice() }}</p>
+      <p class="notice" role="status">{{ notice() }}</p>
     }
 
-    <mx-form-field label="Email" inputId="login-email" [error]="error('email')">
+    <div class="field">
+      <label for="login-email">Email</label>
       <input
         id="login-email"
-        class="mx-input"
         type="email"
         autocomplete="email"
         inputmode="email"
         autocapitalize="off"
         spellcheck="false"
-        placeholder="name@example.com"
-        aria-describedby="login-email-note"
+        [attr.aria-describedby]="error('email') ? 'login-email-note' : null"
         [attr.aria-invalid]="error('email') ? 'true' : null"
         [formField]="form.email"
         (input)="clear('email')"
       />
-    </mx-form-field>
+      @if (error('email')) {
+        <p class="notice notice--error" id="login-email-note">{{ error('email') }}</p>
+      }
+    </div>
 
-    <mx-form-field label="Password" inputId="login-password" [error]="error('password')">
+    <div class="field">
+      <label for="login-password">Password</label>
       <input
         id="login-password"
-        class="mx-input"
         autocomplete="current-password"
         autocapitalize="off"
         spellcheck="false"
-        placeholder="Your password"
-        aria-describedby="login-password-note"
         [type]="show() ? 'text' : 'password'"
+        [attr.aria-describedby]="error('password') ? 'login-password-note' : null"
         [attr.aria-invalid]="error('password') ? 'true' : null"
         [formField]="form.password"
         (input)="clear('password')"
       />
-    </mx-form-field>
-
-    <button
-      type="button"
-      class="mx-text-button mx-form__peek"
-      [attr.aria-pressed]="show()"
-      (click)="show.set(!show())"
-    >
-      Show password
-    </button>
+      @if (error('password')) {
+        <p class="notice notice--error" id="login-password-note">{{ error('password') }}</p>
+      }
+      <button type="button" class="peek" [attr.aria-pressed]="show()" (click)="show.set(!show())">
+        Show password
+      </button>
+    </div>
 
     @if (general()) {
-      <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ general() }}</p>
+      <p class="notice notice--error general" role="alert" tabindex="-1">{{ general() }}</p>
     }
 
-    <div class="mx-form__actions">
-      <button type="submit" class="mx-button mx-button--primary" [disabled]="busy()">
-        {{ busy() ? 'Working…' : 'Log in' }}
-      </button>
-      <a class="mx-link mx-link--chalk" routerLink="/register">Create an account</a>
-      <a class="mx-link" routerLink="/forgot-password">Forgot password?</a>
+    <div class="aside">
+      <a routerLink="/forgot-password">Forgot password?</a>
     </div>
+    <button type="submit" class="submit" [disabled]="busy()">
+      {{ busy() ? 'Working…' : 'Log in' }}
+    </button>
+    <p class="new">New here? <a routerLink="/register">Pick your side</a></p>
   </form>
-</mx-account-shell>
+</div>

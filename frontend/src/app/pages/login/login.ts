@@ -1,4 +1,13 @@
-import { ApplicationRef, Component, ElementRef, computed, inject, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -6,16 +15,19 @@ import { focusFirstProblem } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
 import { AuthSession } from '../../auth/auth-session';
 import { safeReturnUrl } from '../../auth/return-url';
-import { AccountShell } from '../../shared/account-shell/account-shell';
-import { LabelledField } from '../../shared/form-field/form-field';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 
+/**
+ * core/LogIn. What differs from the drawing is listed in
+ * design/APPROVED-DIFFERENCES.md.
+ */
 @Component({
   selector: 'mx-login',
-  imports: [AccountShell, LabelledField, FormField, MatchdayCard, RouterLink],
+  imports: [FormField, MatchdayCard, RouterLink],
   templateUrl: './login.html',
+  styleUrl: './login.scss',
 })
-export class Login {
+export class Login implements OnInit {
   private readonly session = inject(AuthSession);
   private readonly router = inject(Router);
   private readonly app = inject(ApplicationRef);
@@ -32,6 +44,9 @@ export class Login {
     email(p.email, { message: 'Enter a valid email address.' });
     required(p.password, { message: 'Enter your password.' });
   });
+
+  /** Set by the design build only: the artboard's own words in the boxes, to compare. */
+  readonly drawn = input<{ email: string; password: string }>();
 
   protected readonly show = signal(false);
   protected readonly busy = signal(false);
@@ -50,6 +65,11 @@ export class Login {
     if (query.has('reset')) return 'Password changed. Log in with your new password.';
     return '';
   });
+
+  ngOnInit(): void {
+    const drawn = this.drawn();
+    if (drawn) this.model.set({ ...drawn });
+  }
 
   protected error(name: 'email' | 'password'): string {
     const state = this.form[name]();
