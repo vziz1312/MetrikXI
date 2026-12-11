@@ -1,9 +1,28 @@
-/** MetrikXI is for adults for now. Keep in step with ADULT_AGE in backend/app/services/auth.py. */
+// The rule is date_of_birth_problem in backend/app/services/auth.py: keep in step.
+
+/** MetrikXI is for adults for now. */
 export const ADULT_AGE = 18;
+/** Anything older is a typing mistake. */
+export const OLDEST_AGE = 120;
+
+/** "14/03/2007" as the API writes it, "2007-03-14". '' for anything not typed as DD/MM/YYYY. */
+export function isoBirthDate(typed: string): string {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(typed.trim());
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+}
+
+/** birthDateProblem for what is typed in a DD/MM/YYYY box. */
+export function typedBirthDateProblem(typed: string, today: Date): string {
+  if (!typed.trim()) return birthDateProblem('', today);
+  const iso = isoBirthDate(typed);
+  // Anything unread stops here: "2007-03-14" typed in the box must not pass.
+  return iso ? birthDateProblem(iso, today) : 'Enter a valid date of birth.';
+}
 
 /**
  * Why this date of birth cannot be used, or '' if it can. Only a convenience: the
  * server checks again and its answer wins. `today` is passed in so it can be tested.
+ * Like the server, it counts today as the date in UTC, whatever the time zone here.
  */
 export function birthDateProblem(value: string, today: Date): string {
   if (!value) return 'Enter your date of birth.';
@@ -15,10 +34,11 @@ export function birthDateProblem(value: string, today: Date): string {
     real.getUTCFullYear() === year && real.getUTCMonth() === month - 1 && real.getUTCDate() === day;
   if (!exists || year < 1900) return 'Enter a valid date of birth.';
 
-  const nowMonth = today.getMonth() + 1;
-  const birthdayPassed = nowMonth > month || (nowMonth === month && today.getDate() >= day);
-  const age = today.getFullYear() - year - (birthdayPassed ? 0 : 1);
-  if (age < 0) return 'Enter a valid date of birth.';
+  const nowMonth = today.getUTCMonth() + 1;
+  const birthdayPassed = nowMonth > month || (nowMonth === month && today.getUTCDate() >= day);
+  const age = today.getUTCFullYear() - year - (birthdayPassed ? 0 : 1);
+  // A date in the future gives a negative age.
+  if (age < 0 || age > OLDEST_AGE) return 'Enter a valid date of birth.';
   if (age < ADULT_AGE) return `MetrikXI is for people aged ${ADULT_AGE} and over for now.`;
   return '';
 }
