@@ -38,7 +38,7 @@ export class Rules {
     },
     {
       title: 'What nobody sees',
-      line: 'Your email and date of birth. We do not ask for your phone number or address.',
+      line: 'Your email and date of birth. A scout sees contact details only if you share them after accepting their request.',
     },
     {
       title: 'Scouts are checked by hand',

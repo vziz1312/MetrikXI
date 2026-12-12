@@ -61,6 +61,12 @@ describe('Home for a visitor', () => {
     );
   });
 
+  it('says what a talent does with a request, and promises no chat', async () => {
+    const { page } = await render();
+    expect(text(page)).toContain('Accept a request, then choose what to share.');
+    expect(text(page)).not.toMatch(/coming later|chat/i);
+  });
+
   it('says nothing about the Pro database', async () => {
     const { page } = await render();
     expect(text(page)).not.toMatch(/\bpros?\b|face-off|shadow xi/i);

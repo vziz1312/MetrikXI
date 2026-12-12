@@ -166,6 +166,8 @@ const ONE = [['email', 'amine@example.com']];
 // `post` what sending or answering is answered, `act` what is done on
 // the page and `ready` what to wait for after it.
 const SHOTS = [
+  // The Rules page as anyone sees it, for the sentence in card 02.
+  { name: 'rules-02', path: '/rules', visitor: true, ready: 'mx-rules .report' },
   { name: 'request-empty', ready: 'mx-request-view textarea' },
   {
     name: 'request-reason-missing',
@@ -352,6 +354,7 @@ function api(request, response) {
     response.writeHead(status, { 'content-type': 'application/json', ...headers });
     response.end(JSON.stringify(body));
   };
+  if (path === '/api/auth/me' && shot.visitor) return answer(401, { detail: 'Not signed in.' });
   if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
   if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
   if (path === '/api/scout/requests') return answer(200, { items: shot.sent ?? [] });
