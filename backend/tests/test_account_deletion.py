@@ -63,6 +63,19 @@ def report(db, about, by, note):
         "VALUES (%s, %s, %s, '{}')", (profile_id(db, about), user_id(db, by), note))
 
 
+def contact_request(db, by, about, words):
+    """A request from one person to another's profile, with a shared contact and
+    the report of it. The database asks nothing about who is a scout."""
+    number = db.execute(
+        "INSERT INTO talents.contact_requests (scout_user_id, profile_id, reason, note, status, "
+        "decided_at) VALUES (%s, %s, 'hello', %s, 'accepted', now()) RETURNING request_id",
+        (user_id(db, by), profile_id(db, about), words)).fetchone()[0]
+    db.execute("INSERT INTO talents.request_contacts (request_id, slot, kind, value) "
+               "VALUES (%s, 1, 'text', %s)", (number, f"Shared: {words}"))
+    db.execute("INSERT INTO talents.request_reports (request_id, reporter_user_id, note) "
+               "VALUES (%s, %s, %s)", (number, user_id(db, about), f"Report: {words}"))
+
+
 def save_twin(db, who, twin, liked=None):
     db.execute(
         "INSERT INTO talents.saved_twins (user_id, twin_profile_id, liked_profile_id) "
@@ -88,6 +101,11 @@ def people(migrated):
     add_person(migrated, "ana@example.com", "Ana A.")
     report(migrated, "ana@example.com", "ben@example.com", "About Ana.")
     report(migrated, "ben@example.com", "ana@example.com", "Made by Ana.")
+    # Ana sent one and received one; Ben and Cleo have one each way between them.
+    contact_request(migrated, "ana@example.com", "ben@example.com", "Sent by Ana.")
+    contact_request(migrated, "ben@example.com", "ana@example.com", "Received by Ana.")
+    contact_request(migrated, "ben@example.com", "cleo@example.com", "Ben to Cleo.")
+    contact_request(migrated, "cleo@example.com", "ben@example.com", "Cleo to Ben.")
     save_twin(migrated, "ana@example.com", "ben@example.com")
     save_twin(migrated, "ben@example.com", "ana@example.com")
     save_twin(migrated, "ben@example.com", "cleo@example.com", liked="ana@example.com")
@@ -120,6 +138,9 @@ def test_everything_of_theirs_goes(people):
         ("talents.saved_twins", "user_id", ana),
         ("talents.saved_twins", "twin_profile_id", ana_profile),
         ("talents.profile_reports", "profile_id", ana_profile),
+        ("talents.contact_requests", "scout_user_id", ana),
+        ("talents.contact_requests", "profile_id", ana_profile),
+        ("talents.request_reports", "reporter_user_id", ana),
     ]:
         count = people.execute(f"SELECT count(*) FROM {table} WHERE {column} = %s",
                                (value,)).fetchone()[0]
@@ -127,6 +148,8 @@ def test_everything_of_theirs_goes(people):
     everything = str(snapshot(people))
     assert "ana@example.com" not in everything
     assert "Ana A." not in everything and "About Ana." not in everything
+    assert "Sent by Ana." not in everything and "Received by Ana." not in everything
+    assert "Ben to Cleo." in everything and "Cleo to Ben." in everything
 
 
 def test_other_peoples_rows_are_untouched(people):
@@ -136,11 +159,8 @@ def test_other_peoples_rows_are_untouched(people):
     delete_account(people, ana)
 
     after = snapshot(people)
-    # These change on purpose, and have their own tests below. Contact requests go
-    # with either account (cascade, proved in test_requests_schema.py); the fixture
-    # holds none yet. Step 7 adds them here, with test_requests_deletion.py.
-    changed = {"accounts.admin_log", "talents.contact_requests", "talents.profile_reports",
-               "talents.request_contacts", "talents.request_reports", "talents.saved_twins"}
+    # These change on purpose, and have their own tests below.
+    changed = {"accounts.admin_log", "talents.profile_reports", "talents.saved_twins"}
     for table in set(TABLES) - changed:
         assert set(after[table]) <= set(before[table]), table  # nothing was rewritten
         kept = len(before[table]) if table == "accounts.auth_attempts" else 2

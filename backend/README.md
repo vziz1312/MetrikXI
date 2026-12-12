@@ -137,6 +137,9 @@ A request that is writing about an account or profile at the moment it is delete
 | Sessions and emailed links | The admin log: action, time, account number and report number. Their email address in it is blanked |
 | Profile, signal, clip links, quiz answer, saved twins | Hashed rate limit counters, which expire and are removed at a later counted attempt |
 | Reports **about** the person, open ones too, with their profile copies | Backups, and emails already sent. Restoring a backup brings deleted accounts back |
+| Contact requests the person sent (a scout) or received (a player), with their messages. The other person no longer sees them | The admin log's lines about a request: the action, the time, the scout's account number and the request number |
+| Contacts shared on those requests | |
+| Reports of those requests, open ones too | |
 
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
 
