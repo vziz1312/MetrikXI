@@ -166,6 +166,7 @@ describe('App routes', () => {
   it.each([
     ['/account', 'scout'],
     [`/open-talent/${ID}/request`, 'scout'],
+    ['/open-talent/requests', 'player'],
   ])('asks search engines not to list %s', async (url, role) => {
     const { go } = await openApp({
       display_name: 'Sam Scout',

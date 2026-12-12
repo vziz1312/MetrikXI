@@ -1,0 +1,58 @@
+<article class="card" [attr.aria-labelledby]="'from-' + item().request_id">
+  <div class="head">
+    <div class="avatar" aria-hidden="true">{{ letters() }}</div>
+    <div class="who">
+      <h2 [id]="'from-' + item().request_id">{{ item().scout_name }}</h2>
+      <div class="sub">Name as given by the scout · Verified scout</div>
+    </div>
+    <span class="chip">{{ reason() }}</span>
+  </div>
+
+  <p class="note" [textContent]="'“' + item().note + '”'"></p>
+
+  @if (item().status === 'pending') {
+    @if (confirming()) {
+      <div
+        class="confirm"
+        role="group"
+        [attr.aria-labelledby]="'ask-' + item().request_id"
+        (keydown.escape)="cancel()"
+      >
+        <h3 #question tabindex="-1" [id]="'ask-' + item().request_id">Decline this request?</h3>
+        <p>This scout account cannot send you a new request for 90 days. You cannot undo this.</p>
+        <div class="buttons">
+          <button type="button" class="button yes" [disabled]="busy()" (click)="yesDecline()">
+            Yes, decline
+          </button>
+          <button type="button" class="button button--outline cancel" (click)="cancel()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="buttons">
+        <button type="button" class="button accept" [disabled]="busy()" (click)="yesAccept()">
+          Accept
+        </button>
+        <button
+          #declineButton
+          type="button"
+          class="button button--outline decline"
+          [disabled]="busy()"
+          (click)="confirming.set(true)"
+        >
+          Decline
+        </button>
+        @if (drawnReport()) {
+          <a class="report" href="#">Report</a>
+        }
+      </div>
+    }
+  } @else {
+    <h3 #statusTitle class="status" tabindex="-1">{{ status() }}</h3>
+  }
+
+  @if (error()) {
+    <p #problem class="error" role="alert" tabindex="-1">{{ error() }}</p>
+  }
+</article>

@@ -91,6 +91,13 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
+    path: 'open-talent/requests',
+    loadComponent: () => import('./requests/inbox/inbox-page').then((m) => m.InboxPage),
+    title: 'Scout requests · MetrikXI',
+    data: { layout: PRIVATE },
+    canActivate: player,
+  },
+  {
     path: 'open-talent/:id',
     loadComponent: () =>
       import('./talent/public-profile/public-profile').then((m) => m.PublicProfile),

@@ -59,7 +59,7 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
       also: ['/open-talent/profile/edit'],
       live: true,
     },
-    planned('Requests', '/open-talent/requests'),
+    built('Requests', '/open-talent/requests'),
     planned('Challenges', '/challenges'),
     planned('Messages', '/messages'),
   ],

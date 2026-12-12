@@ -47,7 +47,70 @@ const send = ({ reason, note }) => `(async () => {
 
 const REQUEST_PAGE = `/open-talent/${ID}/request`;
 
-// `me` is who is signed in, `post` what sending is answered, `act` what is done on
+// --- The talent's inbox ---
+
+const TALENT = {
+  display_name: 'Amine Invented',
+  role: 'player',
+  email_verified: true,
+  scout_verified: false,
+  email: 'amine@example.com',
+};
+const INBOX_PAGE = '/open-talent/requests';
+const LIST = '/api/talents/me/requests';
+const asked = (number, scout_name, reason, note, status = 'pending') => ({
+  request_id: `00000000-0000-4000-8000-00000000000${number}`,
+  scout_name,
+  reason,
+  note,
+  status,
+  created_at: '2026-12-01T10:00:00Z',
+  decided_at: status === 'pending' ? null : '2026-12-02T10:00:00Z',
+  has_contact: false,
+});
+const WAITING = [
+  asked(
+    1,
+    'Invented Coastal Academy',
+    'trial',
+    'We would like you to join a trial session on 14 March.',
+  ),
+  asked(
+    2,
+    'Sami Invented',
+    'more_clips',
+    'Good clips. Could you add a full half of a recent match?',
+  ),
+];
+const ANSWERED = [
+  asked(
+    3,
+    'Invented North Club',
+    'watch_match',
+    'We would like to watch your next match.',
+    'accepted',
+  ),
+  asked(4, 'Nadia Invented', 'hello', 'I saw your profile and wanted to say hello.', 'declined'),
+];
+const inbox = (items) => {
+  const count = (status) => items.filter((item) => item.status === status).length;
+  return {
+    items,
+    counts: { pending: count('pending'), accepted: count('accepted'), declined: count('declined') },
+  };
+};
+const FULL = inbox([...WAITING, ...ANSWERED]);
+
+const click = (selector) => `document.querySelector('${selector}').click()`;
+const pause = 'await new Promise((done) => setTimeout(done, 100));';
+/** Presses these one after the other. */
+const press = (...selectors) =>
+  `(async () => { ${selectors.map((one) => `${click(one)}; ${pause}`).join(' ')} })()`;
+const filter = (status) => press(`[data-filter="${status}"]`);
+
+// `path` is the page (the request form if not said), `me` is who is signed in,
+// `inbox` the talent's list (`then`, the second time it is read, is `again`),
+// `post` what sending or answering is answered, `act` what is done on
 // the page and `ready` what to wait for after it.
 const SHOTS = [
   { name: 'request-empty', ready: 'mx-request-view textarea' },
@@ -92,9 +155,55 @@ const SHOTS = [
     me: { ...SCOUT, scout_verified: false },
     ready: 'mx-scout-verify .card',
   },
+  ...[
+    { name: 'inbox-new' },
+    { name: 'inbox-accepted', act: filter('accepted'), then: '.status' },
+    { name: 'inbox-declined', act: filter('declined'), then: '.status' },
+    { name: 'inbox-confirm-decline', act: press('.decline'), then: '.confirm' },
+    {
+      name: 'inbox-just-accepted',
+      post: { status: 200, body: { ...WAITING[0], status: 'accepted' } },
+      act: press('.accept'),
+      then: '.status',
+    },
+    { name: 'inbox-empty-new', inbox: inbox(ANSWERED) },
+    {
+      name: 'inbox-empty-accepted',
+      inbox: inbox(WAITING),
+      act: filter('accepted'),
+      then: '.empty',
+    },
+    {
+      name: 'inbox-empty-declined',
+      inbox: inbox(WAITING),
+      act: filter('declined'),
+      then: '.empty',
+    },
+    { name: 'inbox-none', inbox: inbox([]) },
+    {
+      name: 'inbox-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: press('.accept'),
+      then: '[role="alert"]',
+    },
+    {
+      // The request went away between reading the list and answering it.
+      name: 'inbox-404-reload',
+      post: { status: 404, body: { detail: 'Request not found.' } },
+      again: inbox([WAITING[1], ...ANSWERED]),
+      act: press('.accept'),
+      then: '[role="alert"]',
+    },
+  ].map((one) => ({
+    path: INBOX_PAGE,
+    me: TALENT,
+    ready: 'mx-inbox-view .safety',
+    ...one,
+  })),
 ];
 
 let shot; // the one being taken: the invented API answers for it
+let reads; // how often it has read the inbox
 function api(request, response) {
   const path = new URL(request.url, 'http://local').pathname;
   const answer = (status, body, headers = {}) => {
@@ -103,6 +212,9 @@ function api(request, response) {
   };
   if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
   if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
+  if (path === LIST && request.method === 'GET') {
+    return answer(200, (reads++ && shot.again) || (shot.inbox ?? FULL));
+  }
   if (request.method === 'POST' && shot.post) {
     const { status, body, retryAfter } = shot.post;
     return answer(status, body, retryAfter ? { 'retry-after': String(retryAfter) } : {});
@@ -117,7 +229,12 @@ try {
   for (shot of SHOTS) {
     for (const width of [1280, 375]) {
       const height = width === 375 ? 812 : 900;
-      await browser.open(server.url + REQUEST_PAGE, { width, height, ready: shot.ready });
+      reads = 0;
+      await browser.open(server.url + (shot.path ?? REQUEST_PAGE), {
+        width,
+        height,
+        ready: shot.ready,
+      });
       if (shot.act) {
         await browser.evaluate(shot.act);
         await browser.waitFor(shot.then);

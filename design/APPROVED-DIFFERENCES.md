@@ -451,6 +451,15 @@ Approved by the owner on 12 December 2026. There is no P5.
 | P32 | How it works, scout step 4 | Send a request with a clear reason, like a trial invite. |
 | P33 | Home, step 3 | Accept a request, then choose what to share. |
 
+### Inbox choices, proposed
+
+Made while building step 3, waiting for the owner.
+
+| # | Where | What |
+|---|---|---|
+| IN1 | An answered card | The status words of P27, "Accepted" or "Declined", where the buttons were |
+| IN2 | Browser tab | "Scout requests · MetrikXI", the artboard's own title |
+
 ### Rules 02 sentence, proposed
 
 P30: approved as words, waiting for the owner to see a screenshot of the Rules card
@@ -593,6 +602,35 @@ Markup, row Contact requests 5:
 
 ```built
 <textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea><span style="color:#B7C0F2">Write dates in words, like 14 March, not 14/03/2027.</span><span style="color:#B7C0F2">Do not include email addresses, phone numbers, links or social media names. They are refused.</span>
+```
+
+### core/TalentInbox
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact requests 6 | Accept to open a chat. Decline and the scout is told politely. Your contact details stay hidden either way. | Accept, then choose what to share. Decline and the scout sees “Declined”. A scout sees a contact only if you share it. |
+| Contact requests 7 | U19 recruitment · verified scout | Name as given by the scout · Verified scout |
+| Contact requests 7 | Regional scout, south · verified scout | Name as given by the scout · Verified scout |
+| Contact requests 9 | A real scout never asks for money, travel fees or private photos. If anyone does, report it and they get a red card. | MetrikXI never asks you for money. If anyone asks for money, travel fees or private photos, do not pay or send anything, and report it. |
+
+Markup, row Contact requests 7:
+
+```drawn
+<p style="margin:0;font-size:18px;line-height:1.5">“We liked your weak foot challenge. Can you join a trial session on Saturday 14 Dec at 10:00 in Sousse?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept and chat</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+```built
+<p style="margin:0;font-size:18px;line-height:1.5">“We liked your weak foot challenge. Can you join a trial session on Saturday 14 Dec at 10:00 in Sousse?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+Markup, row Contact requests 7:
+
+```drawn
+<p style="margin:0;font-size:18px;line-height:1.5">“Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept and chat</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+```built
+<p style="margin:0;font-size:18px;line-height:1.5">“Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
 ```
 
 ### core/LogIn

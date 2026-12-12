@@ -117,7 +117,10 @@ describe('Header links', () => {
   it('shows a player "My profile", the one page of theirs that works', async () => {
     const { page } = await render(PLAYER);
 
-    expect(links(page, '.pills')).toEqual([['My profile', '/open-talent/profile']]);
+    expect(links(page, '.pills')).toEqual([
+      ['My profile', '/open-talent/profile'],
+      ['Requests', '/open-talent/requests'],
+    ]);
   });
 
   it.each([
