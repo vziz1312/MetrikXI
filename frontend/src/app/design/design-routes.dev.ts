@@ -8,6 +8,7 @@ import { CanvasOffside } from '../canvas/offside/canvas-offside';
 import { CanvasQuiz } from '../canvas/quiz/canvas-quiz';
 import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
+import { CanvasScoutRequests } from '../canvas/scout-requests/canvas-scout-requests';
 import { CanvasTalentInbox } from '../canvas/talent-inbox/canvas-talent-inbox';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { CanvasTwins } from '../canvas/twins/canvas-twins';
@@ -162,6 +163,19 @@ export const designRoutes: Routes = [
           note: NOTE,
           bell: true,
           account: { initials: 'AT', label: 'Amine', tone: 'player' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/scout-requests',
+    component: CanvasScoutRequests,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links('Requests', 'Discover', 'Requests', 'Dashboard', 'Shadow XI', 'Briefs'),
+          account: { initials: 'SC', label: 'Sami · Scout', tone: 'scout' },
         },
       } satisfies PageLayout,
     },

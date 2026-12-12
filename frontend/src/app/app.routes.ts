@@ -161,6 +161,13 @@ export const routes: Routes = [
 
   // Players and scouts only: an admin account is not deleted from the site.
   {
+    path: 'scout/requests',
+    loadComponent: () => import('./requests/sent/sent-page').then((m) => m.SentPage),
+    title: 'Your requests · MetrikXI',
+    data: { layout: PRIVATE },
+    canActivate: [roleGuard('scout')], // the unverified get a card that says why
+  },
+  {
     path: 'account',
     loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
     title: 'Account · MetrikXI',

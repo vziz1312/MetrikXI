@@ -58,6 +58,8 @@ async function openApp(me: object | null = null) {
     http
       .match((request) => request.url === '/api/talents')
       .forEach((request) => request.flush({ items: [], has_next: false }));
+    // A scout's requests: none sent.
+    http.match('/api/scout/requests').forEach((request) => request.flush({ items: [] }));
     await fixture.whenStable();
   };
   await go('/');
@@ -167,6 +169,7 @@ describe('App routes', () => {
     ['/account', 'scout'],
     [`/open-talent/${ID}/request`, 'scout'],
     ['/open-talent/requests', 'player'],
+    ['/scout/requests', 'scout'],
   ])('asks search engines not to list %s', async (url, role) => {
     const { go } = await openApp({
       display_name: 'Sam Scout',

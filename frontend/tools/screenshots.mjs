@@ -47,6 +47,32 @@ const send = ({ reason, note }) => `(async () => {
 
 const REQUEST_PAGE = `/open-talent/${ID}/request`;
 
+// --- The scout's own requests ---
+
+const SENT_PAGE = '/scout/requests';
+const mine = (number, talent_name, reason, status, day, has_contact = false) => ({
+  request_id: `00000000-0000-4000-9000-00000000000${number}`,
+  talent_name,
+  reason,
+  note: 'We would like to see more of you.',
+  status,
+  created_at: `2027-03-${String(day).padStart(2, '0')}T12:00:00Z`,
+  has_contact,
+});
+const ROWS = {
+  waiting: mine(1, 'Amine Invented', 'trial', 'pending', 14),
+  shared: mine(2, 'Sana Invented', 'more_clips', 'accepted', 12, true),
+  unshared: mine(3, 'Youssef Invented', 'watch_match', 'accepted', 10),
+  declined: mine(4, 'Nadia Invented', 'hello', 'declined', 6),
+  expired: mine(5, 'Karim Invented', 'trial', 'expired', 2),
+  unnamed: mine(6, null, 'trial', 'pending', 1),
+};
+const SHARED_CONTACT = [
+  { kind: 'email', value: 'sana.invented@example.com' },
+  { kind: 'phone', value: '+216 00 000 000' },
+  { kind: 'link', value: 'https://example.com/sana-invented/clips' },
+];
+
 // --- The talent's inbox ---
 
 const TALENT = {
@@ -183,6 +209,39 @@ const SHOTS = [
     ready: 'mx-scout-verify .card',
   },
   ...[
+    { name: 'scout-requests-empty', sent: [] },
+    { name: 'scout-requests-waiting', sent: [ROWS.waiting] },
+    { name: 'scout-requests-accepted-no-contact', sent: [ROWS.unshared] },
+    {
+      name: 'scout-requests-contact-shown',
+      sent: [ROWS.shared],
+      detail: { status: 200, body: { ...ROWS.shared, contact: SHARED_CONTACT } },
+      act: press('mx-shown-contact .toggle'),
+      then: 'mx-shown-contact li',
+    },
+    { name: 'scout-requests-declined', sent: [ROWS.declined] },
+    { name: 'scout-requests-expired', sent: [ROWS.expired] },
+    { name: 'scout-requests-no-name', sent: [ROWS.unnamed] },
+    { name: 'scout-requests-all', sent: Object.values(ROWS) },
+    {
+      name: 'scout-requests-429',
+      sent: [ROWS.shared],
+      detail: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: press('mx-shown-contact .toggle'),
+      then: 'mx-shown-contact .error',
+    },
+    {
+      name: 'scout-requests-confirm-email',
+      me: { ...SCOUT, email_verified: false },
+      ready: 'mx-confirm-email',
+    },
+    {
+      name: 'scout-requests-unverified',
+      me: { ...SCOUT, scout_verified: false },
+      ready: 'mx-scout-verify .card',
+    },
+  ].map((one) => ({ path: SENT_PAGE, ready: 'mx-sent-view .card', ...one })),
+  ...[
     { name: 'inbox-new' },
     { name: 'inbox-accepted', act: filter('accepted'), then: '.status' },
     { name: 'inbox-declined', act: filter('declined'), then: '.status' },
@@ -295,6 +354,11 @@ function api(request, response) {
   };
   if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
   if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
+  if (path === '/api/scout/requests') return answer(200, { items: shot.sent ?? [] });
+  if (path.startsWith('/api/scout/requests/')) {
+    const { status, body, retryAfter } = shot.detail;
+    return answer(status, body, retryAfter ? { 'retry-after': String(retryAfter) } : {});
+  }
   if (path === LIST && request.method === 'GET') {
     return answer(200, (reads++ && shot.again) || (shot.inbox ?? FULL));
   }

@@ -478,6 +478,20 @@ before it is approved for good.
 | SH5 | The second button while changing | "Cancel" in place of "Skip for now": it goes back to SH2 and nothing is changed |
 | SH6 | "Stop sharing" | No question first |
 
+### The scout's page, proposed
+
+Made while building step 6, waiting for the owner. The line under an accepted row is
+not drawn, so the design build leaves it out: the screenshots show it.
+
+| # | Where | What |
+|---|---|---|
+| SR1 | The card, alone on its page | The drawn width, on the left. The full width on a phone |
+| SR2 | The page's headline | The card's own title, "Your requests.", as drawn. No second heading above it |
+| SR3 | Shared values | Each under its kind: "Email", "Phone", "Link" or "Other" |
+| SR4 | Confirm-email card | P6, as on the request form |
+| SR5 | Browser tab | "Your requests · MetrikXI" |
+| SR6 | "Expired" | The drawn look of "Declined" |
+
 ### Rules 02 sentence, proposed
 
 P30: approved as words, waiting for the owner to see a screenshot of the Rules card
@@ -649,6 +663,25 @@ Markup, row Contact requests 7:
 
 ```built
 <p style="margin:0;font-size:18px;line-height:1.5">“Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+### core/ScoutHome
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact request wording P26 | Your requests | Your requests. |
+| Contact request wording P28 | Trial invite · Sat 10:00 | Trial invite · sent 14 March |
+| Contact request wording P28 | Trial invite · guardian copied | Trial invite · sent 12 March |
+| Contact request wording P28 | More clips | More clips · sent 10 March |
+| Contact request wording P28 | Watch a match | Watch a match · sent 2 March |
+
+Markup, row Contact requests 12:
+
+```drawn
+<a href="#">All</a>
+```
+
+```built
 ```
 
 ### core/LogIn

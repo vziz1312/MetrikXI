@@ -66,6 +66,7 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
   ],
   scout: [
     talents('Discover'),
+    built('Requests', '/scout/requests'),
     planned('Dashboard', '/scout/dashboard'),
     planned('Shadow XI', '/scout/shadow-xi'),
     planned('Briefs', '/scout/briefs'),

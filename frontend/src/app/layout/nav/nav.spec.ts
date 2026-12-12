@@ -80,7 +80,10 @@ describe('Header links', () => {
 
   it('shows a scout "Discover", highlighted on the list and on a profile', async () => {
     const { fixture, page, router } = await render(SCOUT);
-    expect(links(page, '.pills')).toEqual([['Discover', '/open-talent']]);
+    expect(links(page, '.pills')).toEqual([
+      ['Discover', '/open-talent'],
+      ['Requests', '/scout/requests'],
+    ]);
 
     for (const [url, current] of [
       ['/open-talent?foot=left', 'page'],
@@ -110,7 +113,8 @@ describe('Header links', () => {
     const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
     for (const address of addresses) {
-      expect(['/', '/open-talent', '/account', '/admin', '/verify-email']).toContain(address);
+      const live = ['/', '/open-talent', '/scout/requests', '/account', '/admin', '/verify-email'];
+      expect(live).toContain(address);
     }
   });
 
@@ -145,7 +149,7 @@ describe('Header links', () => {
     expect(Object.fromEntries(labels)).toEqual({
       guest: ['How it works', 'Talents', 'Rules'],
       player: ['Dashboard', 'My profile', 'Requests', 'Challenges', 'Messages'],
-      scout: ['Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'],
+      scout: ['Discover', 'Requests', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'],
       admin: ['Moderation', 'Scouts', 'Reports'],
     });
     expect(

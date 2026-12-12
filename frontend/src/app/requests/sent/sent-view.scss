@@ -1,0 +1,125 @@
+// core/ScoutHome, the "Your requests" card. The numbers are the artboard's.
+@use 'canvas-tokens' as t;
+
+// The card sits straight in the page's own <main>.
+:host {
+  display: contents;
+}
+
+// The drawn width, on the left: alone it would stretch across the page.
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 616px;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+h1 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-34;
+  font-weight: 900;
+  line-height: t.$lh-100;
+  text-transform: uppercase;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-14;
+  padding: t.$sp-12 0;
+  border-top: 1px solid t.$periwinkle-20;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$r-round;
+  background: t.$periwinkle;
+  color: t.$navy;
+  font-family: t.$font-headline;
+  font-size: t.$fs-18;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.line {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 t.$sp-12;
+  border-radius: t.$r-16;
+  // No fallback, as the artboard writes this one.
+  font: 700 t.$fs-13 Barlow;
+}
+
+.status--accepted {
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.status--pending {
+  border: 2px solid t.$periwinkle;
+}
+
+// "Expired" is not drawn: the drawn look of "Declined".
+.status--declined,
+.status--expired {
+  border: 2px solid t.$periwinkle-40;
+  color: t.$periwinkle;
+}
+
+.empty {
+  margin: 0;
+  color: t.$periwinkle;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+// There is no phone design.
+@media (max-width: 599px) {
+  .card {
+    padding: t.$sp-24;
+  }
+}

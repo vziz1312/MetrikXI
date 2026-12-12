@@ -379,20 +379,24 @@ export function compareTexts(expected, actual) {
 
 /**
  * Draws the artboard and the app at the same size and compares them. `header`
- * compares the header alone.
+ * compares the header alone. `card` compares the two `root` elements alone,
+ * wherever each sits: their size, their pixels and their text, measured from
+ * their own corner.
  */
-export async function compareScreen(browser, { want, got, size, header = false }) {
+export async function compareScreen(browser, { want, got, size, header = false, card = false }) {
   const draw = async ({ url, root, ready }) => {
     await browser.open(url, { ...size, ready });
     const box = await browser.measure(root);
-    const area = header ? box : { x: 0, y: 0, ...size };
-    return { box, texts: await browser.texts(root), png: await browser.screenshot(area) };
+    const area = header || card ? box : { x: 0, y: 0, ...size };
+    const texts = await browser.texts(root, { relative: card });
+    return { box, texts, png: await browser.screenshot(area) };
   };
   const artboard = await draw(want);
   const app = await draw(got);
 
   const problems = compareTexts(artboard.texts, app.texts);
-  const sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
+  let sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
+  if (card) sizes = ['width', 'height'];
   for (const key of sizes) {
     if (artboard.box[key] !== app.box[key]) {
       problems.unshift(`${key}: artboard ${artboard.box[key]}, app ${app.box[key]}`);
