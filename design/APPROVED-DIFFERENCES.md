@@ -460,8 +460,8 @@ Approved by the owner on 12 December 2026.
 | IN1 | An answered card | The status words of P27, "Accepted" or "Declined", where the buttons were |
 | IN2 | Browser tab | "Scout requests · MetrikXI", the artboard's own title |
 | IN3 | Initials in every round badge | Accents are left off Latin letters, as the artboard writes "ES" for "Étoile Sahel" |
-| IN4 | "Cancel" on "Report and block?" (proposed) | Back to the box, with what was written. "Cancel" on the box closes it |
-| IN5 | A reported card, after the filter changes (proposed) | "Report" shows again: the API does not say a request was reported. A second report changes nothing while the first is open |
+| IN4 | "Cancel" on "Report and block?" | Back to the box, with what was written. "Cancel" on the box closes it |
+| IN5 | A reported card, after the filter changes | "Report" shows again: the API does not say a request was reported. A second report changes nothing while the first is open |
 
 ### Sharing step, undrawn
 
@@ -471,12 +471,12 @@ before it is approved for good.
 
 | # | Where | What |
 |---|---|---|
-| SH1 | Accepted card, nothing shared | The form, open. "Skip for now" folds it into a "Share contact" button |
+| SH1 | Accepted card, nothing shared | A "Share contact" button. The form is open only on a card just accepted on this page, where "Skip for now" folds it back |
 | SH2 | Accepted card, something shared | "You are sharing a contact with this scout.", "Change" and "Stop sharing" |
 | SH3 | After "Stop sharing" | The stopped sentence and a "Share contact" button |
-| SH4 | Kind of a new box (proposed) | "Email" is picked |
-| SH5 | The second button while changing (proposed) | "Cancel" in place of "Skip for now": it goes back to SH2 and nothing is changed |
-| SH6 | "Stop sharing" (proposed) | No question first |
+| SH4 | Kind of a new box | "Email" is picked |
+| SH5 | The second button while changing | "Cancel" in place of "Skip for now": it goes back to SH2 and nothing is changed |
+| SH6 | "Stop sharing" | No question first |
 
 ### Rules 02 sentence, proposed
 

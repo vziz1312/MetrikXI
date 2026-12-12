@@ -81,7 +81,7 @@ describe('Login page', () => {
     const request = await t.reply('/api/auth/login', { ...ANA });
     expect(request.body).toEqual({ email: 'ana@example.com', password: PASSWORD });
     expect(request.urlWithParams).toBe('/api/auth/login');
-    await t.refresh();
+    await t.until('/rules');
     expect(t.router.url).toBe('/rules');
   });
 

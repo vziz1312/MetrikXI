@@ -121,6 +121,7 @@ const filter = (status) => press(`[data-filter="${status}"]`);
 const sharing = (items, ...then) =>
   `(async () => {
     ${click('[data-filter="accepted"]')}; ${pause}
+    if (document.querySelector(".open")) { ${click('.open')}; ${pause} }
     for (const [place, [kind, value]] of ${JSON.stringify(items)}.entries()) {
       if (place) { ${click('.add')}; ${pause} }
       const item = document.querySelectorAll(".item")[place];
@@ -237,7 +238,7 @@ const SHOTS = [
       then: '.done',
     },
     { name: 'inbox-report-accepted', act: filter('accepted'), then: '.status' },
-    { name: 'inbox-share-form', act: filter('accepted'), then: '.step' },
+    { name: 'inbox-share-form', act: sharing([]), then: '.send' },
     {
       name: 'inbox-share-item-error',
       post: {
@@ -260,7 +261,7 @@ const SHOTS = [
       act: sharing([...ONE, ['phone', '+216 00 000 000'], ['link', 'https://example.com/clips']]),
       then: '.item:nth-of-type(3)',
     },
-    { name: 'inbox-share-folded', act: sharing([], '.close'), then: '.open' },
+    { name: 'inbox-share-folded', act: filter('accepted'), then: '.open' },
     { name: 'inbox-share-shared', inbox: SHARED, act: filter('accepted'), then: '.change' },
     { name: 'inbox-share-changing', inbox: SHARED, act: sharing([], '.change'), then: '.send' },
     {

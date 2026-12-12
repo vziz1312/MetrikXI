@@ -47,11 +47,27 @@ async function press(t: Opened, selector: string, index = 0) {
   await t.refresh();
 }
 
-/** The inbox on the "Accepted" filter, with one accepted request. */
+/** The inbox on the "Accepted" filter, with one request accepted before. */
 async function accepted(over: Partial<InboxItem> = {}) {
   const t = await openPage(ADDRESS, PLAYER);
   await t.reply(LIST, inbox(request(over)));
   await press(t, '[data-filter="accepted"]');
+  return t;
+}
+
+/** The same, with the form opened from its button. */
+async function form() {
+  const t = await accepted();
+  await press(t, '.open');
+  return t;
+}
+
+/** A request accepted a moment ago, on this page. */
+async function justAccepted() {
+  const t = await openPage(ADDRESS, PLAYER);
+  await t.reply(LIST, inbox(request({ status: 'pending', decided_at: null })));
+  await press(t, '.accept');
+  await t.reply(`${LIST}/${ID}/accept`, request());
   return t;
 }
 
@@ -71,8 +87,17 @@ const kind = (t: Opened, item: number, value: string) =>
 const send = (t: Opened) => press(t, '.send');
 
 describe('Sharing a contact: the form', () => {
-  it('is open on an accepted request, with the approved words, and takes no focus', async () => {
+  it('is folded on a request accepted before, behind "Share contact"', async () => {
     const t = await accepted();
+
+    expect(t.q('mx-share-contact form')).toBeNull();
+    expect(all(t, 'mx-share-contact button')).toEqual(['Share contact']);
+    expect(all(t, 'mx-share-contact p')).toEqual([]);
+    expect(document.activeElement).not.toBe(t.q('.open'));
+  });
+
+  it('opens from the button, with the approved words, and takes the focus', async () => {
+    const t = await form();
 
     expect(clean(t.q('.step h3'))).toBe('Share a contact');
     expect(all(t, '.step .line')).toEqual([
@@ -84,21 +109,28 @@ describe('Sharing a contact: the form', () => {
     expect(values(t)).toEqual(['']);
     expect(clean(t.q('.send'))).toBe('Share contact');
     expect(clean(t.q('.close'))).toBe('Skip for now');
-    expect(document.activeElement).not.toBe(t.q('.step h3'));
-  });
-
-  it('takes the focus straight after Accept', async () => {
-    const t = await openPage(ADDRESS, PLAYER);
-    await t.reply(LIST, inbox(request({ status: 'pending', decided_at: null })));
-
-    await press(t, '.accept');
-    await t.reply(`${LIST}/${ID}/accept`, request());
-
     expect(document.activeElement).toBe(t.q('.step h3'));
   });
 
+  it('is open straight after Accept, with the focus', async () => {
+    const t = await justAccepted();
+
+    expect(t.q('mx-share-contact form')).not.toBeNull();
+    expect(document.activeElement).toBe(t.q('.step h3'));
+  });
+
+  it('is folded again once the card is left and come back to', async () => {
+    const t = await justAccepted();
+
+    await press(t, '[data-filter="declined"]');
+    await press(t, '[data-filter="accepted"]');
+
+    expect(t.q('mx-share-contact form')).toBeNull();
+    expect(clean(t.q('.open'))).toBe('Share contact');
+  });
+
   it('holds one to three boxes', async () => {
-    const t = await accepted();
+    const t = await form();
     expect(t.q('.remove')).toBeNull();
 
     await press(t, '.add');
@@ -114,7 +146,7 @@ describe('Sharing a contact: the form', () => {
   });
 
   it('changes the box to the kind picked, and offers the account email only for Email', async () => {
-    const t = await accepted();
+    const t = await form();
 
     await kind(t, 0, 'phone');
     expect(boxes(t)[0].type).toBe('tel');
@@ -125,7 +157,7 @@ describe('Sharing a contact: the form', () => {
   });
 
   it('fills the account email when asked, and sends nothing', async () => {
-    const t = await accepted();
+    const t = await form();
     expect(values(t)).toEqual(['']);
 
     await press(t, '.own');
@@ -136,7 +168,7 @@ describe('Sharing a contact: the form', () => {
   });
 
   it('drops the words on "Skip for now" and folds into one button', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
 
     await press(t, '.close');
@@ -151,7 +183,7 @@ describe('Sharing a contact: the form', () => {
   });
 
   it('keeps what was typed while the report box is open and closed again', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
 
     await press(t, '.link');
@@ -166,7 +198,7 @@ describe('Sharing a contact: the form', () => {
 
 describe('Sharing a contact: sending', () => {
   it('sends the whole list once, then keeps none of it', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
     await press(t, '.add');
     await kind(t, 1, 'phone');
@@ -192,7 +224,7 @@ describe('Sharing a contact: sending', () => {
   });
 
   it('puts each refusal under its own box', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
     await press(t, '.add');
     await kind(t, 1, 'link');
@@ -243,7 +275,7 @@ describe('Sharing a contact: sending', () => {
       'Too many attempts. Try again in about 10 minutes.',
     ],
   ])('says why after a %i, and keeps the words', async (status, body, headers, sentence) => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
 
     await send(t);
@@ -255,7 +287,7 @@ describe('Sharing a contact: sending', () => {
   });
 
   it('after a 404 reads the list again and says why', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
 
     await send(t);
@@ -267,7 +299,7 @@ describe('Sharing a contact: sending', () => {
   });
 
   it('goes to Log in when the session ended', async () => {
-    const t = await accepted();
+    const t = await form();
     await type(t, 0, 'ana@example.com');
 
     await send(t);

@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -40,6 +41,9 @@ type Focus = 'heading' | 'shared' | 'stopped' | 'change' | 'open';
  * them or stop. No artboard draws it: see design/APPROVED-DIFFERENCES.md, "Contact
  * requests" P20 to P25.
  *
+ * With nothing shared, the form is open only on a request accepted a moment ago.
+ * Otherwise it waits behind a "Share contact" button.
+ *
  * What is typed lives only while the form is open. The API never says what was
  * shared, only that something is, so "Change" starts from an empty form.
  */
@@ -55,7 +59,7 @@ export class ShareContact {
   readonly requestId = input.required<string>();
   /** Is something shared with the scout now? */
   readonly hasContact = input.required<boolean>();
-  /** The request was accepted a moment ago: take the reader to this step. */
+  /** The request was accepted a moment ago: the form is open and takes the focus. */
   readonly takeFocus = input(false);
 
   readonly shared = output<void>();
@@ -70,7 +74,8 @@ export class ShareContact {
   protected readonly general = signal('');
   protected readonly busy = signal(false);
   private readonly changing = signal(false); // "Change" was pressed
-  private readonly folded = signal(false); // "Skip for now", or after "Stop sharing"
+  /** Folded into "Share contact", unless the request was accepted just now. */
+  private readonly folded = linkedSignal(() => !this.takeFocus());
   protected readonly justStopped = signal(false);
 
   protected readonly view = computed<'form' | 'shared' | 'folded'>(() => {
