@@ -58,6 +58,8 @@ async function openApp(me: object | null = null) {
     http
       .match((request) => request.url === '/api/talents')
       .forEach((request) => request.flush({ items: [], has_next: false }));
+    // A scout's requests: none sent.
+    http.match('/api/scout/requests').forEach((request) => request.flush({ items: [] }));
     await fixture.whenStable();
   };
   await go('/');
@@ -161,6 +163,24 @@ describe('App routes', () => {
       expect(TestBed.inject(Router).url).toBe(url);
       expect(robots()).toBe('noindex');
     }
+  });
+
+  it.each([
+    ['/account', 'scout'],
+    [`/open-talent/${ID}/request`, 'scout'],
+    ['/open-talent/requests', 'player'],
+    ['/scout/requests', 'scout'],
+  ])('asks search engines not to list %s', async (url, role) => {
+    const { go } = await openApp({
+      display_name: 'Sam Scout',
+      role,
+      email_verified: true,
+      scout_verified: true,
+    });
+    await go(url);
+
+    expect(TestBed.inject(Router).url).toBe(url);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
   });
 
   it('asks search engines not to list the not-found page or Log in', async () => {

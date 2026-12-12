@@ -22,7 +22,7 @@ export class HowItWorks {
         { title: 'Go live', line: 'Set your signal, confirm your email, then publish.' },
         {
           title: 'Answer scouts',
-          line: 'Coming later: accept or decline, and chat inside MetrikXI.',
+          line: 'Accept or decline. Share a contact only if you choose to.',
         },
       ],
     },
@@ -34,7 +34,7 @@ export class HowItWorks {
         { title: 'Shortlist', line: 'Coming later: save talents to your Shadow XI.' },
         {
           title: 'Reach out',
-          line: 'Coming later: send a request with a clear reason, like a trial invite.',
+          line: 'Send a request with a clear reason, like a trial invite.',
         },
       ],
     },

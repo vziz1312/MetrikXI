@@ -9,7 +9,8 @@ Football scouting for players outside the professional system. A player builds a
 - **Open talent profiles are self-reported.** The player writes them and MetrikXI does not check or measure what they say. The site labels them "self-reported".
 - **Adults only, for now.** You must be 18 or over to sign up.
 - **Scouts are verified by hand.** Before searching, a scout confirms their email and the owner verifies them with a command. A published profile can also be opened by anyone who has its link, unless the player turns the link off.
-- **No contact between scouts and players yet.** There are no requests or messages. A profile never shows the player's email or date of birth.
+- **Contact requests.** A verified scout can ask a player for contact. The player accepts, declines, or reports the request and blocks the scout. After accepting, the player may share a contact with that scout and stop later. A profile never shows the player's email or date of birth.
+- **Not built:** messages, a notification bell, a setting to turn the request emails off, dashboards, and a block on requests to a player whose signal is "Not right now". Request emails are sent only while the mail server is on your own computer.
 
 Built with Angular, FastAPI and PostgreSQL (in Docker).
 

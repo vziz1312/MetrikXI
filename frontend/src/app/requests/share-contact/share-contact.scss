@@ -1,0 +1,158 @@
+// Not drawn. The chips and the box are core/ContactRequest's, the buttons the inbox's.
+@use 'canvas-tokens' as t;
+
+// The step sits straight in the card's column.
+:host {
+  display: contents;
+}
+
+// Hidden, not removed, while the report box is open.
+:host([hidden]) {
+  display: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-12;
+  margin: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: t.$fs-18;
+  font-weight: 700;
+}
+
+.line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+.strong {
+  margin: 0;
+  font-weight: 700;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-8;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-8;
+}
+
+// A radio button drawn as the request form's chip.
+.chip {
+  position: relative;
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-36;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-50;
+  border-radius: t.$r-18;
+  color: t.$chalk;
+  font: 700 t.$fs-14 t.$font-body;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // Drawn 36px high; this makes what can be touched 44px.
+  &::after {
+    position: absolute;
+    inset: -4px 0;
+    content: '';
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid t.$periwinkle;
+    outline-offset: 3px;
+  }
+}
+
+.chip--on {
+  border: 0;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: t.$tap-48;
+  padding: t.$sp-12 t.$sp-14;
+  border: 1px solid t.$periwinkle-45;
+  border-radius: t.$r-12;
+  background: t.$navy;
+  color: t.$chalk;
+  font: 500 t.$fs-16 t.$font-body;
+}
+
+.item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-24;
+}
+
+// The small actions, drawn as "Report profile" is.
+.quiet {
+  align-self: flex-start;
+  min-height: t.$tap-44;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}

@@ -32,7 +32,7 @@ export class Home {
       line: 'Position, foot, skills and highlight links, all in one place.',
     },
     { title: 'Go live', line: 'Scouts filter by what they need and your profile shows up.' },
-    { title: 'Get the call', line: 'Coming later: scout requests and chat.' },
+    { title: 'Get the call', line: 'Accept a request, then choose what to share.' },
   ];
 
   // Hidden for now. Each card comes back when its feature works.

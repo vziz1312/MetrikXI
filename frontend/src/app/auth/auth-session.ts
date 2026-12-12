@@ -77,6 +77,22 @@ export class AuthSession {
     return answered;
   }
 
+  /**
+   * The signed-in person's own address, asked for each time and not kept here:
+   * a talent may choose to fill it into a contact they share. null if the API
+   * does not answer.
+   */
+  async accountEmail(): Promise<string | null> {
+    try {
+      const me = await firstValueFrom(
+        this.http.get<{ email: string }>(`${AUTH}/me`).pipe(timeout(ME_TIMEOUT_MS)),
+      );
+      return me.email;
+    } catch {
+      return null;
+    }
+  }
+
   async logIn(email: string, password: string): Promise<void> {
     const me = await firstValueFrom(this.http.post<Account>(`${AUTH}/login`, { email, password }));
     this.account.set(pick(me));

@@ -2,11 +2,14 @@
 // Every person and number here is invented, as in the artboards.
 import { Component, Type } from '@angular/core';
 import { Routes } from '@angular/router';
+import { CanvasContactRequest } from '../canvas/contact-request/canvas-contact-request';
 import { CanvasDiscover } from '../canvas/discover/canvas-discover';
 import { CanvasOffside } from '../canvas/offside/canvas-offside';
 import { CanvasQuiz } from '../canvas/quiz/canvas-quiz';
 import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
+import { CanvasScoutRequests } from '../canvas/scout-requests/canvas-scout-requests';
+import { CanvasTalentInbox } from '../canvas/talent-inbox/canvas-talent-inbox';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { CanvasTwins } from '../canvas/twins/canvas-twins';
 import { HeaderLink, HeaderView } from '../layout/nav/header-view';
@@ -129,6 +132,49 @@ export const designRoutes: Routes = [
           links: links('Discover', 'Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'),
           note: NOTE,
           bell: true,
+          account: { initials: 'SC', label: 'Sami · Scout', tone: 'scout' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/contact-request',
+    component: CanvasContactRequest,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links('Discover', 'Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'),
+          note: NOTE,
+          bell: true,
+          account: { initials: 'SC', label: 'Sami · Scout', tone: 'scout' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/talent-inbox',
+    component: CanvasTalentInbox,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links('Requests', 'Dashboard', 'My profile', 'Requests', 'Challenges', 'Messages'),
+          note: NOTE,
+          bell: true,
+          account: { initials: 'AT', label: 'Amine', tone: 'player' },
+        },
+      } satisfies PageLayout,
+    },
+  },
+  {
+    path: '__design/scout-requests',
+    component: CanvasScoutRequests,
+    data: {
+      layout: {
+        canvas: true,
+        header: {
+          links: links('Requests', 'Discover', 'Requests', 'Dashboard', 'Shadow XI', 'Briefs'),
           account: { initials: 'SC', label: 'Sami · Scout', tone: 'scout' },
         },
       } satisfies PageLayout,

@@ -1,0 +1,138 @@
+// core/TalentInbox. The numbers are the artboard's.
+@use 'canvas-tokens' as t;
+
+// The heading and the cards sit in the page's own <main>.
+:host {
+  display: contents;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: t.$sp-24;
+}
+
+.top__title {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-14;
+}
+
+.eyebrow {
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-80;
+  font-weight: 900;
+  line-height: t.$lh-92;
+  text-transform: uppercase;
+  text-wrap: balance;
+
+  span {
+    color: t.$coral;
+  }
+}
+
+.lead {
+  max-width: 62ch;
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-19;
+  line-height: t.$lh-150;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-10;
+}
+
+// A button drawn as the artboard's chip.
+.filter {
+  position: relative;
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-36;
+  padding: 0 t.$sp-14;
+  border: 1px solid t.$periwinkle-50;
+  border-radius: t.$r-18;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-14 t.$font-body;
+
+  // Drawn 36px high; this makes what can be touched 44px.
+  &::after {
+    position: absolute;
+    inset: -4px 0;
+    content: '';
+  }
+}
+
+// The picked one has no border, as drawn.
+.filter--on {
+  border: 0;
+  background: t.$coral;
+  color: t.$navy;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.empty p {
+  margin: 0;
+  color: t.$periwinkle;
+}
+
+.safety {
+  padding: t.$sp-20;
+}
+
+.safety__row {
+  display: flex;
+  align-items: center;
+  gap: t.$sp-14;
+
+  svg {
+    flex: none;
+  }
+
+  p {
+    margin: 0;
+    color: t.$periwinkle;
+  }
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+// There is no phone design.
+@media (max-width: 599px) {
+  h1 {
+    font-size: t.$fs-56;
+  }
+
+  .empty {
+    padding: t.$sp-24;
+  }
+}

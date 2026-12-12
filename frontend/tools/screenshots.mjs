@@ -1,0 +1,409 @@
+// Screenshots of states no artboard draws, for the owner to approve: the real app
+// (run `npm run build` first) with invented answers in place of the API, at 1280px
+// and at 375px. Every person, message and number here is made up, and adult.
+//
+//   node tools/screenshots.mjs        -> dist/screenshots/ (ignored by Git)
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openBrowser, serve } from './browser.mjs';
+
+const frontend = fileURLToPath(new URL('..', import.meta.url));
+const app = join(frontend, 'dist/frontend/browser');
+const out = join(frontend, 'dist/screenshots');
+if (!existsSync(join(app, 'index.html'))) throw new Error('Run `npm run build` first.');
+
+const SCOUT = {
+  display_name: 'Sami Invented',
+  role: 'scout',
+  email_verified: true,
+  scout_verified: true,
+  email: 'sami@example.com',
+};
+const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+const PLAYER = {
+  public_id: ID,
+  display_name: 'Ziad Invented',
+  position: 'LW',
+  strong_foot: 'left',
+  age: 24,
+  city: 'Tunis',
+};
+const NOTE = 'We saw your clips and would like to watch you play on 14 March.';
+const refusal = (status, code, msg, loc) => ({
+  status,
+  body: { detail: [{ loc, code, msg }] },
+});
+
+/** Fills the form in the page, then presses "Send request". */
+const send = ({ reason, note }) => `(async () => {
+  ${reason ? `document.querySelector('input[value="${reason}"]').click();` : ''}
+  const box = document.querySelector('textarea');
+  box.value = ${JSON.stringify(note)};
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  await new Promise((done) => setTimeout(done, 100));
+  document.querySelector('button[type="submit"]').click();
+})()`;
+
+const REQUEST_PAGE = `/open-talent/${ID}/request`;
+
+// --- The scout's own requests ---
+
+const SENT_PAGE = '/scout/requests';
+const mine = (number, talent_name, reason, status, day, has_contact = false) => ({
+  request_id: `00000000-0000-4000-9000-00000000000${number}`,
+  talent_name,
+  reason,
+  note: 'We would like to see more of you.',
+  status,
+  created_at: `2027-03-${String(day).padStart(2, '0')}T12:00:00Z`,
+  has_contact,
+});
+const ROWS = {
+  waiting: mine(1, 'Amine Invented', 'trial', 'pending', 14),
+  shared: mine(2, 'Sana Invented', 'more_clips', 'accepted', 12, true),
+  unshared: mine(3, 'Youssef Invented', 'watch_match', 'accepted', 10),
+  declined: mine(4, 'Nadia Invented', 'hello', 'declined', 6),
+  expired: mine(5, 'Karim Invented', 'trial', 'expired', 2),
+  unnamed: mine(6, null, 'trial', 'pending', 1),
+};
+const SHARED_CONTACT = [
+  { kind: 'email', value: 'sana.invented@example.com' },
+  { kind: 'phone', value: '+216 00 000 000' },
+  { kind: 'link', value: 'https://example.com/sana-invented/clips' },
+];
+
+// --- The talent's inbox ---
+
+const TALENT = {
+  display_name: 'Amine Invented',
+  role: 'player',
+  email_verified: true,
+  scout_verified: false,
+  email: 'amine@example.com',
+};
+const INBOX_PAGE = '/open-talent/requests';
+const LIST = '/api/talents/me/requests';
+const asked = (number, scout_name, reason, note, status = 'pending') => ({
+  request_id: `00000000-0000-4000-8000-00000000000${number}`,
+  scout_name,
+  reason,
+  note,
+  status,
+  created_at: '2026-12-01T10:00:00Z',
+  decided_at: status === 'pending' ? null : '2026-12-02T10:00:00Z',
+  has_contact: false,
+});
+const WAITING = [
+  asked(
+    1,
+    'Invented Coastal Academy',
+    'trial',
+    'We would like you to join a trial session on 14 March.',
+  ),
+  asked(
+    2,
+    'Sami Invented',
+    'more_clips',
+    'Good clips. Could you add a full half of a recent match?',
+  ),
+];
+const ANSWERED = [
+  asked(
+    3,
+    'Invented North Club',
+    'watch_match',
+    'We would like to watch your next match.',
+    'accepted',
+  ),
+  asked(4, 'Nadia Invented', 'hello', 'I saw your profile and wanted to say hello.', 'declined'),
+];
+const inbox = (items) => {
+  const count = (status) => items.filter((item) => item.status === status).length;
+  return {
+    items,
+    counts: { pending: count('pending'), accepted: count('accepted'), declined: count('declined') },
+  };
+};
+const FULL = inbox([...WAITING, ...ANSWERED]);
+
+const click = (selector) => `document.querySelector('${selector}').click()`;
+const pause = 'await new Promise((done) => setTimeout(done, 100));';
+/** Presses these one after the other. */
+const press = (...selectors) =>
+  `(async () => { ${selectors.map((one) => `${click(one)}; ${pause}`).join(' ')} })()`;
+/** Opens "Report" on the first card, writes, and presses these. */
+const report = (words, ...then) =>
+  `(async () => {
+    ${click('mx-request-card .link')}; ${pause}
+    const box = document.querySelector("textarea");
+    box.value = ${JSON.stringify(words)};
+    box.dispatchEvent(new Event("input"));
+    ${['.panel button[type=submit]', ...then].map((one) => `${click(one)}; ${pause}`).join(' ')}
+  })()`;
+const REPORTED = 'Asked me to pay a fee for the trial.';
+const filter = (status) => press(`[data-filter="${status}"]`);
+/** On "Accepted": fills the sharing form with these [kind, value] pairs, then presses. */
+const sharing = (items, ...then) =>
+  `(async () => {
+    ${click('[data-filter="accepted"]')}; ${pause}
+    if (document.querySelector(".open")) { ${click('.open')}; ${pause} }
+    for (const [place, [kind, value]] of ${JSON.stringify(items)}.entries()) {
+      if (place) { ${click('.add')}; ${pause} }
+      const item = document.querySelectorAll(".item")[place];
+      item.querySelector('input[value="' + kind + '"]').click(); ${pause}
+      const box = item.querySelector(".box");
+      box.value = value;
+      box.dispatchEvent(new Event("input"));
+    }
+    ${then.map((one) => `${click(one)}; ${pause}`).join(' ')}
+  })()`;
+const SHARED = inbox([...WAITING, { ...ANSWERED[0], has_contact: true }, ANSWERED[1]]);
+const ONE = [['email', 'amine@example.com']];
+
+// `path` is the page (the request form if not said), `me` is who is signed in,
+// `inbox` the talent's list (`then`, the second time it is read, is `again`),
+// `post` what sending or answering is answered, `act` what is done on
+// the page and `ready` what to wait for after it.
+const SHOTS = [
+  // The Rules page as anyone sees it, for the sentence in card 02.
+  { name: 'rules-02', path: '/rules', visitor: true, ready: 'mx-rules .report' },
+  { name: 'request-empty', ready: 'mx-request-view textarea' },
+  {
+    name: 'request-reason-missing',
+    ready: 'mx-request-view textarea',
+    act: send({ note: NOTE }),
+    then: '#reason-error',
+  },
+  {
+    name: 'request-contact-details',
+    ready: 'mx-request-view textarea',
+    post: refusal(422, 'contact_details', 'Do not put contact details in your message.', [
+      'body',
+      'note',
+    ]),
+    act: send({ reason: 'trial', note: 'Write to me at sami@example.com about a trial.' }),
+    then: '#note-error',
+  },
+  {
+    name: 'request-too-many',
+    ready: 'mx-request-view textarea',
+    // The scout's fourth try in an hour: the API says when to come back.
+    post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 2400 },
+    act: send({ reason: 'trial', note: NOTE }),
+    then: 'p[role="alert"]',
+  },
+  {
+    name: 'request-sent',
+    ready: 'mx-request-view textarea',
+    post: { status: 201, body: { request_id: ID, status: 'pending' } },
+    act: send({ reason: 'trial', note: NOTE }),
+    then: '.sent',
+  },
+  {
+    name: 'confirm-email-card',
+    me: { ...SCOUT, email_verified: false, scout_verified: false },
+    ready: 'mx-confirm-email .card',
+  },
+  {
+    name: 'waiting-card',
+    me: { ...SCOUT, scout_verified: false },
+    ready: 'mx-scout-verify .card',
+  },
+  ...[
+    { name: 'scout-requests-empty', sent: [] },
+    { name: 'scout-requests-waiting', sent: [ROWS.waiting] },
+    { name: 'scout-requests-accepted-no-contact', sent: [ROWS.unshared] },
+    {
+      name: 'scout-requests-contact-shown',
+      sent: [ROWS.shared],
+      detail: { status: 200, body: { ...ROWS.shared, contact: SHARED_CONTACT } },
+      act: press('mx-shown-contact .toggle'),
+      then: 'mx-shown-contact li',
+    },
+    { name: 'scout-requests-declined', sent: [ROWS.declined] },
+    { name: 'scout-requests-expired', sent: [ROWS.expired] },
+    { name: 'scout-requests-no-name', sent: [ROWS.unnamed] },
+    { name: 'scout-requests-all', sent: Object.values(ROWS) },
+    {
+      name: 'scout-requests-429',
+      sent: [ROWS.shared],
+      detail: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: press('mx-shown-contact .toggle'),
+      then: 'mx-shown-contact .error',
+    },
+    {
+      name: 'scout-requests-confirm-email',
+      me: { ...SCOUT, email_verified: false },
+      ready: 'mx-confirm-email',
+    },
+    {
+      name: 'scout-requests-unverified',
+      me: { ...SCOUT, scout_verified: false },
+      ready: 'mx-scout-verify .card',
+    },
+  ].map((one) => ({ path: SENT_PAGE, ready: 'mx-sent-view .card', ...one })),
+  ...[
+    { name: 'inbox-new' },
+    { name: 'inbox-accepted', act: filter('accepted'), then: '.status' },
+    { name: 'inbox-declined', act: filter('declined'), then: '.status' },
+    { name: 'inbox-confirm-decline', act: press('.decline'), then: '.confirm' },
+    {
+      name: 'inbox-just-accepted',
+      post: { status: 200, body: { ...WAITING[0], status: 'accepted' } },
+      act: press('.accept'),
+      then: '.status',
+    },
+    { name: 'inbox-empty-new', inbox: inbox(ANSWERED) },
+    {
+      name: 'inbox-empty-accepted',
+      inbox: inbox(WAITING),
+      act: filter('accepted'),
+      then: '.empty',
+    },
+    {
+      name: 'inbox-empty-declined',
+      inbox: inbox(WAITING),
+      act: filter('declined'),
+      then: '.empty',
+    },
+    { name: 'inbox-none', inbox: inbox([]) },
+    {
+      name: 'inbox-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: press('.accept'),
+      then: '[role="alert"]',
+    },
+    {
+      // The request went away between reading the list and answering it.
+      name: 'inbox-404-reload',
+      post: { status: 404, body: { detail: 'Request not found.' } },
+      again: inbox([WAITING[1], ...ANSWERED]),
+      act: press('.accept'),
+      then: '[role="alert"]',
+    },
+    { name: 'inbox-report-form', act: press('mx-request-card .link'), then: '.panel textarea' },
+    { name: 'inbox-report-empty', act: report(''), then: '.panel .error' },
+    { name: 'inbox-report-confirm', act: report(REPORTED), then: '.confirm' },
+    {
+      name: 'inbox-report-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: report(REPORTED, '.yes'),
+      then: '.confirm .error',
+    },
+    {
+      name: 'inbox-report-sent',
+      post: { status: 202, body: { message: 'Received.' } },
+      again: inbox([{ ...WAITING[0], status: 'declined' }, WAITING[1], ...ANSWERED]),
+      act: report(REPORTED, '.yes'),
+      then: '.done',
+    },
+    { name: 'inbox-report-accepted', act: filter('accepted'), then: '.status' },
+    { name: 'inbox-share-form', act: sharing([]), then: '.send' },
+    {
+      name: 'inbox-share-item-error',
+      post: {
+        status: 422,
+        body: {
+          detail: [
+            {
+              loc: ['body', 'items', 1, 'value'],
+              code: 'invalid_link',
+              msg: 'Enter a full link that starts with https://.',
+            },
+          ],
+        },
+      },
+      act: sharing([...ONE, ['link', 'example.com/my-clips']], '.send'),
+      then: '.item .error',
+    },
+    {
+      name: 'inbox-share-three',
+      act: sharing([...ONE, ['phone', '+216 00 000 000'], ['link', 'https://example.com/clips']]),
+      then: '.item:nth-of-type(3)',
+    },
+    { name: 'inbox-share-folded', act: filter('accepted'), then: '.open' },
+    { name: 'inbox-share-shared', inbox: SHARED, act: filter('accepted'), then: '.change' },
+    { name: 'inbox-share-changing', inbox: SHARED, act: sharing([], '.change'), then: '.send' },
+    {
+      name: 'inbox-share-stopped',
+      inbox: SHARED,
+      post: { status: 204 },
+      act: sharing([], '.stop'),
+      then: '.open',
+    },
+    {
+      name: 'inbox-share-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: sharing(ONE, '.send'),
+      then: '.step > .error',
+    },
+  ].map((one) => ({
+    path: INBOX_PAGE,
+    me: TALENT,
+    ready: 'mx-inbox-view .safety',
+    ...one,
+  })),
+];
+
+let shot; // the one being taken: the invented API answers for it
+let reads; // how often it has read the inbox
+function api(request, response) {
+  const path = new URL(request.url, 'http://local').pathname;
+  const answer = (status, body, headers = {}) => {
+    response.writeHead(status, { 'content-type': 'application/json', ...headers });
+    response.end(JSON.stringify(body));
+  };
+  if (path === '/api/auth/me' && shot.visitor) return answer(401, { detail: 'Not signed in.' });
+  if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
+  if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
+  if (path === '/api/scout/requests') return answer(200, { items: shot.sent ?? [] });
+  if (path.startsWith('/api/scout/requests/')) {
+    const { status, body, retryAfter } = shot.detail;
+    return answer(status, body, retryAfter ? { 'retry-after': String(retryAfter) } : {});
+  }
+  if (path === LIST && request.method === 'GET') {
+    return answer(200, (reads++ && shot.again) || (shot.inbox ?? FULL));
+  }
+  if (request.method !== 'GET' && shot.post) {
+    const { status, body, retryAfter } = shot.post;
+    return answer(status, body, retryAfter ? { 'retry-after': String(retryAfter) } : {});
+  }
+  return answer(404, { detail: 'Not invented.' });
+}
+
+mkdirSync(out, { recursive: true });
+const server = await serve({ app, spec: join(frontend, '../design/canvas-spec'), api });
+const browser = await openBrowser();
+try {
+  for (shot of SHOTS) {
+    for (const width of [1280, 375]) {
+      const height = width === 375 ? 812 : 900;
+      reads = 0;
+      await browser.open(server.url + (shot.path ?? REQUEST_PAGE), {
+        width,
+        height,
+        ready: shot.ready,
+      });
+      if (shot.act) {
+        await browser.evaluate(shot.act);
+        await browser.waitFor(shot.then);
+      }
+      const size = await browser.measure('body');
+      // The focus ring of a moved-to element is kept: it is part of what a person sees.
+      const png = await browser.screenshot({
+        x: 0,
+        y: 0,
+        width,
+        height: Math.max(height, size.pageHeight),
+      });
+      writeFileSync(join(out, `${shot.name}-${width}.png`), png);
+      const sideways = size.pageWidth > width ? `  SCROLLS SIDEWAYS: ${size.pageWidth}px` : '';
+      console.log(`${shot.name}-${width}.png  ${size.pageWidth}x${size.pageHeight}${sideways}`);
+    }
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
+console.log(`\nSaved in ${out}`);

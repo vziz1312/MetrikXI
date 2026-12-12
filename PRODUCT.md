@@ -35,7 +35,7 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 |---|---|---|
 | 1. Accounts | Sign-up, log-in, sessions, password reset, email confirmation, roles. Adults only. | Built |
 | 2. Open talent profiles | Self-reported profile, publish and unpublish, Talents list and profile, signal, one-question quiz. Always labelled self-reported; contacts never exposed. | Built |
-| 3. Trust and contact | Owner verifies scouts, reports and moderation, contact requests, inbox. | Scout verification and profile reports built, by command. Requests, inbox and an admin page are not. |
+| 3. Trust and contact | Owner verifies scouts, reports and moderation, contact requests, inbox. | Contact requests, the player's inbox and the scout's list of requests are built. Scouts are verified, and reports handled, by command. An admin page is not built. |
 | 4. Minors | Under-18 profiles, guardian approval, and the date-of-birth handling they need. | **Paused: not to be built before legal advice** |
 | 5. Scout tools | Saved shortlists and scouting reports. | Not started |
 | 6. Before going public | Privacy review, legal questions, hosting, backups, mail provider, admin 2FA. | Not started |
@@ -45,7 +45,8 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 ## Operating Context
 
 - Scouts work in a search → profile → shortlist → report loop.
-- Open talent players build and maintain their own profile; guardians approve under-18 profiles.
+- Open talent players build and maintain their own profile.
+- Under-18 profiles and guardian approval are paused and not built. The site is for adults only.
 - Users must be able to work on phones as well as desktop.
 
 ## Capabilities and Constraints
@@ -57,12 +58,22 @@ Built:
 - **My profile and editor**: build, publish and unpublish; turn the public link on or off.
 - **Signal** and **Pick your side** (a quiz that suggests a position).
 - **Talent twins**: players with close self-rated skills, for scouts and admins.
+- **Contact requests** (verified scouts): from a player's profile, pick a reason and write a short message with no contact details.
+- **Inbox** (players): accept or decline a request, or report it and block the scout. After accepting, share up to three contacts with that scout, change them or stop.
+- **Your requests** (verified scouts): each request and whether it is waiting, accepted, declined or expired. A shared contact is shown only when the scout asks for it.
 
 Planned:
 
-- **Contact requests and inbox**.
 - **Saving a twin**: postponed until Shadow XI exists.
 - **Shortlists** (Shadow XI) and **scouting reports**.
+
+Not built. The design draws some of these, and the site does not show or promise them:
+
+- **The notification bell**. Nothing in the header says a request has arrived. The player sees it in the inbox. An email also goes to a confirmed address, at most once a day and only while the mail server is on this computer: real email waits for legal advice.
+- **Messages**. There is no chat.
+- **The Settings toggle** for request emails. A player cannot turn them off.
+- **The dashboards**, for players and for scouts. A scout's list of requests has a page of its own.
+- **A block for "Not right now"**. A player who chose that signal can still be sent a request. It must be built before launch.
 
 Data source: what players report about themselves. There is no outside dataset.
 
@@ -83,16 +94,16 @@ Accounts (decided, 6 December 2026; built in Phase 1):
 - Rate limits are kept in the database. Starting values: 5 failed log-ins per email and IP, and 20 per IP, per 15 minutes; 5 sign-ups per IP per hour; 3 reset requests per email and 10 per IP per hour.
 - The email address appears in no response except the person's own.
 
-Contact (decided, not built): a verified scout sends a contact request; the player accepts, declines or reports it. For under-18 players, the guardian decides instead of the player. No live chat at first. Contact details are not shown in the app at any point.
+Contact (built): a verified scout sends a contact request; the player accepts, declines or reports it. Declining stops that scout asking again for 90 days; reporting stops them for good. After accepting, the player may share a contact, which only that scout can see, only while the request stays accepted, the scout stays verified and the profile can still be opened. The player may stop sharing, but a scout who has seen it may have kept a copy. A request nobody answers expires after 30 days. No live chat. For under-18 players (paused), the guardian would decide instead of the player.
 
-Scout verification (decided; built as a local command): the owner verifies each scout by hand by checking their club, academy or agency. Only verified scouts can search players and, later, send contact requests.
+Scout verification (decided; built as a local command): the owner verifies each scout by hand by checking their club, academy or agency. Only verified scouts can search players and send contact requests.
 
-Open talent moderation (decided): Open talent data always stays marked as self-reported. Reported profiles are reviewed by an admin.
+Open talent moderation (decided): Open talent data always stays marked as self-reported. Reported profiles and reported requests are reviewed by the owner, by command; nobody is emailed about a new report.
 
 Rules:
 
 - Self-reported data is always labelled so, and never mixed with data from another source or presented as measured.
-- Adults only. Under-18 Open talent profiles are paused until a lawyer has advised (Phase 4); guardian approval alone would not be enough. Player contact details are never exposed.
+- Adults only. Under-18 Open talent profiles are paused until a lawyer has advised (Phase 4); guardian approval alone would not be enough. A player's contact details are never exposed: a scout sees only what that player chose to share with them after accepting their request.
 - Never invent player statistics.
 
 Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80% similar. Same position group; goalkeepers have none.
@@ -110,6 +121,10 @@ The interface uses these names.
 | My profile | Own profile | `/open-talent/profile` |
 | (from My profile) | Editor, quiz, signal | `/open-talent/profile/edit`, `/quiz`, `/signal` |
 | (from a profile, scouts and admins) | Talent twins | `/open-talent/:id/twins` |
+| Request contact (on a profile, verified scouts) | Request form | `/open-talent/:id/request` |
+| Requests (player) | Inbox | `/open-talent/requests` |
+| Requests (scout) | Your requests | `/scout/requests` |
+| (account menu) | Account, to delete it | `/account` |
 | How it works | | `/how-it-works` |
 | Rules, "Privacy and rules" | | `/rules` |
 | Log in | Sign-in | `/login` |
@@ -117,7 +132,7 @@ The interface uses these names.
 | not in the nav | Forgot password, reset password, verify email | `/forgot-password`, `/reset-password`, `/verify-email` |
 | (account menu) | Admin placeholder | `/admin` |
 
-- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile; a scout sees Discover. A link is not shown until its page works.
+- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile and Requests; a scout sees Discover and Requests. A link is not shown until its page works.
 - Signed in, the name chip opens an account menu: role, Confirm your email, Admin (admins only), Log out.
 - A `?role=` value on `/register` may preselect the role, and the server still checks it.
 - Home shows no counts or testimonials, since none exist. Its example player is labelled as invented.

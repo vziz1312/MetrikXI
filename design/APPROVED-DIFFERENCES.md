@@ -131,7 +131,7 @@ sentences are in "Public pages wording" below.
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
 | 1 | Home | "More than a profile", its four cards and "See every feature" | Hidden. Each card returns when its feature works | None exists |
-| 2 | Home | "New scout request" card | Hidden | No scout requests |
+| 2 | Home | "New scout request" card | Hidden | Built before contact requests. They work now; showing the card is the owner's decision |
 | 3 | Home, player card | "Coach endorsed" | Left out | No endorsements |
 | 4 | Home, player card | No label | "Example card · invented player" above it, in the page's small label style | The player is invented |
 | 5 | Home buttons | Buttons and links that go nowhere | Talent buttons open `/register?role=player`, scout buttons `/register?role=scout` | |
@@ -256,21 +256,21 @@ The exact sentences the design check uses are in "What the design check applies"
 |---|---|---|---|
 | H1 | Home, lead | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
 | H2 | Home, step 1 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
-| H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
+| H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Accept a request, then choose what to share. (P33, since contact requests) |
 | H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
 | W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | As drawn, since scout verification exists. |
 | W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
-| W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
+| W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. (P31, since contact requests) |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. MetrikXI checks each scout by hand before they can search. |
 | W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
-| W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
+| W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | As drawn (P32, since contact requests) |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
 | W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
 | W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
 | R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
-| R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
+| R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. (P30, since contact requests) |
 | R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are checked by hand / MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
 | R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
 | R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay, and report it. |
@@ -385,6 +385,121 @@ apply. Consent is not stored (pre-launch list).
 
 Kept as drawn: "Find players who fit. Verified accounts only."
 
+## Contact requests
+
+Approved by the owner on 12 December 2026. The boards are `core/ContactRequest`,
+`core/TalentInbox`, `core/TalentProfile` and the "Your requests" rows of
+`core/ScoutHome`. Each screen joins the design check with the step that builds it.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | ContactRequest | The under-18 notice inside the player card: "U18" and "Ziad is under 18. His guardian is copied on this request and the chat." | Removed; the player card stays | Adults only |
+| 2 | ContactRequest | Date, Time and Place boxes; the written message "Hi Ziad, we liked your weak foot challenge. We would like to invite you to a trial with our U19 squad. Your guardian is welcome to come too." | Removed; the message starts empty | The scout writes the details in the message |
+| 3 | ContactRequest, lead | Talents accept faster… | P1 | It cannot be proved |
+| 4 | ContactRequest | "Trial invite" picked | Nothing picked | No reason is chosen for anyone |
+| 5 | ContactRequest | (undrawn) | Under the message: "Write dates in words, like 14 March, not 14/03/2027." and "Do not include email addresses, phone numbers, links or social media names. They are refused.". Also errors and the sent state (P4, P6 to P10) | |
+| 6 | TalentInbox, lead | Accept to open a chat… | P11 | There is no chat, and no message is sent on Decline |
+| 7 | TalentInbox | "Accept and chat"; a title under the scout's name | "Accept"; P12 | No chat; the name is as the scout gave it |
+| 8 | TalentInbox | Count chips | Filter buttons with real counts; "New" first, as drawn | |
+| 9 | TalentInbox, footer card | …report it and they get a red card. | P14 | It promised a penalty |
+| 10 | TalentInbox | (undrawn) | Confirmations, accepted and declined cards, sharing, report form, empty states: inline in the card, no pop-up. Screenshots at 1280px and 375px before they are approved for good | |
+| 11 | TalentProfile | Request contact, Save to Shadow XI | "Request contact" for verified scouts only; Save hidden; "Talent twins" below it | |
+| 12 | ScoutHome | The whole dashboard | Only the "Your requests" card, at `/scout/requests`; no "All" link | The dashboard does not exist |
+| 13 | ScoutHome rows | A trial time; "guardian copied"; three states | Date sent; no guardian; "Expired" added. A scout sees a reported request as "Declined" | |
+| 14 | ScoutHome rows | (nothing) | Rows do not link to the profile | The list has no profile ID |
+| 15 | Headers | No scout "Requests" | Player "Requests" turned on; scout "Requests" after "Discover" | |
+
+Also approved: contact values shown to a scout are plain selectable text, not kept after
+"Hide contact" or on leaving the page; an https link opens in a new tab with
+`rel="noopener noreferrer"`. The new routes and `/account` are `noindex`.
+
+### Contact request wording
+
+Approved by the owner on 12 December 2026. There is no P5.
+
+| # | Where | Words |
+|---|---|---|
+| P1 | Form, lead | Be clear and kind. Say exactly why you are reaching out. |
+| P2 | Under the message | Write dates in words, like 14 March, not 14/03/2027. |
+| P3 | Under that | Do not include email addresses, phone numbers, links or social media names. They are refused. |
+| P4 | Sent | "Request sent." / "If it is not answered within 30 days, it expires." / "Your requests" |
+| P6 | Confirm-email card | Open the link we sent you. Then you can send a request. |
+| P7 | 404 when sending | This profile is no longer available. |
+| P8 | No reason chosen | Choose why you are reaching out. |
+| P9 | 429 | Too many attempts. Try again in about {N minutes / N hours}. |
+| P10 | 404 on a request | This request is no longer available. |
+| P11 | Inbox, lead | Accept, then choose what to share. Decline and the scout sees “Declined”. A scout sees a contact only if you share it. |
+| P12 | Under the scout's name | Name as given by the scout · Verified scout |
+| P13 | Reason chips on a request | "Trial invite", "Watch a match", "More clips", "Say hello" |
+| P14 | Footer card | MetrikXI never asks you for money. If anyone asks for money, travel fees or private photos, do not pay or send anything, and report it. |
+| P15 | Empty inbox | "No new requests." / "No accepted requests." / "No declined requests." With none at all, the headline is "Scout requests." |
+| P16 | Decline confirmation | "Decline this request?" / "This scout account cannot send you a new request for 90 days. You cannot undo this." / "Yes, decline" / "Cancel" |
+| P17 | Report form | "Report this request" / "What is wrong?" / "The scout will see this request as declined." / "Send report" / "Cancel" |
+| P18 | Report confirmation | "Report and block?" / "This scout account can never send you another request. Contacts you shared with this scout are removed. You cannot undo this." / "Yes, report" / "Cancel" |
+| P19 | Report sent | Report sent. MetrikXI will review this request. |
+| P20 | Share step | "Share a contact" / "We show it to this scout only. We do not email it." |
+| P21 | Share step | They can see it only while your profile is published and their account stays verified. |
+| P22 | Share step | "Email", "Phone", "Link", "Other", "Add another", "Remove", "Use my account email", "Share contact", "Skip for now" |
+| P23 | Shared | "You are sharing a contact with this scout." / "Change" / "Stop sharing" |
+| P24 | Changing | Saving replaces what you shared before. |
+| P25 | Stopped | Sharing stopped. A scout who already saw it may have kept a copy. |
+| P26 | Scout's list | "Your requests." / "You have not sent a request yet." |
+| P27 | Status | "Waiting", "Accepted", "Declined", "Expired" |
+| P28 | Row | "Trial invite · sent 14 March"; without a name, "Profile not available" |
+| P29 | Contact | "Show contact", "Hide contact", "Contact not available now" |
+| P30 | Rules 02 | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. |
+| P31 | How it works, talent step 4 | Accept or decline. Share a contact only if you choose to. |
+| P32 | How it works, scout step 4 | Send a request with a clear reason, like a trial invite. |
+| P33 | Home, step 3 | Accept a request, then choose what to share. |
+| P34 | Rules 02, title | What stays private |
+
+### Inbox choices
+
+Approved by the owner on 12 December 2026.
+
+| # | Where | What |
+|---|---|---|
+| IN1 | An answered card | The status words of P27, "Accepted" or "Declined", where the buttons were |
+| IN2 | Browser tab | "Scout requests · MetrikXI", the artboard's own title |
+| IN3 | Initials in every round badge | Accents are left off Latin letters, as the artboard writes "ES" for "Étoile Sahel" |
+| IN4 | "Cancel" on "Report and block?" | Back to the box, with what was written. "Cancel" on the box closes it |
+| IN5 | A reported card, after the filter changes | "Report" shows again: the API does not say a request was reported. A second report changes nothing while the first is open |
+
+### Sharing step, undrawn
+
+Approved by the owner on 12 December 2026. No artboard draws what follows an Accept.
+The chips and the box are those of core/ContactRequest, the buttons those of the
+inbox. Words: P20 to P25.
+
+| # | Where | What |
+|---|---|---|
+| SH1 | Accepted card, nothing shared | A "Share contact" button. The form is open only on a card just accepted on this page, where "Skip for now" folds it back |
+| SH2 | Accepted card, something shared | "You are sharing a contact with this scout.", "Change" and "Stop sharing" |
+| SH3 | After "Stop sharing" | The stopped sentence and a "Share contact" button |
+| SH4 | Kind of a new box | "Email" is picked |
+| SH5 | The second button while changing | "Cancel" in place of "Skip for now": it goes back to SH2 and nothing is changed |
+| SH6 | "Stop sharing" | No question first |
+
+### The scout's page
+
+Approved by the owner on 12 December 2026. The line under an accepted row is not
+drawn, so the design build leaves it out: the screenshots show it.
+
+| # | Where | What |
+|---|---|---|
+| SR1 | The card, alone on its page | The drawn width, on the left. The full width on a phone |
+| SR2 | The page's headline | The card's own title, "Your requests.", as drawn. No second heading above it |
+| SR3 | Shared values | Each under its kind: "Email", "Phone", "Link" or "Other" |
+| SR4 | Confirm-email card | P6, as on the request form |
+| SR5 | Browser tab | "Your requests · MetrikXI" |
+| SR6 | "Expired" | The drawn look of "Declined" |
+
+### Rules 02 card
+
+Approved by the owner on 12 December 2026. P30 was approved for good after screenshots
+of the Rules card in context. P34 replaces the drawn title: a talent can share their
+account email with a scout, so "nobody" said too much.
+
 ## What the design check applies
 
 Approved by the owner. `design:check` reads this section and changes its own copy of an
@@ -410,7 +525,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 |---|---|---|
 | Public pages wording H1 | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
 | Public pages wording H2 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
-| Public pages wording H4 | Accept a request, chat safely, book your trial. | Coming later: scout requests and chat. |
+| Contact request wording P33 | Accept a request, chat safely, book your trial. | Accept a request, then choose what to share. |
 | Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
 
 ### core/HowItWorks
@@ -419,11 +534,10 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 |---|---|---|
 | Public pages wording W2 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
 | Public pages wording W3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
-| Public pages wording W4 | Accept or decline. Chat stays inside MetrikXI. | Coming later: accept or decline, and chat inside MetrikXI. |
+| Contact request wording P31 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. |
 | Public pages wording W5 | Get verified | Sign up |
 | Public pages wording W5 | Tell us your club or academy. VAR check takes under a day. | Create a scout account. MetrikXI checks each scout by hand before they can search. |
 | Public pages wording W7 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
-| Public pages wording W8 | Send a request with a clear reason, like a trial invite. | Coming later: send a request with a clear reason, like a trial invite. |
 | Public pages wording W9 | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | Public pages wording W10 | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
 | Public pages wording W11 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
@@ -435,7 +549,8 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Row | Drawn | Used instead |
 |---|---|---|
 | Public pages wording R1 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
-| Public pages wording R2 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. We do not ask for your phone number or address. |
+| Contact request wording P34 | What nobody sees | What stays private |
+| Contact request wording P30 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. |
 | Public pages wording R3 | Scouts are checked | Scouts are checked by hand |
 | Public pages wording R3 | Every scout passes a VAR check: club or academy, role and official contact. | MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
 | Public pages wording R4 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
@@ -476,6 +591,98 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Approved wording 4 | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. |
 | Approved wording 5 | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. |
 | Approved wording 6 | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. |
+
+### core/ContactRequest
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact requests 3 | Be clear and kind. Talents accept faster when they know exactly why you are reaching out. | Be clear and kind. Say exactly why you are reaching out. |
+
+Markup, row Contact requests 1:
+
+```drawn
+<div style="background:#0C1237;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:22px;color:#FF7A59">U18</span><span style="color:#B7C0F2">Ziad is under 18. His guardian is copied on this request and the chat.</span></div>
+```
+
+```built
+```
+
+Markup, row Contact requests 2:
+
+```drawn
+<div style="display:flex;flex-wrap:wrap;gap:16px"><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 180px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Date</div><input type="text" value="Sat 14 Dec" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 120px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Time</div><input type="text" value="10:00" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 240px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Place</div><input type="text" value="Sousse academy ground" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label></div>
+```
+
+```built
+```
+
+Markup, row Contact requests 2:
+
+```drawn
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical">Hi Ziad, we liked your weak foot challenge. We would like to invite you to a trial with our U19 squad. Your guardian is welcome to come too.</textarea>
+```
+
+```built
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea>
+```
+
+Markup, row Contact requests 5:
+
+```drawn
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea>
+```
+
+```built
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea><span style="color:#B7C0F2">Write dates in words, like 14 March, not 14/03/2027.</span><span style="color:#B7C0F2">Do not include email addresses, phone numbers, links or social media names. They are refused.</span>
+```
+
+### core/TalentInbox
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact requests 6 | Accept to open a chat. Decline and the scout is told politely. Your contact details stay hidden either way. | Accept, then choose what to share. Decline and the scout sees “Declined”. A scout sees a contact only if you share it. |
+| Contact requests 7 | U19 recruitment · verified scout | Name as given by the scout · Verified scout |
+| Contact requests 7 | Regional scout, south · verified scout | Name as given by the scout · Verified scout |
+| Contact requests 9 | A real scout never asks for money, travel fees or private photos. If anyone does, report it and they get a red card. | MetrikXI never asks you for money. If anyone asks for money, travel fees or private photos, do not pay or send anything, and report it. |
+
+Markup, row Contact requests 7:
+
+```drawn
+<p style="margin:0;font-size:18px;line-height:1.5">“We liked your weak foot challenge. Can you join a trial session on Saturday 14 Dec at 10:00 in Sousse?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept and chat</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+```built
+<p style="margin:0;font-size:18px;line-height:1.5">“We liked your weak foot challenge. Can you join a trial session on Saturday 14 Dec at 10:00 in Sousse?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+Markup, row Contact requests 7:
+
+```drawn
+<p style="margin:0;font-size:18px;line-height:1.5">“Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept and chat</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+```built
+<p style="margin:0;font-size:18px;line-height:1.5">“Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?”</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:#FF7A59;color:#0C1237;border:0">Accept</button><button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Decline</button><a href="#" style="margin-left:auto">Report</a></div>
+```
+
+### core/ScoutHome
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact request wording P26 | Your requests | Your requests. |
+| Contact request wording P28 | Trial invite · Sat 10:00 | Trial invite · sent 14 March |
+| Contact request wording P28 | Trial invite · guardian copied | Trial invite · sent 12 March |
+| Contact request wording P28 | More clips | More clips · sent 10 March |
+| Contact request wording P28 | Watch a match | Watch a match · sent 2 March |
+
+Markup, row Contact requests 12:
+
+```drawn
+<a href="#">All</a>
+```
+
+```built
+```
 
 ### core/LogIn
 
@@ -587,9 +794,9 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
-| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Request contact, Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
-| 5 | "Coming later" lines | Home and How it works: requests, chat and Shadow XI. Rewrite each when its feature works. |
-| 6 | Signal wording | The Signal page promises no invite or contact. Look at its lead and first and third cards again when scout requests exist (step 15, differences 4 and 5). |
+| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
+| 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewrite it when that works. |
+| 6 | Signal wording | Scout requests exist now. Look again at the Signal page's lead and first and third cards, which were written when nobody could contact anyone (step 15, differences 4 and 5). |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
@@ -598,6 +805,7 @@ Look at each one again before launch.
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
+| 15 | MUST do before launch: "Not right now" blocks new requests | Today a talent whose signal is "Not right now" can still be asked; the artboard says "no requests for now". Approved by the owner: a separate small backend branch, right after the contact requests interface. |
 
 ## Narrow screens (there is no mobile design)
 

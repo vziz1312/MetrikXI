@@ -1,0 +1,70 @@
+<div class="top">
+  <div class="top__title">
+    <div class="eyebrow" id="inbox-label">Requests</div>
+    @if (none()) {
+      <h1>Scout <span>requests.</span></h1>
+    } @else {
+      <h1>Scouts want <span>you.</span></h1>
+    }
+    <p class="lead">
+      Accept, then choose what to share. Decline and the scout sees “Declined”. A scout sees a
+      contact only if you share it.
+    </p>
+  </div>
+  <div class="filters" role="group" aria-labelledby="inbox-label">
+    @for (chip of chips; track chip.value) {
+      <button
+        type="button"
+        class="filter"
+        [attr.data-filter]="chip.value"
+        [class.filter--on]="filter() === chip.value"
+        [attr.aria-pressed]="filter() === chip.value"
+        (click)="filtered.emit(chip.value)"
+      >
+        {{ chip.label }} · {{ counts()[chip.value] }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (notice()) {
+  <p #noticeLine class="error" role="alert" tabindex="-1">{{ notice() }}</p>
+}
+
+@for (item of items(); track item.request_id) {
+  <mx-request-card
+    [item]="item"
+    [busy]="busy() !== null"
+    [error]="failed()?.id === item.request_id ? failed()!.message : ''"
+    (accept)="accept.emit(item.request_id)"
+    (decline)="decline.emit(item.request_id)"
+    (reported)="reported.emit(item.request_id)"
+    (gone)="gone.emit($event)"
+    (shared)="shared.emit(item.request_id)"
+    (stopped)="stopped.emit(item.request_id)"
+  />
+} @empty {
+  <section class="card empty">
+    <p>{{ emptyLine() }}</p>
+  </section>
+}
+
+<section class="card safety">
+  <div class="safety__row">
+    <svg
+      aria-hidden="true"
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#FF7A59"
+      stroke-width="2"
+    >
+      <path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6z" />
+    </svg>
+    <p>
+      MetrikXI never asks you for money. If anyone asks for money, travel fees or private photos, do
+      not pay or send anything, and report it.
+    </p>
+  </div>
+</section>

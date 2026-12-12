@@ -2,6 +2,7 @@
 
 import { Account } from '../../auth/auth-session';
 import { isProfilePath } from '../../talent/public-address';
+import { initials } from '../../talent/talent-labels';
 
 export interface HeaderLink {
   label: string;
@@ -41,11 +42,11 @@ interface PlannedLink {
 
 const planned = (label: string, path: string): PlannedLink => ({ label, path, live: false });
 const built = (label: string, path: string): PlannedLink => ({ label, path, live: true });
-// The Talents list: a visitor is asked to log in. Also highlighted on a profile
-// and on its Talent twins.
+// The Talents list: a visitor is asked to log in. Also highlighted on a profile,
+// on its Talent twins and on a request to that player.
 const talents = (label: string): PlannedLink => ({
   ...built(label, '/open-talent'),
-  within: (path) => isProfilePath(path.replace(/\/twins$/, '')),
+  within: (path) => isProfilePath(path.replace(/\/(twins|request)$/, '')),
 });
 
 // Each role's links, in the artboards' order and words.
@@ -59,12 +60,13 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
       also: ['/open-talent/profile/edit'],
       live: true,
     },
-    planned('Requests', '/open-talent/requests'),
+    built('Requests', '/open-talent/requests'),
     planned('Challenges', '/challenges'),
     planned('Messages', '/messages'),
   ],
   scout: [
     talents('Discover'),
+    built('Requests', '/scout/requests'),
     planned('Dashboard', '/scout/dashboard'),
     planned('Shadow XI', '/scout/shadow-xi'),
     planned('Briefs', '/scout/briefs'),
@@ -85,15 +87,11 @@ const shown = (links: PlannedLink[]): HeaderLink[] =>
 /** The chip as drawn: a player's initials and first name; a scout's "SC"; the admin's "AD". */
 export function chipFor(user: Account): Chip {
   const words = user.display_name.trim().split(/\s+/);
-  // Array.from, so that a letter outside the basic alphabet is not cut in half.
-  const letters = (word: string, count: number) => Array.from(word).slice(0, count).join('');
   if (user.role === 'admin') return { initials: 'AD', label: 'Admin', tone: 'admin' };
   if (user.role === 'scout') {
     return { initials: 'SC', label: `${words[0]} · Scout`, tone: 'scout' };
   }
-  const initials =
-    words.length > 1 ? letters(words[0], 1) + letters(words[1], 1) : letters(words[0], 2);
-  return { initials: initials.toUpperCase(), label: words[0], tone: 'player' };
+  return { initials: initials(user.display_name), label: words[0], tone: 'player' };
 }
 
 export function headerFor(ready: boolean, user: Account | null): HeaderView {

@@ -152,6 +152,119 @@ describe('the design check', () => {
   });
 });
 
+describe('comparing one card', () => {
+  const card = (inside, style = 'width:300px') =>
+    `<section style="${style};padding:20px;background:#111A4C">${inside}</section>`;
+  // The artboard draws more around the card than the app has built.
+  const drawn =
+    '<p>Tiles the app does not have.</p>' +
+    card('<h2>Your rows</h2><a href="#">All</a><p>Sat 10:00</p>') +
+    card('<p>Another card.</p>');
+  const built = '<h2>Your rows</h2><p>sent 14 March</p>';
+  const APPS = {
+    listed: card(built),
+    word: card(built.replace('Your rows', 'My rows')),
+    colour: card(built.replace('<h2>', '<h2 style="color:#FF7A59">')),
+    extra: card(built + '<p>One more line.</p>'),
+    wider: card(built, 'width:320px'),
+    outside: '<p>Something else entirely.</p>' + card(built),
+  };
+  const document = `## Rows
+
+Approved by the owner.
+
+| # | Where |
+|---|---|
+| C1 | The date |
+| C2 | The "All" link |
+
+## What the design check applies
+
+Approved by the owner.
+
+### core/Card
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Rows C1 | Sat 10:00 | sent 14 March |
+
+Markup, row Rows C2:
+
+\`\`\`drawn
+<a href="#">All</a>
+\`\`\`
+
+\`\`\`built
+\`\`\`
+`;
+
+  let folder, server, browser;
+
+  before(async () => {
+    folder = mkdtempSync(join(tmpdir(), 'mx-design-card-'));
+    mkdirSync(join(folder, 'spec/core'), { recursive: true });
+    mkdirSync(join(folder, 'app'));
+    const google = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow">';
+    writeFileSync(join(folder, 'spec/core/Card.dc.html'), page(drawn, google));
+    const local = ['400', '700']
+      .map((weight) => `<link rel="stylesheet" href="/__fonts/barlow/${weight}.css">`)
+      .join('');
+    for (const [name, body] of Object.entries(APPS)) {
+      writeFileSync(join(folder, 'app', `${name}.html`), page(body, local));
+    }
+    server = await serve({
+      app: join(folder, 'app'),
+      spec: join(folder, 'spec'),
+      fonts,
+      approved: readApproved(document),
+    });
+    browser = await openBrowser();
+  });
+
+  after(async () => {
+    await browser?.close();
+    await server?.close();
+    if (folder) rmSync(folder, { recursive: true, force: true });
+  });
+
+  const compare = (name, from = server) =>
+    compareScreen(browser, {
+      size: { width: 600, height: 700 },
+      card: true,
+      want: { url: `${from.url}/__spec/core/Card.dc.html`, root: 'main section', ready: 'main' },
+      got: { url: `${server.url}/${name}.html`, root: 'main section', ready: 'main' },
+    });
+
+  it('passes a card that differs only in the listed ways, wherever it sits', async () => {
+    for (const name of ['listed', 'outside']) {
+      const result = await compare(name);
+      assert.deepEqual(result.problems, [], name);
+      assert.equal(result.pixels.different, 0, name);
+      assert.equal(result.ok, true, name);
+    }
+  });
+
+  for (const [name, what] of [
+    ['word', 'a changed word'],
+    ['colour', 'a changed colour'],
+    ['extra', 'an added line'],
+    ['wider', 'a different width'],
+  ]) {
+    it(`fails on ${what} in the card that is not listed`, async () => {
+      assert.equal((await compare(name)).ok, false);
+    });
+  }
+
+  it('fails on the card when its differences are not listed', async () => {
+    const bare = await serve({ app: join(folder, 'app'), spec: join(folder, 'spec'), fonts });
+    try {
+      assert.equal((await compare('listed', bare)).ok, false);
+    } finally {
+      await bare.close();
+    }
+  });
+});
+
 describe('the list in the document', () => {
   it('refuses a row that is not approved, or is not there', () => {
     for (const [row, message] of [
@@ -178,7 +291,7 @@ describe('the list in the document', () => {
   it('reads the real document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
-    assert.equal(approved['core/Rules'].length, 9);
+    assert.equal(approved['core/Rules'].length, 10);
   });
 
   it('applies every real change to its artboard, HTML checked against its row', () => {

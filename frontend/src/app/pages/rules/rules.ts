@@ -37,8 +37,8 @@ export class Rules {
       line: 'Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see.',
     },
     {
-      title: 'What nobody sees',
-      line: 'Your email and date of birth. We do not ask for your phone number or address.',
+      title: 'What stays private',
+      line: 'Your email and date of birth. A scout sees contact details only if you share them after accepting their request.',
     },
     {
       title: 'Scouts are checked by hand',

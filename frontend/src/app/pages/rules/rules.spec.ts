@@ -20,6 +20,23 @@ describe('Rules', () => {
     expect(text).not.toContain('not checked');
   });
 
+  it('says when a scout sees contact details', () => {
+    const lines = Array.from(render().querySelectorAll('.rule__line'), (e) =>
+      e.textContent!.trim(),
+    );
+    expect(lines[1]).toBe(
+      'Your email and date of birth. A scout sees contact details only if you share them after accepting their request.',
+    );
+  });
+
+  it('heads the second rule with what stays private, not what nobody sees', () => {
+    const titles = Array.from(render().querySelectorAll('.rule__title'), (e) =>
+      e.textContent!.trim(),
+    );
+    expect(titles[1]).toBe('What stays private');
+    expect(titles).not.toContain('What nobody sees');
+  });
+
   it('opens an email to report a problem', () => {
     const page = render();
     const link = page.querySelector('a.report__button')!;

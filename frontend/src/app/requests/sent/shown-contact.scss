@@ -1,0 +1,63 @@
+// Not drawn. The link-like button of "Report profile" and plain words.
+@use 'canvas-tokens' as t;
+
+// Its own line under the row's words: past the 44px badge and the row's gap.
+:host {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: t.$sp-8;
+  min-width: 0;
+  padding-left: 58px;
+}
+
+.none {
+  margin: 0;
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}
+
+.toggle {
+  min-height: t.$tap-44;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$chalk;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-8;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+}
+
+.kind {
+  color: t.$periwinkle;
+  font-size: t.$fs-14;
+}
+
+.value {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}

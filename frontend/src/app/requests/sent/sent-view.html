@@ -1,0 +1,33 @@
+<section class="card" aria-labelledby="sent-title">
+  <h1 id="sent-title">Your requests.</h1>
+
+  @if (notice()) {
+    <p #noticeLine class="error" role="alert" tabindex="-1">{{ notice() }}</p>
+  }
+
+  @if (rows().length) {
+    <ul>
+      @for (row of rows(); track row.item.request_id) {
+        <li class="row">
+          <div class="avatar" aria-hidden="true">{{ row.initials }}</div>
+          <div class="words">
+            <div class="name" [id]="'sent-' + row.item.request_id">{{ row.name }}</div>
+            <div class="line">{{ row.line }}</div>
+          </div>
+          <span class="status" [class]="'status--' + row.item.status">{{ row.status }}</span>
+          @if (row.item.status === 'accepted' && !drawn()) {
+            <mx-shown-contact
+              [requestId]="row.item.request_id"
+              [hasContact]="row.item.has_contact"
+              [describedBy]="'sent-' + row.item.request_id"
+              (gone)="gone.emit($event)"
+              (held)="held.emit($event)"
+            />
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">You have not sent a request yet.</p>
+  }
+</section>

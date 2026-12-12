@@ -180,7 +180,7 @@ Both use a link sent by email. The secret in it is 256 random bits, only its has
 | `POST /auth/email-verification/request` | For the person signed in: sends the link again. 202 even if already confirmed (then nothing is sent). |
 | `POST /auth/email-verification/confirm` | Body `{"token"}`. Needs no login, so the link works from any browser. |
 
-A link that is unknown, used, expired, of the wrong kind or for a disabled account always gets the same 400. Signing up sends the first confirmation email, to new addresses only; the reply is the same for an address that is taken. A person can log in before confirming, but cannot publish a profile or send a contact request until they have (that comes in later phases).
+A link that is unknown, used, expired, of the wrong kind or for a disabled account always gets the same 400. Signing up sends the first confirmation email, to new addresses only; the reply is the same for an address that is taken. A person can log in before confirming, but cannot publish a profile or send a contact request until they have.
 
 Emails are sent after the reply has gone, so a slow or broken mail server cannot change what the caller sees. A failure is logged as `Could not send the ... email: <error name>`, never with an address or a link.
 
@@ -277,6 +277,16 @@ Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and
 
 A verified scout asks a player for contact. The player accepts, declines or reports it, and after accepting may share up to three contacts with that scout. These need migrations `007`, `008` and `009`.
 
+On the site:
+
+| Page | Who | Does |
+|---|---|---|
+| `/open-talent/:id/request` | Verified scout | The request form, from "Request contact" on a profile. |
+| `/open-talent/requests` | Player | The inbox ("Requests" in the header): filter, accept, decline, report, and share, change or stop a contact. |
+| `/scout/requests` | Verified scout | "Your requests" ("Requests" in the header). "Show contact" reads it from the API each time; "Hide contact" and leaving the page drop it. |
+
+**Not built:** the notification bell, Messages, the Settings toggle for request emails, the player's and scout's dashboards, and a block for "Not right now": a player whose signal says so can still be sent a request. That block must be built before launch.
+
 | Endpoint | Who | Does |
 |---|---|---|
 | `POST /talents/{public_id}/requests` | Scout, confirmed and verified | Body `{"reason", "note"}`: `trial`, `watch_match`, `more_clips` or `hello`, and 1 to 300 characters with no contact details. 201 `{"request_id", "status": "pending"}`. |
@@ -294,7 +304,7 @@ A verified scout asks a player for contact. The player accepts, declines or repo
 - The scout sees a reported request as `declined`, and nothing about the report.
 - **One place reads a shared value:** `read_contact` in `app/talents/request_contact_repository.py`. No command of `app.cli` prints one.
 
-**Email.** A new request sends the player one email, after the reply, at most once in any 24 hours and only to a confirmed address. It says a verified scout sent a request and links to `/open-talent/requests` (that page comes with the interface). It holds no name, message, reason or contact. It is sent only while the mail server is on this computer: real email waits for legal advice.
+**Email.** A new request sends the player one email, after the reply, at most once in any 24 hours and only to a confirmed address. It says a verified scout sent a request and links to `/open-talent/requests`, the player's inbox. It holds no name, message, reason or contact. It is sent only while the mail server is on this computer: real email waits for legal advice.
 
 **Nobody is emailed about a new report: run `list_request_reports` every day.**
 

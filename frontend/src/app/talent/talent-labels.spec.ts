@@ -1,5 +1,12 @@
 import { draftFrom, patchFor } from './profile-editor/editor-draft';
-import { completeness, nameLines, safeClip, secondChoices, shortCode } from './talent-labels';
+import {
+  completeness,
+  initials,
+  nameLines,
+  safeClip,
+  secondChoices,
+  shortCode,
+} from './talent-labels';
 import { Clip, OwnProfile } from './talent-types';
 
 // Every person here is invented.
@@ -12,6 +19,20 @@ const SAVED = {
   clips: [],
   display_name: 'Ziad H.',
 } as unknown as OwnProfile;
+
+describe('Initials', () => {
+  it.each([
+    ['Étoile Sahel academy', 'ES'],
+    ['Élodie Ågren', 'EA'],
+    ['ça va', 'CV'],
+    ['E\u0301mile', 'EM'], // typed as a letter and a separate accent
+    ['Øystein Łukasz', 'ØŁ'], // letters of their own, not accented ones
+    ['محمد علي', 'مع'],
+    [null, '?'],
+  ])('of "%s" are "%s"', (name, letters) => {
+    expect(initials(name)).toBe(letters);
+  });
+});
 
 describe('Clip links', () => {
   it.each([

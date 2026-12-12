@@ -1,0 +1,152 @@
+// A request on core/TalentInbox. The numbers are the artboard's.
+@use 'canvas-tokens' as t;
+
+// The card sits straight in the page's column.
+:host {
+  display: contents;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-18;
+  padding: t.$sp-28;
+  border-radius: t.$r-22;
+  background: t.$card;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-16;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: t.$r-round;
+  background: t.$periwinkle;
+  color: t.$navy;
+  font-family: t.$font-headline;
+  font-size: t.$fs-25;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.who {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-family: t.$font-headline;
+  font-size: t.$fs-32;
+  font-weight: 900;
+  line-height: normal;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.sub {
+  color: t.$periwinkle;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$tap-36;
+  padding: 0 t.$sp-14;
+  border-radius: t.$r-18;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-14 t.$font-body;
+}
+
+// The scout's words, as plain text with their line breaks.
+.note {
+  margin: 0;
+  font-size: t.$fs-18;
+  line-height: t.$lh-150;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+// Not drawn: the question before a Decline, and the answer given.
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-12;
+
+  h3 {
+    margin: 0;
+    font-size: t.$fs-18;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: t.$periwinkle;
+    line-height: t.$lh-150;
+  }
+}
+
+.status {
+  margin: 0;
+  color: t.$periwinkle;
+  font: 700 t.$fs-12 t.$font-body;
+  letter-spacing: t.$ls-16;
+  text-transform: uppercase;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+// There is no phone design.
+@media (max-width: 599px) {
+  .card {
+    padding: t.$sp-24;
+  }
+}

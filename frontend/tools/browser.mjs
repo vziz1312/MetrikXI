@@ -80,9 +80,10 @@ export function fillTemplate(html, state = {}) {
  * that both sides are drawn with the same ones.
  *
  * `approved` is the list from readApproved. `applied` on the result counts, per
- * artboard, the changes made the last time it was drawn.
+ * artboard, the changes made the last time it was drawn. `api` answers the calls
+ * to /api in place of the refusal (the screenshots invent their answers).
  */
-export async function serve({ app, spec, fonts, approved = {} }) {
+export async function serve({ app, spec, fonts, approved = {}, api }) {
   const applied = new Map();
   const server = createServer((request, response) => {
     const address = new URL(request.url, 'http://local');
@@ -92,7 +93,9 @@ export async function serve({ app, spec, fonts, approved = {} }) {
       response.end(body);
     };
     // Nobody is signed in: the design pages bring their own header.
-    if (path.startsWith('/api/')) return send(401, 'application/json', '{"detail":"no API"}');
+    if (path.startsWith('/api/')) {
+      return api ? api(request, response) : send(401, 'application/json', '{"detail":"no API"}');
+    }
 
     if (path.startsWith('/__spec/')) {
       const file = within(spec, path.slice('/__spec/'.length));
@@ -220,6 +223,20 @@ export async function openBrowser() {
       await send('Browser.close').catch(() => {});
       await new Promise((done) => chrome.once('exit', done));
       rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    },
+
+    /** Waits until `selector` is on the page, and two frames more for it to be drawn. */
+    waitFor(selector) {
+      return evaluate(`new Promise((done, fail) => {
+        const started = Date.now();
+        (function look() {
+          if (document.querySelector(${JSON.stringify(selector)})) {
+            return requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
+          }
+          if (Date.now() - started > 15000) return fail(new Error('never appeared: ${selector}'));
+          setTimeout(look, 30);
+        })();
+      })`);
     },
 
     /** Opens a page at this size and waits for `ready` (a selector) and for the fonts. */
@@ -362,20 +379,24 @@ export function compareTexts(expected, actual) {
 
 /**
  * Draws the artboard and the app at the same size and compares them. `header`
- * compares the header alone.
+ * compares the header alone. `card` compares the two `root` elements alone,
+ * wherever each sits: their size, their pixels and their text, measured from
+ * their own corner.
  */
-export async function compareScreen(browser, { want, got, size, header = false }) {
+export async function compareScreen(browser, { want, got, size, header = false, card = false }) {
   const draw = async ({ url, root, ready }) => {
     await browser.open(url, { ...size, ready });
     const box = await browser.measure(root);
-    const area = header ? box : { x: 0, y: 0, ...size };
-    return { box, texts: await browser.texts(root), png: await browser.screenshot(area) };
+    const area = header || card ? box : { x: 0, y: 0, ...size };
+    const texts = await browser.texts(root, { relative: card });
+    return { box, texts, png: await browser.screenshot(area) };
   };
   const artboard = await draw(want);
   const app = await draw(got);
 
   const problems = compareTexts(artboard.texts, app.texts);
-  const sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
+  let sizes = header ? ['x', 'y', 'width', 'height'] : ['pageWidth', 'pageHeight'];
+  if (card) sizes = ['width', 'height'];
   for (const key of sizes) {
     if (artboard.box[key] !== app.box[key]) {
       problems.unshift(`${key}: artboard ${artboard.box[key]}, app ${app.box[key]}`);

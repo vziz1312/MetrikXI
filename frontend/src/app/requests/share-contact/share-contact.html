@@ -1,0 +1,131 @@
+@switch (view()) {
+  @case ('form') {
+    <form
+      class="step"
+      novalidate
+      [attr.aria-labelledby]="'share-' + requestId()"
+      (submit)="send($event)"
+    >
+      <h3 #heading tabindex="-1" [id]="'share-' + requestId()">Share a contact</h3>
+      <p class="line">We show it to this scout only. We do not email it.</p>
+      <p class="line">
+        They can see it only while your profile is published and their account stays verified.
+      </p>
+      @if (isChanging()) {
+        <p class="line">Saving replaces what you shared before.</p>
+      }
+
+      @for (entry of entries(); track entry.key) {
+        <div class="item">
+          <div class="chips" role="radiogroup" [attr.aria-labelledby]="'share-' + requestId()">
+            @for (choice of kinds; track choice.value) {
+              <label class="chip" [class.chip--on]="entry.kind === choice.value">
+                <input
+                  type="radio"
+                  [name]="'kind-' + requestId() + '-' + entry.key"
+                  [value]="choice.value"
+                  [checked]="entry.kind === choice.value"
+                  (change)="setKind(entry.key, choice.value)"
+                />
+                {{ choice.label }}
+              </label>
+            }
+          </div>
+          <input
+            #box
+            class="box"
+            autocomplete="off"
+            [type]="inputType(entry.kind)"
+            [attr.maxlength]="longest(entry.kind)"
+            [attr.aria-label]="label(entry.kind)"
+            [attr.aria-invalid]="errors()[entry.key] ? true : null"
+            [attr.aria-describedby]="
+              errors()[entry.key] ? 'share-error-' + requestId() + '-' + entry.key : null
+            "
+            [value]="entry.value"
+            (input)="setValue(entry.key, box.value)"
+          />
+          @if (errors()[entry.key]) {
+            <p class="error" role="alert" [id]="'share-error-' + requestId() + '-' + entry.key">
+              {{ errors()[entry.key] }}
+            </p>
+          }
+          <div class="item__actions">
+            @if (entry.kind === 'email') {
+              <button type="button" class="quiet own" (click)="useAccountEmail(entry.key)">
+                Use my account email
+              </button>
+            }
+            @if (entries().length > 1) {
+              <button
+                type="button"
+                class="quiet remove"
+                [disabled]="busy()"
+                (click)="remove(entry.key)"
+              >
+                Remove
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (!full()) {
+        <button type="button" class="quiet add" [disabled]="busy()" (click)="add()">
+          Add another
+        </button>
+      }
+      @if (general()) {
+        <p class="error" role="alert">{{ general() }}</p>
+      }
+      <div class="buttons">
+        <button type="submit" class="button send" [disabled]="busy()">Share contact</button>
+        <button type="button" class="button button--outline close" (click)="close()">
+          {{ isChanging() ? 'Cancel' : 'Skip for now' }}
+        </button>
+      </div>
+    </form>
+  }
+  @case ('shared') {
+    <div class="step">
+      <p #sharedLine class="strong" role="status" tabindex="-1">
+        You are sharing a contact with this scout.
+      </p>
+      @if (general()) {
+        <p class="error" role="alert">{{ general() }}</p>
+      }
+      <div class="buttons">
+        <button
+          #changeButton
+          type="button"
+          class="button button--outline change"
+          (click)="change()"
+        >
+          Change
+        </button>
+        <button
+          type="button"
+          class="button button--outline stop"
+          [disabled]="busy()"
+          (click)="stop()"
+        >
+          Stop sharing
+        </button>
+      </div>
+    </div>
+  }
+  @case ('folded') {
+    <div class="step">
+      @if (justStopped()) {
+        <p #stoppedLine class="strong" role="status" tabindex="-1">
+          Sharing stopped. A scout who already saw it may have kept a copy.
+        </p>
+      }
+      <div class="buttons">
+        <button #openButton type="button" class="button open" (click)="open()">
+          Share contact
+        </button>
+      </div>
+    </div>
+  }
+}

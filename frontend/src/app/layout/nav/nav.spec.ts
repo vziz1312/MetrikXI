@@ -80,11 +80,15 @@ describe('Header links', () => {
 
   it('shows a scout "Discover", highlighted on the list and on a profile', async () => {
     const { fixture, page, router } = await render(SCOUT);
-    expect(links(page, '.pills')).toEqual([['Discover', '/open-talent']]);
+    expect(links(page, '.pills')).toEqual([
+      ['Discover', '/open-talent'],
+      ['Requests', '/scout/requests'],
+    ]);
 
     for (const [url, current] of [
       ['/open-talent?foot=left', 'page'],
       ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e', 'true'],
+      ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e/request', 'true'],
       ['/open-talent/profile', null],
     ] as const) {
       await router.navigateByUrl(url);
@@ -109,14 +113,18 @@ describe('Header links', () => {
     const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
     for (const address of addresses) {
-      expect(['/', '/open-talent', '/account', '/admin', '/verify-email']).toContain(address);
+      const live = ['/', '/open-talent', '/scout/requests', '/account', '/admin', '/verify-email'];
+      expect(live).toContain(address);
     }
   });
 
   it('shows a player "My profile", the one page of theirs that works', async () => {
     const { page } = await render(PLAYER);
 
-    expect(links(page, '.pills')).toEqual([['My profile', '/open-talent/profile']]);
+    expect(links(page, '.pills')).toEqual([
+      ['My profile', '/open-talent/profile'],
+      ['Requests', '/open-talent/requests'],
+    ]);
   });
 
   it.each([
@@ -141,7 +149,7 @@ describe('Header links', () => {
     expect(Object.fromEntries(labels)).toEqual({
       guest: ['How it works', 'Talents', 'Rules'],
       player: ['Dashboard', 'My profile', 'Requests', 'Challenges', 'Messages'],
-      scout: ['Discover', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'],
+      scout: ['Discover', 'Requests', 'Dashboard', 'Shadow XI', 'Briefs', 'Messages'],
       admin: ['Moderation', 'Scouts', 'Reports'],
     });
     expect(

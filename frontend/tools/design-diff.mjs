@@ -19,7 +19,8 @@ const spec = join(frontend, '../design/canvas-spec');
 const out = join(frontend, 'dist/design-diff');
 
 // One line per screen. `region: 'header'` compares the header alone, for the
-// headers of pages that are not built yet. `board` is the artboard's name in
+// headers of pages that are not built yet. `card` compares one element of the
+// artboard with one of the app, wherever each sits. `board` is the artboard's name in
 // canvas.json, where that is not its file name.
 const SCREENS = [
   { name: 'home', artboard: 'core/Home', ready: 'mx-home .side' },
@@ -62,6 +63,15 @@ const SCREENS = [
   })),
   { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },
   { name: 'discover', artboard: 'core/Discover', ready: 'mx-discover-view .grid' },
+  { name: 'contact-request', artboard: 'core/ContactRequest', ready: 'mx-request-view .form' },
+  { name: 'talent-inbox', artboard: 'core/TalentInbox', ready: 'mx-request-card .card' },
+  {
+    name: 'scout-requests-card',
+    artboard: 'core/ScoutHome',
+    card: { want: 'main section', got: 'mx-sent-view .card' },
+    route: '/__design/scout-requests',
+    ready: 'mx-sent-view li',
+  },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },
   { name: 'header-scout', artboard: 'core/ScoutHome', region: 'header' },
   { name: 'header-admin', artboard: 'core/Admin', region: 'header' },
@@ -102,14 +112,15 @@ try {
     const { ok, problems, pixels, artboard, app } = await compareScreen(browser, {
       size: { width: board.w, height: board.h },
       header,
+      card: Boolean(screen.card),
       want: {
         url: `${server.url}/__spec/${screen.artboard}.dc.html?${query}`,
-        root: header ? 'nav' : 'body',
+        root: screen.card?.want ?? (header ? 'nav' : 'body'),
         ready: 'main',
       },
       got: {
         url: server.url + (screen.route ?? `/__design/${screen.name}`),
-        root: header ? 'mx-nav nav' : 'body',
+        root: screen.card?.got ?? (header ? 'mx-nav nav' : 'body'),
         ready: screen.ready ?? '.chip',
       },
     });

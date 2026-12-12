@@ -1,0 +1,112 @@
+// The "Report" link is core/TalentInbox's. What opens from it is not drawn: the
+// pill buttons and boxes of "Report profile".
+@use 'canvas-tokens' as t;
+
+// The link and what opens from it sit straight in the card's row of buttons.
+:host {
+  display: contents;
+}
+
+// A button drawn as the artboard's link.
+.link {
+  position: relative;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$chalk;
+  font: inherit;
+  text-decoration: underline;
+
+  &:hover {
+    text-underline-offset: 4px;
+  }
+
+  // Drawn one line high; this makes what can be touched at least 44px.
+  &::after {
+    position: absolute;
+    inset: -13px -8px;
+    content: '';
+  }
+}
+
+.panel {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: t.$sp-12;
+  margin: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: t.$fs-18;
+  font-weight: 700;
+}
+
+label {
+  font-weight: 700;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: t.$sp-12 t.$sp-14;
+  border: 1px solid t.$periwinkle-45;
+  border-radius: t.$r-12;
+  background: t.$navy;
+  color: t.$chalk;
+  font: 500 t.$fs-16 t.$font-body;
+  resize: vertical;
+}
+
+.line {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-150;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-12;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.done {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 700;
+}

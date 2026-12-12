@@ -22,6 +22,8 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
 }
 
 const CANVAS: PageLayout = { canvas: true };
+// A signed-in person's own business: not listed by search engines.
+const PRIVATE: PageLayout = { canvas: true, noindex: true };
 
 // Anything else under /open-talent is a page of ours or nothing at all, so a word
 // is never mistaken for a profile.
@@ -89,6 +91,13 @@ export const routes: Routes = [
     canActivate: player,
   },
   {
+    path: 'open-talent/requests',
+    loadComponent: () => import('./requests/inbox/inbox-page').then((m) => m.InboxPage),
+    title: 'Scout requests · MetrikXI',
+    data: { layout: PRIVATE },
+    canActivate: player,
+  },
+  {
     path: 'open-talent/:id',
     loadComponent: () =>
       import('./talent/public-profile/public-profile').then((m) => m.PublicProfile),
@@ -104,6 +113,14 @@ export const routes: Routes = [
     data: { layout: CANVAS },
     canMatch: [isProfile],
     canActivate: discoverer,
+  },
+  {
+    path: 'open-talent/:id/request',
+    loadComponent: () => import('./requests/send/request-page').then((m) => m.RequestPage),
+    title: 'Request contact · MetrikXI',
+    data: { layout: PRIVATE },
+    canMatch: [isProfile],
+    canActivate: [roleGuard('scout')], // the unverified get a card that says why
   },
 
   // Loaded when first needed: visitors who never sign in do not download them.
@@ -144,10 +161,17 @@ export const routes: Routes = [
 
   // Players and scouts only: an admin account is not deleted from the site.
   {
+    path: 'scout/requests',
+    loadComponent: () => import('./requests/sent/sent-page').then((m) => m.SentPage),
+    title: 'Your requests · MetrikXI',
+    data: { layout: PRIVATE },
+    canActivate: [roleGuard('scout')], // the unverified get a card that says why
+  },
+  {
     path: 'account',
     loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
     title: 'Account · MetrikXI',
-    data: { layout: CANVAS },
+    data: { layout: PRIVATE },
     canActivate: [roleGuard('player', 'scout')],
   },
 
