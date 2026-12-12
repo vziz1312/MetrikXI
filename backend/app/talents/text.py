@@ -38,6 +38,11 @@ FIELDS = {
     "report_note": Field(300, multiline=True),
     # What a scout writes with a contact request (db/migrations/007).
     "request_note": Field(300, multiline=True, contact_check=True, handle_check=True),
+    # What a talent shares after accepting (db/migrations/008). Contact details
+    # are the point of these, so they are not refused. "contact_text" is the
+    # shorter cap for the free-text kind.
+    "contact_value": Field(200),
+    "contact_text": Field(120),
 }
 
 # Nobody types a field this long by hand. Cut off before any slower work is done.

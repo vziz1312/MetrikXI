@@ -925,6 +925,7 @@ def test_the_talent_routes_are_exactly_these():
         ("/talents/me/requests", ["get"]),  # the player's own inbox
         ("/talents/me/requests/{request_id}/accept", ["post"]),
         ("/talents/me/requests/{request_id}/decline", ["post"]),
+        ("/talents/me/requests/{request_id}/contact", ["delete", "put"]),
         ("/talents/{public_id}/twins", ["get"]),
     ]
 

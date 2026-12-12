@@ -4,7 +4,8 @@ Sending calls lock_target, expire_old, standing and add_request inside one
 transaction, in that order. inbox takes the read-only connection; everything
 else takes one from get_write_connection.
 
-No query here reads a scout's email address.
+No query here reads a scout's email address, and what a talent shares is in
+request_contact_repository.py, not here.
 """
 
 from psycopg.rows import dict_row
@@ -141,3 +142,45 @@ def in_inbox(connection, *, owner_user_id, request_id):
     """Is this a request this player can see, answered or not?"""
     params = {"owner": owner_user_id, "request_id": request_id}
     return connection.execute(_IN_INBOX, params).fetchone() is not None
+
+
+def lock_in_inbox(connection, *, owner_user_id, request_id):
+    """This player's request, held until the transaction ends: (row number, status), or None.
+
+    An old unanswered one still says pending; only its acceptance matters here.
+    """
+    params = {"owner": owner_user_id, "request_id": request_id}
+    return connection.execute(
+        "SELECT r.request_id, r.status "
+        "FROM talents.contact_requests r, talents.profiles p, accounts.users u "
+        f"WHERE r.public_id = %(request_id)s AND {_MINE} FOR UPDATE OF r", params,
+    ).fetchone()
+
+
+# --- The scout's own requests ----------------------------------------------------
+
+# The player's name only while their profile is one the scout could open today.
+# A request nobody answered in time is shown as expired, marked or not.
+_SENT = (
+    "SELECT r.public_id AS request_id, "
+    f"CASE WHEN {VISIBLE} AND u.role = 'player' THEN p.display_name END AS talent_name, "
+    "r.reason, r.note, "
+    "CASE WHEN r.status = 'pending' AND r.created_at <= now() - %(expires)s "
+    "THEN 'expired' ELSE r.status END AS status, r.created_at "
+    "FROM talents.contact_requests r "
+    "JOIN talents.profiles p ON p.profile_id = r.profile_id "
+    "JOIN accounts.users u ON u.user_id = p.user_id "
+    "WHERE r.scout_user_id = %(scout)s"
+)
+
+
+def sent_requests(connection, *, scout_user_id, born_by, request_id=None):
+    """This scout's requests, newest first; or the one asked for. Never anyone else's."""
+    params = {"scout": scout_user_id, "born_by": born_by, "expires": PENDING_EXPIRES_AFTER}
+    query = _SENT
+    if request_id is not None:
+        query += " AND r.public_id = %(request_id)s"
+        params["request_id"] = request_id
+    query += " ORDER BY r.created_at DESC, r.request_id DESC"
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(query, params).fetchall()

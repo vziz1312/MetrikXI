@@ -14,7 +14,7 @@ from psycopg import sql
 from app import migrations
 
 TABLES = [
-    "clip_links", "contact_requests", "profile_reports", "profiles", "quiz_answers", "saved_twins", "signals",
+    "clip_links", "contact_requests", "profile_reports", "profiles", "quiz_answers", "request_contacts", "saved_twins", "signals",
 ]
 SKILLS = ["pace", "dribbling", "passing", "finishing", "physical"]
 CLIP = "https://www.youtube.com/watch?v=abc123"

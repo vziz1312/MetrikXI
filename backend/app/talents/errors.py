@@ -84,6 +84,27 @@ def request_not_pending():
                     "This request can no longer be answered.")
 
 
+NOT_ACCEPTED = "not_accepted"
+
+
+def request_not_accepted():
+    """409: contact details can be shared only with a request that was accepted."""
+    return _refused(409, "request", "conflict", NOT_ACCEPTED,
+                    "Accept this request before you share a contact.")
+
+
+def bad_contacts(problems):
+    """422 for the contact list. Each item says which place and why, never the value.
+
+    `problems` are (index, code, message).
+    """
+    return HTTPException(status_code=422, detail=[
+        {"loc": ["body", "items", index, "value"], "msg": message, "type": "value_error",
+         "code": code}
+        for index, code, message in problems
+    ])
+
+
 def request_open():
     """409: this scout already has a pending or accepted request to this player."""
     return _refused(409, "request", "conflict", REQUEST_OPEN,

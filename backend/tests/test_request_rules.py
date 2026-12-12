@@ -128,3 +128,57 @@ def test_a_date_written_as_eight_digits_is_refused_like_in_profile_text(message)
 
 def test_handles_are_only_checked_in_messages():
     assert text.clean_text("bio", "insta: coachben").error is None
+
+
+# --- What a talent shares ------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind, value, saved", [
+    ("email", "  ziad.h+scout@example.co.tn ", "ziad.h+scout@example.co.tn"),
+    ("phone", "+216 20 123 456", "+216 20 123 456"),
+    ("phone", "2012345", "2012345"),
+    ("phone", "1" * 20, "1" * 20),
+    ("link", "https://example.com/ziad?tab=clips", "https://example.com/ziad?tab=clips"),
+    ("link", "Https://example.com", "https://example.com"),
+    ("link", "https://example.com/" + "a" * 180, "https://example.com/" + "a" * 180),
+    ("text", "Telegram: ziad_h, after 6 pm", "Telegram: ziad_h, after 6 pm"),
+    ("text", "a" * 120, "a" * 120),
+])
+def test_a_good_contact_is_taken(kind, value, saved):
+    assert request_rules.clean_contact(kind, value) == (saved, None)
+
+
+@pytest.mark.parametrize("kind, value, code", [
+    ("email", "", "required"), ("phone", "   ", "required"),
+    ("email", "ziad", "invalid_email"), ("email", "ziad@localhost", "invalid_email"),
+    ("email", "ziad h@example.com", "invalid_email"),
+    ("email", "a@example.com, b@example.com", "invalid_email"),
+    ("phone", "123456", "invalid_phone"), ("phone", "1" * 21, "invalid_phone"),
+    ("phone", "20-123-456", "invalid_phone"), ("phone", "+++++++", "invalid_phone"),
+    ("phone", "call me now", "invalid_phone"), ("phone", "٢٠١٢٣٤٥", "invalid_phone"),
+    ("link", "http://example.com", "invalid_link"), ("link", "example.com", "invalid_link"),
+    ("link", "javascript:alert(1)", "invalid_link"), ("link", "https://", "invalid_link"),
+    ("link", "https://localhost/x", "invalid_link"),
+    ("link", "https://exa mple.com", "invalid_link"),
+    ("link", "https://bank.com@evil.example", "invalid_link"),
+    ("link", "https://[oops", "invalid_link"),
+    ("link", "https://example.com/" + "a" * 181, "too_long"),
+    ("text", "a" * 121, "too_long"), ("text", "<b>x</b>", "html_characters"),
+    ("text", "one\ntwo", "hidden_characters"), ("email", "a\u202e@example.com", "hidden_characters"),
+])
+def test_a_bad_contact_gives_a_problem_without_the_value(kind, value, code):
+    saved, (found, message) = request_rules.clean_contact(kind, value)
+
+    assert (saved, found) == (None, code)
+    if value != "https://":  # the sentence itself names the scheme
+        assert not value.strip() or value not in message
+
+
+def test_the_kinds_and_slots_match_the_migration():
+    sql = (MIGRATION.parent / "008_request_contacts.sql").read_text(encoding="utf-8")
+
+    kinds = re.search(r"CHECK \(kind IN \(([^)]*)\)\)", sql).group(1)
+    assert tuple(re.findall(r"'(\w+)'", kinds)) == request_rules.KINDS
+    assert f"slot BETWEEN 1 AND {request_rules.MOST_CONTACTS}" in sql
+    assert f"char_length(value) <= {text.FIELDS['contact_value'].max_length}" in sql
+    assert f"char_length(value) <= {text.FIELDS['contact_text'].max_length}" in sql
