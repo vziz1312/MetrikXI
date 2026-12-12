@@ -115,6 +115,8 @@ def test_a_refused_request_counts_too(db, players, clock):
 
 @pytest.mark.parametrize("body", [
     {"reason": "trial", "note": ""}, {"reason": "money", "note": "x"}, {}, None,
+    {"reason": "trial", "note": "Call 20 123 456"},
+    {"reason": "trial", "note": "insta: coachben"},
 ])
 def test_a_422_gives_its_day_count_back(db, players, clock, body):
     browser = scout(db)[0]

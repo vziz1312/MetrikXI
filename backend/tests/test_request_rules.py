@@ -80,3 +80,51 @@ def test_only_a_verified_scout_may_request(role, email, scout, allowed):
     user = {"role": role, "email_verified": email, "scout_verified": scout}
 
     assert access.can_request(user) is allowed
+
+
+# --- No contact details in a message ------------------------------------------
+
+REFUSED_MESSAGES = [
+    # Email addresses, links and runs of 8 or more digits: the profile's rule.
+    "Write to coach@example.com", "coach @example.com or coach@example . com, coach@example.com",
+    "See https://example.com/trial", "www.example.org has the details", "Join at t.me/invented",
+    "Find us on instagram.com/invented", "Call 20 123 456", "+216 20-123-456",
+    "Ring 20.12.34.56 tonight", "٢٠١٢٣٤٥٦",
+    # Social handles.
+    "@invented_scout", "Message @coachben after the match", "＠coachben",
+    "insta: coachben", "IG = coach.ben", "Snap: cb", "my insta is coachben",
+    "Here is my WhatsApp", "mon insta c'est coachben", "Add me on Snapchat",
+    "DM us on Instagram", "text me on whatsapp", "insta coach_ben", "snapchat coachben99",
+    "ig coach.ben", "telegram username coach_ben",
+]
+
+ALLOWED_MESSAGES = [
+    "U19 match on 14 March at 16:00", "Trial on Saturday 3 April, 10:30 to 12:00.",
+    "Training @ 16:00 on pitch 2.", "Kick off @16h, gate 4.",
+    "You scored 12 goals in 2025-2026. Come at 9h30, boots size 42.",
+    "I saw your clips on Instagram.", "Your TikTok clips are great: 3 goals in 2 matches.",
+    "The Instagram U19 highlights were good.", "What a snap shot in the 89th minute!",
+    "Ig you agree, reply here. We play on 14/03 at 4 pm.",
+]
+
+
+@pytest.mark.parametrize("message", REFUSED_MESSAGES)
+def test_a_message_with_contact_details_is_refused(message):
+    note, problem = request_rules.clean_note(message)
+
+    assert (note, problem.field, problem.code) == (None, "note", "contact_details")
+    assert problem.message == "Do not put contact details in your message."
+
+
+@pytest.mark.parametrize("message", ALLOWED_MESSAGES)
+def test_a_normal_message_with_numbers_passes(message):
+    assert request_rules.clean_note(message) == (message, None)
+
+
+@pytest.mark.parametrize("message", ["Trial on 14/03/2027", "Come on 2027-03-14"])
+def test_a_date_written_as_eight_digits_is_refused_like_in_profile_text(message):
+    assert request_rules.clean_note(message)[1].code == "contact_details"
+
+
+def test_handles_are_only_checked_in_messages():
+    assert text.clean_text("bio", "insta: coachben").error is None

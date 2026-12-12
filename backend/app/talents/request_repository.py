@@ -1,13 +1,22 @@
 """SQL for contact requests. Values are always passed as parameters.
 
-Every function takes a connection from get_write_connection. Sending calls them
-all inside one transaction, in the order they are written here.
+Sending calls lock_target, expire_old, standing and add_request inside one
+transaction, in that order. inbox takes the read-only connection; everything
+else takes one from get_write_connection.
+
+No query here reads a scout's email address.
 """
 
 from psycopg.rows import dict_row
 
 from app.talents.public_repository import VISIBLE
 from app.talents.request_rules import PENDING_EXPIRES_AFTER, WAIT_AFTER_DECLINE
+
+# Whose requests a player sees: a scout who is verified and not disabled today.
+# A request from anyone else is kept, hidden, and takes none of the player's places.
+SCOUT_SHOWN = (
+    "u.role = 'scout' AND u.scout_verified_at IS NOT NULL AND u.disabled_at IS NULL"
+)
 
 # Who can be asked: a profile this scout can open (VISIBLE, and the public link),
 # owned by a player, since only a player has an inbox to answer from.
@@ -52,9 +61,10 @@ SELECT
             WHERE r.scout_user_id = %(scout)s AND r.profile_id = %(profile)s
             AND r.blocked) AS blocked,
     (SELECT count(*) FROM talents.contact_requests r
+     JOIN accounts.users u ON u.user_id = r.scout_user_id
      WHERE r.profile_id = %(profile)s AND r.status = 'pending'
-     AND r.created_at > now() - %(expires)s) AS pending
-"""
+     AND r.created_at > now() - %(expires)s AND {shown}) AS pending
+""".format(shown=SCOUT_SHOWN)
 
 
 def standing(connection, *, scout_user_id, profile_id):
@@ -73,3 +83,61 @@ def add_request(connection, *, scout_user_id, profile_id, reason, note):
         "VALUES (%s, %s, %s, %s) RETURNING public_id",
         (scout_user_id, profile_id, reason, note),
     ).fetchone()[0]
+
+
+# --- The player's inbox ------------------------------------------------------
+
+_ITEM = (
+    "r.public_id AS request_id, u.display_name AS scout_name, r.reason, r.note, "
+    "r.status, r.created_at, r.decided_at"
+)
+# This player's requests from scouts they may see. The player's profile need not
+# be published: they can always read and answer what they were sent.
+_MINE = f"p.profile_id = r.profile_id AND p.user_id = %(owner)s " \
+        f"AND u.user_id = r.scout_user_id AND {SCOUT_SHOWN}"
+# Still waiting for an answer. An old one counts as expired whether or not a
+# later send has marked it.
+_WAITING = "r.status = 'pending' AND r.created_at > now() - %(expires)s"
+
+_INBOX = (
+    f"SELECT {_ITEM} FROM talents.contact_requests r, talents.profiles p, accounts.users u "
+    f"WHERE {_MINE} AND (r.status IN ('accepted', 'declined') OR ({_WAITING})) "
+    "ORDER BY r.created_at DESC, r.request_id DESC"
+)
+
+_ANSWER = (
+    "UPDATE talents.contact_requests r SET status = %(status)s, decided_at = now() "
+    "FROM talents.profiles p, accounts.users u "
+    f"WHERE r.public_id = %(request_id)s AND {_MINE} AND {_WAITING} RETURNING {_ITEM}"
+)
+
+_IN_INBOX = (
+    "SELECT 1 FROM talents.contact_requests r, talents.profiles p, accounts.users u "
+    f"WHERE r.public_id = %(request_id)s AND {_MINE}"
+)
+
+
+def inbox(connection, *, owner_user_id):
+    """Every request this player can see, newest first. Expired ones are left out."""
+    params = {"owner": owner_user_id, "expires": PENDING_EXPIRES_AFTER}
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(_INBOX, params).fetchall()
+
+
+def answer(connection, *, owner_user_id, request_id, status):
+    """Accept or decline a waiting request. The changed request, or None.
+
+    One statement, so of two answers at the same moment only one takes effect.
+    """
+    params = {
+        "owner": owner_user_id, "request_id": request_id, "status": status,
+        "expires": PENDING_EXPIRES_AFTER,
+    }
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(_ANSWER, params).fetchone()
+
+
+def in_inbox(connection, *, owner_user_id, request_id):
+    """Is this a request this player can see, answered or not?"""
+    params = {"owner": owner_user_id, "request_id": request_id}
+    return connection.execute(_IN_INBOX, params).fetchone() is not None

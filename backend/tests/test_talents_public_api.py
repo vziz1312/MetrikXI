@@ -922,6 +922,9 @@ def test_the_talent_routes_are_exactly_these():
         ("/talents/{public_id}", ["get"]),
         ("/talents/{public_id}/reports", ["post"]),  # writes only: nothing reads one
         ("/talents/{public_id}/requests", ["post"]),  # verified scouts only
+        ("/talents/me/requests", ["get"]),  # the player's own inbox
+        ("/talents/me/requests/{request_id}/accept", ["post"]),
+        ("/talents/me/requests/{request_id}/decline", ["post"]),
         ("/talents/{public_id}/twins", ["get"]),
     ]
 

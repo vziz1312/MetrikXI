@@ -175,6 +175,27 @@ def test_only_a_reason_and_a_note_are_taken(db, target, body, loc, problem):
     assert stored(db) == []
 
 
+@pytest.mark.parametrize("note", [
+    "coach@example.com", "See www.example.org", "Call 20 123 456", "@invented_scout",
+    "Add me on Snapchat",
+])
+def test_contact_details_in_a_message_are_422_and_not_repeated(db, target, note):
+    response = send(scout(db)[0], target, note)
+
+    assert response.status_code == 422
+    [item] = response.json()["detail"]
+    assert (item["loc"], item["code"]) == (["body", "note"], "contact_details")
+    assert note not in response.text
+    assert stored(db) == []
+
+
+def test_a_message_with_a_date_and_a_time_is_sent(db, target):
+    note = "U19 match on 14 March at 16:00"
+
+    assert send(scout(db)[0], target, note).status_code == 201
+    assert stored(db)[0][3] == note
+
+
 def test_a_422_is_the_same_whether_or_not_the_profile_exists(db, target):
     assert send(scout(db)[0], UNKNOWN_ID, "").content == send(scout(db)[0], target, "").content
 
@@ -298,6 +319,21 @@ def test_only_unanswered_requests_fill_the_inbox(db, target):
     fill(db, target, 2, status="declined")
 
     assert send(scout(db)[0], target).status_code == 201
+
+
+@pytest.mark.parametrize("hide", [
+    "scout_verified_at = NULL", "disabled_at = now()", "role = 'admin'",
+])
+def test_a_request_the_player_cannot_see_takes_no_place(db, target, hide):
+    fill(db, target, 19)
+    hidden = scout(db)[1]
+    add_request(db, hidden, target)
+    assert send(scout(db)[0], target).json() == NOT_POSSIBLE  # twenty that are seen
+
+    db.execute(f"UPDATE accounts.users SET {hide} WHERE user_id = %s", (hidden,))
+
+    assert send(scout(db)[0], target).status_code == 201
+    assert send(scout(db)[0], target).json() == NOT_POSSIBLE
 
 
 def test_a_send_waits_for_the_one_before_it(db, target):

@@ -35,6 +35,10 @@ REQUEST_BY_USER_HOUR = rate_limit.Rule("contact_request_hour", 3, timedelta(hour
 REQUEST_BY_IP = rate_limit.Rule("contact_request_ip", 10, timedelta(hours=1))
 
 
+# A player accepting or declining. Every attempt counts.
+REQUEST_ANSWER_BY_USER = rate_limit.Rule("contact_answer_user", 60, timedelta(hours=1))
+
+
 # Public reading, counted by network address. A name search counts against both.
 PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
 SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))

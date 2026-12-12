@@ -70,6 +70,20 @@ def scout_not_verified():
                     "MetrikXI has not verified your scout account yet.")
 
 
+NOT_PENDING = "not_pending"
+
+
+def request_not_found():
+    """404 for a request that is not in this person's inbox, whatever the reason."""
+    return HTTPException(status_code=404, detail="Request not found.")
+
+
+def request_not_pending():
+    """409: it is in the inbox, but it was answered already or has expired."""
+    return _refused(409, "request", "conflict", NOT_PENDING,
+                    "This request can no longer be answered.")
+
+
 def request_open():
     """409: this scout already has a pending or accepted request to this player."""
     return _refused(409, "request", "conflict", REQUEST_OPEN,

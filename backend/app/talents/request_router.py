@@ -1,7 +1,7 @@
-"""Asking a player for contact. Verified scouts only.
+"""Contact requests: a verified scout sends one, the player answers it.
 
-The order of the checks is the point of this file, so that no answer says more
-than it should:
+The order of the checks is the point of the send route, so that no answer says
+more than it should:
 1. 401, not signed in.
 2. 429, the count. It is made before anything is looked up.
 3. 403, not a scout.
@@ -9,8 +9,13 @@ than it should:
    scout. Both come before any profile is read: every address gets the same answer.
 5. 422, the shape of the request. It gives the day's count back.
 6. The player: 404 for every profile that cannot be asked, then 409.
+
+The player's own routes: 401, then the count (answers only), then 403 for anyone
+who is not a player. A request that is not in their inbox is one 404, whatever
+the reason. The "/me/..." paths cannot be read as a profile's ID.
 """
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -23,12 +28,15 @@ from app.security import (
 )
 from app.services import rate_limit
 from app.talents import access, age, errors, limits, request_repository, request_rules
-from app.talents.public import PUBLIC_ID
-from app.talents.schemas import LongestText
+from app.talents.public import PUBLIC_ID, ReadConnection
+from app.talents.schemas import LongestText, NoBody
 
 router = APIRouter(prefix="/talents", tags=["talents"], dependencies=[Depends(check_origin)])
 
 SignedIn = Annotated[dict, Depends(current_user)]
+Player = Annotated[dict, Depends(require_role("player"))]
+
+Shown = Literal["pending", "accepted", "declined"]  # an expired request is never shown
 
 
 class RequestIn(BaseModel):
@@ -43,6 +51,29 @@ class RequestIn(BaseModel):
 class RequestSent(BaseModel):
     request_id: UUID
     status: Literal["pending"] = "pending"
+
+
+class InboxItem(BaseModel):
+    """One request, as the player sees it. Never the scout's email or account ID."""
+
+    request_id: UUID
+    scout_name: str  # as given by the scout
+    reason: str
+    note: str
+    status: Shown
+    created_at: datetime
+    decided_at: datetime | None
+
+
+class InboxCounts(BaseModel):
+    pending: int
+    accepted: int
+    declined: int
+
+
+class Inbox(BaseModel):
+    items: list[InboxItem]
+    counts: InboxCounts  # of everything shown, whatever the filter
 
 
 def count_request(request: Request, user: SignedIn, connection: Connection):
@@ -125,3 +156,51 @@ def send_request(public_id: str, user: SignedIn, connection: Connection,
             connection, **pair, reason=reason, note=note
         )
     return RequestSent(request_id=request_id)
+
+
+@router.get("/me/requests", response_model=Inbox)
+def my_requests(user: Player, connection: ReadConnection, status: Shown | None = None):
+    """The player's inbox, newest first. ?status= filters the items, not the counts."""
+    rows = request_repository.inbox(connection, owner_user_id=user["user_id"])
+    counts = {name: 0 for name in InboxCounts.model_fields}
+    for row in rows:
+        counts[row["status"]] += 1
+    items = [InboxItem(**row) for row in rows if status is None or row["status"] == status]
+    return Inbox(items=items, counts=InboxCounts(**counts))
+
+
+def count_answer(user: SignedIn, connection: Connection):
+    """Counted before anything is looked up, so that guessing IDs is limited too."""
+    try:
+        rate_limit.attempt(connection, limits.REQUEST_ANSWER_BY_USER, str(user["user_id"]))
+    except rate_limit.Limited as limited:
+        raise errors.too_many(limited)
+
+
+ANSWERING = [Depends(count_answer), Depends(require_role("player")), Depends(require_json)]
+
+
+def answer_request(connection, user, request_id, status):
+    if not PUBLIC_ID.fullmatch(request_id):
+        raise errors.request_not_found()
+    mine = {"owner_user_id": user["user_id"], "request_id": UUID(request_id)}
+    row = request_repository.answer(connection, **mine, status=status)
+    if row is not None:
+        return InboxItem(**row)
+    if request_repository.in_inbox(connection, **mine):
+        raise errors.request_not_pending()
+    raise errors.request_not_found()
+
+
+@router.post("/me/requests/{request_id}/accept", response_model=InboxItem,
+             dependencies=ANSWERING)
+def accept_request(request_id: str, body: NoBody, user: SignedIn, connection: Connection):
+    """Accept. Nothing is shared by this: choosing a contact is a separate step."""
+    return answer_request(connection, user, request_id, "accepted")
+
+
+@router.post("/me/requests/{request_id}/decline", response_model=InboxItem,
+             dependencies=ANSWERING)
+def decline_request(request_id: str, body: NoBody, user: SignedIn, connection: Connection):
+    """Decline. The same scout cannot ask again for 90 days."""
+    return answer_request(connection, user, request_id, "declined")
