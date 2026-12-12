@@ -451,14 +451,15 @@ Approved by the owner on 12 December 2026. There is no P5.
 | P32 | How it works, scout step 4 | Send a request with a clear reason, like a trial invite. |
 | P33 | Home, step 3 | Accept a request, then choose what to share. |
 
-### Inbox choices, proposed
+### Inbox choices
 
-Made while building step 3, waiting for the owner.
+Approved by the owner on 12 December 2026.
 
 | # | Where | What |
 |---|---|---|
 | IN1 | An answered card | The status words of P27, "Accepted" or "Declined", where the buttons were |
 | IN2 | Browser tab | "Scout requests · MetrikXI", the artboard's own title |
+| IN3 | Initials in every round badge | Accents are left off Latin letters, as the artboard writes "ES" for "Étoile Sahel" |
 
 ### Rules 02 sentence, proposed
 

@@ -2,7 +2,7 @@
 // Every scout here is invented, as in the artboard.
 import { Component } from '@angular/core';
 import { InboxView } from '../../requests/inbox/inbox-view';
-import { CardItem } from '../../requests/request-card/request-card';
+import { InboxItem } from '../../requests/request-types';
 
 const drawn = {
   status: 'pending',
@@ -25,11 +25,10 @@ const drawn = {
   styles: ':host { display: contents; }',
 })
 export class CanvasTalentInbox {
-  protected readonly items: CardItem[] = [
+  protected readonly items: InboxItem[] = [
     {
       ...drawn,
       request_id: 'one',
-      initials: 'ES',
       scout_name: 'Étoile Sahel academy',
       reason: 'trial',
       note: 'We liked your weak foot challenge. Can you join a trial session on Saturday 14 Dec at 10:00 in Sousse?',
@@ -37,7 +36,6 @@ export class CanvasTalentInbox {
     {
       ...drawn,
       request_id: 'two',
-      initials: 'CA',
       scout_name: 'Club Africain scouting',
       reason: 'more_clips',
       note: 'Strong 1v1 clip. Could you add a full half of a recent match so we see your work without the ball?',

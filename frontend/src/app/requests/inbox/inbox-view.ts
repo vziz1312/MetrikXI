@@ -7,7 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { CardItem, RequestCard } from '../request-card/request-card';
+import { RequestCard } from '../request-card/request-card';
 import { Inbox, InboxItem } from '../request-types';
 
 export type InboxFilter = InboxItem['status'];
@@ -31,7 +31,7 @@ const CHIPS: { value: InboxFilter; label: string; empty: string }[] = [
 export class InboxView {
   readonly counts = input.required<Inbox['counts']>();
   /** The cards to show: the page has filtered them already. */
-  readonly items = input.required<CardItem[]>();
+  readonly items = input.required<InboxItem[]>();
   readonly filter = input.required<InboxFilter>();
   /** The request whose answer is on its way. */
   readonly busy = input<string | null>(null);

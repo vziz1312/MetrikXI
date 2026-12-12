@@ -2,6 +2,7 @@
 
 import { Account } from '../../auth/auth-session';
 import { isProfilePath } from '../../talent/public-address';
+import { initials } from '../../talent/talent-labels';
 
 export interface HeaderLink {
   label: string;
@@ -85,15 +86,11 @@ const shown = (links: PlannedLink[]): HeaderLink[] =>
 /** The chip as drawn: a player's initials and first name; a scout's "SC"; the admin's "AD". */
 export function chipFor(user: Account): Chip {
   const words = user.display_name.trim().split(/\s+/);
-  // Array.from, so that a letter outside the basic alphabet is not cut in half.
-  const letters = (word: string, count: number) => Array.from(word).slice(0, count).join('');
   if (user.role === 'admin') return { initials: 'AD', label: 'Admin', tone: 'admin' };
   if (user.role === 'scout') {
     return { initials: 'SC', label: `${words[0]} · Scout`, tone: 'scout' };
   }
-  const initials =
-    words.length > 1 ? letters(words[0], 1) + letters(words[1], 1) : letters(words[0], 2);
-  return { initials: initials.toUpperCase(), label: words[0], tone: 'player' };
+  return { initials: initials(user.display_name), label: words[0], tone: 'player' };
 }
 
 export function headerFor(ready: boolean, user: Account | null): HeaderView {

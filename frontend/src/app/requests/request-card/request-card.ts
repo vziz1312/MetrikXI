@@ -12,9 +12,6 @@ import { initials } from '../../talent/talent-labels';
 import { REASON_LABELS, STATUS_LABELS } from '../request-labels';
 import { InboxItem } from '../request-types';
 
-/** `initials` is for the design build only: the artboard's own letters. */
-export type CardItem = InboxItem & { initials?: string };
-
 /**
  * One request in the talent's inbox, as core/TalentInbox draws it. Decline asks
  * first, inside the card. It only draws and asks: the page talks to the API.
@@ -25,7 +22,7 @@ export type CardItem = InboxItem & { initials?: string };
   templateUrl: './request-card.html',
 })
 export class RequestCard {
-  readonly item = input.required<CardItem>();
+  readonly item = input.required<InboxItem>();
   /** An answer is on its way: nothing can be pressed twice. */
   readonly busy = input(false);
   /** Why the last answer to this request failed. */
@@ -36,9 +33,7 @@ export class RequestCard {
   readonly accept = output<void>();
   readonly decline = output<void>();
 
-  protected readonly letters = computed(
-    () => this.item().initials ?? initials(this.item().scout_name),
-  );
+  protected readonly letters = computed(() => initials(this.item().scout_name));
   protected readonly reason = computed(() => REASON_LABELS[this.item().reason]);
   protected readonly status = computed(() => STATUS_LABELS[this.item().status]);
   protected readonly confirming = signal(false);

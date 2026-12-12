@@ -96,9 +96,22 @@ export function completeness(profile: OwnProfile | null): number {
   return done.filter(Boolean).length * 10;
 }
 
+/**
+ * "É" as "E", as core/TalentInbox writes "ES" for "Étoile Sahel". Only Latin letters:
+ * in other scripts a mark can be part of the letter.
+ */
+const withoutAccents = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC');
+
 /** Up to two letters, as in the round badge. */
 export function initials(name: string | null): string {
-  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  const words = withoutAccents(name ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (!words.length) return '?';
   const letters = (word: string, count: number) => Array.from(word).slice(0, count).join('');
   const picked =
