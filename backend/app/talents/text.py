@@ -25,6 +25,7 @@ class Field:
     max_length: int
     multiline: bool = False  # line breaks allowed
     contact_check: bool = False  # refuse email addresses, links and phone numbers
+    handle_check: bool = False   # refuse social media handles too
 
 
 FIELDS = {
@@ -35,6 +36,13 @@ FIELDS = {
     # What a person tells us when they report a profile. It may have to quote a
     # contact detail to explain the report, so it is not checked for them.
     "report_note": Field(300, multiline=True),
+    # What a scout writes with a contact request (db/migrations/007).
+    "request_note": Field(300, multiline=True, contact_check=True, handle_check=True),
+    # What a talent shares after accepting (db/migrations/008). Contact details
+    # are the point of these, so they are not refused. "contact_text" is the
+    # shorter cap for the free-text kind.
+    "contact_value": Field(200),
+    "contact_text": Field(120),
 }
 
 # Nobody types a field this long by hand. Cut off before any slower work is done.
@@ -69,6 +77,28 @@ YEAR_RANGE = re.compile(
     rf"(?<!\d)(?<!\d[-–]){YEAR} *[-–] *{YEAR}(?!\d)(?![-–]\d)"
 )
 
+# Social media handles, for a scout's message. Naming a site is allowed ("I saw
+# your clips on Instagram"); giving or asking for an account on it is not.
+PLATFORM = (
+    r"(?:instagram|insta|ig|snapchat|snap|tiktok|telegram|whatsapp|facebook|fb"
+    r"|messenger|discord|skype|viber|twitter|linkedin)"
+)
+HANDLE = re.compile("|".join((
+    # @name. "@ 16:00" and "@16h" are times, not names.
+    r"@[^\W\d]",
+    # "insta: name"
+    rf"\b{PLATFORM}\s*[:=]\s*@?\w",
+    # "my insta", "mon whatsapp"
+    rf"\b(?:my|our|mon|ma|notre)\s+{PLATFORM}\b",
+    # "add me on snapchat"
+    rf"\b(?:add|dm|message|msg|text|contact|find|follow|write|reach)\s+(?:me|us)"
+    rf"\s+(?:on|via|at)\s+{PLATFORM}\b",
+    # "insta ziad_h", "snap ziad99", "ig ziad.h": a word only an account would be.
+    # "Instagram U19" is not: it takes three letters before the digits.
+    rf"\b{PLATFORM}\s+(?:(?:is|handle|id|username)\s+)?"
+    r"(?:\w*_\w+|[^\W\d_]{3,}\d+|[^\W\d_]{2,}\.[^\W_])",
+)))
+
 MESSAGES = {
     NOT_TEXT: "Enter text.",
     HTML_CHARACTERS: "Do not use < or >.",
@@ -81,6 +111,8 @@ def message(field, code):
     spec = FIELDS[field]
     if code == TOO_LONG:
         return f"Use {spec.max_length} characters or fewer."
+    if code == CONTACT_DETAILS and field == "request_note":
+        return "Do not put contact details in your message."
     if code == HIDDEN_CHARACTERS:
         return "Remove hidden characters." if spec.multiline else "Remove line breaks and hidden characters."
     return MESSAGES[code]
@@ -99,6 +131,11 @@ def has_contact_details(text):
         return True
     # "|" ends any run of digits, so what stood next to a season cannot join up.
     return bool(DIGIT_RUN.search(YEAR_RANGE.sub("|", plain)))
+
+
+def has_social_handle(text):
+    """True for @name, or an account on a social site. See HANDLE."""
+    return bool(HANDLE.search(unicodedata.normalize("NFKC", text).lower()))
 
 
 def _hidden(character, multiline):
@@ -141,5 +178,7 @@ def clean_text(field, value):
     if len(text) > spec.max_length:
         return Checked(None, TOO_LONG)
     if spec.contact_check and has_contact_details(text):
+        return Checked(None, CONTACT_DETAILS)
+    if spec.handle_check and has_social_handle(text):
         return Checked(None, CONTACT_DETAILS)
     return Checked(text, None)

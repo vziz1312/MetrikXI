@@ -593,10 +593,11 @@ Look at each one again before launch.
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
-| 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. |
+| 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. |
 | 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
+| 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 
 ## Narrow screens (there is no mobile design)
 

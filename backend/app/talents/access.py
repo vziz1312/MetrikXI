@@ -16,3 +16,8 @@ def can_discover(user):
     if user is None or user["role"] not in DISCOVER_ROLES:
         return False
     return user["role"] == "admin" or bool(user["email_verified"] and user["scout_verified"])
+
+
+def can_request(user):
+    """May this person ask a player for contact? Verified scouts only, never an admin."""
+    return user["role"] == "scout" and can_discover(user)

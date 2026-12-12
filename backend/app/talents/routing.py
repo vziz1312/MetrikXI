@@ -1,7 +1,8 @@
-"""Two headers on every answer under /talents.
+"""Two headers on every answer under /talents and /scout.
 
-- Cache-Control: no-store. A profile can be unpublished at any moment, and a
-  draft is private, so no browser or proxy may keep an answer.
+- Cache-Control: no-store. A profile can be unpublished at any moment, a draft
+  is private, and a shared contact can be taken back, so no browser or proxy
+  may keep an answer.
 - X-Robots-Tag: noindex. Search engines must not list people.
 
 This sits around the whole application and looks only at the address, so it
@@ -12,13 +13,13 @@ unavailable".
 
 from starlette.datastructures import MutableHeaders
 
-PREFIX = "/talents"
+PREFIXES = ("/talents", "/scout")
 HEADERS = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
 
 
 def is_talent_path(scope):
     path = scope["path"].removeprefix(scope.get("root_path", ""))
-    return path == PREFIX or path.startswith(PREFIX + "/")
+    return any(path == prefix or path.startswith(prefix + "/") for prefix in PREFIXES)
 
 
 class TalentHeaders:

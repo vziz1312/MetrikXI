@@ -314,7 +314,10 @@ EVERY_COMMAND = [
     ("verify_link", "ana@example.com"), ("verify_scout", "ana@example.com"),
     ("unverify_scout", "ana@example.com"), ("disable", "ana@example.com"),
     ("enable", "ana@example.com"), ("delete_account", "ana@example.com"), ("show_log",), ("list_reports",), ("show_report", "1"),
-    ("resolve_report", "1", "dismissed"), ("purge_report", "1"),
+    ("resolve_report", "1", "dismissed"), ("purge_report", "1"), ("list_requests",),
+    ("show_request", "1"), ("remove_request", "1"), ("list_request_reports",),
+    ("show_request_report", "1"), ("resolve_request_report", "1", "dismissed"),
+    ("purge_request_report", "1"),
 ]
 
 
@@ -336,7 +339,8 @@ def test_the_guard_refuses_every_command_before_anything_is_done(tool, db, monke
 def test_the_override_asks_for_the_database_name(tool, db, monkeypatch, capsys):
     monkeypatch.setattr(cli, "require_dev_database", dev_guard.require_dev_database)
     add_user(db, role="scout")
-    monkeypatch.setattr("builtins.input", lambda prompt: "metrikxi_test")
+    monkeypatch.setattr("builtins.input", lambda prompt: (
+        "metrikxi_test" if "database" in prompt else "ana@example.com"))
 
     tool("--allow-real-database", "verify_scout", "ana@example.com")
 
@@ -367,13 +371,14 @@ def log_rows(db):
                       "ORDER BY log_id").fetchall()
 
 
-def test_verify_and_unverify_a_scout_and_log_both(tool, db, capsys):
+def test_verify_and_unverify_a_scout_and_log_both(tool, db, capsys, typed):
+    typed("ana@example.com")
     add_user(db, role="scout")
     db.execute("UPDATE accounts.users SET email_verified_at = now()")
     add_user(db, "bob@example.com", "scout")
 
     tool("verify_scout", " ANA@example.com ")
-    assert capsys.readouterr().out == "ana@example.com is now verified.\n"
+    assert capsys.readouterr().out.endswith("\nana@example.com is now verified.\n")
     assert scout_verified(db) is True
     assert scout_verified(db, "bob@example.com") is False  # nobody else changes
 
@@ -384,7 +389,8 @@ def test_verify_and_unverify_a_scout_and_log_both(tool, db, capsys):
                             ("unverify_scout", "ana@example.com", TEST_DATABASE)]
 
 
-def test_a_repeat_changes_nothing_and_logs_nothing(tool, db, capsys):
+def test_a_repeat_changes_nothing_and_logs_nothing(tool, db, capsys, typed):
+    asked = typed("ana@example.com")
     add_user(db, role="scout")
     tool("verify_scout", "ana@example.com")
     first = db.execute("SELECT scout_verified_at FROM accounts.users").fetchone()
@@ -393,6 +399,7 @@ def test_a_repeat_changes_nothing_and_logs_nothing(tool, db, capsys):
     tool("verify_scout", "ana@example.com")
 
     assert capsys.readouterr().out == "ana@example.com is already verified.\n"
+    assert len(asked) == 1  # nothing to confirm the second time
     assert db.execute("SELECT scout_verified_at FROM accounts.users").fetchone() == first
     tool("unverify_scout", "ana@example.com")
     tool("unverify_scout", "ana@example.com")
@@ -410,7 +417,8 @@ def test_only_a_scout_can_be_verified(tool, db, kind):
     assert log_rows(db) == []
 
 
-def test_verifying_a_scout_with_an_unconfirmed_email_says_so(tool, db, capsys):
+def test_verifying_a_scout_with_an_unconfirmed_email_says_so(tool, db, capsys, typed):
+    typed("ana@example.com")
     add_user(db, role="scout")
 
     tool("verify_scout", "ana@example.com")
@@ -426,6 +434,83 @@ def test_verify_scout_says_when_there_is_no_such_account(tool, db, email, messag
     with pytest.raises(SystemExit, match=re.escape(message)):
         tool("verify_scout", email)
 
+    assert log_rows(db) == []
+
+
+# --- verify_scout shows the name and asks ---------------------------------------
+
+
+def test_verify_scout_shows_the_name_before_asking(tool, db, capsys, monkeypatch):
+    add_user(db, role="scout", name="Sami Invented 20 123 456")
+    seen = []
+
+    def read_then_type(prompt):
+        seen.append((capsys.readouterr().out, prompt, scout_verified(db)))
+        return " ANA@example.com "
+
+    monkeypatch.setattr("builtins.input", read_then_type)
+
+    tool("verify_scout", "ana@example.com")
+
+    [(shown, prompt, already)] = seen
+    assert "    Sami Invented 20 123 456\n" in shown
+    assert "Email confirmed:  no" in shown
+    assert prompt == "Type the email address again to verify them: "
+    assert already is False  # nothing changes before the address is typed
+    assert scout_verified(db) is True
+
+
+@pytest.mark.parametrize("answer", ["", "yes", "bob@example.com"])
+def test_verify_scout_with_another_address_changes_nothing(tool, db, typed, answer):
+    add_user(db, role="scout")
+    typed(answer)
+
+    with pytest.raises(SystemExit, match="not the same address. Nothing was changed."):
+        tool("verify_scout", "ana@example.com")
+
+    assert scout_verified(db) is False
+    assert log_rows(db) == []
+
+
+def test_verify_scout_with_nobody_to_type_changes_nothing(tool, db, monkeypatch):
+    add_user(db, role="scout")
+
+    def closed(prompt):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", closed)
+
+    with pytest.raises(SystemExit, match="Nothing was changed"):
+        tool("verify_scout", "ana@example.com")
+
+    assert scout_verified(db) is False
+
+
+def test_a_name_cannot_disguise_itself_on_the_screen(tool, db, capsys, typed):
+    add_user(db, role="scout", name="Sami\u202e\u200binvented\x9b2J")
+    typed("ana@example.com")
+
+    tool("verify_scout", "ana@example.com")
+
+    shown = capsys.readouterr().out
+    assert "    Sami\\u202e\\u200binvented\\u009b2J\n" in shown
+    assert not any(c in shown for c in "\u202e\u200b\x9b")
+
+
+def test_only_the_account_that_was_shown_is_verified(tool, db, monkeypatch):
+    add_user(db, role="scout", name="Sami Invented")
+
+    def replaced_while_reading(prompt):
+        db.execute("DELETE FROM accounts.users")
+        add_user(db, role="scout", name="Call 20 123 456")
+        return "ana@example.com"
+
+    monkeypatch.setattr("builtins.input", replaced_while_reading)
+
+    with pytest.raises(SystemExit, match="changed while you were reading"):
+        tool("verify_scout", "ana@example.com")
+
+    assert scout_verified(db) is False
     assert log_rows(db) == []
 
 
@@ -488,7 +573,8 @@ def test_a_disabled_account_cannot_log_in_and_its_profile_goes(client, db):
 # --- show_log ----------------------------------------------------------------
 
 
-def test_show_log_lists_newest_first_and_can_filter(tool, db, capsys):
+def test_show_log_lists_newest_first_and_can_filter(tool, db, capsys, typed):
+    typed("ana@example.com")
     add_user(db, role="scout")
     add_user(db, "bob@example.com", "scout")
     tool("verify_scout", "ana@example.com")

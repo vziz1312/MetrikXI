@@ -63,7 +63,7 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 ### Restore
 
-This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back.** Stop the API first, and keep it stopped until step 4 is done.
+This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back, and so do contacts a player stopped sharing and requests removed with `remove_request`.** Stop the API first, and keep it stopped until step 4 is done.
 
 **1. Save the list of deletions, before restoring.** The restore replaces the log, so afterwards the list is gone. It holds account numbers and times, no addresses:
 
@@ -137,6 +137,9 @@ A request that is writing about an account or profile at the moment it is delete
 | Sessions and emailed links | The admin log: action, time, account number and report number. Their email address in it is blanked |
 | Profile, signal, clip links, quiz answer, saved twins | Hashed rate limit counters, which expire and are removed at a later counted attempt |
 | Reports **about** the person, open ones too, with their profile copies | Backups, and emails already sent. Restoring a backup brings deleted accounts back |
+| Contact requests the person sent (a scout) or received (a player), with their messages. The other person no longer sees them | The admin log's lines about a request: the action, the time, the scout's account number and the request number |
+| Contacts shared on those requests | |
+| Reports of those requests, open ones too | |
 
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
 
@@ -211,6 +214,13 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli show_report 7
 .\.venv\Scripts\python.exe -m app.cli resolve_report 7 dismissed
 .\.venv\Scripts\python.exe -m app.cli purge_report 7
+.\.venv\Scripts\python.exe -m app.cli list_requests
+.\.venv\Scripts\python.exe -m app.cli show_request 12
+.\.venv\Scripts\python.exe -m app.cli remove_request 12
+.\.venv\Scripts\python.exe -m app.cli list_request_reports
+.\.venv\Scripts\python.exe -m app.cli show_request_report 3
+.\.venv\Scripts\python.exe -m app.cli resolve_request_report 3 dismissed
+.\.venv\Scripts\python.exe -m app.cli purge_request_report 3
 .\.venv\Scripts\python.exe -m app.cli show_log
 ```
 
@@ -219,13 +229,20 @@ From `backend`, with the database running:
 | `make_admin <email>` | Makes an existing, enabled account an admin. It never creates an account. |
 | `reset_link <email>` | Prints a password reset link, for when no email can be sent. |
 | `verify_link <email>` | Prints an address confirmation link. |
-| `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
+| `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. `verify_scout` first shows the account's display name, which players see with a contact request and which nothing else checks, and asks you to type the address again. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
 | `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state and the report counts, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
 | `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
 | `show_report <number>` | One report in full: the note, the profile copy, the reported account and who reported. |
 | `resolve_report <number> <status>` | Marks it `reviewed`, `dismissed` or `action_taken`, with your computer's user name and the time. It changes nothing about the account. |
 | `purge_report <number>` | Deletes a handled report, with its note and profile copy. An open one is refused. |
+| `list_requests [email]` | Counts by status and the newest 20 requests, without the messages. With an address, that account's. |
+| `show_request <number>` | Both accounts, the status, the times, the message, and which kinds of contact are shared. **Never the values.** |
+| `remove_request <number>` | Deletes the request, what was shared and its reports, after showing it and asking for the scout's address. It also lifts the block or the wait that request carried. |
+| `list_request_reports [--all]` | Open reports of requests, oldest first. |
+| `show_request_report <number>` | One report: what the player wrote, what the scout sent, and both accounts. |
+| `resolve_request_report <number> <status>` | As `resolve_report`. It changes nothing about the scout, and the block stays. |
+| `purge_request_report <number>` | Deletes a handled report. The request stays declined and blocked. |
 | `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A deleted account appears as `account <number>`, and filtering by its old address finds nothing. A repeat that changes nothing writes nothing. |
 
 **Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
@@ -256,6 +273,35 @@ A report holds the note, who sent it, and a copy of the profile's public text (n
 
 Migration `005_reports.sql` is needed. Until it is applied, reporting fails, and so does every command that writes or reads the log (`verify_scout`, `disable`, `show_log` and the rest).
 
+### Contact requests
+
+A verified scout asks a player for contact. The player accepts, declines or reports it, and after accepting may share up to three contacts with that scout. These need migrations `007`, `008` and `009`.
+
+| Endpoint | Who | Does |
+|---|---|---|
+| `POST /talents/{public_id}/requests` | Scout, confirmed and verified | Body `{"reason", "note"}`: `trial`, `watch_match`, `more_clips` or `hello`, and 1 to 300 characters with no contact details. 201 `{"request_id", "status": "pending"}`. |
+| `GET /talents/me/requests?status=` | Player | Their requests from scouts who are still verified, newest first, with counts by status and `has_contact`. Never the scout's email. |
+| `POST /talents/me/requests/{id}/accept`, `/decline` | Player | Only a waiting request; otherwise 409 `not_pending`. |
+| `PUT /talents/me/requests/{id}/contact` | Player | Body `{"items": [{"kind", "value"}]}`, 1 to 3, kinds `email`, `phone`, `link` (https) or `text`. Replaces what was shared. 409 `not_accepted` before accepting. |
+| `DELETE /talents/me/requests/{id}/contact` | Player | Stops sharing, at once. |
+| `POST /talents/me/requests/{id}/report` | Player | Body `{"note"}`. 202. The request is declined, what was shared is removed, and that scout can never ask this player again. |
+| `GET /scout/requests` | Scout, confirmed and verified | Their own requests. `has_contact`, never the contact. |
+| `GET /scout/requests/{id}` | The same | With the contact, only while the request is accepted, the scout is verified and not disabled, and the profile can still be opened. |
+
+- **One 404** for every player who cannot be asked (hidden, unpublished, disabled, under 18, unknown), and one for every request that is not yours.
+- **409 `request_open`:** this scout already has a waiting or accepted request. **409 `request_not_possible`:** one answer, with no reason, for the 90 days after a Decline, a block after a report, and a player with 20 waiting requests.
+- A request nobody answers expires after 30 days.
+- The scout sees a reported request as `declined`, and nothing about the report.
+- **One place reads a shared value:** `read_contact` in `app/talents/request_contact_repository.py`. No command of `app.cli` prints one.
+
+**Email.** A new request sends the player one email, after the reply, at most once in any 24 hours and only to a confirmed address. It says a verified scout sent a request and links to `/open-talent/requests` (that page comes with the interface). It holds no name, message, reason or contact. It is sent only while the mail server is on this computer: real email waits for legal advice.
+
+**Nobody is emailed about a new report: run `list_request_reports` every day.**
+
+#### What is kept, and for how long
+
+A request holds who asked whom, the reason, the message and the answer. A shared contact is a copy the player typed, deleted when they stop sharing. A report holds what the player wrote. All three go when either account is deleted, or with `remove_request`. There is no timer. `accounts.admin_log` holds the scout's account number and address, the request and report numbers, the action and the time: never a message, a note, a contact or the player.
+
 ### Talent twins
 
 `GET /talents/{public_id}/twins` is for admins and for scouts who are confirmed and verified (401 and 403 otherwise). Filters, all off by default: `same_region`, `age_near` (two years either way) and `has_clip`.
@@ -284,6 +330,10 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 | Sign-ups that pass validation, per network address | 5 per hour |
 | Reports of a profile, per person | 5 per hour |
 | Reports of a profile, per network address | 10 per hour |
+| New contact requests, per scout | 3 per hour and 5 per day (UTC) |
+| New contact requests, per network address | 10 per hour |
+| Emails about a new request, per player | 1 in any 24 hours |
+| A player's accept, decline, share, stop and report, together | 60 per hour |
 
 - A correct log-in does not count, and clears that email and address's failures.
 - Only that one source is slowed down. Nothing is written to the account, so its owner can still log in from anywhere else.

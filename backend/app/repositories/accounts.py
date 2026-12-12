@@ -168,7 +168,7 @@ def account_for_admin(connection, email):
     """One account by address, disabled or not, and locked until the transaction ends."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT user_id, email, role, disabled_at IS NOT NULL AS disabled, "
+            "SELECT user_id, email, role, display_name, disabled_at IS NOT NULL AS disabled, "
             "email_verified_at IS NOT NULL AS email_verified, "
             "scout_verified_at IS NOT NULL AS scout_verified "
             "FROM accounts.users WHERE email = %s FOR UPDATE",
@@ -195,11 +195,18 @@ def set_disabled(connection, user_id, disabled):
         connection.execute("DELETE FROM accounts.sessions WHERE user_id = %s", (user_id,))
 
 
-def write_admin_log(connection, *, action, user_id, email, database, report_id=None):
+def write_admin_log(connection, *, action, user_id, email, database, report_id=None,
+                    request_id=None):
+    row = {"action": action, "user_id": user_id, "email": email, "database": database,
+           "report_id": report_id}
+    # Named only when there is one: the column comes with migration 009, and the
+    # older commands must keep working on a database that does not have it yet.
+    if request_id is not None:
+        row["request_id"] = request_id
     connection.execute(
-        "INSERT INTO accounts.admin_log (action, user_id, email, database, report_id) "
-        "VALUES (%s, %s, %s, %s, %s)",
-        (action, user_id, email, database, report_id),
+        f"INSERT INTO accounts.admin_log ({', '.join(row)}) "
+        f"VALUES ({', '.join(['%s'] * len(row))})",
+        list(row.values()),
     )
 
 
@@ -207,7 +214,7 @@ def read_admin_log(connection, email=None, limit=50):
     """Newest first."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT at, action, user_id, email, database, report_id FROM accounts.admin_log "
+            "SELECT * FROM accounts.admin_log "  # request_id is there only after 009
             "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
             (email, email, limit),
         ).fetchall()

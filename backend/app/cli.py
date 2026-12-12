@@ -5,7 +5,8 @@ Run from backend/:
     python -m app.cli make_admin ana@example.com
     python -m app.cli reset_link ana@example.com
     python -m app.cli verify_link ana@example.com
-    python -m app.cli verify_scout sami@example.com     a scout may search
+    python -m app.cli verify_scout sami@example.com     a scout may search; shows the
+                                                        name and asks first
     python -m app.cli unverify_scout sami@example.com
     python -m app.cli disable ana@example.com           close an account
     python -m app.cli enable ana@example.com
@@ -14,6 +15,13 @@ Run from backend/:
     python -m app.cli show_report 7                     one report, in full
     python -m app.cli resolve_report 7 dismissed        or reviewed, or action_taken
     python -m app.cli purge_report 7                    delete a handled report
+    python -m app.cli list_requests [ana@example.com]   contact requests, without the messages
+    python -m app.cli show_request 12                   one request; never a shared value
+    python -m app.cli remove_request 12                 delete it for good; asks first
+    python -m app.cli list_request_reports [--all]      open reports of requests
+    python -m app.cli show_request_report 3             one report, in full
+    python -m app.cli resolve_request_report 3 dismissed
+    python -m app.cli purge_request_report 3            delete a handled report
     python -m app.cli show_log [ana@example.com]        what was done, and when
 
 Every command first checks that it is aimed at the local development database
@@ -32,12 +40,14 @@ from psycopg.rows import dict_row
 from app import settings
 from app.database import DatabaseNotConfigured, connect
 from app.dev_guard import Refused, require_dev_database
-from app.repositories import accounts, reports_admin
+from app.repositories import accounts, reports_admin, requests_admin
 from app.services import account_deletion, auth, mail_links
+from app.talents import request_contact_repository, request_rules
 
 
 HANDLED = ("reviewed", "dismissed", "action_taken")
 PREVIEW = 70  # characters of a note shown in the list
+RECENT = 20  # requests shown by list_requests
 ADMIN_KEPT = ("An admin account is not deleted with this tool, so that you cannot lock "
               "yourself out.")
 
@@ -90,29 +100,77 @@ def find_account(connection, raw_email):
     return user
 
 
-def _record(connection, action, user, report_id=None):
+def _record(connection, action, user, report_id=None, request_id=None):
     """`user` is the account the action is about, or None for an action about no one."""
     accounts.write_admin_log(connection, action=action,
                              user_id=user and user["user_id"], email=user and user["email"],
                              database=accounts.current_database(connection),
-                             report_id=report_id)
+                             report_id=report_id, request_id=request_id)
 
 
-def set_scout_verified(connection, raw_email, verified):
-    """Verify or un-verify a scout, and log it. Returns what to tell the owner."""
+def _spelled_out(text):
+    """Text a person chose, with anything that could repaint or disguise the screen
+    (invisible, control and direction characters) written as its number."""
+    return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in text)
+
+
+def _find_scout(connection, raw_email):
+    """Call inside a transaction: the row stays locked until it ends."""
+    user = find_account(connection, raw_email)
+    if user["role"] != "scout":
+        raise CommandError(f"{user['email']} is a {user['role']}, not a scout.")
+    return user
+
+
+def verify_scout(connection, raw_email):
+    """Verify a scout, after showing their name and asking for the address again.
+
+    Players read that name with every contact request, and nothing checks it when
+    a person signs up: the owner reading it here is the check.
+    """
+    with connection.transaction():  # nothing stays locked while the owner reads and types
+        user = _find_scout(connection, raw_email)
+    already = f"{user['email']} is already verified."
+    if user["scout_verified"]:
+        return already
+    print("\n".join([
+        f"Account {user['user_id']}: {user['email']}",
+        f"  Account:          {'disabled' if user['disabled'] else 'open'}",
+        f"  Email confirmed:  {'yes' if user['email_verified'] else 'no'}",
+        "  Players will see this name. Check that it is a name, with no phone number,",
+        "  address, link or social media handle in it:",
+        f"    {_spelled_out(user['display_name'])}",
+    ]))
+    try:
+        typed = input("Type the email address again to verify them: ")
+    except EOFError:  # no one there to type it
+        typed = ""
+    if auth.normalize_email(typed) != user["email"]:
+        raise CommandError("That is not the same address. Nothing was changed.")
+
     with connection.transaction():  # the change and its log line stand or fall together
-        user = find_account(connection, raw_email)
-        if user["role"] != "scout":
-            raise CommandError(f"{user['email']} is a {user['role']}, not a scout.")
-        if user["scout_verified"] == verified:
-            return f"{user['email']} is already {'verified' if verified else 'not verified'}."
-        accounts.set_scout_verified(connection, user["user_id"], verified)
-        _record(connection, "verify_scout" if verified else "unverify_scout", user)
-    if not verified:
-        return f"{user['email']} is no longer verified."
-    note = "" if user["email_verified"] else (
+        current = _find_scout(connection, user["email"])
+        # Only the account and the name that were shown.
+        if (current["user_id"], current["display_name"]) != (user["user_id"], user["display_name"]):
+            raise CommandError("That account changed while you were reading. Nothing was changed.")
+        if current["scout_verified"]:
+            return already
+        accounts.set_scout_verified(connection, current["user_id"], True)
+        _record(connection, "verify_scout", current)
+    note = "" if current["email_verified"] else (
         " Their email address is not confirmed yet, so they still cannot search.")
-    return f"{user['email']} is now verified.{note}"
+    return f"{current['email']} is now verified.{note}"
+
+
+def unverify_scout(connection, raw_email):
+    """Take a scout's verification away, at once and without asking, and log it."""
+    with connection.transaction():
+        user = _find_scout(connection, raw_email)
+        if not user["scout_verified"]:
+            return f"{user['email']} is already not verified."
+        accounts.set_scout_verified(connection, user["user_id"], False)
+        _record(connection, "unverify_scout", user)
+    return f"{user['email']} is no longer verified."
 
 
 def set_disabled(connection, raw_email, disabled):
@@ -150,6 +208,17 @@ def _deletion_lines(user, summary):
             "their copies of the profile.",
             "To read one first, do not type the address now, and run show_report <number>.",
         ]
+    about = [str(number) for number, about_them in summary["request_reports"] if about_them]
+    made = [str(number) for number, about_them in summary["request_reports"] if not about_them]
+    if about:
+        lines.append(f"WARNING: open reports about requests this account sent: {', '.join(about)}. "
+                     "Deleting erases them, and the blocks with them.")
+    if made:
+        lines.append(f"WARNING: open reports this account made about requests: {', '.join(made)}. "
+                     "Deleting erases them.")
+    if about or made:
+        lines.append("To read one first, do not type the address now, and run "
+                     "show_request_report <number>.")
     lines.append("This deletes the account for good. It cannot be undone.")
     return lines
 
@@ -161,6 +230,8 @@ def delete_account(connection, raw_email):
         if user["role"] == "admin":
             raise CommandError(ADMIN_KEPT)
         summary = accounts.deletion_summary(connection, user["user_id"])
+        summary["request_reports"] = requests_admin.open_reports_lost(
+            connection, user_id=user["user_id"])
     print("\n".join(_deletion_lines(user, summary)))
     try:
         typed = input("Type the email address again to delete it: ")
@@ -195,7 +266,9 @@ def show_log(connection, raw_email=None):
 
     return [f"{row['at']:%Y-%m-%d %H:%M:%S %Z}  {row['action']:<15}  {who(row)}  "
             f"({row['database']})"
-            + (f"  report {row['report_id']}" if row["report_id"] else "") for row in rows]
+            + (f"  report {row['report_id']}" if row["report_id"] else "")
+            + (f"  request {row['request_id']}" if row.get("request_id") else "")
+            for row in rows]
 
 
 def _when(moment):
@@ -290,6 +363,194 @@ def purge_report(connection, report_id):
     return f"Report {report_id} is deleted, with its copy of the profile."
 
 
+# --- Contact requests ---------------------------------------------------------
+
+
+def _scout_of(row):
+    """The account a log line is about: the scout's, never the player's."""
+    return {"user_id": row["scout_user_id"], "email": row["scout_email"]}
+
+
+def _scout_lines(row):
+    state = "disabled" if row["scout_disabled"] else (
+        "verified" if row["scout_verified"] else "not verified")
+    return [f"  Scout:    account {row['scout_user_id']}, {row['scout_email']} ({state})",
+            f"            name: {_spelled_out(row['scout_name'])}"]
+
+
+def list_requests(connection, raw_email=None):
+    """Counts by status and the newest requests, without what was written."""
+    with connection.transaction():
+        user = None if raw_email is None else find_account(connection, raw_email)
+        account = user and user["user_id"]
+        counts = requests_admin.status_counts(connection, account_id=account)
+        rows = requests_admin.recent(connection, account_id=account, limit=RECENT)
+        # A player's address is never written to the log.
+        _record(connection, "list_requests", user if user and user["role"] == "scout" else None)
+    if not rows:
+        return ["There are no requests."]
+    lines = ["  ".join(f"{name}: {counts.get(name, 0)}"
+                       for name in ("pending", "accepted", "declined", "expired"))]
+    lines += [
+        f"{row['request_id']:>5}  {_when(row['created_at'])}  {row['status']:<9}  "
+        f"{row['reason']:<11}  scout {row['scout_user_id']}  player {row['talent_user_id']}"
+        + ("  REPORTED" if row["blocked"] else "")
+        for row in rows
+    ]
+    if sum(counts.values()) > len(rows):
+        lines.append(f"Only the newest {len(rows)} are shown.")
+    return lines
+
+
+def _find_request(connection, request_id):
+    """Call inside a transaction: the request stays locked until it ends."""
+    request = None
+    if 0 < request_id < 2**63:
+        request = requests_admin.get_request(connection, request_id)
+    if request is None:
+        raise CommandError("No request has that number.")
+    return request
+
+
+def _request_lines(connection, request):
+    """One request on the screen. Of a shared contact, only its kinds."""
+    kinds = request_contact_repository.shared_kinds(connection, request_id=request["request_id"])
+    answered = "not yet" if request["decided_at"] is None else _when(request["decided_at"])
+    return [
+        f"Request {request['request_id']}: {request['status']}"
+        + (" (reported: the scout is blocked)" if request["blocked"] else ""),
+        *_scout_lines(request),
+        f"  Player:   account {request['talent_user_id']}, {request['talent_email']}",
+        f"  Sent:     {_when(request['created_at'])}",
+        f"  Answered: {answered}",
+        f"  Reason:   {request['reason']}",
+        f"  Shared:   {', '.join(kinds) if kinds else 'nothing'}",
+        f"  Open reports: {request['open_reports']}",
+    ]
+
+
+def show_request(connection, request_id):
+    """Both accounts, the state, the message and the kinds shared. Logged."""
+    with connection.transaction():
+        request = _find_request(connection, request_id)
+        lines = _request_lines(connection, request)
+        _record(connection, "show_request", _scout_of(request), request_id=request_id)
+    return lines + ["  What the scout wrote:", *_indented(request["note"])]
+
+
+def remove_request(connection, request_id):
+    """Delete one request with what was shared and its reports, after showing it
+    and asking for the scout's address."""
+    with connection.transaction():  # nothing stays locked while the owner reads and types
+        request = _find_request(connection, request_id)
+        lines = _request_lines(connection, request)
+    wait = request_rules.WAIT_AFTER_DECLINE
+    if request["blocked"]:
+        lines.append("WARNING: deleting it lifts the block: this scout could ask this player "
+                     "again.")
+    elif request["status"] == "declined":
+        lines.append(f"WARNING: deleting it lifts the {wait.days} day wait after a Decline.")
+    if request["open_reports"]:
+        lines.append("WARNING: its open reports are erased with it.")
+    lines.append("This deletes the request for good. It cannot be undone.")
+    print("\n".join(lines))
+    try:
+        typed = input("Type the scout's email address to delete it: ")
+    except EOFError:  # no one there to type it
+        typed = ""
+    if auth.normalize_email(typed) != request["scout_email"]:
+        raise CommandError("That is not the scout's address. Nothing was deleted.")
+    with connection.transaction():
+        current = requests_admin.get_request(connection, request_id)
+        if current is None:  # numbers are never used twice
+            return "That request was already deleted."
+        requests_admin.delete_request(connection, request_id)
+        _record(connection, "remove_request", _scout_of(current), request_id=request_id)
+    return f"Request {request_id} is deleted, with what was shared and its reports."
+
+
+def list_request_reports(connection, every=False):
+    """Open reports of requests, oldest first, as lines of text. Looking is logged."""
+    with connection.transaction():
+        rows = requests_admin.list_reports(connection, every=every)
+        _record(connection, "list_request_reports", None)
+    if not rows:
+        return ["There are no reports." if every else "There are no open reports."]
+    lines = []
+    for row in rows:
+        note = " ".join(row["note"].split())
+        if len(note) > PREVIEW:
+            note = note[:PREVIEW] + "…"
+        lines.append(f"{row['report_id']:>5}  {_when(row['created_at'])}  {row['status']:<12}  "
+                     f"request {row['request_id']}  scout {row['scout_user_id']}")
+        lines.append(f"       {note}")
+    return lines
+
+
+def _find_request_report(connection, report_id):
+    """Call inside a transaction: the report stays locked until it ends."""
+    report = None
+    if 0 < report_id < 2**63:
+        report = requests_admin.get_report(connection, report_id)
+    if report is None:
+        raise CommandError("No report has that number.")
+    return report
+
+
+def _record_report(connection, action, report):
+    _record(connection, action, _scout_of(report), report_id=report["report_id"],
+            request_id=report["request_id"])
+
+
+def show_request_report(connection, report_id):
+    """Everything about one report. The player's address goes to this screen only."""
+    with connection.transaction():
+        report = _find_request_report(connection, report_id)
+        _record_report(connection, "show_request_report", report)
+    handled = ("not yet" if report["handled_at"] is None
+               else f"{_when(report['handled_at'])} by {report['handled_by']}")
+    return [
+        f"Request report {report_id}: {report['status']}",
+        f"  Received: {_when(report['created_at'])}",
+        f"  Handled:  {handled}",
+        f"  Request:  {report['request_id']}, {report['reason']}, sent "
+        f"{_when(report['sent_at'])}",
+        *_scout_lines(report),
+        f"  Reported by: {report['reporter_email']}",
+        "  What they wrote:",
+        *_indented(report["note"]),
+        "  What the scout had sent:",
+        *_indented(report["message"]),
+    ]
+
+
+def resolve_request_report(connection, report_id, status):
+    """Mark a report handled, and log it. It changes nothing about the scout or the block."""
+    if status not in HANDLED:
+        raise CommandError(f"The status must be one of: {', '.join(HANDLED)}.")
+    with connection.transaction():
+        report = _find_request_report(connection, report_id)
+        if report["status"] == status:
+            return f"Report {report_id} is already {status}."
+        requests_admin.set_report_status(connection, report_id, status, getpass.getuser())
+        _record_report(connection, "resolve_request_report", report)
+    if status == "action_taken" and not report["scout_disabled"]:
+        return (f"Report {report_id} is now action_taken. To act on the account, run "
+                f"unverify_scout or disable {report['scout_email']}")
+    return f"Report {report_id} is now {status}."
+
+
+def purge_request_report(connection, report_id):
+    """Delete a handled report. The request stays declined and the block stays."""
+    with connection.transaction():
+        report = _find_request_report(connection, report_id)
+        if report["status"] == "open":
+            raise CommandError("That report is still open. Resolve it first.")
+        requests_admin.delete_report(connection, report_id)
+        _record_report(connection, "purge_request_report", report)
+    return f"Report {report_id} is deleted. The request and the block stay."
+
+
 def confirm_real_database(connection):
     """For --allow-real-database: make the owner type the name of what they are changing."""
     name = accounts.current_database(connection)
@@ -337,7 +598,7 @@ def main(argv=None):
         if name.endswith("_link"):
             command.add_argument("--force", action="store_true",
                                  help="Make a link even though a mail server is configured.")
-    for name, text in [("verify_scout", "Let a scout search and open profiles."),
+    for name, text in [("verify_scout", "Let a scout search and open profiles. Asks first."),
                        ("unverify_scout", "Take that away again."),
                        ("disable", "Close an account: no log-in, no public profile."),
                        ("enable", "Open a closed account again."),
@@ -352,6 +613,20 @@ def main(argv=None):
         command.add_argument("report_id", type=int)
         if name == "resolve_report":
             command.add_argument("status", choices=HANDLED)
+    commands.add_parser("list_requests", help="Contact requests.").add_argument(
+        "email", nargs="?")
+    for name, text in [("show_request", "One contact request."),
+                       ("remove_request", "Delete a contact request for good. Asks first.")]:
+        commands.add_parser(name, help=text).add_argument("request_id", type=int)
+    commands.add_parser("list_request_reports", help="Open reports of requests.").add_argument(
+        "--all", action="store_true", help="The handled reports too.")
+    for name, text in [("show_request_report", "One report of a request, in full."),
+                       ("resolve_request_report", "Mark it handled."),
+                       ("purge_request_report", "Delete a handled report of a request.")]:
+        command = commands.add_parser(name, help=text)
+        command.add_argument("report_id", type=int)
+        if name == "resolve_request_report":
+            command.add_argument("status", choices=HANDLED)
     commands.add_parser("show_log", help="What was done with this tool.").add_argument(
         "email", nargs="?")
     args = parser.parse_args(argv)
@@ -365,8 +640,10 @@ def main(argv=None):
                 require_dev_database(connection)
             if args.command == "make_admin":
                 print(make_admin(connection, args.email))
-            elif args.command in ("verify_scout", "unverify_scout"):
-                print(set_scout_verified(connection, args.email, args.command == "verify_scout"))
+            elif args.command == "verify_scout":
+                print(verify_scout(connection, args.email))
+            elif args.command == "unverify_scout":
+                print(unverify_scout(connection, args.email))
             elif args.command in ("disable", "enable"):
                 print(set_disabled(connection, args.email, args.command == "disable"))
             elif args.command == "delete_account":
@@ -379,6 +656,20 @@ def main(argv=None):
                 print(resolve_report(connection, args.report_id, args.status))
             elif args.command == "purge_report":
                 print(purge_report(connection, args.report_id))
+            elif args.command == "list_requests":
+                print("\n".join(list_requests(connection, args.email)))
+            elif args.command == "show_request":
+                print("\n".join(show_request(connection, args.request_id)))
+            elif args.command == "remove_request":
+                print(remove_request(connection, args.request_id))
+            elif args.command == "list_request_reports":
+                print("\n".join(list_request_reports(connection, args.all)))
+            elif args.command == "show_request_report":
+                print("\n".join(show_request_report(connection, args.report_id)))
+            elif args.command == "resolve_request_report":
+                print(resolve_request_report(connection, args.report_id, args.status))
+            elif args.command == "purge_request_report":
+                print(purge_request_report(connection, args.report_id))
             elif args.command == "show_log":
                 print("\n".join(show_log(connection, args.email)))
             else:

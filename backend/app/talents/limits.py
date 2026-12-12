@@ -27,6 +27,22 @@ REPORT_BY_USER = rate_limit.Rule("talent_report_user", 5, timedelta(hours=1))
 REPORT_BY_IP = rate_limit.Rule("talent_report_ip", 10, timedelta(hours=1))
 
 
+# New contact requests from a scout. Every attempt counts, whatever it is answered,
+# so trying addresses to find hidden profiles uses up the allowance. Only a 422
+# (a typo) gives its day count back. A day is a calendar day in UTC.
+REQUEST_BY_USER_DAY = rate_limit.Rule("contact_request_day", 5, timedelta(days=1))
+REQUEST_BY_USER_HOUR = rate_limit.Rule("contact_request_hour", 3, timedelta(hours=1))
+REQUEST_BY_IP = rate_limit.Rule("contact_request_ip", 10, timedelta(hours=1))
+
+
+# The email about a new request: one to a player in any 24 hours (rate_limit.once_in).
+REQUEST_MAIL_BY_PLAYER = rate_limit.Rule("contact_request_mail", 1, timedelta(days=1))
+
+
+# A player accepting or declining. Every attempt counts.
+REQUEST_ANSWER_BY_USER = rate_limit.Rule("contact_answer_user", 60, timedelta(hours=1))
+
+
 # Public reading, counted by network address. A name search counts against both.
 PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
 SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))

@@ -123,6 +123,24 @@ def account_deleted_mail(to):
     )
 
 
+def new_request_mail(to):
+    """To a player: a scout has sent a request. It says nothing else on purpose.
+
+    No name, message or reason: a name and a message are free text, which could be
+    used to write to people from our address. The link carries no secret.
+    """
+    return Mail(
+        to=to,
+        subject="You have a new request on MetrikXI",
+        body=(
+            "A verified scout sent you a request.\n\n"
+            f"Log in to read it:\n{settings.app_base_url()}/open-talent/requests\n\n"
+            "You do not have to answer. Nobody gets your contact unless you share it. "
+            "MetrikXI never asks for money.\n"
+        ),
+    )
+
+
 def link(page, token):
     """The address in the email. The token is after the #, so a browser never sends it
     to any server and it stays out of logs and Referer headers."""
