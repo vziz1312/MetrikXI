@@ -85,6 +85,7 @@ describe('Header links', () => {
     for (const [url, current] of [
       ['/open-talent?foot=left', 'page'],
       ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e', 'true'],
+      ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e/request', 'true'],
       ['/open-talent/profile', null],
     ] as const) {
       await router.navigateByUrl(url);

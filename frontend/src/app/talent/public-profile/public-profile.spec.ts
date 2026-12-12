@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Account, AuthSession } from '../../auth/auth-session';
 import { openPage } from '../../auth/page-harness';
+import { canRequest } from '../session-check';
 import { TalentProfile } from '../talent-types';
 
 // Every person, ID and number here is invented.
@@ -79,9 +80,40 @@ describe('Someone else’s profile', () => {
 
     const buttons = Array.from(t.page.querySelectorAll('button'), (b) => b.textContent!.trim());
     expect(buttons).toEqual(['Report profile']);
-    for (const words of ['Request contact', 'Shadow XI', 'endorsed', 'Form guide', 'Coach']) {
+    for (const words of ['Shadow XI', 'endorsed', 'Form guide', 'Coach']) {
       expect(t.page.textContent).not.toContain(words);
     }
+  });
+
+  it('offers "Request contact" to a verified scout, above Talent twins', async () => {
+    const t = await show({}, SCOUT);
+
+    const links = Array.from(t.page.querySelectorAll('a.request, a.twins'), (a) => [
+      a.textContent!.trim(),
+      a.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      ['Request contact', `/open-talent/${ID}/request`],
+      ['Talent twins', `/open-talent/${ID}/twins`],
+    ]);
+  });
+
+  it.each([
+    ['a visitor', null],
+    ['an admin', { ...SCOUT, role: 'admin', scout_verified: false }],
+    ['a scout waiting to be verified', WAITING],
+    ['a scout with an unconfirmed email', UNCONFIRMED],
+  ])('offers no "Request contact" to %s', async (_who, me) => {
+    const t = await openPage(`/open-talent/${ID}`, me);
+    await t.reply(PROFILE, ZIAD);
+
+    expect(t.page.textContent).not.toContain('Request contact');
+  });
+
+  it('counts a player as someone who cannot send a request', () => {
+    // A player's page waits for their own profile first, so the rule is asked directly.
+    expect(canRequest(PLAYER)).toBe(false);
+    expect(canRequest(SCOUT)).toBe(true);
   });
 
   it('has an About card with the country, other positions and the player’s words', async () => {

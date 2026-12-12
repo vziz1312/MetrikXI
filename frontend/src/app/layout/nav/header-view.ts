@@ -41,11 +41,11 @@ interface PlannedLink {
 
 const planned = (label: string, path: string): PlannedLink => ({ label, path, live: false });
 const built = (label: string, path: string): PlannedLink => ({ label, path, live: true });
-// The Talents list: a visitor is asked to log in. Also highlighted on a profile
-// and on its Talent twins.
+// The Talents list: a visitor is asked to log in. Also highlighted on a profile,
+// on its Talent twins and on a request to that player.
 const talents = (label: string): PlannedLink => ({
   ...built(label, '/open-talent'),
-  within: (path) => isProfilePath(path.replace(/\/twins$/, '')),
+  within: (path) => isProfilePath(path.replace(/\/(twins|request)$/, '')),
 });
 
 // Each role's links, in the artboards' order and words.

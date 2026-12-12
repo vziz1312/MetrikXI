@@ -18,6 +18,10 @@ export const canDiscover = (user: Account | null): boolean =>
   user?.role === 'admin' ||
   (user?.role === 'scout' && user.email_verified && user.scout_verified);
 
+/** The same people the API lets send a contact request: never an admin. */
+export const canRequest = (user: Account | null): boolean =>
+  user?.role === 'scout' && canDiscover(user);
+
 /** A reason for which the API holds a scout back (backend/app/talents/access.py). */
 export const unconfirmedScout = (user: Account | null): boolean =>
   user?.role === 'scout' && !user.email_verified;

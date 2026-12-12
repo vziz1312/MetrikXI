@@ -389,15 +389,15 @@ Kept as drawn: "Find players who fit. Verified accounts only."
 
 Approved by the owner on 12 December 2026. The boards are `core/ContactRequest`,
 `core/TalentInbox`, `core/TalentProfile` and the "Your requests" rows of
-`core/ScoutHome`. Not built yet: each screen joins the design check with its step.
+`core/ScoutHome`. Each screen joins the design check with the step that builds it.
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
-| 1 | ContactRequest | The under-18 notice inside the player card | Removed; the player card stays | Adults only |
-| 2 | ContactRequest | Date, Time and Place boxes; a written message | Removed; the message starts empty | The scout writes the details in the message |
+| 1 | ContactRequest | The under-18 notice inside the player card: "U18" and "Ziad is under 18. His guardian is copied on this request and the chat." | Removed; the player card stays | Adults only |
+| 2 | ContactRequest | Date, Time and Place boxes; the written message "Hi Ziad, we liked your weak foot challenge. We would like to invite you to a trial with our U19 squad. Your guardian is welcome to come too." | Removed; the message starts empty | The scout writes the details in the message |
 | 3 | ContactRequest, lead | Talents accept faster… | P1 | It cannot be proved |
 | 4 | ContactRequest | "Trial invite" picked | Nothing picked | No reason is chosen for anyone |
-| 5 | ContactRequest | (undrawn) | Date and contact hints, errors, sent state (P2 to P10) | |
+| 5 | ContactRequest | (undrawn) | Under the message: "Write dates in words, like 14 March, not 14/03/2027." and "Do not include email addresses, phone numbers, links or social media names. They are refused.". Also errors and the sent state (P4, P6 to P10) | |
 | 6 | TalentInbox, lead | Accept to open a chat… | P11 | There is no chat, and no message is sent on Decline |
 | 7 | TalentInbox | "Accept and chat"; a title under the scout's name | "Accept"; P12 | No chat; the name is as the scout gave it |
 | 8 | TalentInbox | Count chips | Filter buttons with real counts; "New" first, as drawn | |
@@ -550,6 +550,50 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Approved wording 4 | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. |
 | Approved wording 5 | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. |
 | Approved wording 6 | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. |
+
+### core/ContactRequest
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Contact requests 3 | Be clear and kind. Talents accept faster when they know exactly why you are reaching out. | Be clear and kind. Say exactly why you are reaching out. |
+
+Markup, row Contact requests 1:
+
+```drawn
+<div style="background:#0C1237;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:22px;color:#FF7A59">U18</span><span style="color:#B7C0F2">Ziad is under 18. His guardian is copied on this request and the chat.</span></div>
+```
+
+```built
+```
+
+Markup, row Contact requests 2:
+
+```drawn
+<div style="display:flex;flex-wrap:wrap;gap:16px"><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 180px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Date</div><input type="text" value="Sat 14 Dec" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 120px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Time</div><input type="text" value="10:00" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label><label style="display:flex;flex-direction:column;gap:6px;flex:1 1 240px"><div style="font:700 12px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B7C0F2">Place</div><input type="text" value="Sousse academy ground" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"></label></div>
+```
+
+```built
+```
+
+Markup, row Contact requests 2:
+
+```drawn
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical">Hi Ziad, we liked your weak foot challenge. We would like to invite you to a trial with our U19 squad. Your guardian is welcome to come too.</textarea>
+```
+
+```built
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea>
+```
+
+Markup, row Contact requests 5:
+
+```drawn
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea>
+```
+
+```built
+<textarea style="min-height:140px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:14px;font:500 16px/1.5 Barlow;resize:vertical"></textarea><span style="color:#B7C0F2">Write dates in words, like 14 March, not 14/03/2027.</span><span style="color:#B7C0F2">Do not include email addresses, phone numbers, links or social media names. They are refused.</span>
+```
 
 ### core/LogIn
 

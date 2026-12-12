@@ -163,6 +163,22 @@ describe('App routes', () => {
     }
   });
 
+  it.each([
+    ['/account', 'scout'],
+    [`/open-talent/${ID}/request`, 'scout'],
+  ])('asks search engines not to list %s', async (url, role) => {
+    const { go } = await openApp({
+      display_name: 'Sam Scout',
+      role,
+      email_verified: true,
+      scout_verified: true,
+    });
+    await go(url);
+
+    expect(TestBed.inject(Router).url).toBe(url);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+  });
+
   it('asks search engines not to list the not-found page or Log in', async () => {
     const { go } = await openApp();
     const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');

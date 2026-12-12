@@ -62,6 +62,7 @@ const SCREENS = [
   })),
   { name: 'talent-profile', artboard: 'core/TalentProfile', ready: 'mx-profile-view .skills' },
   { name: 'discover', artboard: 'core/Discover', ready: 'mx-discover-view .grid' },
+  { name: 'contact-request', artboard: 'core/ContactRequest', ready: 'mx-request-view .form' },
   { name: 'header-player', artboard: 'core/TalentEdit', region: 'header' },
   { name: 'header-scout', artboard: 'core/ScoutHome', region: 'header' },
   { name: 'header-admin', artboard: 'core/Admin', region: 'header' },

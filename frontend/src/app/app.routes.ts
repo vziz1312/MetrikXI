@@ -22,6 +22,8 @@ function placeholder(path: string, heading: string, group: Group, intro: string)
 }
 
 const CANVAS: PageLayout = { canvas: true };
+// A signed-in person's own business: not listed by search engines.
+const PRIVATE: PageLayout = { canvas: true, noindex: true };
 
 // Anything else under /open-talent is a page of ours or nothing at all, so a word
 // is never mistaken for a profile.
@@ -105,6 +107,14 @@ export const routes: Routes = [
     canMatch: [isProfile],
     canActivate: discoverer,
   },
+  {
+    path: 'open-talent/:id/request',
+    loadComponent: () => import('./requests/send/request-page').then((m) => m.RequestPage),
+    title: 'Request contact · MetrikXI',
+    data: { layout: PRIVATE },
+    canMatch: [isProfile],
+    canActivate: [roleGuard('scout')], // the unverified get a card that says why
+  },
 
   // Loaded when first needed: visitors who never sign in do not download them.
   // Someone already signed in has no use for Log in or Sign up: guestGuard sends them Home.
@@ -147,7 +157,7 @@ export const routes: Routes = [
     path: 'account',
     loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
     title: 'Account · MetrikXI',
-    data: { layout: CANVAS },
+    data: { layout: PRIVATE },
     canActivate: [roleGuard('player', 'scout')],
   },
 

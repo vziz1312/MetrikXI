@@ -1,0 +1,105 @@
+<div class="top">
+  <div class="top__title">
+    <h1>Request <span>contact.</span></h1>
+    <p class="lead">Be clear and kind. Say exactly why you are reaching out.</p>
+  </div>
+</div>
+
+<div class="columns">
+  <section class="card player" aria-label="Who you are asking">
+    <div class="who">
+      <div class="avatar" aria-hidden="true">{{ player().initials }}</div>
+      <div class="who__words">
+        <h2>{{ player().name }}</h2>
+        <div class="meta">{{ player().meta }}</div>
+      </div>
+    </div>
+  </section>
+
+  @if (sent()) {
+    <section class="card form">
+      <h2 #sentTitle tabindex="-1">Request sent.</h2>
+      <p class="sent" role="status">If it is not answered within 30 days, it expires.</p>
+      <a class="button mx-pill-link" routerLink="/scout/requests">Your requests</a>
+    </section>
+  } @else {
+    <form class="card form" novalidate (submit)="submit($event)">
+      <div class="reasons">
+        <div class="eyebrow" id="reason-label">Why are you reaching out?</div>
+        <div
+          class="chips"
+          role="radiogroup"
+          aria-labelledby="reason-label"
+          [attr.aria-invalid]="errors().reason ? true : null"
+          [attr.aria-describedby]="errors().reason ? 'reason-error' : null"
+        >
+          @for (choice of choices; track choice.value; let first = $first) {
+            <label class="chip" [class.chip--on]="reason() === choice.value">
+              @if (first) {
+                <input
+                  #firstReason
+                  type="radio"
+                  name="reason"
+                  [value]="choice.value"
+                  [checked]="reason() === choice.value"
+                  (change)="reason.set(choice.value)"
+                />
+              } @else {
+                <input
+                  type="radio"
+                  name="reason"
+                  [value]="choice.value"
+                  [checked]="reason() === choice.value"
+                  (change)="reason.set(choice.value)"
+                />
+              }
+              {{ choice.label }}
+            </label>
+          }
+        </div>
+        @if (errors().reason) {
+          <p class="error" id="reason-error" role="alert">{{ errors().reason }}</p>
+        }
+      </div>
+
+      <div class="message">
+        <label class="eyebrow" for="note">Your message</label>
+        <textarea
+          #box
+          id="note"
+          maxlength="300"
+          [attr.aria-invalid]="errors().note ? true : null"
+          [attr.aria-describedby]="
+            (errors().note ? 'note-error ' : '') + 'note-dates note-contacts'
+          "
+          [value]="note()"
+          (input)="note.set(box.value)"
+        ></textarea>
+        @if (errors().note) {
+          <p class="error" id="note-error" role="alert">{{ errors().note }}</p>
+        }
+        <span class="hint" id="note-dates">
+          Write dates in words, like 14 March, not 14/03/2027.
+        </span>
+        <span class="hint" id="note-contacts">
+          Do not include email addresses, phone numbers, links or social media names. They are
+          refused.
+        </span>
+      </div>
+
+      @if (errors().general) {
+        <p #problem class="error" role="alert" tabindex="-1">
+          {{ errors().general }}
+          @if (errors().open) {
+            <a routerLink="/scout/requests">Your requests</a>
+          }
+        </p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="button" [disabled]="busy()">Send request</button>
+        <span class="hint">You can send 5 new requests a day.</span>
+      </div>
+    </form>
+  }
+</div>
