@@ -38,6 +38,12 @@ DELETE_FAILURES_BY_USER = Rule("delete_failures_user", 5, timedelta(minutes=15))
 
 KEEP_FOR = timedelta(hours=2)  # longer than any window above
 
+# Counters with a window of a day are kept longer, or the sweep in attempt()
+# would empty them after two hours and the day would start again. A rule with
+# such a window must list its action here.
+DAY_ACTIONS = ("contact_request_day",)
+KEEP_DAY_FOR = timedelta(hours=25)  # longer than a day
+
 
 @dataclass(frozen=True)
 class Attempt:
@@ -82,7 +88,9 @@ def attempt(connection, rule, *parts):
     start = window_start(rule, moment)
     key = key_hash(rule, *parts)
     connection.execute(
-        "DELETE FROM accounts.auth_attempts WHERE window_start < %s", (moment - KEEP_FOR,)
+        "DELETE FROM accounts.auth_attempts WHERE window_start < %s "
+        "AND (action <> ALL(%s) OR window_start < %s)",
+        (moment - KEEP_FOR, list(DAY_ACTIONS), moment - KEEP_DAY_FOR),
     )
     counted = connection.execute(
         "INSERT INTO accounts.auth_attempts (action, key_hash, window_start, attempts) "

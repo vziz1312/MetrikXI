@@ -35,6 +35,8 @@ FIELDS = {
     # What a person tells us when they report a profile. It may have to quote a
     # contact detail to explain the report, so it is not checked for them.
     "report_note": Field(300, multiline=True),
+    # What a scout writes with a contact request (db/migrations/007).
+    "request_note": Field(300, multiline=True),
 }
 
 # Nobody types a field this long by hand. Cut off before any slower work is done.

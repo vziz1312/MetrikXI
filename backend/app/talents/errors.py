@@ -46,6 +46,43 @@ def confirm_email_first():
     return HTTPException(status_code=403, detail="Confirm your email address first.")
 
 
+def _refused(status, loc, kind, code, message):
+    """One item in the shape of a 422, so a page can act on the code."""
+    return HTTPException(
+        status_code=status, detail=[{"loc": [loc], "type": kind, "code": code, "msg": message}]
+    )
+
+
+SCOUT_NOT_VERIFIED = "scout_not_verified"
+REQUEST_OPEN = "request_open"
+REQUEST_NOT_POSSIBLE = "request_not_possible"
+
+
+def request_email_not_verified():
+    """403 before any profile is looked up, so it is the same for every address."""
+    return _refused(403, "account", "forbidden", EMAIL_NOT_VERIFIED,
+                    "Confirm your email address first.")
+
+
+def scout_not_verified():
+    """403 before any profile is looked up, so it is the same for every address."""
+    return _refused(403, "account", "forbidden", SCOUT_NOT_VERIFIED,
+                    "MetrikXI has not verified your scout account yet.")
+
+
+def request_open():
+    """409: this scout already has a pending or accepted request to this player."""
+    return _refused(409, "request", "conflict", REQUEST_OPEN,
+                    "You already have an open request to this player.")
+
+
+def request_not_possible():
+    """409 for every other refusal. One body, with no reason and no date: a scout
+    must not learn whether they were declined, reported, or the player is full."""
+    return _refused(409, "request", "conflict", REQUEST_NOT_POSSIBLE,
+                    "You cannot send a request to this player now.")
+
+
 PROFILE_REQUIRED = "profile_required"
 
 

@@ -181,6 +181,19 @@ def test_old_counters_are_deleted(migrated, clock):
     assert {r[0] for r in rows(migrated)} == {"other_rule"}
 
 
+def test_a_day_counter_is_kept_for_its_whole_day(migrated, clock):
+    day = Rule(rate_limit.DAY_ACTIONS[0], 5, timedelta(days=1))
+    rate_limit.attempt(migrated, day, "x")  # at noon, in the window that began at 00:00
+    clock.advance(hours=11, minutes=59)
+    rate_limit.attempt(migrated, OTHER_RULE, "x")
+    assert day.action in {r[0] for r in rows(migrated)}
+
+    clock.advance(hours=2)  # more than 25 hours after the window began
+    rate_limit.attempt(migrated, OTHER_RULE, "x")
+
+    assert {r[0] for r in rows(migrated)} == {"other_rule"}
+
+
 # --- Many at once ----------------------------------------------------------
 
 
