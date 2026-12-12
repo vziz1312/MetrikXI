@@ -106,6 +106,16 @@ const pause = 'await new Promise((done) => setTimeout(done, 100));';
 /** Presses these one after the other. */
 const press = (...selectors) =>
   `(async () => { ${selectors.map((one) => `${click(one)}; ${pause}`).join(' ')} })()`;
+/** Opens "Report" on the first card, writes, and presses these. */
+const report = (words, ...then) =>
+  `(async () => {
+    ${click('mx-request-card .link')}; ${pause}
+    const box = document.querySelector("textarea");
+    box.value = ${JSON.stringify(words)};
+    box.dispatchEvent(new Event("input"));
+    ${['.panel button[type=submit]', ...then].map((one) => `${click(one)}; ${pause}`).join(' ')}
+  })()`;
+const REPORTED = 'Asked me to pay a fee for the trial.';
 const filter = (status) => press(`[data-filter="${status}"]`);
 
 // `path` is the page (the request form if not said), `me` is who is signed in,
@@ -194,6 +204,23 @@ const SHOTS = [
       act: press('.accept'),
       then: '[role="alert"]',
     },
+    { name: 'inbox-report-form', act: press('mx-request-card .link'), then: '.panel textarea' },
+    { name: 'inbox-report-empty', act: report(''), then: '.panel .error' },
+    { name: 'inbox-report-confirm', act: report(REPORTED), then: '.confirm' },
+    {
+      name: 'inbox-report-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: report(REPORTED, '.yes'),
+      then: '.confirm .error',
+    },
+    {
+      name: 'inbox-report-sent',
+      post: { status: 202, body: { message: 'Received.' } },
+      again: inbox([{ ...WAITING[0], status: 'declined' }, WAITING[1], ...ANSWERED]),
+      act: report(REPORTED, '.yes'),
+      then: '.done',
+    },
+    { name: 'inbox-report-accepted', act: filter('accepted'), then: '.status' },
   ].map((one) => ({
     path: INBOX_PAGE,
     me: TALENT,

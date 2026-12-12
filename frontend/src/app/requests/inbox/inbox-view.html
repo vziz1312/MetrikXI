@@ -36,9 +36,10 @@
     [item]="item"
     [busy]="busy() !== null"
     [error]="failed()?.id === item.request_id ? failed()!.message : ''"
-    [drawnReport]="drawnReport()"
     (accept)="accept.emit(item.request_id)"
     (decline)="decline.emit(item.request_id)"
+    (reported)="reported.emit(item.request_id)"
+    (gone)="gone.emit($event)"
   />
 } @empty {
   <section class="card empty">

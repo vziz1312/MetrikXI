@@ -10,46 +10,52 @@
 
   <p class="note" [textContent]="'“' + item().note + '”'"></p>
 
-  @if (item().status === 'pending') {
-    @if (confirming()) {
-      <div
-        class="confirm"
-        role="group"
-        [attr.aria-labelledby]="'ask-' + item().request_id"
-        (keydown.escape)="cancel()"
-      >
-        <h3 #question tabindex="-1" [id]="'ask-' + item().request_id">Decline this request?</h3>
-        <p>This scout account cannot send you a new request for 90 days. You cannot undo this.</p>
-        <div class="buttons">
-          <button type="button" class="button yes" [disabled]="busy()" (click)="yesDecline()">
-            Yes, decline
-          </button>
-          <button type="button" class="button button--outline cancel" (click)="cancel()">
-            Cancel
-          </button>
-        </div>
-      </div>
-    } @else {
+  @if (confirming() && item().status === 'pending') {
+    <div
+      class="confirm"
+      role="group"
+      [attr.aria-labelledby]="'ask-' + item().request_id"
+      (keydown.escape)="cancel()"
+    >
+      <h3 #question tabindex="-1" [id]="'ask-' + item().request_id">Decline this request?</h3>
+      <p>This scout account cannot send you a new request for 90 days. You cannot undo this.</p>
       <div class="buttons">
-        <button type="button" class="button accept" [disabled]="busy()" (click)="yesAccept()">
-          Accept
+        <button type="button" class="button yes" [disabled]="busy()" (click)="yesDecline()">
+          Yes, decline
         </button>
-        <button
-          #declineButton
-          type="button"
-          class="button button--outline decline"
-          [disabled]="busy()"
-          (click)="confirming.set(true)"
-        >
-          Decline
+        <button type="button" class="button button--outline cancel" (click)="cancel()">
+          Cancel
         </button>
-        @if (drawnReport()) {
-          <a class="report" href="#">Report</a>
-        }
       </div>
-    }
+    </div>
   } @else {
-    <h3 #statusTitle class="status" tabindex="-1">{{ status() }}</h3>
+    <!-- One row, so that the report box stays itself when the request changes. -->
+    <div class="buttons">
+      @if (!reporting()) {
+        @if (item().status === 'pending') {
+          <button type="button" class="button accept" [disabled]="busy()" (click)="yesAccept()">
+            Accept
+          </button>
+          <button
+            #declineButton
+            type="button"
+            class="button button--outline decline"
+            [disabled]="busy()"
+            (click)="confirming.set(true)"
+          >
+            Decline
+          </button>
+        } @else {
+          <h3 #statusTitle class="status" tabindex="-1">{{ status() }}</h3>
+        }
+      }
+      <mx-report-request
+        [requestId]="item().request_id"
+        (openChange)="reporting.set($event)"
+        (reported)="reported.emit()"
+        (gone)="gone.emit($event)"
+      />
+    </div>
   }
 
   @if (error()) {

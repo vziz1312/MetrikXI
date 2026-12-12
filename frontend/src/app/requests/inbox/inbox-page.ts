@@ -23,6 +23,8 @@ import { InboxFilter, InboxView } from './inbox-view';
         (filtered)="choose($event)"
         (accept)="accept($event)"
         (decline)="decline($event)"
+        (reported)="reported($event)"
+        (gone)="readAgain($event)"
       />
     } @else if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
@@ -72,6 +74,24 @@ export class InboxPage {
     this.send(id, this.api.decline(id));
   }
 
+  /**
+   * A report declines the request, and whatever else the same scout has open with
+   * this player. The card shows it at once; the others come with the new list.
+   */
+  protected reported(id: string): void {
+    this.failed.set(null);
+    this.notice.set('');
+    const item = this.inbox()?.items.find((one) => one.request_id === id);
+    if (item) this.answered({ ...item, status: 'declined', has_contact: false });
+    this.answer.reload();
+  }
+
+  protected readAgain(sentence: string): void {
+    this.failed.set(null);
+    this.notice.set(sentence);
+    this.answer.reload();
+  }
+
   private send(id: string, call: Observable<InboxItem>): void {
     if (this.busy()) return;
     this.busy.set(id);
@@ -87,8 +107,7 @@ export class InboxPage {
         this.busy.set(null);
         const failure = requestFailure(error, 'answer');
         if (failure.reload) {
-          this.notice.set(failure.general);
-          this.answer.reload();
+          this.readAgain(failure.general);
         } else if (failure.general) {
           this.failed.set({ id, message: failure.general });
         }
@@ -99,16 +118,16 @@ export class InboxPage {
   /** Puts the answer in the list, and moves it from one count to the other. */
   private answered(item: InboxItem): void {
     this.kept.update((ids) => new Set(ids).add(item.request_id));
-    this.answer.value.update(
-      (found) =>
-        found && {
-          items: found.items.map((one) => (one.request_id === item.request_id ? item : one)),
-          counts: {
-            ...found.counts,
-            pending: found.counts.pending - 1,
-            [item.status]: found.counts[item.status] + 1,
-          },
-        },
-    );
+    this.answer.value.update((found) => {
+      if (!found) return found;
+      const counts = { ...found.counts };
+      const before = found.items.find((one) => one.request_id === item.request_id);
+      if (before) {
+        counts[before.status] -= 1;
+        counts[item.status] += 1;
+      }
+      const items = found.items.map((one) => (one.request_id === item.request_id ? item : one));
+      return { items, counts };
+    });
   }
 }

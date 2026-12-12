@@ -39,11 +39,12 @@ export class InboxView {
   readonly failed = input<{ id: string; message: string } | null>(null);
   /** Why the list was read again. */
   readonly notice = input('');
-  readonly drawnReport = input(false);
 
   readonly filtered = output<InboxFilter>();
   readonly accept = output<string>();
   readonly decline = output<string>();
+  readonly reported = output<string>();
+  readonly gone = output<string>();
 
   protected readonly chips = CHIPS;
   protected readonly none = computed(() => {

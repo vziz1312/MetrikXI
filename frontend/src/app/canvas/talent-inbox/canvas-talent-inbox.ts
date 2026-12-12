@@ -17,7 +17,6 @@ const drawn = {
   template: `
     <mx-inbox-view
       filter="pending"
-      [drawnReport]="true"
       [counts]="{ pending: 2, accepted: 3, declined: 1 }"
       [items]="items"
     />

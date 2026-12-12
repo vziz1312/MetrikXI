@@ -1,0 +1,79 @@
+@switch (step()) {
+  @case ('link') {
+    <button
+      #link
+      type="button"
+      class="link"
+      [attr.aria-describedby]="'from-' + requestId()"
+      (click)="open()"
+    >
+      Report
+    </button>
+  }
+  @case ('form') {
+    <form
+      class="panel"
+      novalidate
+      [attr.aria-labelledby]="'report-' + requestId()"
+      (submit)="ask($event)"
+      (keydown.escape)="close()"
+    >
+      <h3 #formTitle tabindex="-1" [id]="'report-' + requestId()">Report this request</h3>
+      <label [for]="'report-note-' + requestId()">What is wrong?</label>
+      <textarea
+        #box
+        rows="4"
+        maxlength="300"
+        [id]="'report-note-' + requestId()"
+        [attr.aria-describedby]="
+          error() ? 'report-error-' + requestId() : 'report-line-' + requestId()
+        "
+        [attr.aria-invalid]="error() ? true : null"
+        [value]="note()"
+        (input)="note.set(box.value)"
+      ></textarea>
+      @if (error()) {
+        <p class="error" role="alert" [id]="'report-error-' + requestId()">{{ error() }}</p>
+      }
+      <p class="line" [id]="'report-line-' + requestId()">
+        The scout will see this request as declined.
+      </p>
+      <div class="buttons">
+        <button #sendButton type="submit" class="button">Send report</button>
+        <button type="button" class="button button--outline cancel" (click)="close()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+  @case ('confirm') {
+    <div
+      class="panel confirm"
+      role="group"
+      [attr.aria-labelledby]="'block-' + requestId()"
+      (keydown.escape)="notYet()"
+    >
+      <h3 #question tabindex="-1" [id]="'block-' + requestId()">Report and block?</h3>
+      <p class="line">
+        This scout account can never send you another request. Contacts you shared with this scout
+        are removed. You cannot undo this.
+      </p>
+      @if (general()) {
+        <p class="error" role="alert">{{ general() }}</p>
+      }
+      <div class="buttons">
+        <button type="button" class="button yes" [disabled]="busy()" (click)="send()">
+          Yes, report
+        </button>
+        <button type="button" class="button button--outline cancel" (click)="notYet()">
+          Cancel
+        </button>
+      </div>
+    </div>
+  }
+  @case ('sent') {
+    <p #sent class="done" role="status" tabindex="-1">
+      Report sent. MetrikXI will review this request.
+    </p>
+  }
+}

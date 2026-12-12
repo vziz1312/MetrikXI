@@ -98,11 +98,14 @@ describe('Requests: the list', () => {
     expect(clean(t.q('.safety'))).toContain('MetrikXI never asks you for money.');
   });
 
-  it('offers nothing that is not built', async () => {
+  it('offers Report on every card, and nothing that is not built', async () => {
     const t = await show();
 
-    expect(t.page.querySelector('.report')).toBeNull();
-    for (const words of ['Report', 'Share a contact', 'chat']) {
+    expect(all(t, 'mx-request-card .link')).toEqual(['Report', 'Report']);
+    expect(t.q('.link')!.getAttribute('aria-describedby')).toBe(`from-${FIRST}`);
+    await press(t, '[data-filter="declined"]');
+    expect(all(t, 'mx-request-card .link')).toEqual(['Report']);
+    for (const words of ['Share a contact', 'chat']) {
       expect(all(t, 'mx-request-card button, mx-request-card a')).not.toContain(words);
     }
   });
@@ -236,6 +239,152 @@ describe('Requests: answering', () => {
 
     await press(t, '.accept');
     await t.reply(`${LIST}/${FIRST}/accept`, { detail: 'Not signed in.' }, 401);
+    await t.until(`/login?returnUrl=${encodeURIComponent(ADDRESS)}&expired=1`);
+    expect(t.router.url).toContain('expired=1');
+  });
+});
+
+/** Opens the box on the first card, writes in it and presses "Send report". */
+async function writeReport(t: Opened, words = 'Asked me for money.') {
+  await press(t, '.link');
+  const box = t.q<HTMLTextAreaElement>('textarea')!;
+  box.value = words;
+  box.dispatchEvent(new Event('input'));
+  await press(t, '.panel button[type="submit"]');
+}
+
+const REPORT = `${LIST}/${FIRST}/report`;
+const AFTER = () =>
+  inbox(
+    request(FIRST, { status: 'declined' }),
+    request(SECOND, { scout_name: 'Invented Academy', reason: 'more_clips' }),
+  );
+
+describe('Requests: reporting', () => {
+  it('opens a box in the card, in place of the buttons, and Cancel closes it', async () => {
+    const t = await show();
+
+    await press(t, '.link');
+    const card = t.q('mx-request-card')!;
+    expect(clean(card.querySelector('.panel h3'))).toBe('Report this request');
+    expect(clean(card.querySelector('label'))).toBe('What is wrong?');
+    expect(clean(card.querySelector('.line'))).toBe('The scout will see this request as declined.');
+    expect(card.querySelector('textarea')!.getAttribute('maxlength')).toBe('300');
+    expect(card.querySelector('.accept')).toBeNull();
+    expect(document.activeElement).toBe(card.querySelector('.panel h3'));
+
+    await press(t, '.panel .cancel');
+    expect(card.querySelector('textarea')).toBeNull();
+    expect(card.querySelector('.accept')).not.toBeNull();
+    expect(document.activeElement).toBe(card.querySelector('.link'));
+    await t.expectNoRequest(REPORT);
+  });
+
+  it('asks for words before it asks to confirm', async () => {
+    const t = await show();
+
+    await writeReport(t, '   ');
+    expect(clean(t.q('.panel .error'))).toBe('Say what is wrong.');
+    expect(t.q('.confirm')).toBeNull();
+    expect(document.activeElement).toBe(t.q('textarea'));
+    await t.expectNoRequest(REPORT);
+  });
+
+  it('asks before it blocks, and Cancel keeps what was written', async () => {
+    const t = await show();
+
+    await writeReport(t);
+    expect(clean(t.q('.confirm h3'))).toBe('Report and block?');
+    expect(clean(t.q('.confirm .line'))).toBe(
+      'This scout account can never send you another request. Contacts you shared with this scout are removed. You cannot undo this.',
+    );
+    expect(document.activeElement).toBe(t.q('.confirm h3'));
+    await t.expectNoRequest(REPORT);
+
+    await press(t, '.confirm .cancel');
+    expect(t.q<HTMLTextAreaElement>('textarea')!.value).toBe('Asked me for money.');
+    expect(document.activeElement).toBe(t.q('.panel button[type="submit"]'));
+    await t.expectNoRequest(REPORT);
+  });
+
+  it('sends once, shows the request declined and reads the list again', async () => {
+    const t = await show();
+
+    await writeReport(t);
+    await press(t, '.yes');
+    await press(t, '.yes');
+    const sent = await t.reply(REPORT, { message: 'Received.' }, 202);
+    expect(sent.body).toEqual({ note: 'Asked me for money.' });
+    await t.reply(LIST, AFTER());
+
+    const card = t.q('mx-request-card')!;
+    expect(clean(card.querySelector('.done'))).toBe(
+      'Report sent. MetrikXI will review this request.',
+    );
+    expect(document.activeElement).toBe(card.querySelector('.done'));
+    expect(clean(card.querySelector('.status'))).toBe('Declined');
+    expect(card.querySelector('.link')).toBeNull();
+    expect(names(t)).toEqual(['Sam Invented Club', 'Invented Academy']);
+    expect(chips(t)).toEqual(['New · 1', 'Accepted · 0', 'Declined · 1']);
+  });
+
+  it('can report a request accepted just before, without taking focus back', async () => {
+    const t = await show();
+
+    await press(t, '.accept');
+    await t.reply(`${LIST}/${FIRST}/accept`, request(FIRST, { status: 'accepted' }));
+    await press(t, '.link');
+    await press(t, '.panel .cancel');
+
+    expect(clean(t.q('.status'))).toBe('Accepted');
+    expect(document.activeElement).toBe(t.q('.link'));
+  });
+
+  it('shows the API sentence under the box for a refused note', async () => {
+    const t = await show();
+
+    await writeReport(t, '<b>');
+    await press(t, '.yes');
+    const msg = 'Do not use < or >.';
+    await t.reply(
+      REPORT,
+      { detail: [{ loc: ['body', 'note'], type: 'value_error', code: 'html_characters', msg }] },
+      422,
+    );
+
+    expect(clean(t.q('.panel .error'))).toBe(msg);
+    expect(document.activeElement).toBe(t.q('textarea'));
+  });
+
+  it('says how long to wait after a 429, on the question', async () => {
+    const t = await show();
+
+    await writeReport(t);
+    await press(t, '.yes');
+    await t.reply(REPORT, { detail: 'x' }, 429, { 'Retry-After': '600' });
+
+    expect(clean(t.q('.confirm .error'))).toBe('Too many attempts. Try again in about 10 minutes.');
+    await t.expectNoRequest(LIST);
+  });
+
+  it('after a 404 reads the list again and says why', async () => {
+    const t = await show();
+
+    await writeReport(t);
+    await press(t, '.yes');
+    await t.reply(REPORT, { detail: 'Request not found.' }, 404);
+    await t.reply(LIST, inbox(request(SECOND, { scout_name: 'Invented Academy' })));
+
+    expect(clean(t.q('.error'))).toBe('This request is no longer available.');
+    expect(names(t)).toEqual(['Invented Academy']);
+  });
+
+  it('goes to Log in when the session ended before the report', async () => {
+    const t = await show();
+
+    await writeReport(t);
+    await press(t, '.yes');
+    await t.reply(REPORT, { detail: 'Not signed in.' }, 401);
     await t.until(`/login?returnUrl=${encodeURIComponent(ADDRESS)}&expired=1`);
     expect(t.router.url).toContain('expired=1');
   });

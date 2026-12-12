@@ -460,6 +460,8 @@ Approved by the owner on 12 December 2026.
 | IN1 | An answered card | The status words of P27, "Accepted" or "Declined", where the buttons were |
 | IN2 | Browser tab | "Scout requests · MetrikXI", the artboard's own title |
 | IN3 | Initials in every round badge | Accents are left off Latin letters, as the artboard writes "ES" for "Étoile Sahel" |
+| IN4 | "Cancel" on "Report and block?" (proposed) | Back to the box, with what was written. "Cancel" on the box closes it |
+| IN5 | A reported card, after the filter changes (proposed) | "Report" shows again: the API does not say a request was reported. A second report changes nothing while the first is open |
 
 ### Rules 02 sentence, proposed
 

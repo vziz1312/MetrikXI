@@ -9,15 +9,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { initials } from '../../talent/talent-labels';
+import { ReportRequest } from '../report-request/report-request';
 import { REASON_LABELS, STATUS_LABELS } from '../request-labels';
 import { InboxItem } from '../request-types';
 
 /**
  * One request in the talent's inbox, as core/TalentInbox draws it. Decline asks
- * first, inside the card. It only draws and asks: the page talks to the API.
+ * first, inside the card. It only draws and asks: the page talks to the API, except
+ * for a report, which mx-report-request sends itself.
  */
 @Component({
   selector: 'mx-request-card',
+  imports: [ReportRequest],
   styleUrl: './request-card.scss',
   templateUrl: './request-card.html',
 })
@@ -27,16 +30,17 @@ export class RequestCard {
   readonly busy = input(false);
   /** Why the last answer to this request failed. */
   readonly error = input('');
-  /** The design build shows the drawn "Report" link. The real one comes with reports. */
-  readonly drawnReport = input(false);
-
   readonly accept = output<void>();
   readonly decline = output<void>();
+  readonly reported = output<void>();
+  readonly gone = output<string>();
 
   protected readonly letters = computed(() => initials(this.item().scout_name));
   protected readonly reason = computed(() => REASON_LABELS[this.item().reason]);
   protected readonly status = computed(() => STATUS_LABELS[this.item().status]);
   protected readonly confirming = signal(false);
+  /** The report box or its question is open. */
+  protected readonly reporting = signal(false);
 
   private readonly declineButton = viewChild<ElementRef<HTMLButtonElement>>('declineButton');
   private readonly question = viewChild<ElementRef<HTMLElement>>('question');
@@ -58,7 +62,10 @@ export class RequestCard {
     });
     afterRenderEffect(() => {
       const title = this.statusTitle();
-      if (title && this.answered) title.nativeElement.focus();
+      if (title && this.answered) {
+        this.answered = false; // once: closing the report box draws the title again
+        title.nativeElement.focus();
+      }
     });
     afterRenderEffect(() => {
       if (this.error()) this.problem()?.nativeElement.focus();
