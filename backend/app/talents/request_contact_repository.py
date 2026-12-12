@@ -45,6 +45,19 @@ def requests_with_contact(connection, *, scout_user_id, born_by):
     return {row[0] for row in connection.execute(_WHICH_HAVE, params)}
 
 
+def requests_player_shares(connection, *, owner_user_id):
+    """The public IDs of this player's requests that have something shared now.
+    Yes or no for the player's own inbox: no value is read."""
+    rows = connection.execute(
+        "SELECT DISTINCT r.public_id FROM talents.request_contacts c "
+        "JOIN talents.contact_requests r ON r.request_id = c.request_id "
+        "JOIN talents.profiles p ON p.profile_id = r.profile_id "
+        "WHERE p.user_id = %s AND r.status = 'accepted'",
+        (owner_user_id,),
+    )
+    return {row[0] for row in rows}
+
+
 def replace_contact(connection, *, request_id, items):
     """Put these (kind, value) pairs in place of what was shared. request_id is the
     row number. Call inside a transaction, with the request locked."""

@@ -18,6 +18,7 @@ from app.main import app
 from app.repositories import accounts
 from app.security import COOKIE_NAME
 from app.services import auth
+from app.talents import request_contact_repository
 
 INBOX = "/talents/me/requests"
 SENT = "/scout/requests"
@@ -426,3 +427,51 @@ def test_it_goes_with_the_request_and_with_either_account(db, pair, row_number, 
     db.execute(f"DELETE FROM {table} WHERE {key} = %s", (who,))
 
     assert stored(db) == []
+
+
+# --- The player's own yes or no ----------------------------------------------
+
+
+def shared_flags(browser):
+    response = browser.get(INBOX)
+    assert response.status_code == 200
+    return {item["request_id"]: item["has_contact"] for item in response.json()["items"]}
+
+
+def test_the_inbox_says_whether_something_is_shared_and_never_what(db, pair):
+    assert shared_flags(pair.player) == {pair.id: False}
+
+    pair.share()
+
+    assert shared_flags(pair.player) == {pair.id: True}
+    text = pair.player.get(INBOX).text
+    assert not any(item["value"] in text for item in ITEMS)
+
+    pair.stop()
+    assert shared_flags(pair.player) == {pair.id: False}
+
+
+def test_each_request_has_its_own_answer(db, pair):
+    other_scout = scout(db)[0]
+    second = send(other_scout, pair.profile).json()["request_id"]
+    pair.player.post(f"{INBOX}/{second}/accept", json={})
+
+    pair.share()
+
+    assert shared_flags(pair.player) == {pair.id: True, second: False}
+
+
+def test_one_players_inbox_never_shows_anothers(db, pair):
+    other = Pair(db)
+    other.share()
+
+    assert shared_flags(pair.player) == {pair.id: False}
+    assert shared_flags(other.player) == {other.id: True}
+    mine = request_contact_repository.requests_player_shares(db, owner_user_id=pair.player_id)
+    assert mine == set()
+
+
+def test_a_scout_cannot_tell_from_the_players_flag(db, pair):
+    pair.share()
+
+    assert pair.scout.get(INBOX).status_code == 403

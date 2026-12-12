@@ -42,22 +42,39 @@ def test_the_contact_table_is_named_in_exactly_one_file():
     assert found == [ONLY]
 
 
-def test_in_that_file_exactly_one_function_reads_a_value():
-    tree = ast.parse((BACKEND / ONLY).read_text(encoding="utf-8"))
-    # The statements that select the value, and the functions that use them.
-    selects = {
-        node.targets[0].id for node in tree.body
-        if isinstance(node, ast.Assign) and "c.value" in ast.unparse(node.value)
-    }
-    readers = [
-        function.name for function in tree.body if isinstance(function, ast.FunctionDef)
-        if any(isinstance(n, ast.Name) and n.id in selects for n in ast.walk(function))
-        or any(isinstance(n, ast.Constant) and isinstance(n.value, str)
-               and "SELECT" in n.value and TABLE in n.value for n in ast.walk(function))
+def parsed(path):
+    return ast.parse((BACKEND / path).read_text(encoding="utf-8"))
+
+
+def functions_using(tree, name):
+    return [
+        function.name for function in ast.walk(tree) if isinstance(function, ast.FunctionDef)
+        if any(getattr(node, "id", getattr(node, "attr", None)) == name
+               for node in ast.walk(function))
     ]
 
-    assert selects == {"_VALUES"}
-    assert readers == ["read_contact"]
+
+def test_in_that_file_exactly_one_statement_selects_a_value_and_one_function_runs_it():
+    tree = parsed(ONLY)
+    selecting = [
+        node.value for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        and "SELECT" in node.value and ("value" in node.value or "*" in node.value)
+    ]
+
+    assert selecting == ["SELECT c.kind, c.value "]
+    assert functions_using(tree, "_VALUES") == ["read_contact"]
+
+
+def test_the_one_function_serves_only_the_scouts_detail():
+    """No route, tool or command reads a value but the scout's own request."""
+    used_by = {
+        path.relative_to(BACKEND).as_posix(): functions_using(parsed(path), "read_contact")
+        for path in python_files()
+    }
+
+    assert {path: names for path, names in used_by.items() if names} == {
+        "app/talents/request_router.py": ["my_sent_request"]}
 
 
 def test_no_other_file_calls_it_but_the_scout_detail():

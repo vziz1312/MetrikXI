@@ -22,6 +22,7 @@ UNKNOWN_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
 ANSWERS = ["accept", "decline"]
 ITEM_KEYS = {
     "request_id", "scout_name", "reason", "note", "status", "created_at", "decided_at",
+    "has_contact",
 }
 
 

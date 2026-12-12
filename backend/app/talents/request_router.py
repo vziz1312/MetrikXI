@@ -71,6 +71,7 @@ class InboxItem(BaseModel):
     status: Shown
     created_at: datetime
     decided_at: datetime | None
+    has_contact: bool  # is something shared with the scout now? never what
 
 
 class InboxCounts(BaseModel):
@@ -218,7 +219,13 @@ def my_requests(user: Player, connection: ReadConnection, status: Shown | None =
     counts = {name: 0 for name in InboxCounts.model_fields}
     for row in rows:
         counts[row["status"]] += 1
-    items = [InboxItem(**row) for row in rows if status is None or row["status"] == status]
+    shared = request_contact_repository.requests_player_shares(
+        connection, owner_user_id=user["user_id"]
+    )
+    items = [
+        InboxItem(**row, has_contact=row["request_id"] in shared)
+        for row in rows if status is None or row["status"] == status
+    ]
     return Inbox(items=items, counts=InboxCounts(**counts))
 
 
@@ -239,7 +246,7 @@ def answer_request(connection, user, request_id, status):
     mine = {"owner_user_id": user["user_id"], "request_id": UUID(request_id)}
     row = request_repository.answer(connection, **mine, status=status)
     if row is not None:
-        return InboxItem(**row)
+        return InboxItem(**row, has_contact=False)  # nothing can be shared before accepting
     if request_repository.in_inbox(connection, **mine):
         raise errors.request_not_pending()
     raise errors.request_not_found()
