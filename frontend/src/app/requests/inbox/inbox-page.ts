@@ -25,6 +25,8 @@ import { InboxFilter, InboxView } from './inbox-view';
         (decline)="decline($event)"
         (reported)="reported($event)"
         (gone)="readAgain($event)"
+        (shared)="setShared($event, true)"
+        (stopped)="setShared($event, false)"
       />
     } @else if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
@@ -84,6 +86,12 @@ export class InboxPage {
     const item = this.inbox()?.items.find((one) => one.request_id === id);
     if (item) this.answered({ ...item, status: 'declined', has_contact: false });
     this.answer.reload();
+  }
+
+  /** Only that something is shared, never what. */
+  protected setShared(id: string, has_contact: boolean): void {
+    const item = this.inbox()?.items.find((one) => one.request_id === id);
+    if (item) this.answered({ ...item, has_contact });
   }
 
   protected readAgain(sentence: string): void {

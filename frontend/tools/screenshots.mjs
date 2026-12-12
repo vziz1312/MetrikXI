@@ -117,6 +117,22 @@ const report = (words, ...then) =>
   })()`;
 const REPORTED = 'Asked me to pay a fee for the trial.';
 const filter = (status) => press(`[data-filter="${status}"]`);
+/** On "Accepted": fills the sharing form with these [kind, value] pairs, then presses. */
+const sharing = (items, ...then) =>
+  `(async () => {
+    ${click('[data-filter="accepted"]')}; ${pause}
+    for (const [place, [kind, value]] of ${JSON.stringify(items)}.entries()) {
+      if (place) { ${click('.add')}; ${pause} }
+      const item = document.querySelectorAll(".item")[place];
+      item.querySelector('input[value="' + kind + '"]').click(); ${pause}
+      const box = item.querySelector(".box");
+      box.value = value;
+      box.dispatchEvent(new Event("input"));
+    }
+    ${then.map((one) => `${click(one)}; ${pause}`).join(' ')}
+  })()`;
+const SHARED = inbox([...WAITING, { ...ANSWERED[0], has_contact: true }, ANSWERED[1]]);
+const ONE = [['email', 'amine@example.com']];
 
 // `path` is the page (the request form if not said), `me` is who is signed in,
 // `inbox` the talent's list (`then`, the second time it is read, is `again`),
@@ -221,6 +237,45 @@ const SHOTS = [
       then: '.done',
     },
     { name: 'inbox-report-accepted', act: filter('accepted'), then: '.status' },
+    { name: 'inbox-share-form', act: filter('accepted'), then: '.step' },
+    {
+      name: 'inbox-share-item-error',
+      post: {
+        status: 422,
+        body: {
+          detail: [
+            {
+              loc: ['body', 'items', 1, 'value'],
+              code: 'invalid_link',
+              msg: 'Enter a full link that starts with https://.',
+            },
+          ],
+        },
+      },
+      act: sharing([...ONE, ['link', 'example.com/my-clips']], '.send'),
+      then: '.item .error',
+    },
+    {
+      name: 'inbox-share-three',
+      act: sharing([...ONE, ['phone', '+216 00 000 000'], ['link', 'https://example.com/clips']]),
+      then: '.item:nth-of-type(3)',
+    },
+    { name: 'inbox-share-folded', act: sharing([], '.close'), then: '.open' },
+    { name: 'inbox-share-shared', inbox: SHARED, act: filter('accepted'), then: '.change' },
+    { name: 'inbox-share-changing', inbox: SHARED, act: sharing([], '.change'), then: '.send' },
+    {
+      name: 'inbox-share-stopped',
+      inbox: SHARED,
+      post: { status: 204 },
+      act: sharing([], '.stop'),
+      then: '.open',
+    },
+    {
+      name: 'inbox-share-429',
+      post: { status: 429, body: { detail: 'Too many attempts.' }, retryAfter: 600 },
+      act: sharing(ONE, '.send'),
+      then: '.step > .error',
+    },
   ].map((one) => ({
     path: INBOX_PAGE,
     me: TALENT,
@@ -242,7 +297,7 @@ function api(request, response) {
   if (path === LIST && request.method === 'GET') {
     return answer(200, (reads++ && shot.again) || (shot.inbox ?? FULL));
   }
-  if (request.method === 'POST' && shot.post) {
+  if (request.method !== 'GET' && shot.post) {
     const { status, body, retryAfter } = shot.post;
     return answer(status, body, retryAfter ? { 'retry-after': String(retryAfter) } : {});
   }

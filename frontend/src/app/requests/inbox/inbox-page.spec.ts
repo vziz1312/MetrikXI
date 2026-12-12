@@ -160,7 +160,7 @@ describe('Requests: answering', () => {
     expect(names(t)).toEqual(['Sam Invented Club', 'Invented Academy']);
     expect(chips(t)).toEqual(['New · 1', 'Accepted · 1', 'Declined · 1']);
     expect(clean(t.q('.status'))).toBe('Accepted');
-    expect(document.activeElement).toBe(t.q('.status'));
+    expect(document.activeElement).toBe(t.q('.step h3'));
 
     await press(t, '[data-filter="pending"]');
     expect(names(t)).toEqual(['Invented Academy']);

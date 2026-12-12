@@ -58,6 +58,18 @@
     </div>
   }
 
+  @if (item().status === 'accepted') {
+    <mx-share-contact
+      [hidden]="reporting()"
+      [requestId]="item().request_id"
+      [hasContact]="item().has_contact"
+      [takeFocus]="justAccepted()"
+      (shared)="shared.emit()"
+      (stopped)="stopped.emit()"
+      (gone)="gone.emit($event)"
+    />
+  }
+
   @if (error()) {
     <p #problem class="error" role="alert" tabindex="-1">{{ error() }}</p>
   }

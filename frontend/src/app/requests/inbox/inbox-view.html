@@ -40,6 +40,8 @@
     (decline)="decline.emit(item.request_id)"
     (reported)="reported.emit(item.request_id)"
     (gone)="gone.emit($event)"
+    (shared)="shared.emit(item.request_id)"
+    (stopped)="stopped.emit(item.request_id)"
   />
 } @empty {
   <section class="card empty">

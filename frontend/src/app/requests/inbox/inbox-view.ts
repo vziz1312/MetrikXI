@@ -45,6 +45,8 @@ export class InboxView {
   readonly decline = output<string>();
   readonly reported = output<string>();
   readonly gone = output<string>();
+  readonly shared = output<string>();
+  readonly stopped = output<string>();
 
   protected readonly chips = CHIPS;
   protected readonly none = computed(() => {

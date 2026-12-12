@@ -463,6 +463,21 @@ Approved by the owner on 12 December 2026.
 | IN4 | "Cancel" on "Report and block?" (proposed) | Back to the box, with what was written. "Cancel" on the box closes it |
 | IN5 | A reported card, after the filter changes (proposed) | "Report" shows again: the API does not say a request was reported. A second report changes nothing while the first is open |
 
+### Sharing step, undrawn
+
+No artboard draws what follows an Accept. The chips and the box are those of
+core/ContactRequest, the buttons those of the inbox. Words: P20 to P25. Screenshots
+before it is approved for good.
+
+| # | Where | What |
+|---|---|---|
+| SH1 | Accepted card, nothing shared | The form, open. "Skip for now" folds it into a "Share contact" button |
+| SH2 | Accepted card, something shared | "You are sharing a contact with this scout.", "Change" and "Stop sharing" |
+| SH3 | After "Stop sharing" | The stopped sentence and a "Share contact" button |
+| SH4 | Kind of a new box (proposed) | "Email" is picked |
+| SH5 | The second button while changing (proposed) | "Cancel" in place of "Skip for now": it goes back to SH2 and nothing is changed |
+| SH6 | "Stop sharing" (proposed) | No question first |
+
 ### Rules 02 sentence, proposed
 
 P30: approved as words, waiting for the owner to see a screenshot of the Rules card
