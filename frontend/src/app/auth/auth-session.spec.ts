@@ -76,6 +76,20 @@ describe('AuthSession', () => {
     http.verify();
   });
 
+  it('gives the account email on demand, without keeping it', async () => {
+    const { session, http } = setup();
+    const first = session.accountEmail();
+    http.expectOne('/api/auth/me').flush({ email: 'ana@example.com' });
+    expect(await first).toBe('ana@example.com');
+    expect(session.user()).toBeNull();
+    expect(session.ready()).toBe(false); // it does not count as asking who is signed in
+
+    const second = session.accountEmail(); // asked again: nothing was remembered
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(await second).toBeNull();
+    http.verify();
+  });
+
   it('treats a 401 as nobody signed in, and is still ready', async () => {
     const { session, http } = setup();
     const loading = session.ensureLoaded();

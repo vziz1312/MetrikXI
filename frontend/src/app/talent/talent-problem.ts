@@ -13,7 +13,9 @@ export interface FieldProblem {
 
 /** Why a talent request failed, so a page can choose what to show. */
 export type TalentProblem =
-  | { kind: 'signed-out' | 'forbidden' | 'not-found' | 'unavailable' }
+  | { kind: 'signed-out' | 'not-found' | 'unavailable' }
+  /** `code` says why, where the API says: contact requests do. */
+  | { kind: 'forbidden'; code?: string }
   | { kind: 'limited'; retryAfterSeconds: number | null }
   | { kind: 'invalid' | 'conflict'; items: FieldProblem[] };
 
@@ -22,8 +24,10 @@ export function talentProblem(error: unknown): TalentProblem {
   switch (error.status) {
     case 401:
       return { kind: 'signed-out' };
-    case 403:
-      return { kind: 'forbidden' };
+    case 403: {
+      const code = items(error.error?.detail)[0]?.code;
+      return code ? { kind: 'forbidden', code } : { kind: 'forbidden' };
+    }
     case 404:
       return { kind: 'not-found' };
     case 409:

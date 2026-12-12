@@ -385,6 +385,80 @@ apply. Consent is not stored (pre-launch list).
 
 Kept as drawn: "Find players who fit. Verified accounts only."
 
+## Contact requests
+
+Approved by the owner on 12 December 2026. The boards are `core/ContactRequest`,
+`core/TalentInbox`, `core/TalentProfile` and the "Your requests" rows of
+`core/ScoutHome`. Not built yet: each screen joins the design check with its step.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | ContactRequest | The under-18 notice inside the player card | Removed; the player card stays | Adults only |
+| 2 | ContactRequest | Date, Time and Place boxes; a written message | Removed; the message starts empty | The scout writes the details in the message |
+| 3 | ContactRequest, lead | Talents accept faster… | P1 | It cannot be proved |
+| 4 | ContactRequest | "Trial invite" picked | Nothing picked | No reason is chosen for anyone |
+| 5 | ContactRequest | (undrawn) | Date and contact hints, errors, sent state (P2 to P10) | |
+| 6 | TalentInbox, lead | Accept to open a chat… | P11 | There is no chat, and no message is sent on Decline |
+| 7 | TalentInbox | "Accept and chat"; a title under the scout's name | "Accept"; P12 | No chat; the name is as the scout gave it |
+| 8 | TalentInbox | Count chips | Filter buttons with real counts; "New" first, as drawn | |
+| 9 | TalentInbox, footer card | …report it and they get a red card. | P14 | It promised a penalty |
+| 10 | TalentInbox | (undrawn) | Confirmations, accepted and declined cards, sharing, report form, empty states: inline in the card, no pop-up. Screenshots at 1280px and 375px before they are approved for good | |
+| 11 | TalentProfile | Request contact, Save to Shadow XI | "Request contact" for verified scouts only; Save hidden; "Talent twins" below it | |
+| 12 | ScoutHome | The whole dashboard | Only the "Your requests" card, at `/scout/requests`; no "All" link | The dashboard does not exist |
+| 13 | ScoutHome rows | A trial time; "guardian copied"; three states | Date sent; no guardian; "Expired" added. A scout sees a reported request as "Declined" | |
+| 14 | ScoutHome rows | (nothing) | Rows do not link to the profile | The list has no profile ID |
+| 15 | Headers | No scout "Requests" | Player "Requests" turned on; scout "Requests" after "Discover" | |
+
+Also approved: contact values shown to a scout are plain selectable text, not kept after
+"Hide contact" or on leaving the page; an https link opens in a new tab with
+`rel="noopener noreferrer"`. The new routes and `/account` are `noindex`.
+
+### Contact request wording
+
+Approved by the owner on 12 December 2026. There is no P5.
+
+| # | Where | Words |
+|---|---|---|
+| P1 | Form, lead | Be clear and kind. Say exactly why you are reaching out. |
+| P2 | Under the message | Write dates in words, like 14 March, not 14/03/2027. |
+| P3 | Under that | Do not include email addresses, phone numbers, links or social media names. They are refused. |
+| P4 | Sent | "Request sent." / "If it is not answered within 30 days, it expires." / "Your requests" |
+| P6 | Confirm-email card | Open the link we sent you. Then you can send a request. |
+| P7 | 404 when sending | This profile is no longer available. |
+| P8 | No reason chosen | Choose why you are reaching out. |
+| P9 | 429 | Too many attempts. Try again in about {N minutes / N hours}. |
+| P10 | 404 on a request | This request is no longer available. |
+| P11 | Inbox, lead | Accept, then choose what to share. Decline and the scout sees “Declined”. A scout sees a contact only if you share it. |
+| P12 | Under the scout's name | Name as given by the scout · Verified scout |
+| P13 | Reason chips on a request | "Trial invite", "Watch a match", "More clips", "Say hello" |
+| P14 | Footer card | MetrikXI never asks you for money. If anyone asks for money, travel fees or private photos, do not pay or send anything, and report it. |
+| P15 | Empty inbox | "No new requests." / "No accepted requests." / "No declined requests." With none at all, the headline is "Scout requests." |
+| P16 | Decline confirmation | "Decline this request?" / "This scout account cannot send you a new request for 90 days. You cannot undo this." / "Yes, decline" / "Cancel" |
+| P17 | Report form | "Report this request" / "What is wrong?" / "The scout will see this request as declined." / "Send report" / "Cancel" |
+| P18 | Report confirmation | "Report and block?" / "This scout account can never send you another request. Contacts you shared with this scout are removed. You cannot undo this." / "Yes, report" / "Cancel" |
+| P19 | Report sent | Report sent. MetrikXI will review this request. |
+| P20 | Share step | "Share a contact" / "We show it to this scout only. We do not email it." |
+| P21 | Share step | They can see it only while your profile is published and their account stays verified. |
+| P22 | Share step | "Email", "Phone", "Link", "Other", "Add another", "Remove", "Use my account email", "Share contact", "Skip for now" |
+| P23 | Shared | "You are sharing a contact with this scout." / "Change" / "Stop sharing" |
+| P24 | Changing | Saving replaces what you shared before. |
+| P25 | Stopped | Sharing stopped. A scout who already saw it may have kept a copy. |
+| P26 | Scout's list | "Your requests." / "You have not sent a request yet." |
+| P27 | Status | "Waiting", "Accepted", "Declined", "Expired" |
+| P28 | Row | "Trial invite · sent 14 March"; without a name, "Profile not available" |
+| P29 | Contact | "Show contact", "Hide contact", "Contact not available now" |
+| P31 | How it works, talent step 4 | Accept or decline. Share a contact only if you choose to. |
+| P32 | How it works, scout step 4 | Send a request with a clear reason, like a trial invite. |
+| P33 | Home, step 3 | Accept a request, then choose what to share. |
+
+### Rules 02 sentence, proposed
+
+P30: approved as words, waiting for the owner to see a screenshot of the Rules card
+before it is approved for good.
+
+P30: "Your email and date of birth. A scout sees contact details only if you share them
+after accepting their request."
+
 ## What the design check applies
 
 Approved by the owner. `design:check` reads this section and changes its own copy of an
@@ -598,6 +672,7 @@ Look at each one again before launch.
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
+| 15 | MUST do before launch: "Not right now" blocks new requests | Today a talent whose signal is "Not right now" can still be asked; the artboard says "no requests for now". Approved by the owner: a separate small backend branch, right after the contact requests interface. |
 
 ## Narrow screens (there is no mobile design)
 
