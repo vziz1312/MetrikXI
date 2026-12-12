@@ -23,15 +23,16 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Request, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app import settings
 from app.schemas import Message
 from app.security import (
     Connection, check_origin, client_ip, current_user, require_json, require_role,
 )
-from app.services import rate_limit
+from app.services import mailer, rate_limit
 from app.talents import (
     access, age, errors, limits, request_contact_repository, request_repository, request_rules,
 )
@@ -44,6 +45,7 @@ router = APIRouter(prefix="/talents", tags=["talents"], dependencies=[Depends(ch
 scout_router = APIRouter(prefix="/scout", tags=["scout"])
 
 SignedIn = Annotated[dict, Depends(current_user)]
+Sender = Annotated[mailer.EmailSender, Depends(mailer.get_sender)]
 Player = Annotated[dict, Depends(require_role("player"))]
 
 Shown = Literal["pending", "accepted", "declined"]  # an expired request is never shown
@@ -156,6 +158,24 @@ def require_verified_scout(user: SignedIn):
     raise errors.scout_not_verified()
 
 
+def address_to_tell(connection, profile_id):
+    """Where to send "you have a new request", or None. Call inside the sending
+    transaction: the lock on the profile lets one request at a time ask.
+
+    Only to a confirmed address, at most once in 24 hours, and for now only when
+    email stays on this computer: real email waits for the lawyer's answer.
+    """
+    if not settings.mail_is_local():
+        return None
+    player = request_repository.player_to_email(connection, profile_id=profile_id)
+    if player is None:
+        return None
+    user_id, address = player
+    if not rate_limit.once_in(connection, limits.REQUEST_MAIL_BY_PLAYER, str(user_id)):
+        return None
+    return address
+
+
 def checked(body):
     """The reason and the cleaned note, or a 422 that never repeats what was sent.
 
@@ -183,6 +203,7 @@ def checked(body):
     ],
 )
 def send_request(public_id: str, user: SignedIn, connection: Connection,
+                 background: BackgroundTasks, sender: Sender,
                  day: Annotated[rate_limit.Attempt, Depends(count_request)],
                  body: Annotated[Any, Body()] = None):
     try:
@@ -210,6 +231,11 @@ def send_request(public_id: str, user: SignedIn, connection: Connection,
             raise errors.request_not_possible()
         request_id = request_repository.add_request(
             connection, **pair, reason=reason, note=note
+        )
+        address = address_to_tell(connection, profile_id)
+    if address:  # sent after the reply, so a failure cannot show in it
+        background.add_task(
+            mailer.send_safely, sender, mailer.new_request_mail(address), "new_request"
         )
     return RequestSent(request_id=request_id)
 

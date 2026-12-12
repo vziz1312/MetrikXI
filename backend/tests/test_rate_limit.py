@@ -248,3 +248,17 @@ def test_when_one_count_is_over_the_others_are_given_back(migrated, clock):
         rate_limit.attempt_all(migrated, (FIVE_PER_QUARTER, "a"), (OTHER_RULE, "b"))
 
     assert [r[0] for r in rows(migrated)] == ["other_rule"]  # nothing is left of the first count
+
+
+def test_once_in_is_a_sliding_window(migrated, clock):
+    rule = Rule(rate_limit.DAY_ACTIONS[1], 1, timedelta(days=1))
+    assert rate_limit.once_in(migrated, rule, "x") is True
+    assert rate_limit.once_in(migrated, rule, "x") is False
+    assert rate_limit.once_in(migrated, rule, "y") is True  # another key
+
+    clock.advance(hours=23, minutes=59)  # past midnight, not yet a day
+    rate_limit.attempt(migrated, OTHER_RULE, "x")  # the sweep runs, and keeps it
+    assert rate_limit.once_in(migrated, rule, "x") is False
+
+    clock.advance(minutes=1)
+    assert rate_limit.once_in(migrated, rule, "x") is True

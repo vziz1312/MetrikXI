@@ -85,6 +85,11 @@ def mail_settings():
     }
 
 
+def mail_is_local():
+    """True if email goes to a mail server on this computer (the development inbox)."""
+    return mail_settings()["host"] in LOCAL_HOSTS
+
+
 def mail_configured():
     """True if someone chose a mail server. Using only the built-in default (the local
     development inbox) does not count."""

@@ -35,6 +35,10 @@ REQUEST_BY_USER_HOUR = rate_limit.Rule("contact_request_hour", 3, timedelta(hour
 REQUEST_BY_IP = rate_limit.Rule("contact_request_ip", 10, timedelta(hours=1))
 
 
+# The email about a new request: one to a player in any 24 hours (rate_limit.once_in).
+REQUEST_MAIL_BY_PLAYER = rate_limit.Rule("contact_request_mail", 1, timedelta(days=1))
+
+
 # A player accepting or declining. Every attempt counts.
 REQUEST_ANSWER_BY_USER = rate_limit.Rule("contact_answer_user", 60, timedelta(hours=1))
 

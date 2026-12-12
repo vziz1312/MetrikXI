@@ -294,6 +294,8 @@ A verified scout asks a player for contact. The player accepts, declines or repo
 - The scout sees a reported request as `declined`, and nothing about the report.
 - **One place reads a shared value:** `read_contact` in `app/talents/request_contact_repository.py`. No command of `app.cli` prints one.
 
+**Email.** A new request sends the player one email, after the reply, at most once in any 24 hours and only to a confirmed address. It says a verified scout sent a request and links to `/open-talent/requests` (that page comes with the interface). It holds no name, message, reason or contact. It is sent only while the mail server is on this computer: real email waits for legal advice.
+
 **Nobody is emailed about a new report: run `list_request_reports` every day.**
 
 #### What is kept, and for how long
@@ -330,6 +332,7 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 | Reports of a profile, per network address | 10 per hour |
 | New contact requests, per scout | 3 per hour and 5 per day (UTC) |
 | New contact requests, per network address | 10 per hour |
+| Emails about a new request, per player | 1 in any 24 hours |
 | A player's accept, decline, share, stop and report, together | 60 per hour |
 
 - A correct log-in does not count, and clears that email and address's failures.

@@ -77,6 +77,16 @@ def standing(connection, *, scout_user_id, profile_id):
         return cursor.execute(_STANDING, params).fetchone()
 
 
+def player_to_email(connection, *, profile_id):
+    """(account number, address) of the player, if the address is confirmed, else None."""
+    return connection.execute(
+        "SELECT u.user_id, u.email FROM talents.profiles p "
+        "JOIN accounts.users u ON u.user_id = p.user_id "
+        "WHERE p.profile_id = %s AND u.email_verified_at IS NOT NULL",
+        (profile_id,),
+    ).fetchone()
+
+
 def add_request(connection, *, scout_user_id, profile_id, reason, note):
     """Save a pending request. Returns its public_id."""
     return connection.execute(
