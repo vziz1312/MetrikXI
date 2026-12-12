@@ -1,5 +1,5 @@
-"""Contact requests: a verified scout sends one, the player answers it and, after
-accepting, may share a contact.
+"""Contact requests: a verified scout sends one, the player answers or reports it
+and, after accepting, may share a contact.
 
 The order of the checks is the point of the send route, so that no answer says
 more than it should:
@@ -27,6 +27,7 @@ from fastapi import APIRouter, Body, Depends, Request, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.schemas import Message
 from app.security import (
     Connection, check_origin, client_ip, current_user, require_json, require_role,
 )
@@ -35,6 +36,7 @@ from app.talents import (
     access, age, errors, limits, request_contact_repository, request_repository, request_rules,
 )
 from app.talents.public import PUBLIC_ID, ReadConnection
+from app.talents.reports import RECEIVED, ReportIn, clean_note
 from app.talents.schemas import LongestText, NoBody
 
 router = APIRouter(prefix="/talents", tags=["talents"], dependencies=[Depends(check_origin)])
@@ -309,6 +311,23 @@ def stop_sharing(request_id: str, user: SignedIn, connection: Connection):
         row_number, _ = locked_request(connection, user, request_id)
         request_contact_repository.remove_contact(connection, request_id=row_number)
     return Response(status_code=204)
+
+
+@router.post("/me/requests/{request_id}/report", status_code=202, response_model=Message,
+             dependencies=ANSWERING)
+def report_request(request_id: str, body: ReportIn, user: SignedIn, connection: Connection):
+    """Report it: the request is declined and this scout can never ask this player
+    again. The scout sees "Declined" and nothing else. All of it or none of it."""
+    note = clean_note(body.note)  # before the lookup, so a bad note says nothing
+    with connection.transaction():
+        request_repository.lock_own_profile(connection, owner_user_id=user["user_id"])
+        row_number, _ = locked_request(connection, user, request_id)
+        for changed in request_repository.block_scout(connection, request_id=row_number):
+            request_contact_repository.remove_contact(connection, request_id=changed)
+        request_repository.add_report(
+            connection, request_id=row_number, reporter_user_id=user["user_id"], note=note
+        )
+    return Message(message=RECEIVED)
 
 
 # --- The scout's own requests ------------------------------------------------

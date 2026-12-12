@@ -157,6 +157,43 @@ def lock_in_inbox(connection, *, owner_user_id, request_id):
     ).fetchone()
 
 
+# --- Reporting a request ---------------------------------------------------------
+
+
+def lock_own_profile(connection, *, owner_user_id):
+    """Hold the player's profile, as a send does (lock_target), so that no request
+    can arrive from the scout while they are being blocked."""
+    connection.execute(
+        "SELECT 1 FROM talents.profiles WHERE user_id = %s FOR NO KEY UPDATE", (owner_user_id,)
+    )
+
+
+def block_scout(connection, *, request_id):
+    """For a reported request (row number): mark it declined and blocked, and
+    decline whatever else the same scout has open with this player. Returns the
+    row numbers changed, so that what was shared with them can be removed."""
+    rows = connection.execute(
+        "UPDATE talents.contact_requests r SET status = 'declined', decided_at = now(), "
+        "blocked = r.blocked OR r.request_id = reported.request_id "
+        "FROM talents.contact_requests reported "
+        "WHERE reported.request_id = %s AND r.scout_user_id = reported.scout_user_id "
+        "AND r.profile_id = reported.profile_id "
+        "AND (r.request_id = reported.request_id OR r.status IN ('pending', 'accepted')) "
+        "RETURNING r.request_id",
+        (request_id,),
+    )
+    return [row[0] for row in rows]
+
+
+def add_report(connection, *, request_id, reporter_user_id, note):
+    """Keep what the player wrote. A second report while one is open changes nothing."""
+    connection.execute(
+        "INSERT INTO talents.request_reports (request_id, reporter_user_id, note) "
+        "VALUES (%s, %s, %s) ON CONFLICT (request_id) WHERE status = 'open' DO NOTHING",
+        (request_id, reporter_user_id, note),
+    )
+
+
 # --- The scout's own requests ----------------------------------------------------
 
 # The player's name only while their profile is one the scout could open today.

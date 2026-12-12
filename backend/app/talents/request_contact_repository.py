@@ -58,6 +58,15 @@ def requests_player_shares(connection, *, owner_user_id):
     return {row[0] for row in rows}
 
 
+def shared_kinds(connection, *, request_id):
+    """Which kinds are shared (row number), for the owner's tool. Never a value."""
+    rows = connection.execute(
+        "SELECT kind FROM talents.request_contacts WHERE request_id = %s ORDER BY slot",
+        (request_id,),
+    )
+    return [row[0] for row in rows]
+
+
 def replace_contact(connection, *, request_id, items):
     """Put these (kind, value) pairs in place of what was shared. request_id is the
     row number. Call inside a transaction, with the request locked."""

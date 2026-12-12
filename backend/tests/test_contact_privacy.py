@@ -62,7 +62,7 @@ def test_in_that_file_exactly_one_statement_selects_a_value_and_one_function_run
         and "SELECT" in node.value and ("value" in node.value or "*" in node.value)
     ]
 
-    assert selecting == ["SELECT c.kind, c.value "]
+    assert selecting == ["SELECT c.kind, c.value "]  # shared_kinds selects the kind alone
     assert functions_using(tree, "_VALUES") == ["read_contact"]
 
 
@@ -152,13 +152,17 @@ def test_a_shared_contact_appears_nowhere_but_the_scouts_detail(db, client, mail
 
     # The owner's tool: what it prints and what it logs.
     monkeypatch.setattr("builtins.input", lambda prompt: "sami@example.com")
-    for lines in (cli.list_reports(db), cli.show_report(db, 1)):
+    number = db.execute("SELECT request_id FROM talents.contact_requests").fetchone()[0]
+    for lines in (cli.list_reports(db), cli.show_report(db, 1), cli.list_requests(db),
+                  cli.list_requests(db, "sami@example.com"),
+                  cli.list_requests(db, "ziad.owner@example.com"), cli.show_request(db, number)):
         print("\n".join(lines))
     cli.unverify_scout(db, "sami@example.com")
     print(cli.verify_scout(db, "sami@example.com"))
     print("\n".join(cli.show_log(db)))
     printed = capsys.readouterr()
     assert "Invented complaint." in printed.out  # the commands really ran
+    assert "Shared:   email, phone, link" in printed.out
     assert_no_secret(printed.out + printed.err, "the owner's tool")
 
     assert_no_secret(dump_of_every_table_but_one(db), "another table, admin_log included")

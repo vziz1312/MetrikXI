@@ -314,7 +314,10 @@ EVERY_COMMAND = [
     ("verify_link", "ana@example.com"), ("verify_scout", "ana@example.com"),
     ("unverify_scout", "ana@example.com"), ("disable", "ana@example.com"),
     ("enable", "ana@example.com"), ("delete_account", "ana@example.com"), ("show_log",), ("list_reports",), ("show_report", "1"),
-    ("resolve_report", "1", "dismissed"), ("purge_report", "1"),
+    ("resolve_report", "1", "dismissed"), ("purge_report", "1"), ("list_requests",),
+    ("show_request", "1"), ("remove_request", "1"), ("list_request_reports",),
+    ("show_request_report", "1"), ("resolve_request_report", "1", "dismissed"),
+    ("purge_request_report", "1"),
 ]
 
 
