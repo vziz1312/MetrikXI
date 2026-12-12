@@ -451,6 +451,7 @@ Approved by the owner on 12 December 2026. There is no P5.
 | P31 | How it works, talent step 4 | Accept or decline. Share a contact only if you choose to. |
 | P32 | How it works, scout step 4 | Send a request with a clear reason, like a trial invite. |
 | P33 | Home, step 3 | Accept a request, then choose what to share. |
+| P34 | Rules 02, title | What stays private |
 
 ### Inbox choices
 
@@ -493,10 +494,11 @@ drawn, so the design build leaves it out: the screenshots show it.
 | SR5 | Browser tab | "Your requests · MetrikXI" |
 | SR6 | "Expired" | The drawn look of "Declined" |
 
-### Rules 02 sentence, proposed
+### Rules 02 card
 
-P30, in the table above, is approved as words and built. The owner approves it for
-good after seeing screenshots of the Rules card in context.
+Approved by the owner on 12 December 2026. P30 was approved for good after screenshots
+of the Rules card in context. P34 replaces the drawn title: a talent can share their
+account email with a scout, so "nobody" said too much.
 
 ## What the design check applies
 
@@ -547,6 +549,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Row | Drawn | Used instead |
 |---|---|---|
 | Public pages wording R1 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
+| Contact request wording P34 | What nobody sees | What stays private |
 | Contact request wording P30 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. |
 | Public pages wording R3 | Scouts are checked | Scouts are checked by hand |
 | Public pages wording R3 | Every scout passes a VAR check: club or academy, role and official contact. | MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |

@@ -29,6 +29,14 @@ describe('Rules', () => {
     );
   });
 
+  it('heads the second rule with what stays private, not what nobody sees', () => {
+    const titles = Array.from(render().querySelectorAll('.rule__title'), (e) =>
+      e.textContent!.trim(),
+    );
+    expect(titles[1]).toBe('What stays private');
+    expect(titles).not.toContain('What nobody sees');
+  });
+
   it('opens an email to report a problem', () => {
     const page = render();
     const link = page.querySelector('a.report__button')!;

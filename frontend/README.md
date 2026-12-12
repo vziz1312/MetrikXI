@@ -27,8 +27,8 @@ per screen. Anything else fails; `tools/design-diff.test.mjs` proves it and runs
 
 Brand colours, fonts and spacing: `src/styles/_tokens.scss`.
 
-Start the backend (see `backend/README.md`) to make the Home page report the API as
-reachable. `proxy.conf.json` forwards `/api` to port 8000 during `npm start`.
+The pages need the backend for anything that reads or saves (see `backend/README.md`).
+`proxy.conf.json` forwards `/api` to port 8000 during `npm start`.
 
 Or run `dev.cmd` from the project root: it starts the database, the API and the frontend
 (in a second window). Open http://localhost:4200.

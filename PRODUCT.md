@@ -45,7 +45,8 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 ## Operating Context
 
 - Scouts work in a search → profile → shortlist → report loop.
-- Open talent players build and maintain their own profile; guardians approve under-18 profiles.
+- Open talent players build and maintain their own profile.
+- Under-18 profiles and guardian approval are paused and not built. The site is for adults only.
 - Users must be able to work on phones as well as desktop.
 
 ## Capabilities and Constraints

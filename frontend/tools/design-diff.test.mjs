@@ -291,7 +291,7 @@ describe('the list in the document', () => {
   it('reads the real document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
-    assert.equal(approved['core/Rules'].length, 9);
+    assert.equal(approved['core/Rules'].length, 10);
   });
 
   it('applies every real change to its artboard, HTML checked against its row', () => {
