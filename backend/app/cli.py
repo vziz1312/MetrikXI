@@ -5,7 +5,8 @@ Run from backend/:
     python -m app.cli make_admin ana@example.com
     python -m app.cli reset_link ana@example.com
     python -m app.cli verify_link ana@example.com
-    python -m app.cli verify_scout sami@example.com     a scout may search
+    python -m app.cli verify_scout sami@example.com     a scout may search; shows the
+                                                        name and asks first
     python -m app.cli unverify_scout sami@example.com
     python -m app.cli disable ana@example.com           close an account
     python -m app.cli enable ana@example.com
@@ -98,21 +99,69 @@ def _record(connection, action, user, report_id=None):
                              report_id=report_id)
 
 
-def set_scout_verified(connection, raw_email, verified):
-    """Verify or un-verify a scout, and log it. Returns what to tell the owner."""
+def _spelled_out(text):
+    """Text a person chose, with anything that could repaint or disguise the screen
+    (invisible, control and direction characters) written as its number."""
+    return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in text)
+
+
+def _find_scout(connection, raw_email):
+    """Call inside a transaction: the row stays locked until it ends."""
+    user = find_account(connection, raw_email)
+    if user["role"] != "scout":
+        raise CommandError(f"{user['email']} is a {user['role']}, not a scout.")
+    return user
+
+
+def verify_scout(connection, raw_email):
+    """Verify a scout, after showing their name and asking for the address again.
+
+    Players read that name with every contact request, and nothing checks it when
+    a person signs up: the owner reading it here is the check.
+    """
+    with connection.transaction():  # nothing stays locked while the owner reads and types
+        user = _find_scout(connection, raw_email)
+    already = f"{user['email']} is already verified."
+    if user["scout_verified"]:
+        return already
+    print("\n".join([
+        f"Account {user['user_id']}: {user['email']}",
+        f"  Account:          {'disabled' if user['disabled'] else 'open'}",
+        f"  Email confirmed:  {'yes' if user['email_verified'] else 'no'}",
+        "  Players will see this name. Check that it is a name, with no phone number,",
+        "  address, link or social media handle in it:",
+        f"    {_spelled_out(user['display_name'])}",
+    ]))
+    try:
+        typed = input("Type the email address again to verify them: ")
+    except EOFError:  # no one there to type it
+        typed = ""
+    if auth.normalize_email(typed) != user["email"]:
+        raise CommandError("That is not the same address. Nothing was changed.")
+
     with connection.transaction():  # the change and its log line stand or fall together
-        user = find_account(connection, raw_email)
-        if user["role"] != "scout":
-            raise CommandError(f"{user['email']} is a {user['role']}, not a scout.")
-        if user["scout_verified"] == verified:
-            return f"{user['email']} is already {'verified' if verified else 'not verified'}."
-        accounts.set_scout_verified(connection, user["user_id"], verified)
-        _record(connection, "verify_scout" if verified else "unverify_scout", user)
-    if not verified:
-        return f"{user['email']} is no longer verified."
-    note = "" if user["email_verified"] else (
+        current = _find_scout(connection, user["email"])
+        # Only the account and the name that were shown.
+        if (current["user_id"], current["display_name"]) != (user["user_id"], user["display_name"]):
+            raise CommandError("That account changed while you were reading. Nothing was changed.")
+        if current["scout_verified"]:
+            return already
+        accounts.set_scout_verified(connection, current["user_id"], True)
+        _record(connection, "verify_scout", current)
+    note = "" if current["email_verified"] else (
         " Their email address is not confirmed yet, so they still cannot search.")
-    return f"{user['email']} is now verified.{note}"
+    return f"{current['email']} is now verified.{note}"
+
+
+def unverify_scout(connection, raw_email):
+    """Take a scout's verification away, at once and without asking, and log it."""
+    with connection.transaction():
+        user = _find_scout(connection, raw_email)
+        if not user["scout_verified"]:
+            return f"{user['email']} is already not verified."
+        accounts.set_scout_verified(connection, user["user_id"], False)
+        _record(connection, "unverify_scout", user)
+    return f"{user['email']} is no longer verified."
 
 
 def set_disabled(connection, raw_email, disabled):
@@ -337,7 +386,7 @@ def main(argv=None):
         if name.endswith("_link"):
             command.add_argument("--force", action="store_true",
                                  help="Make a link even though a mail server is configured.")
-    for name, text in [("verify_scout", "Let a scout search and open profiles."),
+    for name, text in [("verify_scout", "Let a scout search and open profiles. Asks first."),
                        ("unverify_scout", "Take that away again."),
                        ("disable", "Close an account: no log-in, no public profile."),
                        ("enable", "Open a closed account again."),
@@ -365,8 +414,10 @@ def main(argv=None):
                 require_dev_database(connection)
             if args.command == "make_admin":
                 print(make_admin(connection, args.email))
-            elif args.command in ("verify_scout", "unverify_scout"):
-                print(set_scout_verified(connection, args.email, args.command == "verify_scout"))
+            elif args.command == "verify_scout":
+                print(verify_scout(connection, args.email))
+            elif args.command == "unverify_scout":
+                print(unverify_scout(connection, args.email))
             elif args.command in ("disable", "enable"):
                 print(set_disabled(connection, args.email, args.command == "disable"))
             elif args.command == "delete_account":

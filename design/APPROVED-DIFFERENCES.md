@@ -597,6 +597,7 @@ Look at each one again before launch.
 | 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
+| 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 
 ## Narrow screens (there is no mobile design)
 

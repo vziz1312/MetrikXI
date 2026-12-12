@@ -168,7 +168,7 @@ def account_for_admin(connection, email):
     """One account by address, disabled or not, and locked until the transaction ends."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT user_id, email, role, disabled_at IS NOT NULL AS disabled, "
+            "SELECT user_id, email, role, display_name, disabled_at IS NOT NULL AS disabled, "
             "email_verified_at IS NOT NULL AS email_verified, "
             "scout_verified_at IS NOT NULL AS scout_verified "
             "FROM accounts.users WHERE email = %s FOR UPDATE",

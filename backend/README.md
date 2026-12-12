@@ -219,7 +219,7 @@ From `backend`, with the database running:
 | `make_admin <email>` | Makes an existing, enabled account an admin. It never creates an account. |
 | `reset_link <email>` | Prints a password reset link, for when no email can be sent. |
 | `verify_link <email>` | Prints an address confirmation link. |
-| `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
+| `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. `verify_scout` first shows the account's display name, which players see with a contact request and which nothing else checks, and asks you to type the address again. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
 | `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state and the report counts, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
 | `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
