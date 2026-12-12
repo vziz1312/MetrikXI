@@ -239,7 +239,37 @@ def test_the_log_refuses_a_line_that_names_the_wrong_thing(db, migrated, values)
                    + values.replace(")", f", '{TEST_DATABASE}')"))
 
 
-def test_the_older_commands_still_work_before_009(unmigrated, tmp_path, capsys):
+@pytest.mark.parametrize("email, sentence", [
+    (SCOUT, "open reports about requests this account sent: {}. Deleting erases them, and the "
+            "blocks with them."),
+    (PLAYER, "open reports this account made about requests: {}. Deleting erases them."),
+])
+def test_delete_account_warns_about_open_request_reports(tool, db, capsys, typed, report_id,
+                                                         email, sentence):
+    typed("no")
+
+    with pytest.raises(SystemExit, match="Nothing was deleted"):
+        tool("delete_account", email)
+
+    shown = capsys.readouterr().out
+    assert "WARNING: " + sentence.format(report_id) in shown
+    assert "show_request_report <number>" in shown
+    assert REPORT not in shown
+    assert count(db, "request_reports") == 1
+
+
+def test_delete_account_does_not_warn_about_a_handled_one(tool, db, capsys, typed, report_id):
+    tool("resolve_request_report", str(report_id), "dismissed")
+    capsys.readouterr()
+    typed("no")
+
+    with pytest.raises(SystemExit):
+        tool("delete_account", SCOUT)
+
+    assert "WARNING" not in capsys.readouterr().out
+
+
+def test_the_older_commands_still_work_before_009(unmigrated, tmp_path, capsys, typed):
     """The dev database gets 007 to 009 later, all together."""
     for path in migrations.MIGRATIONS.iterdir():
         if path.name < "007":
@@ -249,5 +279,6 @@ def test_the_older_commands_still_work_before_009(unmigrated, tmp_path, capsys):
 
     cli.set_disabled(unmigrated, SCOUT, True)
     assert len(cli.show_log(unmigrated)) == 1
-    assert account_deletion.delete_account(unmigrated, user_id(unmigrated, SCOUT)) is True
+    typed(SCOUT)
+    assert "is deleted" in cli.delete_account(unmigrated, SCOUT)
     assert len(cli.show_log(unmigrated)) == 2

@@ -79,6 +79,23 @@ def delete_request(connection, request_id):
     )
 
 
+def open_reports_lost(connection, *, user_id):
+    """The open reports of requests that deleting this account would erase, as
+    (report number, True if it is about this account). Empty before migration 009."""
+    there = connection.execute("SELECT to_regclass('talents.request_reports')").fetchone()[0]
+    if there is None:
+        return []
+    return connection.execute(
+        "SELECT o.report_id, r.scout_user_id = %(user)s "
+        "FROM talents.request_reports o "
+        "JOIN talents.contact_requests r ON r.request_id = o.request_id "
+        "JOIN talents.profiles p ON p.profile_id = r.profile_id "
+        "WHERE o.status = 'open' AND %(user)s IN (r.scout_user_id, p.user_id) "
+        "ORDER BY o.report_id",
+        {"user": user_id},
+    ).fetchall()
+
+
 # --- Reports of a request ----------------------------------------------------
 
 

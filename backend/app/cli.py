@@ -208,6 +208,17 @@ def _deletion_lines(user, summary):
             "their copies of the profile.",
             "To read one first, do not type the address now, and run show_report <number>.",
         ]
+    about = [str(number) for number, about_them in summary["request_reports"] if about_them]
+    made = [str(number) for number, about_them in summary["request_reports"] if not about_them]
+    if about:
+        lines.append(f"WARNING: open reports about requests this account sent: {', '.join(about)}. "
+                     "Deleting erases them, and the blocks with them.")
+    if made:
+        lines.append(f"WARNING: open reports this account made about requests: {', '.join(made)}. "
+                     "Deleting erases them.")
+    if about or made:
+        lines.append("To read one first, do not type the address now, and run "
+                     "show_request_report <number>.")
     lines.append("This deletes the account for good. It cannot be undone.")
     return lines
 
@@ -219,6 +230,8 @@ def delete_account(connection, raw_email):
         if user["role"] == "admin":
             raise CommandError(ADMIN_KEPT)
         summary = accounts.deletion_summary(connection, user["user_id"])
+        summary["request_reports"] = requests_admin.open_reports_lost(
+            connection, user_id=user["user_id"])
     print("\n".join(_deletion_lines(user, summary)))
     try:
         typed = input("Type the email address again to delete it: ")
