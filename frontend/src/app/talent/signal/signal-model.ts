@@ -30,7 +30,7 @@ export function statusChoices(country: string | null | undefined) {
   return [
     choice('trials', 'I want a trial or a training session.'),
     choice('abroad', `I can move for the right club, outside ${home} too.`),
-    choice('not', 'Keep my profile visible. I am not looking right now.'),
+    choice('not', 'Keep my profile visible, but no new requests for now.'),
   ];
 }
 

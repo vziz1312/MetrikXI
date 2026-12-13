@@ -113,7 +113,8 @@ def request_open():
 
 def request_not_possible():
     """409 for every other refusal. One body, with no reason and no date: a scout
-    must not learn whether they were declined, reported, or the player is full."""
+    must not learn whether they were declined or reported, or whether the player is
+    full or not looking."""
     return _refused(409, "request", "conflict", REQUEST_NOT_POSSIBLE,
                     "You cannot send a request to this player now.")
 

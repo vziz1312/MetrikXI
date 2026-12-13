@@ -285,7 +285,7 @@ On the site:
 | `/open-talent/requests` | Player | The inbox ("Requests" in the header): filter, accept, decline, report, and share, change or stop a contact. |
 | `/scout/requests` | Verified scout | "Your requests" ("Requests" in the header). "Show contact" reads it from the API each time; "Hide contact" and leaving the page drop it. |
 
-**Not built:** the notification bell, Messages, the Settings toggle for request emails, the player's and scout's dashboards, and a block for "Not right now": a player whose signal says so can still be sent a request. That block must be built before launch.
+**Not built:** the notification bell, Messages, the Settings toggle for request emails, and the player's and scout's dashboards.
 
 | Endpoint | Who | Does |
 |---|---|---|
@@ -299,8 +299,9 @@ On the site:
 | `GET /scout/requests/{id}` | The same | With the contact, only while the request is accepted, the scout is verified and not disabled, and the profile can still be opened. |
 
 - **One 404** for every player who cannot be asked (hidden, unpublished, disabled, under 18, unknown), and one for every request that is not yours.
-- **409 `request_open`:** this scout already has a waiting or accepted request. **409 `request_not_possible`:** one answer, with no reason, for the 90 days after a Decline, a block after a report, and a player with 20 waiting requests.
+- **409 `request_open`:** this scout already has a waiting or accepted request. **409 `request_not_possible`:** one answer, with no reason, for the 90 days after a Decline, a block after a report, a player with 20 waiting requests, and a player whose signal is "Not right now" (`status` `not`).
 - A request nobody answers expires after 30 days.
+- "Not right now" stops new requests only. Waiting and accepted ones stay: the player can answer them and share or stop a contact. On the site, "Request contact" is hidden on that profile.
 - The scout sees a reported request as `declined`, and nothing about the report.
 - **One place reads a shared value:** `read_contact` in `app/talents/request_contact_repository.py`. No command of `app.cli` prints one.
 

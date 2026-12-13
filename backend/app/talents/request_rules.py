@@ -23,17 +23,18 @@ OPEN = "open"
 NOT_POSSIBLE = "not_possible"
 
 
-def refusal(*, open_request, declined_recently, blocked, pending):
+def refusal(*, open_request, declined_recently, blocked, pending, not_looking):
     """None if a new request may be sent, else OPEN or NOT_POSSIBLE.
 
     open_request: this scout has a pending or accepted request to this player.
     declined_recently: one was declined less than WAIT_AFTER_DECLINE ago.
     blocked: the player reported one of this scout's requests, at any time.
     pending: how many unanswered requests the player holds, from anyone.
+    not_looking: the player's signal says "not right now".
     """
     if open_request:
         return OPEN
-    if declined_recently or blocked or pending >= MOST_PENDING:
+    if declined_recently or blocked or pending >= MOST_PENDING or not_looking:
         return NOT_POSSIBLE
     return None
 

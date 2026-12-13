@@ -12,12 +12,12 @@ import pytest
 from auth_helpers import new_browser
 from request_helpers import (
     NOT_FOUND, NOTE, UNKNOWN_ID, add_request, address, post_json, profile_id, scout, send,
-    stored, url,
+    set_signal, stored, url,
 )
 from talent_helpers import browser_for, make_talent, user_id
 
 from app.database import connect
-from app.talents import request_repository
+from app.talents import repository, request_repository
 
 NOT_POSSIBLE = {"detail": [{
     "loc": ["request"], "type": "conflict", "code": "request_not_possible",
@@ -270,21 +270,23 @@ def test_another_scout_is_not_stopped_by_it(db, target):
     assert send(scout(db)[0], target).status_code == 201
 
 
-# --- request_not_possible: one body for three different reasons ------------------
+# --- request_not_possible: one body for four different reasons -------------------
 
 
-def test_cooldown_block_and_full_inbox_give_the_identical_409(db, target):
+def test_cooldown_block_full_inbox_and_not_looking_give_the_identical_409(db, target):
     cooling, cooling_id = scout(db)
     add_request(db, cooling_id, target, status="declined", decided_days_ago=1)
     reported, reported_id = scout(db)
     add_request(db, reported_id, target, status="declined", decided_days_ago=400, blocked=True)
     full = make_talent(db, "Full F.")
     fill(db, full, 20)
+    away = make_talent(db, "Away A.", signal="not")
 
-    answers = [send(cooling, target), send(reported, target), send(scout(db)[0], full)]
+    answers = [send(cooling, target), send(reported, target), send(scout(db)[0], full),
+               send(scout(db)[0], away)]
 
-    assert [a.json() for a in answers] == [NOT_POSSIBLE] * 3
-    assert answer(answers[0]) == answer(answers[1]) == answer(answers[2])
+    assert [a.json() for a in answers] == [NOT_POSSIBLE] * 4
+    assert answer(answers[0]) == answer(answers[1]) == answer(answers[2]) == answer(answers[3])
     assert len(stored(db)) == 22  # nothing was added
 
 
@@ -355,6 +357,99 @@ def test_a_send_waits_for_the_one_before_it(db, target):
     worker.join(10)
 
     assert result[0].json() == NOT_POSSIBLE
+
+
+# --- A player who is not looking ---------------------------------------------
+
+
+@pytest.mark.parametrize("signal", ["trials", "abroad", None])
+def test_every_other_signal_can_be_asked(db, target, signal):
+    set_signal(db, target, signal)
+
+    assert send(scout(db)[0], target).status_code == 201
+
+
+def test_a_later_available_from_stops_nothing(db, client):
+    public_id = make_talent(db, signal="trials", available_from="2099-01-01")
+
+    assert send(scout(db)[0], public_id).status_code == 201
+
+
+def test_the_signal_saved_by_the_player_stops_requests_until_it_is_changed(db, client):
+    """Through the real route, so that what it stores is what the send reads."""
+    owner = browser_for(db, "player", "owner@example.com", client=address())
+    public_id = make_talent(db, "Spare S.")
+    db.execute("UPDATE talents.profiles SET user_id = %s WHERE public_id = %s",
+               (user_id(db, "owner@example.com"), public_id))
+    browser = scout(db)[0]
+
+    def choose(status):
+        body = {"status": status, "play_areas": [], "available_from": None}
+        assert owner.put("/talents/me/signal", json=body).status_code == 200
+
+    choose("not")
+    assert send(browser, public_id).json() == NOT_POSSIBLE
+    assert stored(db) == []
+
+    choose("trials")
+    assert send(browser, public_id).status_code == 201
+
+
+def test_a_refusal_for_it_uses_up_the_allowance(db, target):
+    set_signal(db, target, "not")
+    browser = scout(db)[0]
+
+    assert [send(browser, target).status_code for _ in range(3)] == [409] * 3
+    assert send(browser, target).status_code == 429
+
+
+def test_a_refusal_for_it_sends_no_email(db, target, monkeypatch):
+    asked = []
+    monkeypatch.setattr(request_repository, "player_to_email",
+                        lambda *args, **kwargs: asked.append(kwargs))
+    set_signal(db, target, "not")
+
+    assert send(scout(db)[0], target).status_code == 409
+    assert asked == []
+
+
+def test_a_profile_that_cannot_be_asked_is_still_404(db, client):
+    hidden = make_talent(db, status="draft", signal="not")
+
+    response = send(scout(db)[0], hidden)
+
+    assert (response.status_code, response.json()) == (404, NOT_FOUND)
+
+
+@pytest.mark.parametrize("status", ["pending", "accepted"])
+def test_an_open_request_is_still_said_first(db, target, status):
+    browser, who = scout(db)
+    add_request(db, who, target, status=status)
+    set_signal(db, target, "not")
+
+    assert code(send(browser, target)) == "request_open"
+
+
+def test_a_send_waits_for_a_signal_being_saved(db, target):
+    """The signal is read after the lock, so a change made while waiting counts."""
+    set_signal(db, target, "trials")
+    owner = db.execute("SELECT user_id FROM talents.profiles WHERE public_id = %s",
+                       (target,)).fetchone()[0]
+    browser = scout(db)[0]
+    result = []
+    worker = threading.Thread(target=lambda: result.append(send(browser, target)))
+
+    with connect("metrikxi_test") as other, other.transaction():
+        # The same hold saving a signal takes.
+        repository.lock_profile(other, owner)
+        set_signal(other, target, "not")
+        worker.start()
+        worker.join(1)
+        assert worker.is_alive()
+    worker.join(10)
+
+    assert result[0].json() == NOT_POSSIBLE
+    assert stored(db) == []
 
 
 def test_a_scout_who_is_deleted_takes_the_request_with_them(db, target):
