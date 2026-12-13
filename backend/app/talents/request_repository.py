@@ -64,11 +64,16 @@ SELECT
     (SELECT count(*) FROM talents.contact_requests r
      JOIN accounts.users u ON u.user_id = r.scout_user_id
      WHERE r.profile_id = %(profile)s AND r.status = 'pending'
-     AND r.created_at > now() - %(expires)s AND {shown}) AS pending
+     AND r.created_at > now() - %(expires)s AND {shown}) AS pending,
+    -- Only the choice "not" counts. open_to_trials is false for "not chosen" too.
+    EXISTS (SELECT 1 FROM talents.signals s
+            WHERE s.profile_id = %(profile)s AND s.status = 'not') AS not_looking
 """.format(shown=SCOUT_SHOWN)
 
 
 def standing(connection, *, scout_user_id, profile_id):
+    """Call after lock_target, as its own statement: a signal saved while we waited
+    for the lock is then seen."""
     params = {
         "scout": scout_user_id, "profile": profile_id,
         "wait": WAIT_AFTER_DECLINE, "expires": PENDING_EXPIRES_AFTER,

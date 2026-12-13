@@ -11,7 +11,7 @@ from uuid import uuid4
 import psycopg
 import pytest
 from auth_helpers import new_browser
-from request_helpers import add_request, scout, send
+from request_helpers import add_request, scout, send, set_signal
 from talent_helpers import browser_for, make_talent, user_id
 
 from app.main import app
@@ -475,3 +475,15 @@ def test_a_scout_cannot_tell_from_the_players_flag(db, pair):
     pair.share()
 
     assert pair.scout.get(INBOX).status_code == 403
+
+
+# --- After the player chose "Not right now" ----------------------------------
+
+
+def test_the_contact_of_an_accepted_request_is_still_managed(db, pair):
+    set_signal(db, pair.profile, "not")
+
+    assert pair.share(EMAIL).status_code == 200
+    assert pair.detail()["contact"] == [EMAIL]
+    assert pair.stop().status_code == 204
+    assert pair.detail()["contact"] is None

@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from auth_helpers import new_browser
-from request_helpers import add_request, scout, send, stored
+from request_helpers import add_request, scout, send, set_signal, stored
 from talent_helpers import browser_for, make_talent, user_id
 
 from app.repositories import accounts
@@ -315,3 +315,17 @@ def test_sixty_answers_an_hour_whatever_they_meet(db, owner, clock):
     assert player(db)[0].post(f"{INBOX}/{UNKNOWN_ID}/accept", json={}).status_code == 404
     clock.advance(hours=1)
     assert answer(browser, request_id, "accept").status_code == 200
+
+
+# --- After the player chose "Not right now" ----------------------------------
+
+
+@pytest.mark.parametrize("what, status", [("accept", "accepted"), ("decline", "declined")])
+def test_an_older_request_can_still_be_answered(db, owner, what, status):
+    browser, public_id = owner
+    request_id, _ = request_from_a_scout(db, public_id)
+
+    set_signal(db, public_id, "not")
+
+    assert ids(inbox(browser)) == [request_id]
+    assert answer(browser, request_id, what).json()["status"] == status

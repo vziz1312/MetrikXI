@@ -10,7 +10,8 @@ from app.services import rate_limit
 from app.talents import access, limits, request_rules, text
 
 MIGRATION = Path(__file__).resolve().parents[1] / "db" / "migrations" / "007_contact_requests.sql"
-CLEAR = {"open_request": False, "declined_recently": False, "blocked": False, "pending": 0}
+CLEAR = {"open_request": False, "declined_recently": False, "blocked": False, "pending": 0,
+         "not_looking": False}
 
 
 def test_the_numbers_are_the_ones_in_the_plan():
@@ -45,9 +46,11 @@ def test_the_reasons_and_the_note_cap_match_the_migration():
     ({"pending": 21}, "not_possible"),
     ({"declined_recently": True}, "not_possible"),
     ({"blocked": True}, "not_possible"),
+    ({"not_looking": True}, "not_possible"),
     ({"open_request": True}, "open"),
     # Their own open request is said first: it is something they already know.
     ({"open_request": True, "pending": 20}, "open"),
+    ({"open_request": True, "not_looking": True}, "open"),
 ])
 def test_who_may_send_another(facts, refused):
     assert request_rules.refusal(**{**CLEAR, **facts}) == refused

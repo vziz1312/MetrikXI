@@ -60,6 +60,16 @@ def add_request(db, scout_user_id, public_id, *, status="pending", days_old=0,
     )
 
 
+def set_signal(db, public_id, status):
+    """The player's choice, written straight to the table. None is "not chosen"."""
+    db.execute(
+        "INSERT INTO talents.signals (profile_id, status, open_to_trials) VALUES (%s, %s, %s) "
+        "ON CONFLICT (profile_id) DO UPDATE SET status = EXCLUDED.status, "
+        "open_to_trials = EXCLUDED.open_to_trials",
+        (profile_id(db, public_id), status, status in ("trials", "abroad")),
+    )
+
+
 def stored(db):
     return db.execute(
         "SELECT scout_user_id, profile_id, reason, note, status, blocked, decided_at "
