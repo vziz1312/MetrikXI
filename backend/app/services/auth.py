@@ -43,7 +43,7 @@ def date_of_birth_problem(born, on):
     if born > on or age_on(born, on) > OLDEST_AGE:
         return "Enter a valid date of birth."
     if age_on(born, on) < ADULT_AGE:
-        return f"MetrikXI is for people aged {ADULT_AGE} and over for now."
+        return f"You must be {ADULT_AGE} or over to use MetrikXI."
     return None
 
 
