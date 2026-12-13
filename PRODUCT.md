@@ -73,7 +73,6 @@ Not built. The design draws some of these, and the site does not show or promise
 - **Messages**. There is no chat.
 - **The Settings toggle** for request emails. A player cannot turn them off.
 - **The dashboards**, for players and for scouts. A scout's list of requests has a page of its own.
-- **A block for "Not right now"**. A player who chose that signal can still be sent a request. It must be built before launch.
 
 Data source: what players report about themselves. There is no outside dataset.
 
@@ -94,7 +93,7 @@ Accounts (decided, 6 December 2026; built in Phase 1):
 - Rate limits are kept in the database. Starting values: 5 failed log-ins per email and IP, and 20 per IP, per 15 minutes; 5 sign-ups per IP per hour; 3 reset requests per email and 10 per IP per hour.
 - The email address appears in no response except the person's own.
 
-Contact (built): a verified scout sends a contact request; the player accepts, declines or reports it. Declining stops that scout asking again for 90 days; reporting stops them for good. After accepting, the player may share a contact, which only that scout can see, only while the request stays accepted, the scout stays verified and the profile can still be opened. The player may stop sharing, but a scout who has seen it may have kept a copy. A request nobody answers expires after 30 days. No live chat. For under-18 players (paused), the guardian would decide instead of the player.
+Contact (built): a verified scout sends a contact request; the player accepts, declines or reports it. Declining stops that scout asking again for 90 days; reporting stops them for good. After accepting, the player may share a contact, which only that scout can see, only while the request stays accepted, the scout stays verified and the profile can still be opened. The player may stop sharing, but a scout who has seen it may have kept a copy. A request nobody answers expires after 30 days. A player whose signal is "Not right now" gets no new requests: the scout gets the same answer as for the other refusals, and "Request contact" is hidden on the profile. Requests already waiting or accepted are not changed. No live chat. For under-18 players (paused), the guardian would decide instead of the player.
 
 Scout verification (decided; built as a local command): the owner verifies each scout by hand by checking their club, academy or agency. Only verified scouts can search players and send contact requests.
 
