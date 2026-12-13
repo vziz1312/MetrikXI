@@ -37,6 +37,13 @@ describe('Rules', () => {
     expect(titles).not.toContain('What nobody sees');
   });
 
+  it('says the age rule, that no ID is checked, and what happens to an under-18 account', () => {
+    const line = render().querySelectorAll('.rule__line')[3].textContent!.trim();
+    expect(line).toBe(
+      'You must be 18 or over to use MetrikXI. You give your date of birth when you sign up, and we do not check it against an ID. If we find out that an account belongs to someone under 18, we remove it. Backup copies made earlier may still hold its data. If you think someone here is under 18, use “Report a problem” below.',
+    );
+  });
+
   it('opens an email to report a problem', () => {
     const page = render();
     const link = page.querySelector('a.report__button')!;

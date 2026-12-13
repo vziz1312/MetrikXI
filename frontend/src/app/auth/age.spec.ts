@@ -5,7 +5,7 @@ const utc = (year: number, month: number, day: number, hour = 12, minute = 0) =>
   new Date(Date.UTC(year, month - 1, day, hour, minute));
 
 const TODAY = utc(2026, 12, 6);
-const TOO_YOUNG = 'MetrikXI is for people aged 18 and over for now.';
+const TOO_YOUNG = 'You must be 18 or over to use MetrikXI.';
 const NOT_A_DATE = 'Enter a valid date of birth.';
 const WRITE_AS = 'Write the date as DD/MM/YYYY, for example 14/03/2007.';
 

@@ -12,6 +12,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: t.$sp-20;
+  // Each card keeps its own height: one long rule must not stretch its neighbours.
+  align-items: start;
 }
 
 .card {

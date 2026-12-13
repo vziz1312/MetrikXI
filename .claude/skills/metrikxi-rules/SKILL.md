@@ -12,7 +12,7 @@ description: Workflow and safety rules. Use for every task in MetrikXI.
 - Never invent player statistics.
 - Talent data is self-reported: label it so, and never mix it with data
   from another source or present it as measured.
-- Under-18 players need guardian approval. Never expose contacts.
+- You must be 18 or over to use MetrikXI. Never expose contacts.
 - Never commit secrets, .env files or database files.
 - Never add Claude, AI or co-author references to commit messages
   or pull requests: no "Co-Authored-By", session links or

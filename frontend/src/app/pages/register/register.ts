@@ -18,7 +18,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { isoBirthDate, typedBirthDateProblem } from '../../auth/age';
+import { TOO_YOUNG, isoBirthDate, typedBirthDateProblem } from '../../auth/age';
 import { AuthSession } from '../../auth/auth-session';
 import { shapeBirthDate } from '../../auth/date-typing';
 import { focusFirstProblem } from '../../auth/focus';
@@ -79,6 +79,7 @@ export class Register implements OnInit {
     );
   });
 
+  protected readonly tooYoung = TOO_YOUNG;
   protected readonly show = signal(false);
   protected readonly busy = signal(false);
   protected readonly general = signal('');

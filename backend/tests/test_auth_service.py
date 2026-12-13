@@ -88,6 +88,11 @@ def test_the_messages_name_the_rule_and_not_the_date():
         assert str(born.year) not in message
 
 
+def test_someone_under_18_is_told_the_rule():
+    message = auth.date_of_birth_problem(date(2015, 1, 1), TODAY)
+    assert message == "You must be 18 or over to use MetrikXI."
+
+
 def test_session_tokens_are_long_unique_and_safe_in_a_cookie():
     tokens = {auth.new_session_token() for _ in range(200)}
 

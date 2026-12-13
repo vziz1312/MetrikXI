@@ -252,14 +252,18 @@ Approved by the owner.
 
 The exact sentences the design check uses are in "What the design check applies", below.
 
+H1, W2, W11 and R4 were changed, and approved by the owner, on 13 December 2026: one sentence for the
+age rule everywhere, and Rules 04 says how the age is given and what happens to an under-18 account.
+R8 was added, approved by the owner, on 13 December 2026.
+
 | # | Where | Drawn | Used instead |
 |---|---|---|---|
-| H1 | Home, lead | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
+| H1 | Home, lead | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player, at every level. You must be 18 or over to use MetrikXI. |
 | H2 | Home, step 1 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
 | H4 | Home, step 3 | Accept a request, chat safely, book your trial. | Accept a request, then choose what to share. (P33, since contact requests) |
 | H6 | Footer | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
 | W1 | How it works, lead | Two sides, one pitch. Talents show what they can do; verified scouts find them. | As drawn, since scout verification exists. |
-| W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
+| W2 | Talents, step 1 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. You must be 18 or over to use MetrikXI. |
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. (P31, since contact requests) |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. MetrikXI checks each scout by hand before they can search. |
@@ -267,15 +271,16 @@ The exact sentences the design check uses are in "What the design check applies"
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | As drawn (P32, since contact requests) |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
-| W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
+| W11 | I'm under 18 | Yes. A parent or guardian approves your account and is copied on every scout request. | No. You must be 18 or over to use MetrikXI. |
 | W12 | How are scouts checked? | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
 | R1 | Rule 01 | Name, position, foot, age, city, skills, clips and your signal. Nothing else. | Your name, age, city, country, positions, foot, height, club, skills, clips, signal and what you write about yourself. Not your quiz answer, which only you see. |
 | R2 | Rule 02 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. (P30, since contact requests) |
 | R3 | Rule 03 | Scouts are checked / Every scout passes a VAR check: club or academy, role and official contact. | Scouts are checked by hand / MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
-| R4 | Rule 04 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
+| R4 | Rule 04 | A guardian approves the account and is copied on every request. | You must be 18 or over to use MetrikXI. You give your date of birth when you sign up, and we do not check it against an ID. If we find out that an account belongs to someone under 18, we remove it. Backup copies made earlier may still hold its data. If you think someone here is under 18, use “Report a problem” below. |
 | R5 | Rule 05 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay, and report it. |
 | R6 | Rule 06 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 | R7 | "Something wrong?" | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
+| R8 | Rules, the six cards | Cards in a row stretch to the tallest | Each card keeps its own height (`align-items:start`), so a long rule does not leave its neighbours mostly empty |
 
 ## Talent twins (steps 16 and 17)
 
@@ -360,6 +365,8 @@ Approved by the owner on 11 December 2026. Both pages are built, and the design 
 `/login`; "Sign up" is `core/SignUp` at `/register`. Header: differences 2 and 4 above
 apply. Consent is not stored (pre-launch list).
 
+SU2, SU7 and SU9 were changed and SU10 added, approved by the owner, on 13 December 2026.
+
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
 | LI1 | Log in | "Keep me logged in" checkbox | Removed. "Forgot password?" stays on the right (`justify-content:flex-end`), in a row of the same 44px height (`min-height:44px`) | Owner's decision. A session already lasts up to 30 days, or 7 unused |
@@ -368,14 +375,15 @@ apply. Consent is not stored (pre-launch list).
 | LI4 | Log in | `h2` "Log in", no `h1` | The same look, as the page's `h1` | A page needs one main heading |
 | LI5 | Log in | (undrawn) | Under the heading: the "Session ended" card, "Check your inbox to confirm your email, then log in.", "Password changed. Log in with your new password." | Existing behaviour |
 | SU1 | Sign up | "Step 1 of 3" | Removed | There is no step 2 or 3 for adults |
-| SU2 | Sign up | Under 18? We will ask a parent or guardian to approve your account on the next step. (Talent only) | On both sides: "MetrikXI is for people aged 18 and over, for now." | Adults only, no guardian |
+| SU2 | Sign up | Under 18? We will ask a parent or guardian to approve your account on the next step. (Talent only) | On both sides: "You must be 18 or over to use MetrikXI." Hidden while the under-18 date error shows, which says the same sentence | Adults only, no guardian |
 | SU3 | Sign up | No name box | A "Full name" box (a label and its `<input>`), first in the row of boxes, drawn like the others | The account cannot be created without a name |
 | SU4 | Sign up | "Talent" picked | Nothing picked unless the link has `?role=` | No side is chosen for anyone |
 | SU5 | Sign up | Privacy box ticked | Unticked (`checked` removed) and required | Consent that is ticked in advance is not consent |
 | SU6 | Sign up | Boxes filled in | Empty. Only "DD/MM/YYYY" as the date's placeholder | The values are mock data |
-| SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. Used only to confirm your age. Format: DD/MM/YYYY." | The rules should be known before a try |
+| SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. We use it to check you are 18 or over and to show a player’s age. Format: DD/MM/YYYY." | The rules should be known before a try |
 | SU8 | Sign up, Talent card | Show your skills and get found. Free, always. | Show your skills and get found. Free. | No promise about the future |
-| SU9 | Sign up, date errors | (undrawn) | Not typed as DD/MM/YYYY: "Write the date as DD/MM/YYYY, for example 14/03/2007." Impossible, future or too old: "Enter a valid date of birth." Under 18: "MetrikXI is for people aged 18 and over for now." Empty: "Enter your date of birth." | The format and the age are different mistakes |
+| SU9 | Sign up, date errors | (undrawn) | Not typed as DD/MM/YYYY: "Write the date as DD/MM/YYYY, for example 14/03/2007." Impossible, future or too old: "Enter a valid date of birth." Under 18: "You must be 18 or over to use MetrikXI." Empty: "Enter your date of birth." | The format and the age are different mistakes |
+| SU10 | Sign up, consent box | I agree to the Privacy and rules | I am 18 or over and I agree to the Rules (still a link to `/rules`). The words and the link are in one `<span>`, so they flow as one sentence | The person says their age when they agree |
 | B1 | Both | No "Show password" | Kept, as a small text button under Password: `align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px` | Existing behaviour |
 | B2 | Both | (undrawn) | Errors under their box and above the button, "Working…" on the button | Existing behaviour |
 | B3 | Both | No footer | No footer (the older one goes) | As drawn; listed because the page changes |
@@ -523,7 +531,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 
 | Row | Drawn | Used instead |
 |---|---|---|
-| Public pages wording H1 | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player aged 18 and over, at every level. |
+| Public pages wording H1 | Post your profile, your skills and your best clips. Verified scouts search, find and reach out. Free for every player, at every level. | Post your profile, your skills and links to your best clips. Free for every player, at every level. You must be 18 or over to use MetrikXI. |
 | Public pages wording H2 | Position, foot, skills and highlight links in ten minutes. | Position, foot, skills and highlight links, all in one place. |
 | Contact request wording P33 | Accept a request, chat safely, book your trial. | Accept a request, then choose what to share. |
 | Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
@@ -532,7 +540,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 
 | Row | Drawn | Used instead |
 |---|---|---|
-| Public pages wording W2 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. For people aged 18 and over, for now. |
+| Public pages wording W2 | Sign up as a talent. Under 18? A parent says yes first. | Sign up as a talent. You must be 18 or over to use MetrikXI. |
 | Public pages wording W3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | Contact request wording P31 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. |
 | Public pages wording W5 | Get verified | Sign up |
@@ -540,7 +548,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Public pages wording W7 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
 | Public pages wording W9 | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | Public pages wording W10 | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
-| Public pages wording W11 | Yes. A parent or guardian approves your account and is copied on every scout request. | Not yet. MetrikXI is for people aged 18 and over, for now. |
+| Public pages wording W11 | Yes. A parent or guardian approves your account and is copied on every scout request. | No. You must be 18 or over to use MetrikXI. |
 | Public pages wording W12 | Every scout goes through a VAR check: club or academy, role and an official contact. | MetrikXI checks each scout by hand: the club, academy or agency they say they work for. Until then they cannot search. |
 | Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
 
@@ -553,11 +561,21 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Contact request wording P30 | Your phone number, email and exact address. Contact happens inside MetrikXI. | Your email and date of birth. A scout sees contact details only if you share them after accepting their request. |
 | Public pages wording R3 | Scouts are checked | Scouts are checked by hand |
 | Public pages wording R3 | Every scout passes a VAR check: club or academy, role and official contact. | MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you. |
-| Public pages wording R4 | A guardian approves the account and is copied on every request. | MetrikXI is for people aged 18 and over, for now. |
+| Public pages wording R4 | A guardian approves the account and is copied on every request. | You must be 18 or over to use MetrikXI. You give your date of birth when you sign up, and we do not check it against an ID. If we find out that an account belongs to someone under 18, we remove it. Backup copies made earlier may still hold its data. If you think someone here is under 18, use “Report a problem” below. |
 | Public pages wording R5 | No scout may ask you for money. Report it and they get a red card. | No scout may ask you for money. If one does, do not pay, and report it. |
 | Public pages wording R6 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 | Public pages wording R7 | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
 | Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+
+Markup, row Public pages wording R8:
+
+```drawn
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px"><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">01</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What scouts see</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Name, position, foot, age, city, skills, clips and your signal. Nothing else.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">02</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What nobody sees</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Your phone number, email and exact address. Contact happens inside MetrikXI.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">03</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Scouts are checked</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Every scout passes a VAR check: club or academy, role and official contact.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">04</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Under 18</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">A guardian approves the account and is copied on every request.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">05</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Never pay to play</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">No scout may ask you for money. Report it and they get a red card.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">06</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Red card rules</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Fake profiles, harassment or money requests mean a permanent ban.</p></section></div>
+```
+
+```built
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start"><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">01</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What scouts see</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Name, position, foot, age, city, skills, clips and your signal. Nothing else.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">02</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What nobody sees</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Your phone number, email and exact address. Contact happens inside MetrikXI.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">03</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Scouts are checked</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Every scout passes a VAR check: club or academy, role and official contact.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">04</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Under 18</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">A guardian approves the account and is copied on every request.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">05</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Never pay to play</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">No scout may ask you for money. Report it and they get a red card.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">06</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Red card rules</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Fake profiles, harassment or money requests mean a permanent ban.</p></section></div>
+```
 
 ### features/Main-TalentTwins
 
@@ -732,7 +750,7 @@ Markup, row Log in and Sign up SU2:
 ```
 
 ```built
-<p style="margin:0;color:#B7C0F2">MetrikXI is for people aged 18 and over, for now.</p>
+<p style="margin:0;color:#B7C0F2">You must be 18 or over to use MetrikXI.</p>
 ```
 
 Markup, row Log in and Sign up SU3:
@@ -772,7 +790,7 @@ Markup, row Log in and Sign up SU7:
 ```
 
 ```built
-<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">Private. Used only to confirm your age. Format: DD/MM/YYYY.</p>
+<input type="text" value="14/03/2007" style="min-height:48px;border-radius:12px;border:1px solid rgba(183,192,242,.45);background:#0C1237;color:#F5F3EE;padding:0 14px;font:500 16px Barlow"><p style="margin:0;color:#B7C0F2">Private. We use it to check you are 18 or over and to show a player’s age. Format: DD/MM/YYYY.</p>
 ```
 
 Markup, row Log in and Sign up B1:
@@ -783,6 +801,16 @@ Markup, row Log in and Sign up B1:
 
 ```built
 <p style="margin:0;color:#B7C0F2">At least 10 characters. Avoid common passwords.</p><button style="align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px">Show password</button>
+```
+
+Markup, row Log in and Sign up SU10:
+
+```drawn
+I agree to the <a href="#">Privacy and rules</a>
+```
+
+```built
+<span>I am 18 or over and I agree to the <a href="#">Rules</a></span>
 ```
 
 ## Pre-launch list
@@ -797,7 +825,7 @@ Look at each one again before launch.
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
 | 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewrite it when that works. |
 | 6 | Signal wording | Scout requests exist now. Look again at the Signal page's lead and first and third cards, which were written when nobody could contact anyone (step 15, differences 4 and 5). |
-| 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. |
+| 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. Rules 04 promises that such an account is removed once we find out: remove it with `python -m app.cli delete_account`, not `disable`, which keeps all their data. The promise holds only while the owner really reads the reports and the report inbox. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. |
@@ -806,6 +834,7 @@ Look at each one again before launch.
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | MUST do before launch: "Not right now" blocks new requests | Today a talent whose signal is "Not right now" can still be asked; the artboard says "no requests for now". Approved by the owner: a separate small backend branch, right after the contact requests interface. |
+| 16 | Consent box and a privacy page | When a privacy page exists, the consent box must say Privacy and rules again. |
 
 ## Narrow screens (there is no mobile design)
 

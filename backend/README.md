@@ -259,7 +259,7 @@ All of them use the `metrikxi` database unless you add `--database NAME` before 
 
 Only a signed-in person with a confirmed email can report, and only a profile they can open: every other address, their own included, gets the same 404 as the profile page. One open report per person and profile; a second one gets the same 202 and changes nothing. 401 signed out, 403 for an unconfirmed email (before the profile is looked up), 422 for a bad note, 429 over a limit. Nothing in the API reads a report back, and the reported player is never told who reported. A report hides nothing by itself.
 
-**Nobody is emailed about a new report: run `list_reports` every day, and handle one that says the person is under 18 first.**
+**Nobody is emailed about a new report: run `list_reports` every day, and handle one that says the person is under 18 first.** The Rules say such an account is removed once MetrikXI finds out: remove it with `delete_account`, not `disable`, which keeps all their data.
 
 #### What is kept, and for how long
 

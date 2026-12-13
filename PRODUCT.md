@@ -14,7 +14,7 @@ Angular (frontend), FastAPI (backend), PostgreSQL (database), as set in CLAUDE.m
 
 Two sides of football recruitment:
 
-- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. Adults only (18 and over). Under-18 players are paused until a lawyer has advised (see Build order).
+- **Open talent players**: unsigned or amateur players who create self-reported profiles so scouts can find them. You must be 18 or over to use MetrikXI.
 - **Scouts and recruiters** at clubs, academies and agencies, who search, evaluate and shortlist players and write scouting reports.
 
 ## Product Purpose
@@ -46,7 +46,7 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 
 - Scouts work in a search → profile → shortlist → report loop.
 - Open talent players build and maintain their own profile.
-- Under-18 profiles and guardian approval are paused and not built. The site is for adults only.
+- You must be 18 or over to use MetrikXI.
 - Users must be able to work on phones as well as desktop.
 
 ## Capabilities and Constraints
@@ -84,7 +84,7 @@ Age (decided): the API and UI show age, never full birth date.
 Accounts (decided, 6 December 2026; built in Phase 1):
 
 - Email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role with a local command, and no endpoint changes a role.
-- Adults only for now. Sign-up asks for the full date of birth, stores it privately and never returns it; under-18s are turned away and nothing about them is kept. Guardian approval comes in Phase 4.
+- You must be 18 or over to use MetrikXI. Sign-up asks for the full date of birth, stores it privately and never returns it; under-18s are turned away and nothing about them is kept. The date is declared by the person and not checked against an ID. An account found to be under 18 is removed.
 - Sign-up fields: email, password, role, display name, date of birth. A scout's club, academy or agency is given with the verification request, by email.
 - Passwords: Argon2id (`argon2-cffi`); at least 10 characters, at most 128, no composition rules, checked against a common-passwords list from SecLists (MIT).
 - Sessions: stored in the database, not JWT. The browser holds a random token in an HttpOnly, SameSite cookie (Secure in production); only its hash is stored. Lifetime: 7 days idle, 30 days absolute. A password change or reset ends all sessions.
@@ -103,7 +103,7 @@ Open talent moderation (decided): Open talent data always stays marked as self-r
 Rules:
 
 - Self-reported data is always labelled so, and never mixed with data from another source or presented as measured.
-- Adults only. Under-18 Open talent profiles are paused until a lawyer has advised (Phase 4); guardian approval alone would not be enough. A player's contact details are never exposed: a scout sees only what that player chose to share with them after accepting their request.
+- You must be 18 or over to use MetrikXI. A player's contact details are never exposed: a scout sees only what that player chose to share with them after accepting their request.
 - Never invent player statistics.
 
 Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80% similar. Same position group; goalkeepers have none.
@@ -169,9 +169,9 @@ How the interface talks. The Names and Navigation table above fixes the names; t
 
 1. Honest data: self-reported is said to be self-reported, and missing data is shown as missing.
 2. Never invent a number, and never present a claim as a measurement.
-3. Protect players: minors need guardian approval, and contacts stay private.
+3. Protect players: you must be 18 or over, and contacts stay private.
 4. Built for the scout's loop: search, profile, shortlist and report flow into each other.
 
 ## Accessibility & Inclusion
 
-Must work on phones. Motion is short and disabled when the user prefers reduced motion. Profiles of minors carry extra privacy protection.
+Must work on phones. Motion is short and disabled when the user prefers reduced motion.

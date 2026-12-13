@@ -1,7 +1,8 @@
 // The rule is date_of_birth_problem in backend/app/services/auth.py: keep in step.
 
-/** MetrikXI is for adults for now. */
 export const ADULT_AGE = 18;
+/** The rule, as the pages and the API say it. */
+export const TOO_YOUNG = `You must be ${ADULT_AGE} or over to use MetrikXI.`;
 /** Anything older is a typing mistake. */
 export const OLDEST_AGE = 120;
 
@@ -41,6 +42,6 @@ export function birthDateProblem(value: string, today: Date): string {
   const age = today.getUTCFullYear() - year - (birthdayPassed ? 0 : 1);
   // A date in the future gives a negative age.
   if (age < 0 || age > OLDEST_AGE) return 'Enter a valid date of birth.';
-  if (age < ADULT_AGE) return `MetrikXI is for people aged ${ADULT_AGE} and over for now.`;
+  if (age < ADULT_AGE) return TOO_YOUNG;
   return '';
 }

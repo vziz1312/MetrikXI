@@ -138,13 +138,17 @@
           <p class="notice notice--error" id="register-birth-note">{{ error('date_of_birth') }}</p>
         } @else {
           <p class="hint" id="register-birth-note">
-            Private. Used only to confirm your age. Format: DD/MM/YYYY.
+            Private. We use it to check you are 18 or over and to show a player’s age. Format:
+            DD/MM/YYYY.
           </p>
         }
       </div>
     </div>
 
-    <p class="adults">MetrikXI is for people aged 18 and over, for now.</p>
+    <!-- The under-18 date error says this same sentence: never show it twice. -->
+    @if (error('date_of_birth') !== tooYoung) {
+      <p class="adults">{{ tooYoung }}</p>
+    }
 
     <!-- A new tab, so that what is typed here is not lost. -->
     <label class="agree">
@@ -154,7 +158,8 @@
         [attr.aria-invalid]="error('agreed') ? 'true' : null"
         [formField]="form.agreed"
       />
-      I agree to the <a routerLink="/rules" target="_blank">Privacy and rules</a>
+      <!-- One span, so that the words and the link flow as one sentence. -->
+      <span>I am 18 or over and I agree to the <a routerLink="/rules" target="_blank">Rules</a></span>
     </label>
     @if (error('agreed')) {
       <p class="notice notice--error" id="register-agreed-note">{{ error('agreed') }}</p>

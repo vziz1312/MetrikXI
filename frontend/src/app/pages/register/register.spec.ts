@@ -71,14 +71,14 @@ describe('Sign up page', () => {
       'Pick your side.',
       'Show your skills and get found. Free.',
       'Find players who fit. Verified accounts only.',
-      'MetrikXI is for people aged 18 and over, for now.',
+      'You must be 18 or over to use MetrikXI.',
       'At least 10 characters. Avoid common passwords.',
-      'Private. Used only to confirm your age. Format: DD/MM/YYYY.',
+      'Private. We use it to check you are 18 or over and to show a player’s age. Format: DD/MM/YYYY.',
       'Already on the pitch?',
     ]) {
       expect(words).toContain(said);
     }
-    expect(words).not.toMatch(/Step 1|Under 18|guardian|Free, always/);
+    expect(words).not.toMatch(/Step 1|Under 18|guardian|Free, always|for now/);
     expect(t.q('button[type="submit"]')?.textContent?.trim()).toBe('Create my account');
   });
 
@@ -127,10 +127,15 @@ describe('Sign up page', () => {
     expect(t.q<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
   });
 
-  it('links "Privacy and rules" to the rules page, in a new tab', async () => {
+  it('asks to confirm the age with the tick, and links "Rules" in a new tab', async () => {
     const t = await openPage('/register');
     const link = t.q('.agree a')!;
-    expect(link.textContent).toBe('Privacy and rules');
+    expect(t.q('.agree')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'I am 18 or over and I agree to the Rules',
+    );
+    expect(link.textContent).toBe('Rules');
+    // Inside one span with the words, or the flex row splits the sentence in two.
+    expect(link.parentElement!.matches('.agree > span')).toBe(true);
     expect(link.getAttribute('href')).toBe('/rules');
     expect(link.getAttribute('target')).toBe('_blank');
   });
@@ -182,7 +187,7 @@ describe('Sign up page', () => {
     ['31/02/1990', 'Enter a valid date of birth.'],
     ['01/01/2090', 'Enter a valid date of birth.'],
     ['01/01/1900', 'Enter a valid date of birth.'],
-    ['01/06/2015', 'MetrikXI is for people aged 18 and over for now.'],
+    ['01/06/2015', 'You must be 18 or over to use MetrikXI.'],
   ])('answers the date %s with "%s"', async (birth, message) => {
     const t = await openPage('/register');
     await fillIn(t, birth);
@@ -190,6 +195,24 @@ describe('Sign up page', () => {
     expect(t.q('#register-birth-note')?.textContent?.trim()).toBe(message);
     expect(t.q('#register-birth')?.getAttribute('aria-invalid')).toBe('true');
     await t.expectNoRequest('/api/auth/register');
+  });
+
+  it('says the age rule once: the line goes while the under-18 error says it', async () => {
+    const t = await openPage('/register');
+    const rule = 'You must be 18 or over to use MetrikXI.';
+    const times = () => t.page.textContent!.split(rule).length - 1;
+    expect(t.q('.adults')?.textContent).toBe(rule);
+
+    await fillIn(t, '01/06/2015');
+    await t.submit();
+    expect(t.q('.adults')).toBeNull();
+    expect(times()).toBe(1);
+
+    // Another date error says something else, so the line is back.
+    await fillIn(t, '31/02/1990');
+    await t.submit();
+    expect(t.q('.adults')?.textContent).toBe(rule);
+    expect(times()).toBe(1);
   });
 
   /** One edit of the date box, as a browser reports it. */
