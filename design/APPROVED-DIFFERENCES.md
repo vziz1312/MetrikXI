@@ -71,8 +71,8 @@ The design check draws all three of its states.
 | 1 | Signal | Three choices, one picked | Stored as `status` (migration 003). `open_to_trials` follows it | The API only had yes or no |
 | 2 | Signal | "Open to clubs abroad" | Counts as open to trials: in the filter, with the "Trials" chip | |
 | 3 | Signal | "Open to trials" picked | Nothing picked and no badge until the player chooses | No one is opted in by default |
-| 4 | Signal, third card | Keep my profile visible, but no requests for now. | Keep my profile visible. I am not looking right now. | There are no requests |
-| 5 | Signal, first card and lead | "Invite me to a trial or a training session." / "…so the right ones reach out at the right time." | "I want a trial or a training session." / "Tell scouts where you stand. You can change it any day." | Scouts cannot invite or contact anyone |
+| 4 | Signal, third card | Keep my profile visible, but no requests for now. | Keep my profile visible, but no new requests for now. | "New", because older requests stay and can still be answered |
+| 5 | Signal, first card and lead | "Invite me to a trial or a training session." / "…so the right ones reach out at the right time." | "I want a trial or a training session." / "Tell scouts where you stand. You can change it any day." | A signal invites no one, and no one is promised to reach out |
 | 6 | Signal, second card | "outside Tunisia too" | The player's country, with "the" where English needs it, or "your country". The "Anywhere in" chip too | Players are from anywhere |
 | 7 | Signal, places | Sfax, Anywhere in Tunisia, North Africa, Europe, Gulf | From the profile. A chip with no value is hidden, and the region chip when it is already Europe or Gulf | |
 | 8 | Signal, "Available from" | A text box | An English month and year. Empty means not set | The API takes a month |
@@ -416,6 +416,7 @@ Approved by the owner on 12 December 2026. The boards are `core/ContactRequest`,
 | 13 | ScoutHome rows | A trial time; "guardian copied"; three states | Date sent; no guardian; "Expired" added. A scout sees a reported request as "Declined" | |
 | 14 | ScoutHome rows | (nothing) | Rows do not link to the profile | The list has no profile ID |
 | 15 | Headers | No scout "Requests" | Player "Requests" turned on; scout "Requests" after "Discover" | |
+| 16 | TalentProfile, "Not right now" | (undrawn; "Request contact" is drawn) | The badge stays and "Request contact" is hidden. Nothing replaces it | A new request would be refused |
 
 Also approved: contact values shown to a scout are plain selectable text, not kept after
 "Hide contact" or on leaving the page; an https link opens in a new tab with
@@ -598,7 +599,7 @@ Markup, row Public pages wording R8:
 |---|---|---|
 | Your signal 5 | Tell scouts where you stand, so the right ones reach out at the right time. You can change it any day. | Tell scouts where you stand. You can change it any day. |
 | Your signal 5 | Invite me to a trial or a training session. | I want a trial or a training session. |
-| Your signal 4 | Keep my profile visible, but no requests for now. | Keep my profile visible. I am not looking right now. |
+| Your signal 4 | Keep my profile visible, but no requests for now. | Keep my profile visible, but no new requests for now. |
 
 ### features/Offside
 
@@ -824,7 +825,7 @@ Look at each one again before launch.
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
 | 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewrite it when that works. |
-| 6 | Signal wording | Scout requests exist now. Look again at the Signal page's lead and first and third cards, which were written when nobody could contact anyone (step 15, differences 4 and 5). |
+| 6 | Signal wording | Done: looked at again with item 15. The third card now says "no new requests" (step 15, difference 4); the lead and first card are still true. |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. Rules 04 promises that such an account is removed once we find out: remove it with `python -m app.cli delete_account`, not `disable`, which keeps all their data. The promise holds only while the owner really reads the reports and the report inbox. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. |
@@ -833,7 +834,7 @@ Look at each one again before launch.
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
-| 15 | MUST do before launch: "Not right now" blocks new requests | Today a talent whose signal is "Not right now" can still be asked; the artboard says "no requests for now". Approved by the owner: a separate small backend branch, right after the contact requests interface. |
+| 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
 | 16 | Consent box and a privacy page | When a privacy page exists, the consent box must say Privacy and rules again. |
 
 ## Narrow screens (there is no mobile design)

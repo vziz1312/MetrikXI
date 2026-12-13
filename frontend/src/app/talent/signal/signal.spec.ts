@@ -317,6 +317,12 @@ describe('What a profile shows of the signal', () => {
     expect(statusChoices('NL')[1].line).toContain('outside the Netherlands too');
   });
 
+  it('says on the third card that new requests stop', () => {
+    expect(statusChoices('TN')[2].line).toBe(
+      'Keep my profile visible, but no new requests for now.',
+    );
+  });
+
   it('turns months into words and back', () => {
     expect(monthText('2027-01-01')).toBe('January 2027');
     expect(monthValue('December 2027')).toBe('2027-12');

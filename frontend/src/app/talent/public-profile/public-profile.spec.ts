@@ -98,6 +98,24 @@ describe('Someone else’s profile', () => {
     ]);
   });
 
+  it.each(['abroad', null] as const)(
+    'offers "Request contact" when the signal is %s',
+    async (status) => {
+      const t = await show({ signal: { ...ZIAD.signal, status } }, SCOUT);
+
+      expect(t.q('a.request')?.textContent?.trim()).toBe('Request contact');
+    },
+  );
+
+  it('offers no "Request contact" for "Not right now", and keeps the badge', async () => {
+    const t = await show({ signal: { ...ZIAD.signal, status: 'not', open_to_trials: false } }, SCOUT);
+
+    expect(all(t, '.badge')).toEqual(['Not right now']);
+    expect(t.q('a.request')).toBeNull();
+    expect(t.page.textContent).not.toContain('Request contact');
+    expect(t.q('a.twins')).not.toBeNull();
+  });
+
   it.each([
     ['a visitor', null],
     ['an admin', { ...SCOUT, role: 'admin', scout_verified: false }],

@@ -22,8 +22,8 @@ import { talentProblem } from '../talent-problem';
 
 /**
  * One published profile as someone other than its owner sees it, from the list or
- * from a shared link. The view's `actions` holds "Request contact" (verified scouts)
- * and the way to Talent twins. Save to Shadow XI does not exist yet. "Report
+ * from a shared link. The view's `actions` holds "Request contact" (verified scouts,
+ * and not for "Not right now") and the way to Talent twins. Save to Shadow XI does not exist yet. "Report
  * profile" goes below.
  */
 @Component({
@@ -94,7 +94,10 @@ export class PublicProfile {
     return profile ? profileModel(profile) : null;
   });
 
-  protected readonly requestable = computed(() => canRequest(this.session.user()));
+  /** Hidden for "Not right now": the badge says so, and the API would refuse. */
+  protected readonly requestable = computed(
+    () => canRequest(this.session.user()) && this.answer.value()?.signal.status !== 'not',
+  );
 
   /** The way to Talent twins: for those who may search, and never for a goalkeeper. */
   protected readonly twins = computed(
