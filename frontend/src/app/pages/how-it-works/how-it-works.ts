@@ -16,7 +16,7 @@ export class HowItWorks {
       steps: [
         {
           title: 'Pick your side',
-          line: 'Sign up as a talent. For people aged 18 and over, for now.',
+          line: 'Sign up as a talent. You must be 18 or over to use MetrikXI.',
         },
         { title: 'Build your profile', line: 'Position, foot, skills, and links to your clips.' },
         { title: 'Go live', line: 'Set your signal, confirm your email, then publish.' },
@@ -52,7 +52,7 @@ export class HowItWorks {
     },
     {
       ask: 'I’m under 18. Can I join?',
-      answer: 'Not yet. MetrikXI is for people aged 18 and over, for now.',
+      answer: 'No. You must be 18 or over to use MetrikXI.',
     },
     {
       ask: 'How are scouts checked?',

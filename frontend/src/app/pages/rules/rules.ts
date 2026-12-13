@@ -44,7 +44,10 @@ export class Rules {
       title: 'Scouts are checked by hand',
       line: 'MetrikXI checks each scout before they can search. A check is not a guarantee: be careful with anyone who contacts you.',
     },
-    { title: 'Under 18', line: 'MetrikXI is for people aged 18 and over, for now.' },
+    {
+      title: 'Under 18',
+      line: 'You must be 18 or over to use MetrikXI. You give your date of birth when you sign up, and we do not check it against an ID. If we find out that an account belongs to someone under 18, we remove it. Backup copies made earlier may still hold its data. If you think someone here is under 18, use “Report a problem” below.',
+    },
     {
       title: 'Never pay to play',
       line: 'No scout may ask you for money. If one does, do not pay, and report it.',

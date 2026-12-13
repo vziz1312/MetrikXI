@@ -71,14 +71,14 @@ describe('Sign up page', () => {
       'Pick your side.',
       'Show your skills and get found. Free.',
       'Find players who fit. Verified accounts only.',
-      'MetrikXI is for people aged 18 and over, for now.',
+      'You must be 18 or over to use MetrikXI.',
       'At least 10 characters. Avoid common passwords.',
-      'Private. Used only to confirm your age. Format: DD/MM/YYYY.',
+      'Private. We use it to check you are 18 or over and to show a player’s age. Format: DD/MM/YYYY.',
       'Already on the pitch?',
     ]) {
       expect(words).toContain(said);
     }
-    expect(words).not.toMatch(/Step 1|Under 18|guardian|Free, always/);
+    expect(words).not.toMatch(/Step 1|Under 18|guardian|Free, always|for now/);
     expect(t.q('button[type="submit"]')?.textContent?.trim()).toBe('Create my account');
   });
 
@@ -127,10 +127,13 @@ describe('Sign up page', () => {
     expect(t.q<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
   });
 
-  it('links "Privacy and rules" to the rules page, in a new tab', async () => {
+  it('asks to confirm the age with the tick, and links "Rules" in a new tab', async () => {
     const t = await openPage('/register');
     const link = t.q('.agree a')!;
-    expect(link.textContent).toBe('Privacy and rules');
+    expect(t.q('.agree')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'I am 18 or over and I agree to the Rules',
+    );
+    expect(link.textContent).toBe('Rules');
     expect(link.getAttribute('href')).toBe('/rules');
     expect(link.getAttribute('target')).toBe('_blank');
   });
@@ -182,7 +185,7 @@ describe('Sign up page', () => {
     ['31/02/1990', 'Enter a valid date of birth.'],
     ['01/01/2090', 'Enter a valid date of birth.'],
     ['01/01/1900', 'Enter a valid date of birth.'],
-    ['01/06/2015', 'MetrikXI is for people aged 18 and over for now.'],
+    ['01/06/2015', 'You must be 18 or over to use MetrikXI.'],
   ])('answers the date %s with "%s"', async (birth, message) => {
     const t = await openPage('/register');
     await fillIn(t, birth);

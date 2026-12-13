@@ -22,13 +22,15 @@ describe('How it works', () => {
     expect(page.querySelectorAll('details[open]')).toHaveLength(0);
   });
 
-  it('says scouts are checked by hand before they can search, and under 18s cannot join', () => {
+  it('says scouts are checked by hand before they can search, and that you must be 18 or over', () => {
     const page = render();
     expect(page.textContent).toContain('MetrikXI checks each scout by hand');
     expect(page.textContent).toContain('Until then they cannot search.');
     expect(page.textContent).toContain('verified scouts find them');
     expect(page.textContent).not.toContain('not checked');
-    expect(page.textContent).toContain('Not yet. MetrikXI is for people aged 18 and over');
+    expect(page.textContent).toContain('Sign up as a talent. You must be 18 or over to use MetrikXI.');
+    expect(page.textContent).toContain('No. You must be 18 or over to use MetrikXI.');
+    expect(page.textContent).not.toContain('for now');
   });
 
   it('says requests work, and marks only the Shadow XI as coming later', () => {

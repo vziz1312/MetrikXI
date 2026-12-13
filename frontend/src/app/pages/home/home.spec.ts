@@ -54,6 +54,12 @@ describe('Home for a visitor', () => {
     expect(page.querySelector('[aria-label*="clip"]')).toBeNull(); // there is no clip
   });
 
+  it('says you must be 18 or over', async () => {
+    const { page } = await render();
+    expect(text(page)).toContain('You must be 18 or over to use MetrikXI.');
+    expect(text(page)).not.toContain('for now');
+  });
+
   it('shows nothing about features that do not exist yet', async () => {
     const { page } = await render();
     expect(text(page)).not.toMatch(
