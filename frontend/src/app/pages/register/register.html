@@ -145,7 +145,10 @@
       </div>
     </div>
 
-    <p class="adults">You must be 18 or over to use MetrikXI.</p>
+    <!-- The under-18 date error says this same sentence: never show it twice. -->
+    @if (error('date_of_birth') !== tooYoung) {
+      <p class="adults">{{ tooYoung }}</p>
+    }
 
     <!-- A new tab, so that what is typed here is not lost. -->
     <label class="agree">
@@ -155,7 +158,8 @@
         [attr.aria-invalid]="error('agreed') ? 'true' : null"
         [formField]="form.agreed"
       />
-      I am 18 or over and I agree to the <a routerLink="/rules" target="_blank">Rules</a>
+      <!-- One span, so that the words and the link flow as one sentence. -->
+      <span>I am 18 or over and I agree to the <a routerLink="/rules" target="_blank">Rules</a></span>
     </label>
     @if (error('agreed')) {
       <p class="notice notice--error" id="register-agreed-note">{{ error('agreed') }}</p>

@@ -134,6 +134,8 @@ describe('Sign up page', () => {
       'I am 18 or over and I agree to the Rules',
     );
     expect(link.textContent).toBe('Rules');
+    // Inside one span with the words, or the flex row splits the sentence in two.
+    expect(link.parentElement!.matches('.agree > span')).toBe(true);
     expect(link.getAttribute('href')).toBe('/rules');
     expect(link.getAttribute('target')).toBe('_blank');
   });
@@ -193,6 +195,24 @@ describe('Sign up page', () => {
     expect(t.q('#register-birth-note')?.textContent?.trim()).toBe(message);
     expect(t.q('#register-birth')?.getAttribute('aria-invalid')).toBe('true');
     await t.expectNoRequest('/api/auth/register');
+  });
+
+  it('says the age rule once: the line goes while the under-18 error says it', async () => {
+    const t = await openPage('/register');
+    const rule = 'You must be 18 or over to use MetrikXI.';
+    const times = () => t.page.textContent!.split(rule).length - 1;
+    expect(t.q('.adults')?.textContent).toBe(rule);
+
+    await fillIn(t, '01/06/2015');
+    await t.submit();
+    expect(t.q('.adults')).toBeNull();
+    expect(times()).toBe(1);
+
+    // Another date error says something else, so the line is back.
+    await fillIn(t, '31/02/1990');
+    await t.submit();
+    expect(t.q('.adults')?.textContent).toBe(rule);
+    expect(times()).toBe(1);
   });
 
   /** One edit of the date box, as a browser reports it. */
