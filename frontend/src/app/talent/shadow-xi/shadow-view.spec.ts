@@ -110,6 +110,7 @@ describe('The Shadow XI view', () => {
     slot: 'LCB',
     fit: 74,
     moving: false,
+    confirming: false,
     saved: true,
     ...changes,
   });
@@ -158,6 +159,19 @@ describe('The Shadow XI view', () => {
 
     expect(text(page)).toContain('Suggested for LB');
     expect(text(page)).not.toContain('No one to suggest');
+  });
+
+  it('asks before removing, by name', () => {
+    const { page, text, fixture } = draw(model({ card: card({ confirming: true }) }));
+    const sent: string[] = [];
+    fixture.componentInstance.removeSaved.subscribe(() => sent.push('remove'));
+    fixture.componentInstance.keepSaved.subscribe(() => sent.push('keep'));
+
+    expect(text(page.querySelector('.chosen')!)).toContain(
+      'Remove Ana Invented from your Shadow XI?',
+    );
+    page.querySelectorAll<HTMLButtonElement>('.chosen button').forEach((button) => button.click());
+    expect(sent).toEqual(['remove', 'keep']);
   });
 
   it('asks for a place while moving, with a way out', () => {

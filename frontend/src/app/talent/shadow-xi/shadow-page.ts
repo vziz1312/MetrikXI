@@ -11,7 +11,13 @@ import { Formation, Slot } from './pitch';
 import { ShadowApi } from './shadow-api';
 import { squadModel, suggestionRows } from './shadow-model';
 import { ShadowXi } from './shadow-types';
-import { ShadowView, ShadowViewModel } from './shadow-view';
+import { ShadowCard, ShadowView, ShadowViewModel } from './shadow-view';
+
+/** The list a pressed card or row is in. Its block goes when the player leaves it. */
+interface Opened {
+  id: string;
+  from: 'pitch' | 'shortlist' | 'suggestions';
+}
 
 /**
  * /scout/shadow-xi, for verified scouts and admins. The API is the lock: what is
@@ -32,6 +38,11 @@ import { ShadowView, ShadowViewModel } from './shadow-view';
         (slot)="choose($event)"
         (place)="place($event)"
         (pick)="look($event)"
+        (startMove)="startMove()"
+        (stopMove)="cancel()"
+        (toShortlist)="toShortlist()"
+        (removeSaved)="remove()"
+        (keepSaved)="cancel()"
       />
     } @else if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
@@ -89,8 +100,9 @@ export class ShadowPage {
     this.suggested.hasValue() ? suggestionRows(this.suggested.value()) : [],
   );
 
-  /** The suggestion that was pressed. Its block goes when it is no longer listed. */
-  private readonly looked = signal<string | null>(null);
+  private readonly opened = signal<Opened | null>(null);
+  /** What the block is waiting for: a place to move to, or a yes to "Remove". */
+  private readonly asked = signal<'move' | 'remove' | null>(null);
   /** How many left the pitch at the last change of formation. */
   private readonly moved = signal(0);
   /** One change at a time: what is pressed meanwhile does nothing. */
@@ -99,16 +111,34 @@ export class ShadowPage {
   protected readonly view = computed<ShadowViewModel | null>(() => {
     const squad = this.squad();
     if (!squad) return null;
-    const suggestions = this.suggestions();
-    const looked = suggestions.find((player) => player.id === this.looked());
     return {
       ...squad,
       selected: this.selected(),
-      suggestions,
+      suggestions: this.suggestions(),
       suggesting: !this.suggested.hasValue(),
-      card: looked ? { player: looked, slot: null, fit: null, moving: false, saved: false } : null,
+      card: this.card(),
       moved: this.moved(),
     };
+  });
+
+  private readonly card = computed<ShadowCard | null>(() => {
+    const opened = this.opened();
+    const squad = this.squad();
+    if (!opened || !squad) return null;
+    const asked = this.asked();
+    const block = { moving: asked === 'move', confirming: asked === 'remove' };
+    const row = { slot: null, fit: null };
+
+    if (opened.from === 'pitch') {
+      const place = squad.slots.find(({ player }) => player?.id === opened.id);
+      if (!place?.player) return null;
+      const fit = this.answer.value()!.slots.find(({ slot }) => slot === place.slot)!.fit;
+      return { ...block, player: place.player, slot: place.slot, fit, saved: true };
+    }
+    const saved = opened.from === 'shortlist';
+    const rows = saved ? squad.shortlist : this.suggestions();
+    const player = rows.find(({ id }) => id === opened.id);
+    return player ? { ...block, ...row, player, saved } : null;
   });
 
   constructor() {
@@ -118,15 +148,72 @@ export class ShadowPage {
     });
   }
 
+  /** A place on the pitch was pressed: where to move to, or the slot to look at. */
   protected choose(slot: Slot): void {
+    const squad = this.squad();
+    if (!squad || this.busy) return;
+    const card = this.card();
+    if (card?.moving) return this.move(card, slot);
+    const player = squad.slots.find((place) => place.slot === slot)?.player;
     this.picked.set(slot);
-    this.looked.set(null);
+    this.open(player ? { id: player.id, from: 'pitch' } : null);
+  }
+
+  /** A shortlist row or a suggestion was pressed. */
+  protected look(id: string): void {
+    if (this.busy) return;
+    const saved = this.squad()?.shortlist.some((player) => player.id === id);
+    this.open({ id, from: saved ? 'shortlist' : 'suggestions' });
+  }
+
+  private open(opened: Opened | null): void {
+    this.opened.set(opened);
+    this.asked.set(null);
     this.moved.set(0);
   }
 
-  /** A row was pressed. Only a suggestion has a block so far. */
-  protected look(playerId: string): void {
-    this.looked.set(playerId);
+  protected startMove(): void {
+    if (!this.busy) this.asked.set('move');
+  }
+
+  protected cancel(): void {
+    if (!this.busy) this.asked.set(null);
+  }
+
+  /** To the pressed slot. Its own slot is the same as "Cancel". */
+  private move(card: ShadowCard, slot: Slot): void {
+    if (slot === card.slot) return this.cancel();
+    void this.change(
+      () => this.api.place(slot, card.player.id),
+      () => {
+        this.picked.set(null);
+        this.opened.set(null);
+      },
+    );
+  }
+
+  protected toShortlist(): void {
+    const slot = this.card()?.slot;
+    if (!slot) return;
+    void this.change(
+      () => this.api.empty(slot),
+      // The emptied slot stays selected, ready for someone else.
+      () => {
+        this.picked.set(slot);
+        this.opened.set(null);
+      },
+    );
+  }
+
+  protected remove(): void {
+    const card = this.card();
+    if (!card?.saved || this.busy) return;
+    // A player on the pitch is asked about first; one on the shortlist goes at once.
+    if (card.slot && !card.confirming) return this.asked.set('remove');
+    void this.change(
+      () => this.api.remove(card.player.id),
+      () => this.opened.set(null),
+    );
   }
 
   protected place(playerId: string): void {
@@ -147,6 +234,7 @@ export class ShadowPage {
       () => this.api.setFormation(formation),
       (now) => {
         this.picked.set(null);
+        this.opened.set(null);
         this.moved.set(now.shortlist.filter((p) => onPitch.includes(p.public_id)).length);
       },
     );
@@ -162,7 +250,6 @@ export class ShadowPage {
   ): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    this.looked.set(null);
     this.moved.set(0);
     try {
       let made = true;
@@ -180,6 +267,7 @@ export class ShadowPage {
     } catch {
       this.answer.reload(); // what is on screen may be out of date
     } finally {
+      this.asked.set(null);
       this.busy = false;
     }
   }

@@ -24,6 +24,8 @@ export interface ShadowCard {
   fit: number | null;
   /** "Move" was pressed: the next place pressed on the pitch gets the player. */
   moving: boolean;
+  /** "Remove" was pressed for a player on the pitch: it asks first (D24). */
+  confirming: boolean;
 }
 
 export interface ShadowViewModel {
@@ -74,7 +76,10 @@ export class ShadowView {
   readonly startMove = output<void>();
   readonly stopMove = output<void>();
   readonly toShortlist = output<void>();
+  /** "Remove", and again where it asks first. */
   readonly removeSaved = output<void>();
+  /** "Cancel" where "Remove" asks first. */
+  readonly keepSaved = output<void>();
 
   protected readonly formations = FORMATIONS;
   protected readonly stripes = [0, 1, 2, 3, 4, 5, 6, 7];

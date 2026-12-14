@@ -205,7 +205,6 @@ describe('Shadow XI: slots and suggestions', () => {
 
     expect(heading(t)).toBe('Suggested for CB');
     expect(clean(t.q('.panel'))).toContain('No one to suggest for this position yet.');
-    expect(t.q('.chosen')).toBeNull(); // the card block for a placed player is not built yet
   });
 
   it('says nothing about suggestions that could not be read', async () => {
@@ -226,14 +225,6 @@ describe('Shadow XI: slots and suggestions', () => {
     expect(t.q('.chosen a')!.getAttribute('href')).toBe('/open-talent/c');
 
     await press(t, '[data-slot="LB"]');
-    expect(t.q('.chosen')).toBeNull();
-  });
-
-  it('does nothing yet for a shortlist row', async () => {
-    const t = await ready();
-
-    await press(t, '.row__open');
-
     expect(t.q('.chosen')).toBeNull();
   });
 
@@ -375,5 +366,128 @@ describe('Shadow XI: the formation', () => {
     await t.refresh();
 
     t.http.expectNone(`${XI}/formation`);
+  });
+});
+
+const actions = (t: Opened) =>
+  Array.from(t.page.querySelectorAll('.chosen .button'), (button) => clean(button));
+const button = async (t: Opened, words: string) => {
+  Array.from(t.page.querySelectorAll<HTMLElement>('.chosen .button'))
+    .find((one) => clean(one) === words)!
+    .click();
+  await t.refresh();
+};
+
+/** The card of the player at left centre-back was pressed. */
+async function onCard() {
+  const t = await ready();
+  await press(t, '[data-slot="LCB"]');
+  await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+  return t;
+}
+
+/** The squad read again after a change, with Ana where `slot` says. */
+function moved(slot: string | null): ShadowXi {
+  const xi = squad();
+  xi.slots = xi.slots.map((s) => ({
+    ...s,
+    player: s.slot === slot ? player('a', 'Ana Invented') : null,
+    fit: null,
+  }));
+  if (!slot) xi.shortlist = [player('a', 'Ana Invented'), ...xi.shortlist];
+  xi.stats.filled = slot ? 1 : 0;
+  return xi;
+}
+
+describe('Shadow XI: a placed player', () => {
+  it('has the block with the percentage for the slot and the four actions', async () => {
+    const t = await onCard();
+
+    expect(clean(t.q('.chosen h3'))).toBe('Ana Invented');
+    expect(clean(t.q('.chosen .fit'))).toBe('70% for CB');
+    expect(clean(t.q('.chosen .caption'))).toBe('What the percentage is.');
+    expect(actions(t)).toEqual(['View profile', 'Move', 'To shortlist', 'Remove']);
+    expect(t.q('.chosen a')!.getAttribute('href')).toBe('/open-talent/a');
+  });
+
+  it('is moved to the slot pressed after "Move"', async () => {
+    const t = await onCard();
+
+    await button(t, 'Move');
+    expect(clean(t.q('.chosen'))).toContain('Choose a position on the pitch.');
+    t.q<HTMLButtonElement>('[data-slot="CM"]')!.click();
+    await t.refresh();
+    expect(await answer(t, `${XI}/slots/CM`)).toEqual(['PUT', { public_id: 'a' }]);
+    await t.reply(XI, moved('CM'));
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(t.q('[data-slot="CM"]')!.getAttribute('aria-label')).toBe('Ana Invented, CM');
+    expect(t.q('.chosen')).toBeNull();
+  });
+
+  it.each([
+    ['"Cancel"', (t: Opened) => button(t, 'Cancel')],
+    ['the slot they are in', (t: Opened) => press(t, '[data-slot="LCB"]')],
+  ])('stays where they are after %s', async (_what, leave) => {
+    const t = await onCard();
+    await button(t, 'Move');
+
+    await leave(t);
+
+    expect(actions(t)).toEqual(['View profile', 'Move', 'To shortlist', 'Remove']);
+    t.http.verify();
+  });
+
+  it('goes to the shortlist, leaving the slot selected', async () => {
+    const t = await onCard();
+
+    await button(t, 'To shortlist');
+    expect(await answer(t, `${XI}/slots/LCB`)).toEqual(['DELETE', null]);
+    await t.reply(XI, moved(null));
+    await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+
+    expect(t.q('.chosen')).toBeNull();
+    expect(clean(t.q('.panel'))).toContain('Ana I.');
+    expect(heading(t)).toBe('Suggested for CB');
+  });
+
+  it('is removed only after a yes', async () => {
+    const t = await onCard();
+
+    await button(t, 'Remove');
+    expect(clean(t.q('.chosen'))).toContain('Remove Ana Invented from your Shadow XI?');
+    await t.expectNoRequest(`${XI}/players/a`);
+    await button(t, 'Cancel');
+    expect(actions(t)).toContain('Move');
+
+    await button(t, 'Remove');
+    await button(t, 'Remove');
+    expect(await answer(t, `${XI}/players/a`)).toEqual(['DELETE', null]);
+    const after = moved(null);
+    after.shortlist = [];
+    await t.reply(XI, after);
+    await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+
+    expect(t.q('.chosen')).toBeNull();
+  });
+});
+
+describe('Shadow XI: a shortlist player', () => {
+  it('has "View profile" and "Remove", which removes at once', async () => {
+    const t = await ready();
+
+    await press(t, '.row__open');
+    expect(clean(t.q('.chosen h3'))).toBe('Bea Invented');
+    expect(actions(t)).toEqual(['View profile', 'Remove']);
+
+    await button(t, 'Remove');
+    expect(await answer(t, `${XI}/players/b`)).toEqual(['DELETE', null]);
+    const after = squad();
+    after.shortlist = [];
+    await t.reply(XI, after);
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(t.q('.chosen')).toBeNull();
+    expect(clean(t.q('.panel'))).not.toContain('Bea I.');
   });
 });

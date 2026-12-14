@@ -105,6 +105,16 @@
               Cancel
             </button>
           </div>
+        } @else if (card.confirming) {
+          <p class="message" role="status">
+            Remove {{ card.player.fullName }} from your Shadow XI?
+          </p>
+          <div class="buttons">
+            <button type="button" class="button" (click)="removeSaved.emit()">Remove</button>
+            <button type="button" class="button button--outline" (click)="keepSaved.emit()">
+              Cancel
+            </button>
+          </div>
         } @else {
           <div class="buttons">
             <a class="button mx-pill-link" [routerLink]="['/open-talent', card.player.id]"

@@ -427,6 +427,7 @@ const SHADOW = [
   'card',
   'card-unknown',
   'card-move',
+  'card-remove',
   'card-shortlist',
   'moved',
 ];
