@@ -23,7 +23,8 @@ CLIP = "https://youtu.be/abc"
 TABLES = [
     "accounts.admin_log", "accounts.auth_attempts", "accounts.email_tokens",
     "accounts.sessions", "accounts.users", "talents.clip_links", "talents.contact_requests",
-    "talents.profile_reports", "talents.profiles", "talents.quiz_answers", "talents.request_contacts", "talents.request_reports", "talents.saved_twins", "talents.signals",
+    "talents.profile_reports", "talents.profiles", "talents.quiz_answers", "talents.request_contacts", "talents.request_reports",
+    "talents.shadow_saves", "talents.shadow_xis", "talents.signals",
 ]
 
 
@@ -76,11 +77,10 @@ def contact_request(db, by, about, words):
                "VALUES (%s, %s, %s)", (number, user_id(db, about), f"Report: {words}"))
 
 
-def save_twin(db, who, twin, liked=None):
+def shadow_save(db, who, about, slot=None):
     db.execute(
-        "INSERT INTO talents.saved_twins (user_id, twin_profile_id, liked_profile_id) "
-        "VALUES (%s, %s, %s)",
-        (user_id(db, who), profile_id(db, twin), liked and profile_id(db, liked)))
+        "INSERT INTO talents.shadow_saves (user_id, profile_id, slot) VALUES (%s, %s, %s)",
+        (user_id(db, who), profile_id(db, about), slot))
 
 
 def log(db, action, email, report_id=None):
@@ -106,9 +106,14 @@ def people(migrated):
     contact_request(migrated, "ben@example.com", "ana@example.com", "Received by Ana.")
     contact_request(migrated, "ben@example.com", "cleo@example.com", "Ben to Cleo.")
     contact_request(migrated, "cleo@example.com", "ben@example.com", "Cleo to Ben.")
-    save_twin(migrated, "ana@example.com", "ben@example.com")
-    save_twin(migrated, "ben@example.com", "ana@example.com")
-    save_twin(migrated, "ben@example.com", "cleo@example.com", liked="ana@example.com")
+    for name in ("ana", "ben", "cleo"):
+        migrated.execute("INSERT INTO talents.shadow_xis (user_id) VALUES (%s)",
+                         (user_id(migrated, f"{name}@example.com"),))
+    # Ana saved Ben, and Ben saved Ana; Ben and Cleo have one each way between them.
+    shadow_save(migrated, "ana@example.com", "ben@example.com", "LB")
+    shadow_save(migrated, "ben@example.com", "ana@example.com", "ST")
+    shadow_save(migrated, "ben@example.com", "cleo@example.com", "GK")
+    shadow_save(migrated, "cleo@example.com", "ben@example.com")
     log(migrated, "disable", "ana@example.com")
     log(migrated, "show_report", "ana@example.com", report_id=1)
     log(migrated, "enable", "ben@example.com")
@@ -135,8 +140,9 @@ def test_everything_of_theirs_goes(people):
         ("talents.signals", "profile_id", ana_profile),
         ("talents.clip_links", "profile_id", ana_profile),
         ("talents.quiz_answers", "user_id", ana),
-        ("talents.saved_twins", "user_id", ana),
-        ("talents.saved_twins", "twin_profile_id", ana_profile),
+        ("talents.shadow_xis", "user_id", ana),
+        ("talents.shadow_saves", "user_id", ana),
+        ("talents.shadow_saves", "profile_id", ana_profile),
         ("talents.profile_reports", "profile_id", ana_profile),
         ("talents.contact_requests", "scout_user_id", ana),
         ("talents.contact_requests", "profile_id", ana_profile),
@@ -160,7 +166,7 @@ def test_other_peoples_rows_are_untouched(people):
 
     after = snapshot(people)
     # These change on purpose, and have their own tests below.
-    changed = {"accounts.admin_log", "talents.profile_reports", "talents.saved_twins"}
+    changed = {"accounts.admin_log", "talents.profile_reports"}
     for table in set(TABLES) - changed:
         assert set(after[table]) <= set(before[table]), table  # nothing was rewritten
         kept = len(before[table]) if table == "accounts.auth_attempts" else 2
@@ -175,13 +181,15 @@ def test_a_report_they_made_stays_without_their_name(people):
     assert rows == [("Made by Ana.", None)]
 
 
-def test_a_twin_saved_from_their_profile_stays(people):
+def test_other_peoples_saves_of_other_players_stay(people):
     delete_account(people, user_id(people, "ana@example.com"))
 
     rows = people.execute(
-        "SELECT user_id, twin_profile_id, liked_profile_id FROM talents.saved_twins").fetchall()
-    assert rows == [(user_id(people, "ben@example.com"),
-                     profile_id(people, "cleo@example.com"), None)]
+        "SELECT user_id, profile_id, slot FROM talents.shadow_saves ORDER BY user_id").fetchall()
+    assert rows == [
+        (user_id(people, "ben@example.com"), profile_id(people, "cleo@example.com"), "GK"),
+        (user_id(people, "cleo@example.com"), profile_id(people, "ben@example.com"), None),
+    ]
 
 
 def test_the_log_keeps_their_lines_without_the_address(people):
@@ -264,7 +272,8 @@ def test_006_keeps_the_log_lines_already_there(unmigrated, tmp_path):
     assert migrations.run_migrations(unmigrated) == [
         "006_account_deletion.sql", "007_contact_requests.sql",
         "008_request_contacts.sql",
-        "009_request_reports.sql"]
+        "009_request_reports.sql",
+        "010_shadow_xi.sql"]
 
     assert log_rows(unmigrated) == before
 

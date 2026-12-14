@@ -14,7 +14,8 @@ from psycopg import sql
 from app import migrations
 
 TABLES = [
-    "clip_links", "contact_requests", "profile_reports", "profiles", "quiz_answers", "request_contacts", "request_reports", "saved_twins", "signals",
+    "clip_links", "contact_requests", "profile_reports", "profiles", "quiz_answers", "request_contacts", "request_reports",
+    "shadow_saves", "shadow_xis", "signals",
 ]
 SKILLS = ["pace", "dribbling", "passing", "finishing", "physical"]
 CLIP = "https://www.youtube.com/watch?v=abc123"
@@ -106,14 +107,15 @@ def test_deleting_a_user_deletes_everything_of_theirs(migrated):
         "INSERT INTO talents.quiz_answers (user_id, question_key, answer_key) "
         "VALUES (%s, 'foot', 'left')", (user_id,),
     )
+    migrated.execute("INSERT INTO talents.shadow_xis (user_id) VALUES (%s)", (user_id,))
     migrated.execute(
-        "INSERT INTO talents.saved_twins (user_id, twin_profile_id) VALUES (%s, %s)",
+        "INSERT INTO talents.shadow_saves (user_id, profile_id) VALUES (%s, %s)",
         (user_id, theirs),
     )
 
     migrated.execute("DELETE FROM accounts.users WHERE user_id = %s", (user_id,))
 
-    for table in ("signals", "clip_links", "quiz_answers", "saved_twins"):
+    for table in ("signals", "clip_links", "quiz_answers", "shadow_xis", "shadow_saves"):
         assert count(migrated, table) == 0
     assert count(migrated, "profiles") == 1  # the other player's profile stays
 
@@ -540,65 +542,6 @@ def test_quiz_keys_are_short_plain_words(migrated, bad):
         answer(migrated, user_id, bad)
     with pytest.raises(psycopg.errors.CheckViolation):
         answer(migrated, user_id, "foot", bad)
-
-
-# --- Saved twins -----------------------------------------------------------
-
-
-def save(db, user_id, twin, liked=None):
-    db.execute(
-        "INSERT INTO talents.saved_twins (user_id, twin_profile_id, liked_profile_id) "
-        "VALUES (%s, %s, %s)", (user_id, twin, liked),
-    )
-
-
-def test_a_twin_is_saved_once_per_person(migrated):
-    me, other = two_players(migrated)
-    twin = make_profile(migrated, other)
-    save(migrated, me, twin)
-
-    with pytest.raises(psycopg.errors.UniqueViolation):
-        save(migrated, me, twin)
-
-
-def test_two_people_may_save_the_same_twin(migrated):
-    first, second = two_players(migrated)
-    third = add_user(migrated, email="three@example.com")
-    twin = make_profile(migrated, third)
-
-    save(migrated, first, twin)
-    save(migrated, second, twin)
-
-
-def test_a_profile_is_not_its_own_twin(migrated):
-    me = add_user(migrated)
-    profile_id = make_profile(migrated, me)
-
-    with pytest.raises(psycopg.errors.CheckViolation):
-        save(migrated, me, profile_id, liked=profile_id)
-
-
-def test_deleting_the_profile_a_twin_was_found_from_keeps_the_saved_twin(migrated):
-    me, first = two_players(migrated)
-    second = add_user(migrated, email="three@example.com")
-    liked, twin = make_profile(migrated, first), make_profile(migrated, second)
-    save(migrated, me, twin, liked)
-
-    migrated.execute("DELETE FROM talents.profiles WHERE profile_id = %s", (liked,))
-
-    assert migrated.execute(
-        "SELECT twin_profile_id, liked_profile_id FROM talents.saved_twins"
-    ).fetchall() == [(twin, None)]
-
-
-def test_deleting_a_twin_deletes_the_saved_row(migrated):
-    me, other = two_players(migrated)
-    twin = make_profile(migrated, other)
-    save(migrated, me, twin)
-
-    migrated.execute("DELETE FROM talents.profiles WHERE profile_id = %s", (twin,))
-
-    assert count(migrated, "saved_twins") == 0
 
 
 # --- Reports ---------------------------------------------------------------

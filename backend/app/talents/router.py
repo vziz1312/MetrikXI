@@ -13,7 +13,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.security import Connection, check_origin, require_json, require_role
 from app.services import rate_limit
 from app.talents import (
-    age, clips, errors, limits, profile_rules, quiz_rules, repository, signal_rules,
+    age, clips, errors, limits, profile_rules, quiz_rules, repository, shadow_repository,
+    signal_rules,
 )
 from app.talents.schemas import (
     ClipOut, ClipsIn, ClipsOut, NoBody, OwnProfile, OwnTalent, ProfilePatch, QuizIn, QuizOut,
@@ -109,6 +110,7 @@ def unpublish_my_profile(body: NoBody, user: Player, connection: Connection):
         current = repository.lock_profile(connection, user["user_id"])
         if current is not None and current["status"] == "published":
             repository.set_status(connection, current["profile_id"], "draft")
+            shadow_repository.player_hidden(connection, user_id=user["user_id"])
     return own_talent(connection, user, repository.get_profile(connection, user["user_id"]))
 
 

@@ -63,7 +63,7 @@ if ((Test-Path $file) -and (Get-Item $file).Length -gt 0) {
 
 ### Restore
 
-This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back, and so do contacts a player stopped sharing and requests removed with `remove_request`.** Stop the API first, and keep it stopped until step 4 is done.
+This puts the database back as it was in the backup: anything written since is lost. **That includes deletions: accounts deleted after the backup was made come back, and so do contacts a player stopped sharing, requests removed with `remove_request`, and saved players a scout removed or `clear_shadow_xi` cleared.** Stop the API first, and keep it stopped until step 4 is done.
 
 **1. Save the list of deletions, before restoring.** The restore replaces the log, so afterwards the list is gone. It holds account numbers and times, no addresses:
 
@@ -135,10 +135,10 @@ A request that is writing about an account or profile at the moment it is delete
 |---|---|
 | The account: email, name, date of birth, password hash | Reports the person **made**, without their link to them. The note stays as written |
 | Sessions and emailed links | The admin log: action, time, account number and report number. Their email address in it is blanked |
-| Profile, signal, clip links, quiz answer, saved twins | Hashed rate limit counters, which expire and are removed at a later counted attempt |
+| Profile, signal, clip links, quiz answer. A scout's Shadow XI, and every save of a player in anyone's Shadow XI | Hashed rate limit counters, which expire and are removed at a later counted attempt |
 | Reports **about** the person, open ones too, with their profile copies | Backups, and emails already sent. Restoring a backup brings deleted accounts back |
 | Contact requests the person sent (a scout) or received (a player), with their messages. The other person no longer sees them | The admin log's lines about a request: the action, the time, the scout's account number and the request number |
-| Contacts shared on those requests | |
+| Contacts shared on those requests | The admin log's lines about a Shadow XI: the action, the time, the scout's account number and how many saved players |
 | Reports of those requests, open ones too | |
 
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
@@ -221,6 +221,8 @@ From `backend`, with the database running:
 .\.venv\Scripts\python.exe -m app.cli show_request_report 3
 .\.venv\Scripts\python.exe -m app.cli resolve_request_report 3 dismissed
 .\.venv\Scripts\python.exe -m app.cli purge_request_report 3
+.\.venv\Scripts\python.exe -m app.cli list_shadow_xi sami@example.com
+.\.venv\Scripts\python.exe -m app.cli clear_shadow_xi sami@example.com
 .\.venv\Scripts\python.exe -m app.cli show_log
 ```
 
@@ -231,7 +233,7 @@ From `backend`, with the database running:
 | `verify_link <email>` | Prints an address confirmation link. |
 | `verify_scout <email>` / `unverify_scout <email>` | Sets or clears `scout_verified_at`. `verify_scout` first shows the account's display name, which players see with a contact request and which nothing else checks, and asks you to type the address again. Only a scout can be verified. A scout can search and open profiles only with a confirmed email **and** this. Admins are not asked. |
 | `disable <email>` / `enable <email>` | Closes an account (no log-in, sessions deleted, public profile hidden) or opens it again, which needs a new log-in. An admin cannot be closed with this tool. |
-| `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state and the report counts, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
+| `delete_account <email>` | Deletes the account for good (see "Deleting an account"). It first shows the role, whether the account is disabled, the profile's state, the report counts and, for a scout, how many players they saved, warns about open reports, and asks you to type the address again. An admin is refused. Needs migration `006`. |
 | `list_reports [--all]` | Open reports, oldest first, with the start of each note. `--all` adds the handled ones. |
 | `show_report <number>` | One report in full: the note, the profile copy, the reported account and who reported. |
 | `resolve_report <number> <status>` | Marks it `reviewed`, `dismissed` or `action_taken`, with your computer's user name and the time. It changes nothing about the account. |
@@ -243,7 +245,9 @@ From `backend`, with the database running:
 | `show_request_report <number>` | One report: what the player wrote, what the scout sent, and both accounts. |
 | `resolve_request_report <number> <status>` | As `resolve_report`. It changes nothing about the scout, and the block stays. |
 | `purge_request_report <number>` | Deletes a handled report. The request stays declined and blocked. |
-| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A deleted account appears as `account <number>`, and filtering by its old address finds nothing. A repeat that changes nothing writes nothing. |
+| `list_shadow_xi <scout email>` | The formation, the number of saved players, and for each the slot or "unplaced", the profile ID, the date saved, and whether it is hidden from the scout. No names. Logged. Needs migration `010`. |
+| `clear_shadow_xi <scout email>` | Deletes the scout's formation and saved players, after showing how many and asking for the address again. Logged. |
+| `show_log [email]` | What was done with this tool, newest first: when, what, which account, which database, which report, and for the Shadow XI commands how many saved players. Stored in `accounts.admin_log`, written in the same transaction as the change. Listing and showing reports are logged too; the log never names a reporter. A deleted account appears as `account <number>`, and filtering by its old address finds nothing. A repeat that changes nothing writes nothing. |
 
 **Every command refuses to run unless it is aimed at the local development database** (the same check as `seed_dev`, `app/dev_guard.py`): this computer, port 5433, the database `metrikxi`, and a local `APP_BASE_URL`. Nothing is read or written before that check. Existing scouts start unverified; you verify each one by hand.
 
@@ -313,6 +317,36 @@ On the site:
 
 A request holds who asked whom, the reason, the message and the answer. A shared contact is a copy the player typed, deleted when they stop sharing. A report holds what the player wrote. All three go when either account is deleted, or with `remove_request`. There is no timer. `accounts.admin_log` holds the scout's account number and address, the request and report numbers, the action and the time: never a message, a note, a contact or the player.
 
+### Shadow XI
+
+A scout's own squad of saved talents: a shortlist, and eleven slots on a pitch. The API is built; **there is no page yet**. It needs migration `010_shadow_xi.sql`: until that is applied these endpoints fail, and everything else works.
+
+Only admins, and scouts who are confirmed and verified, can use it, and each sees only their own. The saved player is never told: no email, no count, and nothing in any answer to a player changes.
+
+| Endpoint | Does |
+|---|---|
+| `GET /scout/shadow-xi` | `{"source", "formation", "fit_caption", "slots", "shortlist", "stats"}`. `slots` holds the formation's eleven, each with its player or null, and `fit`. `stats` (filled, average age, left-footed) counts the pitch only. |
+| `GET /scout/shadow-xi/suggestions?slot=LB` | Up to 2 talents for a slot of the formation, not saved yet, each with `fit`. |
+| `PUT /scout/shadow-xi/players/{public_id}` | Body `{}`. Saves to the shortlist. Saving again changes nothing. |
+| `DELETE /scout/shadow-xi/players/{public_id}` | Removes from the shortlist and the pitch. |
+| `PUT /scout/shadow-xi/slots/{slot}` | Body `{"public_id"}`. Places or moves a player, saving them if needed. Whoever was there goes to the shortlist. |
+| `DELETE /scout/shadow-xi/slots/{slot}` | Takes the player off the pitch. They stay saved. |
+| `PUT /scout/shadow-xi/formation` | Body `{"formation"}`: `4-3-3` (the start), `4-4-2` or `3-5-2`. |
+
+Every change answers 204 with no body, and needs an allowed `Origin`; a `PUT` must be JSON.
+
+- **Errors:** 401 signed out; 403 for the wrong role, `email_not_verified` or `scout_not_verified`, before any profile is read; 422 `unknown_slot` or an unknown formation; 409 `shadow_xi_full`; 429 with `Retry-After`.
+- **One 404** ("Profile not found.") for every player who cannot be saved or placed: unknown, malformed, unpublished, disabled or under 18, saved earlier or not. The two `DELETE`s of a player answer 204 whatever the ID.
+- **50 saved players at most.** Only visible ones are counted, or the count would show that a hidden one is still there. A player who reappears can therefore make it 51; no one new can be saved until it is under 50.
+- **Changing formation:** a player keeps their slot, or takes its equivalent (LW and LM, RW and RM, ST and LST). Anyone left stays saved, without a slot. Hidden players move by the same rule.
+- **`fit`** is the average, rounded down, of three self-rated skills that matter for the slot. It is null for an empty slot, the goalkeeper's, or when one of the three is not rated. It is worked out for whoever is in the slot, whatever their position. The rules, with the positions each slot suggests, are in `app/talents/shadow_rules.py`.
+
+**Hidden players.** When a player is unpublished or disabled, their saves are kept, shown to no one, and back when they are visible again. To delete them instead, change one line in `app/talents/shadow_repository.py`, `HIDDEN_SAVES = "keep"` to `"delete"`. That covers players hidden from then on; the SQL to remove the saves already hidden is in `player_hidden`, in the same file.
+
+#### What is kept, and for how long
+
+A formation per scout, and for each saved player: which scout, which profile, the slot and when. No note, name or contact is copied. There is no timer: a save goes when the scout removes it, with `clear_shadow_xi`, or when the scout's account or the player's profile is deleted. `accounts.admin_log` holds the scout's account number and address, the action, the time and how many saved players there were, never who.
+
 ### Talent twins
 
 `GET /talents/{public_id}/twins` is for admins and for scouts who are confirmed and verified (401 and 403 otherwise). Filters, all off by default: `same_region`, `age_near` (two years either way) and `has_clip`.
@@ -345,6 +379,11 @@ Counted in the database (table `accounts.auth_attempts`), per fixed time window,
 | New contact requests, per network address | 10 per hour |
 | Emails about a new request, per player | 1 in any 24 hours |
 | A player's accept, decline, share, stop and report, together | 60 per hour |
+| Shadow XI: new saves, per person, refused tries included | 30 per hour and 100 per day (UTC) |
+| Shadow XI: changes of any kind, per person | 120 per hour |
+| Shadow XI: reading it and its suggestions, together, per person | 120 per minute |
+
+Saving or moving a player who is already saved and visible is not a new save.
 
 - A correct log-in does not count, and clears that email and address's failures.
 - Only that one source is slowed down. Nothing is written to the account, so its owner can still log in from anywhere else.

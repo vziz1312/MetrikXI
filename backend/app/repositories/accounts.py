@@ -196,13 +196,15 @@ def set_disabled(connection, user_id, disabled):
 
 
 def write_admin_log(connection, *, action, user_id, email, database, report_id=None,
-                    request_id=None):
+                    request_id=None, saved_count=None):
     row = {"action": action, "user_id": user_id, "email": email, "database": database,
            "report_id": report_id}
-    # Named only when there is one: the column comes with migration 009, and the
-    # older commands must keep working on a database that does not have it yet.
+    # Named only when there is one: these columns come with migrations 009 and 010,
+    # and the older commands must keep working on a database without them.
     if request_id is not None:
         row["request_id"] = request_id
+    if saved_count is not None:
+        row["saved_count"] = saved_count
     connection.execute(
         f"INSERT INTO accounts.admin_log ({', '.join(row)}) "
         f"VALUES ({', '.join(['%s'] * len(row))})",
@@ -214,7 +216,7 @@ def read_admin_log(connection, email=None, limit=50):
     """Newest first."""
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            "SELECT * FROM accounts.admin_log "  # request_id is there only after 009
+            "SELECT * FROM accounts.admin_log "  # some columns are there only after 009 or 010
             "WHERE %s::text IS NULL OR email = %s ORDER BY log_id DESC LIMIT %s",
             (email, email, limit),
         ).fetchall()

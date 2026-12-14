@@ -363,7 +363,7 @@ def test_no_private_value_is_in_any_public_answer(client, db):
         "handled_by) VALUES (%s, %s, 'Secret report note', '{\"bio\": \"Secret copy\"}', "
         "'action_taken', '2011-01-09', '2011-01-10', 'secret-owner')",
         (profile, reporter))
-    db.execute("INSERT INTO talents.saved_twins (user_id, twin_profile_id) VALUES (%s, %s)",
+    db.execute("INSERT INTO talents.shadow_saves (user_id, profile_id, slot) VALUES (%s, %s, 'LB')",
                (user, profile))
 
     urls = (

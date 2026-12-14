@@ -119,6 +119,22 @@ def request_not_possible():
                     "You cannot send a request to this player now.")
 
 
+UNKNOWN_SLOT = "unknown_slot"
+SHADOW_XI_FULL = "shadow_xi_full"
+
+
+def unknown_slot():
+    """422 for a slot that the person's formation does not have."""
+    return _refused(422, "slot", "value_error", UNKNOWN_SLOT,
+                    "Choose a position from this formation.")
+
+
+def shadow_xi_full():
+    """409: the most players are saved already. Only visible ones are counted."""
+    return _refused(409, "shadow_xi", "conflict", SHADOW_XI_FULL,
+                    "Your Shadow XI is full. Remove a player to save another.")
+
+
 PROFILE_REQUIRED = "profile_required"
 
 

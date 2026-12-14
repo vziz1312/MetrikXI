@@ -836,6 +836,9 @@ Look at each one again before launch.
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
 | 16 | Consent box and a privacy page | When a privacy page exists, the consent box must say Privacy and rules again. |
+| 17 | Shadow XI: saves are private | A verified scout or admin keeps a list of talents, and the player is never told or shown it: no email, no count. Ask the lawyer whether that is allowed, whether a player may ask who saved them, and add it to the privacy notice (13) and the INPDP declaration (9). **A decision is needed before real users.** |
+| 18 | Shadow XI: retention | Saves and formations have no time limit. `accounts.admin_log` lines of `list_shadow_xi` and `clear_shadow_xi` (scout's account and address, a count) have none either. Ask the lawyer how long each may be kept, with item 9 (c). **A decision is needed before real users.** |
+| 19 | Shadow XI: hidden saves are kept | When a player unpublishes or is disabled, saves of them stay, unseen, and return with them (`HIDDEN_SAVES = "keep"` in `backend/app/talents/shadow_repository.py`). If the lawyer says they must be deleted, change it to `"delete"` and remove the ones already hidden (the SQL is beside it). **A decision is needed before real users.** |
 
 ## Narrow screens (there is no mobile design)
 
