@@ -1,4 +1,12 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, firstValueFrom } from 'rxjs';
 import { AuthSession } from '../../auth/auth-session';
@@ -10,6 +18,7 @@ import { talentProblem } from '../talent-problem';
 import { Formation, Slot } from './pitch';
 import { ShadowApi } from './shadow-api';
 import { squadModel, suggestionRows } from './shadow-model';
+import { ShadowProblem, problemSentence } from './shadow-problem';
 import { ShadowXi } from './shadow-types';
 import { ShadowCard, ShadowView, ShadowViewModel } from './shadow-view';
 
@@ -43,6 +52,7 @@ interface Opened {
         (toShortlist)="toShortlist()"
         (removeSaved)="remove()"
         (keepSaved)="cancel()"
+        (retrySuggestions)="retrySuggestions()"
       />
     } @else if (answer.isLoading()) {
       <div class="mx-state-row"><mx-matchday-card kind="loading" heading /></div>
@@ -96,17 +106,31 @@ export class ShadowPage {
     },
     stream: ({ params }) => this.api.suggestions(params.slot),
   });
-  private readonly suggestions = computed(() =>
-    this.suggested.hasValue() ? suggestionRows(this.suggested.value()) : [],
-  );
+  // While the same slot is asked about again, the rows stay, so that what was
+  // pressed does not vanish from under a sentence or the keyboard.
+  private readonly suggestions = linkedSignal<
+    { slot: Slot | null; rows: ShadowViewModel['suggestions'] | null; failed: boolean },
+    ShadowViewModel['suggestions']
+  >({
+    source: () => ({
+      slot: this.selected(),
+      rows: this.suggested.hasValue() ? suggestionRows(this.suggested.value()) : null,
+      failed: !!this.suggested.error(),
+    }),
+    computation: ({ slot, rows, failed }, before) => {
+      if (rows) return rows;
+      return !failed && before?.source.slot === slot ? before.value : [];
+    },
+  });
 
   private readonly opened = signal<Opened | null>(null);
   /** What the block is waiting for: a place to move to, or a yes to "Remove". */
   private readonly asked = signal<'move' | 'remove' | null>(null);
   /** How many left the pitch at the last change of formation. */
   private readonly moved = signal(0);
-  /** One change at a time: what is pressed meanwhile does nothing. */
-  private busy = false;
+  /** The control whose change is saving. One at a time: other presses do nothing. */
+  private readonly busy = signal<string | null>(null);
+  private readonly problem = signal<ShadowProblem | null>(null);
 
   protected readonly view = computed<ShadowViewModel | null>(() => {
     const squad = this.squad();
@@ -118,6 +142,9 @@ export class ShadowPage {
       suggesting: !this.suggested.hasValue(),
       card: this.card(),
       moved: this.moved(),
+      busy: this.busy(),
+      problem: this.problem(),
+      suggestProblem: this.suggested.error() ? problemSentence(this.suggested.error()) : '',
     };
   });
 
@@ -146,12 +173,19 @@ export class ShadowPage {
       const error = this.answer.error() ?? this.suggested.error();
       if (error) untracked(() => this.holdBack(error));
     });
+    // The formation was changed elsewhere: say so, and read the squad again.
+    effect(() => {
+      const error = this.suggested.error();
+      if (error && talentProblem(error).kind === 'invalid') {
+        untracked(() => this.slotGone(problemSentence(error)));
+      }
+    });
   }
 
   /** A place on the pitch was pressed: where to move to, or the slot to look at. */
   protected choose(slot: Slot): void {
     const squad = this.squad();
-    if (!squad || this.busy) return;
+    if (!squad || this.busy()) return;
     const card = this.card();
     if (card?.moving) return this.move(card, slot);
     const player = squad.slots.find((place) => place.slot === slot)?.player;
@@ -161,7 +195,7 @@ export class ShadowPage {
 
   /** A shortlist row or a suggestion was pressed. */
   protected look(id: string): void {
-    if (this.busy) return;
+    if (this.busy()) return;
     const saved = this.squad()?.shortlist.some((player) => player.id === id);
     this.open({ id, from: saved ? 'shortlist' : 'suggestions' });
   }
@@ -170,20 +204,38 @@ export class ShadowPage {
     this.opened.set(opened);
     this.asked.set(null);
     this.moved.set(0);
+    this.problem.set(null);
   }
 
   protected startMove(): void {
-    if (!this.busy) this.asked.set('move');
+    this.ask('move');
   }
 
   protected cancel(): void {
-    if (!this.busy) this.asked.set(null);
+    this.ask(null);
+  }
+
+  private ask(asked: 'move' | 'remove' | null): void {
+    if (this.busy()) return;
+    this.asked.set(asked);
+    this.problem.set(null);
+  }
+
+  protected retrySuggestions(): void {
+    this.suggested.reload();
+  }
+
+  private slotGone(text: string): void {
+    if (this.problem()?.text === text) return; // once: no reading in a circle
+    this.problem.set({ at: 'panel', id: null, text });
+    this.answer.reload();
   }
 
   /** To the pressed slot. Its own slot is the same as "Cancel". */
   private move(card: ShadowCard, slot: Slot): void {
     if (slot === card.slot) return this.cancel();
     void this.change(
+      { busy: `slot:${slot}`, at: 'card', id: null },
       () => this.api.place(slot, card.player.id),
       () => {
         this.picked.set(null);
@@ -196,6 +248,7 @@ export class ShadowPage {
     const slot = this.card()?.slot;
     if (!slot) return;
     void this.change(
+      { busy: 'shortlist', at: 'card', id: null },
       () => this.api.empty(slot),
       // The emptied slot stays selected, ready for someone else.
       () => {
@@ -207,10 +260,11 @@ export class ShadowPage {
 
   protected remove(): void {
     const card = this.card();
-    if (!card?.saved || this.busy) return;
+    if (!card?.saved || this.busy()) return;
     // A player on the pitch is asked about first; one on the shortlist goes at once.
-    if (card.slot && !card.confirming) return this.asked.set('remove');
+    if (card.slot && !card.confirming) return this.ask('remove');
     void this.change(
+      { busy: 'remove', at: 'card', id: null },
       () => this.api.remove(card.player.id),
       () => this.opened.set(null),
     );
@@ -219,8 +273,10 @@ export class ShadowPage {
   protected place(playerId: string): void {
     const slot = this.selected();
     if (!slot) return;
+    const row = this.squad()!.shortlist.some((player) => player.id === playerId);
     // Then on to the next empty slot, so that a second "+" replaces no one.
     void this.change(
+      { busy: `add:${playerId}`, at: row ? 'shortlist' : 'suggestions', id: playerId },
       () => this.api.place(slot, playerId),
       () => this.picked.set(null),
     );
@@ -231,6 +287,7 @@ export class ShadowPage {
     if (!squad || squad.formation === formation) return;
     const onPitch = squad.slots.flatMap(({ player }) => (player ? [player.id] : []));
     void this.change(
+      { busy: `formation:${formation}`, at: 'formation', id: null },
       () => this.api.setFormation(formation),
       (now) => {
         this.picked.set(null);
@@ -245,12 +302,14 @@ export class ShadowPage {
    * was made or refused: the page shows what is saved now.
    */
   private async change(
+    control: { busy: string; at: ShadowProblem['at']; id: string | null },
     send: () => Observable<unknown>,
     done: (now: ShadowXi) => void,
   ): Promise<void> {
-    if (this.busy) return;
-    this.busy = true;
+    if (this.busy()) return;
+    this.busy.set(control.busy);
     this.moved.set(0);
+    this.problem.set(null);
     try {
       let made = true;
       try {
@@ -258,8 +317,10 @@ export class ShadowPage {
       } catch (error) {
         const { kind } = talentProblem(error);
         // Signed out: the interceptor goes to Log in. Held back: the card says why.
-        if (kind === 'signed-out' || kind === 'forbidden') return this.holdBack(error);
+        if (kind === 'signed-out' || this.holdBack(error)) return;
         made = false;
+        const { at, id } = control;
+        this.problem.set({ at, id, text: problemSentence(error) });
       }
       const now = await firstValueFrom(this.api.squad());
       this.answer.value.set(now);
@@ -268,18 +329,19 @@ export class ShadowPage {
       this.answer.reload(); // what is on screen may be out of date
     } finally {
       this.asked.set(null);
-      this.busy = false;
+      this.busy.set(null);
     }
   }
 
-  /** A 403 says why: the card for that reason takes the page. */
-  private holdBack(error: unknown): void {
+  /** A 403 that says why: the card for that reason takes the page. True if so. */
+  private holdBack(error: unknown): boolean {
     const problem = talentProblem(error);
-    if (problem.kind !== 'forbidden') return;
+    if (problem.kind !== 'forbidden') return false;
     if (problem.code === 'email_not_verified') this.held.set('confirm-email');
     else if (problem.code === 'scout_not_verified') this.held.set('verify');
-    else return;
+    else return false;
     // What is remembered about the person is out of date: ask again.
     void this.session.refresh();
+    return true;
   }
 }

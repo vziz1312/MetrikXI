@@ -149,6 +149,7 @@ h3 {
   height: 820px;
   overflow: hidden;
   border-radius: t.$r-22;
+  container-type: inline-size; // for the names' width
 }
 
 .stripe {
@@ -254,7 +255,8 @@ h3 {
 .name {
   padding: t.$sp-2 t.$sp-8;
   overflow: hidden;
-  max-width: 112px;
+  // Less on a narrow pitch: the closest places are 23% of its width apart.
+  max-width: min(112px, calc(21cqw - 2 * #{t.$sp-8}));
   border-radius: t.$r-8;
   background: t.$navy;
   font: 700 t.$fs-13 Barlow;
@@ -325,6 +327,34 @@ h3 {
 .message {
   margin: 0;
   line-height: t.$lh-150;
+}
+
+.error {
+  margin: 0;
+  padding: t.$sp-8 t.$sp-14;
+  border-radius: t.$r-12;
+  background: t.$chalk;
+  color: var(--mx-error);
+  font: 700 t.$fs-15 t.$font-body;
+}
+
+// The control whose change is saving.
+.busy {
+  cursor: progress;
+  animation: saving 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes saving {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 .caption {
@@ -435,6 +465,11 @@ h3 {
 
   .line--box {
     height: 80px;
+  }
+
+  // Lower cards: two rows of 3-5-2 are only 67px apart here.
+  .spot {
+    gap: t.$sp-2;
   }
 
   .circle,

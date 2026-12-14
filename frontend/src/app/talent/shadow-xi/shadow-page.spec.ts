@@ -207,14 +207,6 @@ describe('Shadow XI: slots and suggestions', () => {
     expect(clean(t.q('.panel'))).toContain('No one to suggest for this position yet.');
   });
 
-  it('says nothing about suggestions that could not be read', async () => {
-    const t = await show();
-    await t.reply(suggestionsFor('GK'), { detail: 'busy' }, 503);
-
-    expect(clean(t.q('.panel'))).not.toContain('No one to suggest');
-    expect(clean(t.q('.panel'))).toContain('Bea I.');
-  });
-
   it('offers a pressed suggestion its profile and nothing else', async () => {
     const t = await ready(squad(), CAL);
 
@@ -489,5 +481,145 @@ describe('Shadow XI: a shortlist player', () => {
 
     expect(t.q('.chosen')).toBeNull();
     expect(clean(t.q('.panel'))).not.toContain('Bea I.');
+  });
+});
+
+const alerts = (t: Opened) => Array.from(t.page.querySelectorAll('[role="alert"]'), clean);
+const refused = (code: string, msg = 'x') => ({ detail: [{ loc: ['x'], code, msg }] });
+const NO_PROFILE = 'This profile is no longer available.';
+const WRONG = 'Something went wrong. Try again.';
+const FULL = 'Your Shadow XI is full. Remove a player to save another.';
+const WRONG_SLOT = 'Choose a position from this formation.';
+
+describe('Shadow XI: a change that is refused', () => {
+  const cases: [number, object, Record<string, string>, string][] = [
+    [404, { detail: 'Profile not found.' }, {}, NO_PROFILE],
+    [500, { detail: 'x' }, {}, WRONG],
+    [
+      429,
+      { detail: 'x' },
+      { 'Retry-After': '90' },
+      'Too many attempts. Try again in about 2 minutes.',
+    ],
+    [409, refused('shadow_xi_full'), {}, FULL],
+    [422, refused('unknown_slot', WRONG_SLOT), {}, WRONG_SLOT],
+  ];
+
+  it.each(cases)(
+    'with %i says why, once, and reads the squad',
+    async (status, body, headers, words) => {
+      const t = await ready(squad(), CAL);
+
+      await press(t, '.add');
+      await t.reply(`${XI}/slots/GK`, body, status, headers);
+      await t.reply(XI, squad());
+      await t.reply(suggestionsFor('GK'), suggestions('GK', CAL));
+
+      expect(alerts(t)).toEqual([words]);
+      await t.expectNoRequest(`${XI}/slots/GK`); // never tried again by itself
+
+      await press(t, '[data-slot="GK"]');
+      expect(alerts(t)).toEqual([]);
+    },
+  );
+
+  it('keeps the sentence when the player is gone from the list', async () => {
+    const t = await ready();
+
+    await press(t, '.add');
+    await t.reply(`${XI}/slots/GK`, { detail: 'Profile not found.' }, 404);
+    const now = squad();
+    now.shortlist = [];
+    await t.reply(XI, now);
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(alerts(t)).toEqual([NO_PROFILE]);
+    expect(clean(t.q('.panel'))).not.toContain('Bea I.');
+  });
+
+  it.each([
+    ['To shortlist', `${XI}/slots/LCB`],
+    ['Remove', `${XI}/players/a`],
+  ])('keeps the block after "%s", with the sentence in it', async (words, url) => {
+    const t = await onCard();
+
+    await button(t, words);
+    if (words === 'Remove') await button(t, 'Remove');
+    await t.reply(url, { detail: 'x' }, 500);
+    await t.reply(XI, squad());
+    await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+
+    expect(clean(t.q('.chosen [role="alert"]'))).toBe(WRONG);
+    expect(actions(t)).toEqual(['View profile', 'Move', 'To shortlist', 'Remove']);
+  });
+
+  it('says why a move was refused', async () => {
+    const t = await onCard();
+
+    await button(t, 'Move');
+    t.q<HTMLButtonElement>('[data-slot="CM"]')!.click();
+    await t.refresh();
+    await t.reply(`${XI}/slots/CM`, { detail: 'x' }, 429, { 'Retry-After': '7200' });
+    await t.reply(XI, squad());
+    await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+
+    expect(alerts(t)).toEqual(['Too many attempts. Try again in about 2 hours.']);
+  });
+
+  it('says why by the formations', async () => {
+    const t = await ready();
+
+    chip(t, '4-4-2').click();
+    await t.refresh();
+    await t.reply(`${XI}/formation`, { detail: 'x' }, 500);
+    await t.reply(XI, squad());
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(clean(t.q('.top + [role="alert"]'))).toBe(WRONG);
+  });
+
+  it('marks the control as busy until the squad is read', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    expect(t.q('.add')!.getAttribute('aria-busy')).toBe('true');
+    await answer(t, `${XI}/slots/GK`);
+    await t.reply(XI, squad());
+
+    expect(t.q('[aria-busy]')).toBeNull();
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+  });
+});
+
+describe('Shadow XI: suggestions that cannot be read', () => {
+  it('says so, and tries again on request only', async () => {
+    const t = await show();
+    await t.reply(suggestionsFor('GK'), { detail: 'busy' }, 503);
+
+    expect(alerts(t)).toEqual([WRONG]);
+    expect(clean(t.q('.panel'))).not.toContain('No one to suggest');
+    expect(clean(t.q('.panel'))).toContain('Bea I.');
+    await t.expectNoRequest(suggestionsFor('GK'));
+
+    await press(t, '.retry');
+    await t.reply(suggestionsFor('GK'), suggestions('GK', CAL));
+
+    expect(alerts(t)).toEqual([]);
+    expect(clean(t.q('.panel'))).toContain('Cal I.');
+  });
+
+  it('says how long to wait', async () => {
+    const t = await show();
+    await t.reply(suggestionsFor('GK'), { detail: 'x' }, 429, { 'Retry-After': '40' });
+
+    expect(alerts(t)).toEqual(['Too many attempts. Try again in about 1 minute.']);
+  });
+
+  it('reads the squad again when the slot is not in the formation any more', async () => {
+    const t = await show();
+    await t.reply(suggestionsFor('GK'), refused('unknown_slot', WRONG_SLOT), 422);
+    await t.reply(XI, squad());
+
+    expect(alerts(t)).toContain(WRONG_SLOT);
   });
 });

@@ -71,6 +71,9 @@ const base: ShadowViewModel = {
   card: null,
   listFull: false,
   moved: 0,
+  busy: null,
+  problem: null,
+  suggestProblem: '',
 };
 
 const full: ShadowViewModel = {
@@ -142,6 +145,14 @@ export const STATES: Record<string, ShadowViewModel> = {
   'card-unknown': { ...withCard, card: { ...chosen, fit: null } },
   'card-move': { ...withCard, card: { ...chosen, moving: true } },
   'card-remove': { ...withCard, card: { ...chosen, confirming: true } },
+  // A card action refused, and suggestions that could not be read.
+  failed: {
+    ...withCard,
+    suggestions: [],
+    suggesting: true,
+    problem: { at: 'card', id: null, text: 'Too many attempts. Try again in about 2 hours.' },
+    suggestProblem: 'Something went wrong. Try again.',
+  },
   'card-shortlist': {
     ...base,
     card: {

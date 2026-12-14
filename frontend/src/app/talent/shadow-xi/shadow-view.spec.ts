@@ -26,6 +26,9 @@ const model = (changes: Partial<ShadowViewModel> = {}): ShadowViewModel => ({
   card: null,
   listFull: false,
   moved: 0,
+  busy: null,
+  problem: null,
+  suggestProblem: '',
   ...changes,
 });
 
@@ -41,6 +44,16 @@ function draw(view: ShadowViewModel) {
   const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
   return { fixture, page, all, text, spot: (slot: Slot) => all(`[data-slot="${slot}"]`)[0] };
 }
+
+const card = (changes: Partial<ShadowCard> = {}): ShadowCard => ({
+  player: ana,
+  slot: 'LCB',
+  fit: 74,
+  moving: false,
+  confirming: false,
+  saved: true,
+  ...changes,
+});
 
 describe('The Shadow XI view', () => {
   it('draws the eleven slots where the formation puts them', () => {
@@ -105,15 +118,6 @@ describe('The Shadow XI view', () => {
     expect(asked).toEqual(['4-4-2', 'ST', 'b', 'c']);
   });
 
-  const card = (changes: Partial<ShadowCard> = {}): ShadowCard => ({
-    player: ana,
-    slot: 'LCB',
-    fit: 74,
-    moving: false,
-    confirming: false,
-    saved: true,
-    ...changes,
-  });
   const actions = (page: HTMLElement) =>
     Array.from(page.querySelectorAll('.chosen .button'), (button) => button.textContent!.trim());
 
@@ -243,5 +247,96 @@ describe('The Shadow XI view', () => {
 
     const none = draw(model());
     expect(none.text(none.page)).not.toContain('moved to your shortlist');
+  });
+});
+
+/** A pointer's click carries a count; the keyboard's carries none. */
+const click = (element: Element, detail = 0) =>
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+const focused = () => document.activeElement as HTMLElement;
+
+describe('The Shadow XI view: keyboard and phones', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('names every row and action in full', () => {
+    const { all } = draw(model({ card: card() }));
+    const names = all('.row__open, .chosen .button').map((one) => one.getAttribute('aria-label'));
+
+    expect(names).toEqual([
+      'View profile: Ana Invented',
+      'Move: Ana Invented',
+      'To shortlist: Ana Invented',
+      'Remove: Ana Invented',
+      'Ana Invented, LB · left foot · 19 · Sfax',
+      'Ana Invented, LB · left foot · 19 · Sfax',
+    ]);
+  });
+
+  it('takes the keyboard to the block of a pressed player, and a mouse nowhere', async () => {
+    const { fixture, spot } = draw(model({ card: card() }));
+    spot('LCB').focus();
+
+    click(spot('LCB'), 1);
+    await fixture.whenStable();
+    expect(focused()).toBe(spot('LCB'));
+
+    click(spot('LCB'));
+    await fixture.whenStable();
+    expect(focused().classList).toContain('chosen');
+  });
+
+  it('takes a phone to the panel at any tap on the pitch', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 600px)' }));
+    const { fixture, spot } = draw(model());
+
+    click(spot('LB'), 1);
+    await fixture.whenStable();
+
+    expect(focused().classList).toContain('panel');
+  });
+
+  it.each([
+    ['[data-move]', { moving: true }, '[data-cancel]'],
+    ['[data-remove]', { confirming: true }, '[data-keep]'],
+  ])('moves the keyboard on from %s', async (pressed, changes, next) => {
+    const { fixture, page } = draw(model({ card: card() }));
+    const redraw = () => fixture.componentRef.setInput('view', model({ card: card(changes) }));
+    fixture.componentInstance.startMove.subscribe(redraw);
+    fixture.componentInstance.removeSaved.subscribe(redraw);
+
+    click(page.querySelector(pressed)!);
+    await fixture.whenStable();
+
+    expect(focused()).toBe(page.querySelector(next));
+  });
+
+  it('keeps the keyboard in the panel when saving takes the row away', async () => {
+    const { fixture, page } = draw(model({ busy: 'add:b' }));
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[aria-busy="true"]')!.focus();
+
+    fixture.componentRef.setInput('view', model({ suggestions: [] }));
+    await fixture.whenStable();
+
+    expect(focused()).toBe(page.querySelector('.panel'));
+  });
+
+  it('shows what is saving on its control, and says so', () => {
+    const { page, all, text } = draw(model({ busy: 'add:b' }));
+
+    expect(all('[aria-busy="true"]')).toHaveLength(1);
+    expect(text(page.querySelector('.visually-hidden[role="status"]')!)).toBe('Saving…');
+  });
+
+  it.each([
+    [{ at: 'suggestions', id: 'b' }, '.row + .error'],
+    [{ at: 'suggestions', id: 'gone' }, 'h2 ~ .error'],
+    [{ at: 'card', id: null }, '.chosen .error'],
+    [{ at: 'formation', id: null }, '.top + .error'],
+  ] as const)('puts the sentence of %o by it', (where, selector) => {
+    const { page, all, text } = draw(model({ card: card(), problem: { ...where, text: 'No.' } }));
+
+    expect(all('[role="alert"]')).toHaveLength(1);
+    expect(text(page.querySelector(selector)!)).toBe('No.');
   });
 });

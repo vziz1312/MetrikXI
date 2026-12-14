@@ -14,6 +14,8 @@
         class="formation"
         [class.formation--on]="formation === view().formation"
         [attr.aria-pressed]="formation === view().formation"
+        [class.busy]="is('formation:' + formation)"
+        [attr.aria-busy]="is('formation:' + formation) || null"
         (click)="this.formation.emit(formation)"
       >
         {{ formation }}
@@ -21,6 +23,10 @@
     }
   </div>
 </div>
+
+@if (problemPlace() === 'formation') {
+  <ng-container [ngTemplateOutlet]="alert" />
+}
 
 <div class="stats">
   <div class="stat">
@@ -66,7 +72,9 @@
         [attr.aria-label]="
           spot.player ? spot.player.fullName + ', ' + spot.label : 'Empty ' + spot.label + ' slot'
         "
-        (click)="slot.emit(spot.slot)"
+        [class.busy]="is('slot:' + spot.slot)"
+        [attr.aria-busy]="is('slot:' + spot.slot) || null"
+        (click)="pressSlot(spot.slot, !!spot.player, $event)"
       >
         @if (spot.player; as player) {
           <span class="circle" [class.circle--selected]="spot.slot === view().selected">{{
@@ -85,9 +93,12 @@
     }
   </div>
 
-  <section class="panel">
+  <section class="panel" tabindex="-1" aria-label="Players">
+    @if (problemPlace() === 'panel') {
+      <ng-container [ngTemplateOutlet]="alert" />
+    }
     @if (view().card; as card) {
-      <div class="chosen" role="group" [attr.aria-label]="card.player.fullName">
+      <div class="chosen" role="group" tabindex="-1" [attr.aria-label]="card.player.fullName">
         <h3>{{ card.player.fullName }}</h3>
         <div class="row__line">{{ card.player.line }}</div>
         @if (cardSlot(); as label) {
@@ -101,7 +112,12 @@
         @if (card.moving) {
           <p class="message" role="status">Choose a position on the pitch.</p>
           <div class="buttons">
-            <button type="button" class="button button--outline" (click)="stopMove.emit()">
+            <button
+              type="button"
+              class="button button--outline"
+              data-cancel
+              (click)="pressCancel()"
+            >
               Cancel
             </button>
           </div>
@@ -110,30 +126,66 @@
             Remove {{ card.player.fullName }} from your Shadow XI?
           </p>
           <div class="buttons">
-            <button type="button" class="button" (click)="removeSaved.emit()">Remove</button>
-            <button type="button" class="button button--outline" (click)="keepSaved.emit()">
+            <button
+              type="button"
+              class="button"
+              [class.busy]="is('remove')"
+              [attr.aria-busy]="is('remove') || null"
+              [attr.aria-label]="'Remove: ' + card.player.fullName"
+              (click)="pressRemove()"
+            >
+              Remove
+            </button>
+            <button type="button" class="button button--outline" data-keep (click)="pressKeep()">
               Cancel
             </button>
           </div>
         } @else {
           <div class="buttons">
-            <a class="button mx-pill-link" [routerLink]="['/open-talent', card.player.id]"
+            <a
+              class="button mx-pill-link"
+              [attr.aria-label]="'View profile: ' + card.player.fullName"
+              [routerLink]="['/open-talent', card.player.id]"
               >View profile</a
             >
             @if (card.slot) {
-              <button type="button" class="button button--outline" (click)="startMove.emit()">
+              <button
+                type="button"
+                class="button button--outline"
+                data-move
+                [attr.aria-label]="'Move: ' + card.player.fullName"
+                (click)="pressMove()"
+              >
                 Move
               </button>
-              <button type="button" class="button button--outline" (click)="toShortlist.emit()">
+              <button
+                type="button"
+                class="button button--outline"
+                [class.busy]="is('shortlist')"
+                [attr.aria-busy]="is('shortlist') || null"
+                [attr.aria-label]="'To shortlist: ' + card.player.fullName"
+                (click)="toShortlist.emit()"
+              >
                 To shortlist
               </button>
             }
             @if (card.saved) {
-              <button type="button" class="button button--outline" (click)="removeSaved.emit()">
+              <button
+                type="button"
+                class="button button--outline"
+                data-remove
+                [class.busy]="is('remove')"
+                [attr.aria-busy]="is('remove') || null"
+                [attr.aria-label]="'Remove: ' + card.player.fullName"
+                (click)="pressRemove()"
+              >
                 Remove
               </button>
             }
           </div>
+        }
+        @if (problemPlace() === 'card') {
+          <ng-container [ngTemplateOutlet]="alert" />
         }
       </div>
     }
@@ -141,8 +193,9 @@
     @if (movedLine(); as line) {
       <p class="message" role="status">{{ line }}</p>
     }
-    @if (view().listFull) {
-      <p class="message" role="status">Your Shadow XI is full. Remove a player to save another.</p>
+    <!-- Not twice, when a refusal has just said it. -->
+    @if (view().listFull && view().problem?.text !== listFullSentence) {
+      <p class="message" role="status">{{ listFullSentence }}</p>
     }
 
     @if (selectedLabel(); as label) {
@@ -150,9 +203,30 @@
       @if (hasFit()) {
         <div class="caption">{{ view().fitCaption }}</div>
       }
+      @if (problemPlace() === 'suggestions') {
+        <ng-container [ngTemplateOutlet]="alert" />
+      }
+      @if (view().suggestProblem) {
+        <p class="error" role="alert">{{ view().suggestProblem }}</p>
+        <div class="buttons">
+          <button
+            type="button"
+            class="button button--outline retry"
+            aria-label="Try again: suggestions"
+            (click)="pressRetry()"
+          >
+            Try again
+          </button>
+        </div>
+      }
       @for (player of view().suggestions; track player.id) {
         <div class="row">
-          <button type="button" class="row__open" (click)="pick.emit(player.id)">
+          <button
+            type="button"
+            class="row__open"
+            [attr.aria-label]="player.fullName + ', ' + player.line"
+            (click)="pressRow(player.id)"
+          >
             <span class="avatar avatar--suggested" aria-hidden="true">{{ player.initials }}</span>
             <span class="row__who">
               <span class="row__name">{{ player.name }}</span>
@@ -167,12 +241,17 @@
             type="button"
             class="add"
             [disabled]="view().listFull"
+            [class.busy]="is('add:' + player.id)"
+            [attr.aria-busy]="is('add:' + player.id) || null"
             [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
             (click)="place.emit(player.id)"
           >
             +
           </button>
         </div>
+        @if (problemPlace() === 'row:' + player.id) {
+          <ng-container [ngTemplateOutlet]="alert" />
+        }
       } @empty {
         @if (!view().suggesting) {
           <p class="message">No one to suggest for this position yet.</p>
@@ -194,9 +273,17 @@
       </div>
     } @else if (view().shortlist.length) {
       <h2 class="shortlist">Your shortlist</h2>
+      @if (problemPlace() === 'shortlist') {
+        <ng-container [ngTemplateOutlet]="alert" />
+      }
       @for (player of view().shortlist; track player.id) {
         <div class="row">
-          <button type="button" class="row__open" (click)="pick.emit(player.id)">
+          <button
+            type="button"
+            class="row__open"
+            [attr.aria-label]="player.fullName + ', ' + player.line"
+            (click)="pressRow(player.id)"
+          >
             <span class="avatar" aria-hidden="true">{{ player.initials }}</span>
             <span class="row__who">
               <span class="row__name">{{ player.name }}</span>
@@ -207,6 +294,8 @@
             <button
               type="button"
               class="add"
+              [class.busy]="is('add:' + player.id)"
+              [attr.aria-busy]="is('add:' + player.id) || null"
               [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
               (click)="place.emit(player.id)"
             >
@@ -214,7 +303,16 @@
             </button>
           }
         </div>
+        @if (problemPlace() === 'row:' + player.id) {
+          <ng-container [ngTemplateOutlet]="alert" />
+        }
       }
     }
   </section>
 </div>
+
+<div class="visually-hidden" role="status">{{ view().busy ? 'Saving…' : '' }}</div>
+
+<ng-template #alert>
+  <p class="error" role="alert">{{ view().problem?.text }}</p>
+</ng-template>

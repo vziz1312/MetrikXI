@@ -428,6 +428,7 @@ const SHADOW = [
   'card-unknown',
   'card-move',
   'card-remove',
+  'failed',
   'card-shortlist',
   'moved',
 ];

@@ -53,6 +53,9 @@ const VIEW: ShadowViewModel = {
   card: null,
   listFull: false,
   moved: 0,
+  busy: null,
+  problem: null,
+  suggestProblem: '',
 };
 
 @Component({
