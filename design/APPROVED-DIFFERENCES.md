@@ -267,7 +267,7 @@ R8 was added, approved by the owner, on 13 December 2026.
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. (P31, since contact requests) |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. MetrikXI checks each scout by hand before they can search. |
-| W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. Until step 10b: then the drawn sentence returns, with one saying the list is private. |
+| W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Drop talents into your Shadow XI. Your list is private. (The drawn sentence, then one more, approved on 14 December 2026 with Shadow XI step 10b) |
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | As drawn (P32, since contact requests) |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
@@ -553,8 +553,7 @@ The places of D22, left and top in %:
 Two rules for every word and screen:
 
 - **Nothing may suggest that a talent is told, or that anyone else sees a scout's list.**
-- **How it works must say that the list is private** (with step 10b; the exact sentence is
-  approved then).
+- **How it works says that the list is private:** "Your list is private." (step 10b, row W7).
 
 Also approved: admins use the page and the Save buttons, with no header link for them.
 
@@ -595,7 +594,7 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Contact request wording P31 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. |
 | Public pages wording W5 | Get verified | Sign up |
 | Public pages wording W5 | Tell us your club or academy. VAR check takes under a day. | Create a scout account. MetrikXI checks each scout by hand before they can search. |
-| Public pages wording W7 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
+| Public pages wording W7 | Drop talents into your Shadow XI. | Drop talents into your Shadow XI. Your list is private. |
 | Public pages wording W9 | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | Public pages wording W10 | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
 | Public pages wording W11 | Yes. A parent or guardian approves your account and is copied on every scout request. | No. You must be 18 or over to use MetrikXI. |
@@ -917,7 +916,7 @@ Look at each one again before launch.
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
 | 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Form guide, Coach's word. Talent twins: "Coach endorsed". |
-| 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewritten in step 10b, when the page works: "Drop talents into your Shadow XI.", and it must say the list is private. |
+| 5 | Done: no "Coming later" lines | How it works, scout step 3 was rewritten in step 10b: "Drop talents into your Shadow XI. Your list is private." (W7). |
 | 6 | Signal wording | Done: looked at again with item 15. The third card now says "no new requests" (step 15, difference 4); the lead and first card are still true. |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. Rules 04 promises that such an account is removed once we find out: remove it with `python -m app.cli delete_account`, not `disable`, which keeps all their data. The promise holds only while the owner really reads the reports and the report inbox. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
