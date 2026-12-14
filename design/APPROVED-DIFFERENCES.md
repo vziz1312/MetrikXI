@@ -514,7 +514,7 @@ account email with a scout, so "nobody" said too much.
 
 ## Shadow XI
 
-Approved by the owner on 14 December 2026: D1 to D22 and the two rules under the table.
+Approved by the owner on 14 December 2026: D1 to D24 and the two rules under the table.
 The board is `features/ShadowXI`; the page is `/scout/shadow-xi`, for verified scouts and
 admins (`can_discover`). Each row is built in its own step, so a row here is what the page
 must do, not a claim that it already does.
@@ -543,6 +543,8 @@ must do, not a claim that it already does.
 | D20 | Saved buttons | "Save to Shadow XI" (profile), "Save" (twins) | Becomes "Saved", filled periwinkle with navy text. Tapping it removes at once if the player is only on the shortlist, and asks first if they are on the pitch | |
 | D21 | Below 600px | (no phone design) | The pitch first and the panel below; a pitch about 560px tall with 44px circles; long names cut with "…"; a smaller headline and less padding; the number boxes wrap. Tapping a slot moves focus to the panel | No sideways scrolling |
 | D22 | 4-4-2 and 3-5-2 | Only 4-3-3 | The places in the table below | |
+| D23 | A tapped suggestion | (nothing) | The block of D7 with "View profile" | A scout may look before saving |
+| D24 | "Remove" in the block of D7 | (undrawn) | Asks first for a player on the pitch, and removes at once for one on the shortlist | As "Saved" does (D20) |
 
 The places of D22, left and top in %:
 

@@ -295,6 +295,17 @@ describe('the list in the document', () => {
     assert.equal(approved['features/ShadowXI'].length, 5);
   });
 
+  it('has every Shadow XI difference the owner approved, once', () => {
+    const file = new URL('../../design/APPROVED-DIFFERENCES.md', import.meta.url);
+    const section = readFileSync(file, 'utf8')
+      .split(/^## Shadow XI\r?$/m)[1]
+      .split(/^## /m)[0];
+    assert.deepEqual(
+      Array.from(section.matchAll(/^\| (D\d+) \|/gm), (row) => row[1]),
+      Array.from({ length: 24 }, (_, index) => `D${index + 1}`),
+    );
+  });
+
   it('applies every real change to its artboard, HTML checked against its row', () => {
     for (const [artboard, changes] of Object.entries(loadApproved())) {
       const file = new URL(`../../design/canvas-spec/${artboard}.dc.html`, import.meta.url);
