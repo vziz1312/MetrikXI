@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FORMATIONS, Formation, PITCHES, Slot, slotLabel } from './pitch';
 
 export interface ShadowPlayer {
@@ -10,6 +11,17 @@ export interface ShadowPlayer {
   fullName: string;
   /** "LB · left foot · 18 · Bizerte" */
   line: string;
+}
+
+/** The block for the card or the shortlist row that was pressed. */
+export interface ShadowCard {
+  player: ShadowPlayer;
+  /** null for a shortlist row. */
+  slot: Slot | null;
+  /** null for the goalkeeper's slot, or an unrated skill. */
+  fit: number | null;
+  /** "Move" was pressed: the next place pressed on the pitch gets the player. */
+  moving: boolean;
 }
 
 export interface ShadowViewModel {
@@ -27,6 +39,11 @@ export interface ShadowViewModel {
   shortlist: ShadowPlayer[];
   /** Shown only with a percentage. */
   fitCaption: string;
+  card: ShadowCard | null;
+  /** 50 or more saved: no one new can be saved. */
+  listFull: boolean;
+  /** How many left the pitch at the last change of formation. */
+  moved: number;
 }
 
 /**
@@ -35,6 +52,7 @@ export interface ShadowViewModel {
  */
 @Component({
   selector: 'mx-shadow-view',
+  imports: [RouterLink],
   styleUrl: './shadow-view.scss',
   templateUrl: './shadow-view.html',
 })
@@ -46,6 +64,13 @@ export class ShadowView {
   readonly slot = output<Slot>();
   /** "+" on a row: the player's ID. It goes to the selected slot. */
   readonly place = output<string>();
+  /** A shortlist row was pressed: the player's ID. */
+  readonly pick = output<string>();
+  // The buttons of the card block. It is about `view().card`.
+  readonly startMove = output<void>();
+  readonly stopMove = output<void>();
+  readonly toShortlist = output<void>();
+  readonly removeSaved = output<void>();
 
   protected readonly formations = FORMATIONS;
   protected readonly stripes = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -62,6 +87,21 @@ export class ShadowView {
     const selected = this.view().selected;
     return selected ? slotLabel(selected) : null;
   });
+
+  /** What the card block says about its slot: nothing for a row or a goalkeeper. */
+  protected readonly cardSlot = computed(() => {
+    const slot = this.view().card?.slot;
+    return slot && slot !== 'GK' ? slotLabel(slot) : null;
+  });
+
+  protected readonly movedLine = computed(() => {
+    const count = this.view().moved;
+    return count ? `${count} ${count === 1 ? 'player' : 'players'} moved to your shortlist.` : '';
+  });
+
+  protected readonly nobodySaved = computed(
+    () => !this.view().filled && !this.view().shortlist.length,
+  );
 
   protected readonly hasFit = computed(() =>
     this.view().suggestions.some((player) => player.fit !== null),

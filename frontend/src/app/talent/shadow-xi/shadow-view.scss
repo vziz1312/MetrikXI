@@ -27,7 +27,8 @@
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-family: t.$font-headline;
   font-weight: 900;
@@ -51,6 +52,12 @@ h2 {
 
 .shortlist {
   font-size: t.$fs-28;
+}
+
+h3 {
+  font-size: t.$fs-28;
+  line-height: t.$lh-100;
+  overflow-wrap: anywhere;
 }
 
 .intro p {
@@ -273,6 +280,53 @@ h2 {
   background: t.$card;
 }
 
+// The block for the pressed card or row.
+.chosen {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-10;
+  padding: t.$sp-16;
+  border-radius: t.$r-14;
+  background: t.$navy;
+}
+
+.chosen__unknown {
+  color: t.$periwinkle;
+  font-weight: 700;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$sp-10;
+}
+
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$tap-48;
+  padding: 0 t.$sp-22;
+  border: 0;
+  border-radius: t.$r-24;
+  background: t.$coral;
+  color: t.$navy;
+  font: 700 t.$fs-15 t.$font-body;
+  text-decoration: none;
+}
+
+.button--outline {
+  border: 2px solid t.$periwinkle;
+  background: transparent;
+  color: t.$chalk;
+}
+
+.message {
+  margin: 0;
+  line-height: t.$lh-150;
+}
+
 .caption {
   color: t.$periwinkle;
   font-size: t.$fs-14;
@@ -303,6 +357,21 @@ h2 {
   text-transform: uppercase;
 }
 
+// The name side of a shortlist row is pressed for its actions.
+.row__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: t.$sp-12;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
 .avatar--suggested {
   background: t.$coral;
 }
@@ -314,10 +383,12 @@ h2 {
 }
 
 .row__name {
+  display: block;
   font-weight: 700;
 }
 
 .row__line {
+  display: block;
   color: t.$periwinkle;
   font-size: t.$fs-14;
 }
@@ -338,4 +409,62 @@ h2 {
   background: transparent;
   color: t.$chalk;
   font: 700 t.$fs-20 Barlow;
+}
+
+.add:disabled {
+  opacity: 0.4;
+  filter: none;
+  cursor: default;
+}
+
+// Phones (D21). There is no phone artboard.
+@media (max-width: 600px) {
+  h1 {
+    font-size: t.$fs-56;
+  }
+
+  .pitch {
+    flex-basis: 100%;
+    height: 560px;
+  }
+
+  .line--circle {
+    width: 110px;
+    height: 110px;
+  }
+
+  .line--box {
+    height: 80px;
+  }
+
+  .circle,
+  .circle--empty {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    font-size: t.$fs-19;
+  }
+
+  .name {
+    box-sizing: border-box; // the padding is inside the width
+    max-width: min(66px, 17vw);
+    padding: t.$sp-2 t.$sp-4;
+    font-size: t.$fs-12;
+  }
+
+  .vacant {
+    font-size: t.$fs-12;
+  }
+
+  .panel {
+    padding: t.$sp-18;
+  }
+}
+
+// The narrowest phones: the cards must still not touch.
+@media (max-width: 360px) {
+  .name,
+  .vacant {
+    font-size: t.$fs-11;
+  }
 }

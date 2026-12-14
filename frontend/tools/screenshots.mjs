@@ -3,6 +3,8 @@
 // and at 375px. Every person, message and number here is made up, and adult.
 //
 //   node tools/screenshots.mjs        -> dist/screenshots/ (ignored by Git)
+//
+// Shadow XI, at the end, also needs the design build (`npm run design:check`).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -405,5 +407,81 @@ try {
 } finally {
   await browser.close();
   await server.close();
+}
+
+// --- Shadow XI ---
+// The real page does not exist yet, so these are the design build's fixtures
+// (src/app/canvas/shadow-xi): run `npm run design:check` first. The header is the
+// artboard's, not the site's.
+
+const design = join(frontend, 'dist/design/browser');
+if (!existsSync(join(design, 'index.html'))) throw new Error('Run `npm run design:check` first.');
+
+const SHADOW = [
+  '433',
+  '442',
+  '352',
+  'empty',
+  'full',
+  'list-full',
+  'card',
+  'card-unknown',
+  'card-move',
+  'card-shortlist',
+  'moved',
+];
+
+/** Pairs of cards on the pitch that touch, and cards that leave it. */
+const CROWDED = `(() => {
+  const pitch = document.querySelector('.pitch').getBoundingClientRect();
+  const cards = [...document.querySelectorAll('.spot')].map((one) => [
+    one.dataset.slot, one.getBoundingClientRect()]);
+  const found = cards
+    .filter(([, a]) => a.left < pitch.left || a.right > pitch.right
+      || a.top < pitch.top || a.bottom > pitch.bottom)
+    .map(([slot]) => slot + ' leaves the pitch');
+  cards.forEach(([one, a], i) => cards.slice(i + 1).forEach(([other, b]) => {
+    if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+      found.push(one + ' touches ' + other);
+    }
+  }));
+  return found;
+})()`;
+
+const drawn = await serve({ app: design, spec: join(frontend, '../design/canvas-spec') });
+const second = await openBrowser();
+try {
+  for (const state of SHADOW) {
+    // 320px is only checked, not kept.
+    for (const width of [1280, 375, 320]) {
+      const height = width === 1280 ? 900 : 812;
+      await second.open(`${drawn.url}/__design/shadow-xi?state=${state}`, {
+        width,
+        height,
+        ready: 'mx-shadow-view .pitch',
+      });
+      const size = await second.measure('body');
+      const crowded = await second.evaluate(CROWDED);
+      const name = `shadow-${state}-${width}.png`;
+      if (width !== 320) {
+        const png = await second.screenshot({
+          x: 0,
+          y: 0,
+          width,
+          height: Math.max(height, size.pageHeight),
+        });
+        writeFileSync(join(out, name), png);
+      }
+      const sideways = size.pageWidth > width ? `  SCROLLS SIDEWAYS: ${size.pageWidth}px` : '';
+      console.log(
+        `${width === 320 ? `(checked at 320) ${state}` : name}  ` +
+          `${size.pageWidth}x${size.pageHeight}${sideways}` +
+          (crowded.length ? `  CROWDED: ${crowded.join(', ')}` : ''),
+      );
+    }
+  }
+} finally {
+  await second.close();
+  await drawn.close();
 }
 console.log(`\nSaved in ${out}`);

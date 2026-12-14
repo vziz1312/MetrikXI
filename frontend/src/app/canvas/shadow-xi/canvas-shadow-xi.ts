@@ -1,9 +1,11 @@
 // features/ShadowXI with the artboard's own words, for the design build only.
 // Every person and number here is invented, as in the artboard. The ages under
-// 18 are drawn, and never come from the API.
-import { Component } from '@angular/core';
+// 18 are drawn, and never come from the API. ?state= shows the states the
+// artboard does not draw (canvas-shadow-states.ts).
+import { Component, computed, input } from '@angular/core';
 import { Slot } from '../../talent/shadow-xi/pitch';
 import { ShadowPlayer, ShadowView, ShadowViewModel } from '../../talent/shadow-xi/shadow-view';
+import { STATES } from './canvas-shadow-states';
 
 const player = (initials: string, name: string, line = ''): ShadowPlayer => ({
   id: initials,
@@ -47,6 +49,9 @@ const VIEW: ShadowViewModel = {
     player('AM', 'Aziz M.', 'CM · 21 · Sousse'),
   ],
   fitCaption: '% is the average of three self-rated skills for this position.',
+  card: null,
+  listFull: false,
+  moved: 0,
 };
 
 @Component({
@@ -54,8 +59,10 @@ const VIEW: ShadowViewModel = {
   imports: [ShadowView],
   // The artboard's frame is at least this tall (less the header and main's padding).
   styles: ':host { display: flex; flex-direction: column; gap: 28px; min-height: 1161px; }',
-  template: '<mx-shadow-view [view]="view" />',
+  template: '<mx-shadow-view [view]="view()" />',
 })
 export class CanvasShadowXi {
-  protected readonly view = VIEW;
+  readonly state = input<string>();
+
+  protected readonly view = computed(() => STATES[this.state() ?? ''] ?? VIEW);
 }

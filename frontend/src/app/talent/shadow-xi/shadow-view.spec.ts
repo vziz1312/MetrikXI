@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { PITCHES, Slot } from './pitch';
-import { ShadowPlayer, ShadowView, ShadowViewModel } from './shadow-view';
+import { ShadowCard, ShadowPlayer, ShadowView, ShadowViewModel } from './shadow-view';
 
 // Every person here is invented.
 const ana: ShadowPlayer = {
@@ -21,10 +22,15 @@ const model = (changes: Partial<ShadowViewModel> = {}): ShadowViewModel => ({
   suggestions: [{ ...ana, id: 'b', fit: 70 }],
   shortlist: [{ ...ana, id: 'c' }],
   fitCaption: 'What the percentage is.',
+  card: null,
+  listFull: false,
+  moved: 0,
   ...changes,
 });
 
 function draw(view: ShadowViewModel) {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(ShadowView);
   fixture.componentRef.setInput('view', view);
   fixture.detectChanges();
@@ -96,5 +102,117 @@ describe('The Shadow XI view', () => {
     adds.forEach((add) => add.click());
 
     expect(asked).toEqual(['4-4-2', 'ST', 'b', 'c']);
+  });
+
+  const card = (changes: Partial<ShadowCard> = {}): ShadowCard => ({
+    player: ana,
+    slot: 'LCB',
+    fit: 74,
+    moving: false,
+    ...changes,
+  });
+  const actions = (page: HTMLElement) =>
+    Array.from(page.querySelectorAll('.chosen .button'), (button) => button.textContent!.trim());
+
+  it('says what a placed player is rated for the slot, and offers the four actions', () => {
+    const { page, text } = draw(model({ card: card() }));
+    const chosen = page.querySelector('.chosen')!;
+
+    expect(text(chosen)).toContain('Ana Invented');
+    expect(text(chosen)).toContain('LB · left foot · 19 · Sfax');
+    expect(text(chosen)).toContain('74% for CB');
+    expect(text(chosen)).toContain('What the percentage is.');
+    expect(actions(page)).toEqual(['View profile', 'Move', 'To shortlist', 'Remove']);
+    expect(chosen.querySelector('a')!.getAttribute('href')).toBe('/open-talent/a');
+  });
+
+  it('says Unknown for an unrated skill, and nothing for a goalkeeper', () => {
+    const unrated = draw(model({ card: card({ fit: null }) }));
+    const block = unrated.text(unrated.page.querySelector('.chosen')!);
+    expect(block).toContain('Unknown for CB');
+    expect(block).not.toContain('%');
+
+    const keeper = draw(model({ card: card({ slot: 'GK', fit: null }) }));
+    const keeperBlock = keeper.text(keeper.page.querySelector('.chosen')!);
+    expect(keeperBlock).not.toContain('Unknown');
+    expect(keeperBlock).not.toContain(' for ');
+  });
+
+  it('offers a shortlist row only its profile and removal', () => {
+    const { page, text } = draw(model({ card: card({ slot: null, fit: null }) }));
+
+    expect(actions(page)).toEqual(['View profile', 'Remove']);
+    expect(text(page.querySelector('.chosen')!)).not.toContain('Unknown');
+  });
+
+  it('asks for a place while moving, with a way out', () => {
+    const { page, text } = draw(model({ card: card({ moving: true }) }));
+
+    expect(text(page)).toContain('Choose a position on the pitch.');
+    expect(actions(page)).toEqual(['Cancel']);
+  });
+
+  it('asks for what each button of the block and each row is for', () => {
+    const { fixture, page } = draw(model({ card: card() }));
+    const asked: string[] = [];
+    const view = fixture.componentInstance;
+    view.startMove.subscribe(() => asked.push('move'));
+    view.toShortlist.subscribe(() => asked.push('shortlist'));
+    view.removeSaved.subscribe(() => asked.push('remove'));
+    view.pick.subscribe((id) => asked.push(`pick ${id}`));
+    view.stopMove.subscribe(() => asked.push('cancel'));
+
+    page.querySelectorAll<HTMLButtonElement>('.chosen button').forEach((button) => button.click());
+    page.querySelector<HTMLButtonElement>('.row__open')!.click();
+    fixture.componentRef.setInput('view', model({ card: card({ moving: true }) }));
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.chosen button')!.click();
+
+    expect(asked).toEqual(['move', 'shortlist', 'remove', 'pick c', 'cancel']);
+  });
+
+  it('says so for an empty squad and links to Discover', () => {
+    const { page, text } = draw(
+      model({ filled: 0, shortlist: [], suggestions: [], selected: 'GK', averageAge: '—' }),
+    );
+
+    expect(text(page)).toContain(
+      'No one saved yet. Save a talent from a profile, or add one from the suggestions.',
+    );
+    expect(text(page)).toContain('No one to suggest for this position yet.');
+    expect(page.querySelector('a[href="/open-talent"]')!.textContent).toContain('Discover talents');
+  });
+
+  it('has no shortlist heading when only the shortlist is empty', () => {
+    const { page, text } = draw(model({ shortlist: [] }));
+
+    expect(text(page)).not.toContain('Your shortlist');
+    expect(text(page)).not.toContain('No one saved yet.');
+  });
+
+  it('asks for a position when the pitch is full', () => {
+    const { page, text } = draw(model({ filled: 11, selected: null }));
+
+    expect(text(page)).toContain('Choose a position on the pitch to see suggestions.');
+  });
+
+  it('saves no one new when the list is full, and still moves the saved', () => {
+    const { page, text } = draw(model({ listFull: true }));
+    const [suggested, saved] = Array.from(page.querySelectorAll<HTMLButtonElement>('.add'));
+
+    expect(text(page)).toContain('Your Shadow XI is full. Remove a player to save another.');
+    expect(suggested.disabled).toBe(true);
+    expect(saved.disabled).toBe(false);
+  });
+
+  it('counts who a new formation sent to the shortlist', () => {
+    const two = draw(model({ moved: 2 }));
+    expect(two.text(two.page)).toContain('2 players moved to your shortlist.');
+
+    const one = draw(model({ moved: 1 }));
+    expect(one.text(one.page)).toContain('1 player moved to your shortlist.');
+
+    const none = draw(model());
+    expect(none.text(none.page)).not.toContain('moved to your shortlist');
   });
 });

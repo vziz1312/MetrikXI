@@ -86,6 +86,53 @@
   </div>
 
   <section class="panel">
+    @if (view().card; as card) {
+      <div class="chosen" role="group" [attr.aria-label]="card.player.fullName">
+        <h3>{{ card.player.fullName }}</h3>
+        <div class="row__line">{{ card.player.line }}</div>
+        @if (cardSlot(); as label) {
+          @if (card.fit !== null) {
+            <div class="fit">{{ card.fit }}% for {{ label }}</div>
+            <div class="caption">{{ view().fitCaption }}</div>
+          } @else {
+            <div class="chosen__unknown">Unknown for {{ label }}</div>
+          }
+        }
+        @if (card.moving) {
+          <p class="message" role="status">Choose a position on the pitch.</p>
+          <div class="buttons">
+            <button type="button" class="button button--outline" (click)="stopMove.emit()">
+              Cancel
+            </button>
+          </div>
+        } @else {
+          <div class="buttons">
+            <a class="button mx-pill-link" [routerLink]="['/open-talent', card.player.id]"
+              >View profile</a
+            >
+            @if (card.slot) {
+              <button type="button" class="button button--outline" (click)="startMove.emit()">
+                Move
+              </button>
+              <button type="button" class="button button--outline" (click)="toShortlist.emit()">
+                To shortlist
+              </button>
+            }
+            <button type="button" class="button button--outline" (click)="removeSaved.emit()">
+              Remove
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (movedLine(); as line) {
+      <p class="message" role="status">{{ line }}</p>
+    }
+    @if (view().listFull) {
+      <p class="message" role="status">Your Shadow XI is full. Remove a player to save another.</p>
+    }
+
     @if (selectedLabel(); as label) {
       <h2>Suggested for {{ label }}</h2>
       @if (hasFit()) {
@@ -101,37 +148,57 @@
           @if (player.fit !== null) {
             <div class="fit">{{ player.fit }}%</div>
           }
+          <!-- A suggestion is someone not saved yet: a full list takes no one new. -->
           <button
             type="button"
             class="add"
+            [disabled]="view().listFull"
             [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
             (click)="place.emit(player.id)"
           >
             +
           </button>
         </div>
+      } @empty {
+        <p class="message">No one to suggest for this position yet.</p>
       }
+    } @else {
+      <p class="message">Choose a position on the pitch to see suggestions.</p>
     }
 
-    <h2 class="shortlist">Your shortlist</h2>
-    @for (player of view().shortlist; track player.id) {
-      <div class="row">
-        <div class="avatar" aria-hidden="true">{{ player.initials }}</div>
-        <div class="row__who">
-          <div class="row__name">{{ player.name }}</div>
-          <div class="row__line">{{ player.line }}</div>
-        </div>
-        @if (selectedLabel(); as label) {
-          <button
-            type="button"
-            class="add"
-            [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
-            (click)="place.emit(player.id)"
-          >
-            +
-          </button>
-        }
+    @if (nobodySaved()) {
+      <h2 class="shortlist">Your shortlist</h2>
+      <p class="message">
+        No one saved yet. Save a talent from a profile, or add one from the suggestions.
+      </p>
+      <div class="buttons">
+        <a class="button button--outline mx-pill-link" routerLink="/open-talent"
+          >Discover talents</a
+        >
       </div>
+    } @else if (view().shortlist.length) {
+      <h2 class="shortlist">Your shortlist</h2>
+      @for (player of view().shortlist; track player.id) {
+        <div class="row">
+          <button type="button" class="row__open" (click)="pick.emit(player.id)">
+            <span class="avatar" aria-hidden="true">{{ player.initials }}</span>
+            <span class="row__who">
+              <span class="row__name">{{ player.name }}</span>
+              <span class="row__line">{{ player.line }}</span>
+            </span>
+          </button>
+          @if (selectedLabel(); as label) {
+            <button
+              type="button"
+              class="add"
+              [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
+              (click)="place.emit(player.id)"
+            >
+              +
+            </button>
+          }
+        </div>
+      }
     }
   </section>
 </div>
