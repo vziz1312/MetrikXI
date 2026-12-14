@@ -65,7 +65,19 @@ describe('The Shadow XI view', () => {
     expect(text(spot('LB'))).toBe('+LB · empty');
     expect(spot('LB').getAttribute('aria-label')).toBe('Empty LB slot');
     expect(text(spot('LCB'))).toBe('AIAna I.');
-    expect(spot('LCB').getAttribute('aria-label')).toBe('Ana Invented, CB');
+    expect(spot('LCB').getAttribute('aria-label')).toBe('Ana Invented, left CB');
+    expect(text(spot('LCB'))).not.toContain('left'); // what is seen stays as it was (D11)
+  });
+
+  it('tells the two centre-backs apart for screen readers only', () => {
+    const { page, spot, text } = draw(model({ selected: 'RCB' }));
+
+    expect(spot('RCB').getAttribute('aria-label')).toBe('Empty right CB slot');
+    expect(text(spot('RCB'))).toBe('+CB · empty');
+    expect(page.querySelector('.add')!.getAttribute('aria-label')).toBe(
+      'Place Ana Invented at right CB',
+    );
+    expect(text(page.querySelector('h2')!)).toBe('Suggested for CB');
   });
 
   it('marks the selected slot and heads the suggestions with it', () => {

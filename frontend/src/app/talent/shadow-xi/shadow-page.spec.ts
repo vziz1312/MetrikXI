@@ -115,7 +115,7 @@ describe('Shadow XI: reading the squad', () => {
 
     expect(clean(t.q('h1'))).toBe('Shadow XI.');
     expect(clean(t.q('.stats'))).toBe('1/11 SLOTS FILLED22.0AVERAGE AGE1LEFT-FOOTED');
-    expect(t.q('[data-slot="LCB"]')!.getAttribute('aria-label')).toBe('Ana Invented, CB');
+    expect(t.q('[data-slot="LCB"]')!.getAttribute('aria-label')).toBe('Ana Invented, left CB');
     expect(t.page.querySelectorAll('.circle--empty')).toHaveLength(10);
     expect(clean(t.q('.panel'))).toContain('Bea I.');
   });

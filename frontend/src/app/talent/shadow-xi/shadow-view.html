@@ -70,7 +70,7 @@
         [attr.data-slot]="spot.slot"
         [attr.aria-pressed]="spot.slot === view().selected"
         [attr.aria-label]="
-          spot.player ? spot.player.fullName + ', ' + spot.label : 'Empty ' + spot.label + ' slot'
+          spot.player ? spot.player.fullName + ', ' + spot.spoken : 'Empty ' + spot.spoken + ' slot'
         "
         [class.busy]="is('slot:' + spot.slot)"
         [attr.aria-busy]="is('slot:' + spot.slot) || null"
@@ -243,7 +243,7 @@
             [disabled]="view().listFull"
             [class.busy]="is('add:' + player.id)"
             [attr.aria-busy]="is('add:' + player.id) || null"
-            [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
+            [attr.aria-label]="'Place ' + player.fullName + ' at ' + selectedSpoken()"
             (click)="place.emit(player.id)"
           >
             +
@@ -296,7 +296,7 @@
               class="add"
               [class.busy]="is('add:' + player.id)"
               [attr.aria-busy]="is('add:' + player.id) || null"
-              [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
+              [attr.aria-label]="'Place ' + player.fullName + ' at ' + selectedSpoken()"
               (click)="place.emit(player.id)"
             >
               +

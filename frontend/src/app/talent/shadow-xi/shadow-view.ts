@@ -11,7 +11,7 @@ import {
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FORMATIONS, Formation, PITCHES, Slot, slotLabel } from './pitch';
+import { FORMATIONS, Formation, PITCHES, Slot, slotLabel, spokenSlot } from './pitch';
 import { LIST_FULL, ShadowProblem } from './shadow-problem';
 
 /** Where the panel goes below the pitch (D21), as in the styles. */
@@ -114,13 +114,18 @@ export class ShadowView {
     const places = PITCHES[this.view().formation];
     return this.view().slots.map(({ slot, player }) => {
       const [, left, top] = places.find(([code]) => code === slot)!;
-      return { slot, player, left, top, label: slotLabel(slot) };
+      return { slot, player, left, top, label: slotLabel(slot), spoken: spokenSlot(slot) };
     });
   });
 
   protected readonly selectedLabel = computed(() => {
     const selected = this.view().selected;
     return selected ? slotLabel(selected) : null;
+  });
+
+  protected readonly selectedSpoken = computed(() => {
+    const selected = this.view().selected;
+    return selected ? spokenSlot(selected) : null;
   });
 
   /** What the card block says about its slot: nothing for a row or a goalkeeper. */

@@ -89,3 +89,10 @@ const SHORT: Partial<Record<Slot, string>> = {
 };
 
 export const slotLabel = (slot: Slot): string => SHORT[slot] ?? slot;
+
+/**
+ * For screen readers only: without the pitch in sight, the two slots that read
+ * "CB" need their sides.
+ */
+export const spokenSlot = (slot: Slot): string =>
+  SHORT[slot] ? `${slot.startsWith('L') ? 'left' : 'right'} ${SHORT[slot]}` : slot;

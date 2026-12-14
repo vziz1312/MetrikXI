@@ -1,4 +1,4 @@
-import { FORMATIONS, PITCHES, slotLabel } from './pitch';
+import { FORMATIONS, PITCHES, slotLabel, spokenSlot } from './pitch';
 
 // That the slots are the API's is checked by the backend
 // (backend/tests/test_shadow_pitch_layout.py).
@@ -39,5 +39,38 @@ describe('the Shadow XI pitches', () => {
       'LW',
       'ST',
     ]);
+  });
+});
+
+describe('a slot as a screen reader hears it', () => {
+  it('says which side, for the slots that share a label', () => {
+    expect((['LCB', 'RCB', 'LCM', 'RCM', 'LST', 'RST'] as const).map(spokenSlot)).toEqual([
+      'left CB',
+      'right CB',
+      'left CM',
+      'right CM',
+      'left ST',
+      'right ST',
+    ]);
+  });
+
+  it('says the label alone for the others', () => {
+    expect((['GK', 'CB', 'CM', 'LB', 'LWB', 'LM', 'LW', 'ST'] as const).map(spokenSlot)).toEqual([
+      'GK',
+      'CB',
+      'CM',
+      'LB',
+      'LWB',
+      'LM',
+      'LW',
+      'ST',
+    ]);
+  });
+
+  it('gives no two slots of a formation the same name', () => {
+    for (const formation of FORMATIONS) {
+      const names = PITCHES[formation].map(([slot]) => spokenSlot(slot));
+      expect(new Set(names).size).toBe(11);
+    }
   });
 });
