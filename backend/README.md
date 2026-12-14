@@ -361,7 +361,7 @@ Similarity is 100 minus twice the average gap between the skills both players ha
 
 ### Test accounts for development
 
-From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts and profiles in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database). `seed.scout` is verified, `seed.scout.pending` has a confirmed email and waits for verification, and `seed.scout.unconfirmed` has neither.
+From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts, profiles and a demo Shadow XI for `seed.scout` in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database). `seed.scout` is verified, `seed.scout.pending` has a confirmed email and waits for verification, and `seed.scout.unconfirmed` has neither.
 
 ### Limits
 

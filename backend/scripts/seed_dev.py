@@ -8,8 +8,12 @@ Everyone here is invented, has an @example.com address and "(fictional)" in the
 name. They all share one password, which is written below on purpose: it is not
 a secret, so the script refuses to run anywhere but the local dev database.
 
+seed.scout also gets a demo Shadow XI: nine of these players placed in a 4-3-3,
+LB and ST empty, and three on the shortlist.
+
 Running it twice adds nothing. An account that already exists is left as it is,
-so your own experiments stay; use --remove, then run it again, to start over.
+and so is a Shadow XI that has players or a chosen formation, so your own
+experiments stay; use --remove, then run it again, to start over.
 Only the accounts and talents tables are written.
 """
 
@@ -23,7 +27,7 @@ from app import cli, database, dev_guard
 from app.database import connect
 from app.repositories import accounts
 from app.services import passwords
-from app.talents import age, clips, profile_rules, repository
+from app.talents import age, clips, profile_rules, repository, shadow_repository
 
 DEV_PASSWORD = "local-dev-only-XI"  # for invented accounts on this computer, nothing else
 MARK = " (fictional)"
@@ -161,6 +165,22 @@ def _people():
 PEOPLE = _people()
 
 
+# The demo Shadow XI. Who is where, by their address above.
+SHADOW_SCOUT = "seed.scout@example.com"
+SHADOW_PITCH = {
+    "GK": "seed.p12@example.com",
+    "LCB": "seed.p01@example.com",
+    "RCB": "seed.p13@example.com",
+    "RB": "seed.p03@example.com",
+    "LCM": "seed.p04@example.com",
+    "CM": "seed.p05@example.com",
+    "RCM": "seed.p06@example.com",
+    "LW": "seed.player@example.com",
+    "RW": "seed.p08@example.com",
+}
+SHADOW_SHORTLIST = ("seed.p09@example.com", "seed.p21@example.com", "seed.p17@example.com")
+
+
 # --- Making and removing ----------------------------------------------------
 
 
@@ -233,6 +253,55 @@ def seed(connection):
     return made, taken
 
 
+def _own_account(connection, email):
+    """The user_id of this script's account at the address, or None."""
+    name = next(person.name for person in PEOPLE if person.email == email)
+    account = accounts.user_for_login(connection, email)
+    return account["user_id"] if account and account["display_name"] == name else None
+
+
+def seed_shadow_xi(connection):
+    """Give the script's verified scout the demo Shadow XI, if they have none.
+
+    Returns (placed, on the shortlist), or None if there is one already, which is
+    left as it is. A player who cannot be seen is left out, as the API would.
+    """
+    born_by = age.latest_birth_date(age.ADULT_AGE, age.today())
+    with connection.transaction():
+        scout = _own_account(connection, SHADOW_SCOUT)
+        if scout is None:
+            return 0, 0
+        shadow_repository.lock_scout(connection, scout)
+        if connection.execute(
+            "SELECT EXISTS (SELECT 1 FROM talents.shadow_saves WHERE user_id = %(scout)s) "
+            "OR EXISTS (SELECT 1 FROM talents.shadow_xis WHERE user_id = %(scout)s)",
+            {"scout": scout},
+        ).fetchone()[0]:
+            return None
+
+        def visible(email):
+            user_id = _own_account(connection, email)
+            profile = repository.get_profile(connection, user_id) if user_id else None
+            if profile is None:
+                return None
+            return shadow_repository.lock_visible(
+                connection, public_id=profile["public_id"], born_by=born_by
+            )
+
+        placed = shortlisted = 0
+        for slot, email in SHADOW_PITCH.items():
+            if profile_id := visible(email):
+                shadow_repository.place(
+                    connection, user_id=scout, profile_id=profile_id, slot=slot
+                )
+                placed += 1
+        for email in SHADOW_SHORTLIST:
+            if profile_id := visible(email):
+                shadow_repository.save(connection, user_id=scout, profile_id=profile_id)
+                shortlisted += 1
+    return placed, shortlisted
+
+
 def remove(connection):
     """Delete the accounts this script makes, and nothing else. Returns how many.
 
@@ -265,6 +334,7 @@ def main(argv=None):
                 print(f"Removed {remove(connection)} fictional accounts.")
                 return
             made, taken = seed(connection)
+            squad = seed_shadow_xi(connection)
     except (Refused, database.DatabaseNotConfigured, ValueError) as error:
         raise SystemExit(str(error))
     except psycopg.OperationalError:
@@ -275,6 +345,14 @@ def main(argv=None):
     print(f"Made {made} fictional accounts ({len(PEOPLE) - made - len(taken)} were there already).")
     for email in taken:
         print(f"Left alone, because it is not one of this script's accounts: {email}")
+    if squad is None:
+        print(f"Shadow XI of {SHADOW_SCOUT} left as it is: "
+              "it has players or a formation already.")
+    elif squad == (0, 0):
+        print(f"No Shadow XI demo was added for {SHADOW_SCOUT}.")
+    else:
+        print(f"Shadow XI demo for {SHADOW_SCOUT}: {squad[0]} placed in 4-3-3 "
+              f"(LB and ST empty), {squad[1]} on the shortlist.")
     print()
     print("  seed.scout@example.com        scout, email confirmed, verified")
     print("  seed.scout.pending@example.com      scout, email confirmed, waiting for verification")
