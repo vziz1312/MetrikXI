@@ -140,6 +140,24 @@ def twin_candidates(connection, **filters):
         return cursor.execute(query, params).fetchall()
 
 
+# Who may be suggested for a Shadow XI slot: anyone visible, in one of the slot's
+# main positions, whom this person has not saved. public_link is not asked: only
+# discoverers reach this.
+_SHADOW_CANDIDATES = (
+    f"SELECT {_COLUMNS}, p.pace, p.dribbling, p.passing, p.finishing, p.physical "
+    f"{_FROM} WHERE {VISIBLE} AND p.position = ANY(%(codes)s) AND NOT EXISTS "
+    "(SELECT 1 FROM talents.shadow_saves x "
+    "WHERE x.user_id = %(user_id)s AND x.profile_id = p.profile_id) "
+    "ORDER BY p.published_at DESC, p.profile_id"  # newest first
+)
+
+
+def shadow_candidates(connection, *, user_id, codes, born_by):
+    params = {"user_id": user_id, "codes": list(codes), "born_by": born_by}
+    with connection.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(_SHADOW_CANDIDATES, params).fetchall()
+
+
 # One statement, so the profile, its signal and its clips are all from the same
 # moment: an unpublish cannot land between them.
 _DETAIL = (
