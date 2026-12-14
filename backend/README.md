@@ -319,7 +319,7 @@ A request holds who asked whom, the reason, the message and the answer. A shared
 
 ### Shadow XI
 
-A scout's own squad of saved talents: a shortlist, and eleven slots on a pitch. The API is built; **there is no page yet**. It needs migration `010_shadow_xi.sql`: until that is applied these endpoints fail, and everything else works.
+A scout's own squad of saved talents: a shortlist, and eleven slots on a pitch. The page is `/scout/shadow-xi`, and profiles and talent twins have Save buttons. It needs migration `010_shadow_xi.sql`: until that is applied these endpoints fail, and everything else works.
 
 Only admins, and scouts who are confirmed and verified, can use it, and each sees only their own. The saved player is never told: no email, no count, and nothing in any answer to a player changes.
 

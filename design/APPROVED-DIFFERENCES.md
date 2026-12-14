@@ -39,7 +39,7 @@ both artboards as they are, so they are compared with 0 differences.
 | 9 | Editor | No country box | A country list, copied from `countries.py` and checked by a test | Needed to publish |
 | 10 | Own view | "Talent · coach endorsed" | "Talent · self-reported" | No endorsements |
 | 11 | Own view | First name, coral surname and full stop | Last word in coral; no second full stop | One name field |
-| 12 | Own view | Request contact, Save to Shadow XI | "Edit profile" | Neither exists |
+| 12 | Own view | Request contact, Save to Shadow XI | "Edit profile" | Nobody contacts or saves themselves |
 | 13 | Own view | Four clip tiles | Up to three, each opening its site in a new tab. Only https links on the sites the API allows | No thumbnails |
 | 14 | Own view | "2 of 5 confirmed by coach" | "Self-rated" | |
 | 15 | Own view | Form guide, Coach's word | Left out | No data |
@@ -138,7 +138,7 @@ sentences are in "Public pages wording" below.
 | 6 | Home, signed in | (undrawn) | A player sees one "My profile" button; a scout or admin none. "Pick your side." is left out for all three. Nothing is drawn until the API says who it is | Sign up would send them back to Home |
 | 7 | Rules | "Something wrong?" and "Report a problem" | Shown since step 7 (resolved). The button opens a ready-made email; the line is reworded (R7) | See "Reports (step 7)" |
 | 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
-| 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro, no Shadow XI |
+| 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro. There was no Shadow XI then |
 | 10 | Older footer | "About this data" under every older page | No link: only the MetrikXI name. The About this data page was removed with the Pro database | Difference 1 above |
 | 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
 
@@ -161,7 +161,7 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 | 10 | Discover | "Save as radar" | Left out | No radar |
 | 11 | Discover cards | A clip picture; "Coach" chip | The picture, or "No clip yet"; "Trials" only | The list has no clip links |
 | 12 | Discover | No paging; no "self-reported" | Previous and Next; "Discover · self-reported" | |
-| 13 | Profile | Coach, contact, Shadow XI, form guide; four clips | As on the own view (step 13, differences 10 to 16) | None exists |
+| 13 | Profile | Coach, contact, Shadow XI, form guide; four clips | As on the own view (step 13, differences 10 to 16); contact and Shadow XI have since been added (Contact requests 11) | Coach and form guide do not exist |
 | 14 | Profile and own view | No About | An "About" card: country, other positions and the player's words, as plain text with their line breaks | Scouts would never see them |
 | 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. No admin link, as drawn | |
 | 16 | Header, visitor on a profile | "Log in" | Comes back to that profile after logging in. Only a path of this site | A scout may be sent a profile whose public link is off |
@@ -513,8 +513,7 @@ account email with a scout, so "nobody" said too much.
 
 Approved by the owner on 14 December 2026: D1 to D24 and the two rules under the table.
 The board is `features/ShadowXI`; the page is `/scout/shadow-xi`, for verified scouts and
-admins (`can_discover`). Each row is built in its own step, so a row here is what the page
-must do, not a claim that it already does.
+admins (`can_discover`). Every row is built (steps 6 to 10).
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
@@ -924,11 +923,11 @@ Look at each one again before launch.
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. |
 | 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
 | 12 | Rebuild Forgot password, Reset password and Confirm email to match the new look | They still use the older frame (`shared/account-shell`). |
-| 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. |
+| 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. It must say that verified scouts and admins keep private lists of saved talents (17). |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
 | 16 | Consent box and a privacy page | When a privacy page exists, the consent box must say Privacy and rules again. |
-| 17 | Shadow XI: saves are private | A verified scout or admin keeps a list of talents, and the player is never told or shown it: no email, no count. Ask the lawyer whether that is allowed, whether a player may ask who saved them, and add it to the privacy notice (13) and the INPDP declaration (9). **A decision is needed before real users.** |
+| 17 | Shadow XI: saves are private | A verified scout or admin keeps a list of talents, and the player is never told or shown it: no email, no count. Ask the lawyer whether that is allowed, whether a player may ask who saved them, and add it to the privacy notice (13) and the INPDP declaration (9). "Private" means that no talent and no other scout sees a list: the owner can see how one is made up with `list_shadow_xi` (profile IDs, no names) and can clear it, and the notice must say so. **A decision is needed before real users.** |
 | 18 | Shadow XI: retention | Saves and formations have no time limit. `accounts.admin_log` lines of `list_shadow_xi` and `clear_shadow_xi` (scout's account and address, a count) have none either. Ask the lawyer how long each may be kept, with item 9 (c). **A decision is needed before real users.** |
 | 19 | Shadow XI: hidden saves are kept | When a player unpublishes or is disabled, saves of them stay, unseen, and return with them (`HIDDEN_SAVES = "keep"` in `backend/app/talents/shadow_repository.py`). If the lawyer says they must be deleted, change it to `"delete"` and remove the ones already hidden (the SQL is beside it). **A decision is needed before real users.** |
 
@@ -963,5 +962,10 @@ Sign up (B5): below 600px a 56px headline and 24px padding in the two cards and 
 
 ## Noted, nothing changed
 
+- Accepted by the owner on 14 December 2026: an admin who was a player before, and still
+  has a published profile, sees "Save to Shadow XI" on their own page. The page cannot
+  tell that it is theirs without a change to the API.
+- Accepted by the owner on 14 December 2026: the Talent twins page is 1px wider than the
+  screen at 320px. It is the same without the Save buttons.
 - FormGuide: the artboard content is 1460px high, its board 1260px.
 - Talent twins: the artboard content is 1178px high, its board 1150px.
