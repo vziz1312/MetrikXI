@@ -67,6 +67,7 @@ const base: ShadowViewModel = {
   suggestions: suggested('LB'),
   shortlist: SHORTLIST,
   fitCaption: CAPTION,
+  suggesting: false,
   card: null,
   listFull: false,
   moved: 0,
@@ -82,7 +83,7 @@ const full: ShadowViewModel = {
 };
 
 const PLACED = base.slots.find(({ slot }) => slot === 'LCB')!.player!;
-const chosen = { player: PLACED, slot: 'LCB' as Slot, fit: 74, moving: false };
+const chosen = { player: PLACED, slot: 'LCB' as Slot, fit: 74, moving: false, saved: true };
 const withCard: ShadowViewModel = {
   ...base,
   selected: 'LCB',
@@ -135,7 +136,7 @@ export const STATES: Record<string, ShadowViewModel> = {
   'card-move': { ...withCard, card: { ...chosen, moving: true } },
   'card-shortlist': {
     ...base,
-    card: { player: SHORTLIST[0], slot: null, fit: null, moving: false },
+    card: { player: SHORTLIST[0], slot: null, fit: null, moving: false, saved: true },
   },
   // After a change of formation, with no one left to suggest.
   moved: { ...base, moved: 2, suggestions: [] },

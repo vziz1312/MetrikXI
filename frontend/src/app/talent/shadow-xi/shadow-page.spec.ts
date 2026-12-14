@@ -149,3 +149,231 @@ describe('Shadow XI: reading the squad', () => {
     expect(t.router.url).toContain('expired=1');
   });
 });
+
+const suggestionsFor = (slot: string) => `${XI}/suggestions?slot=${slot}`;
+const suggestions = (slot: string, ...items: SavedPlayer[]) => ({
+  source: 'Self-reported',
+  slot,
+  fit_caption: 'What the percentage is.',
+  items: items.map((item) => ({ ...item, fit: 80 })),
+});
+const CAL = player('c', 'Cal Invented');
+
+/** The squad, and the suggestions for its first empty slot, the goalkeeper's. */
+async function ready(xi = squad(), ...items: SavedPlayer[]) {
+  const t = await show(SCOUT, xi);
+  await t.reply(suggestionsFor('GK'), suggestions('GK', ...items));
+  return t;
+}
+
+/** A change is answered with no body. */
+async function answer(t: Opened, url: string) {
+  const request = await t.reply(url, null, 204);
+  return [request.method, request.body];
+}
+
+const heading = (t: Opened) => clean(t.q('.panel h2'));
+const chip = (t: Opened, formation: string) =>
+  Array.from(t.page.querySelectorAll<HTMLButtonElement>('.formation')).find(
+    (button) => clean(button) === formation,
+  )!;
+
+/** Every slot filled. */
+function full(): ShadowXi {
+  const xi = squad();
+  xi.slots = xi.slots.map((s) => ({ ...s, player: player(`p-${s.slot}`, `${s.slot} Invented`) }));
+  xi.stats.filled = 11;
+  return xi;
+}
+
+describe('Shadow XI: slots and suggestions', () => {
+  it('starts on the first empty slot and asks who fits it', async () => {
+    const t = await ready(squad(), CAL);
+
+    expect(heading(t)).toBe('Suggested for GK');
+    expect(t.q('[data-slot="GK"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(clean(t.q('.panel'))).toContain('Cal I.');
+    expect(clean(t.q('.panel'))).toContain('80%');
+  });
+
+  it('asks again for the slot that is pressed, filled or not', async () => {
+    const t = await ready();
+
+    await press(t, '[data-slot="LCB"]');
+    expect(clean(t.q('.panel'))).not.toContain('No one to suggest'); // not known yet
+    await t.reply(suggestionsFor('LCB'), suggestions('LCB'));
+
+    expect(heading(t)).toBe('Suggested for CB');
+    expect(clean(t.q('.panel'))).toContain('No one to suggest for this position yet.');
+    expect(t.q('.chosen')).toBeNull(); // the card block for a placed player is not built yet
+  });
+
+  it('says nothing about suggestions that could not be read', async () => {
+    const t = await show();
+    await t.reply(suggestionsFor('GK'), { detail: 'busy' }, 503);
+
+    expect(clean(t.q('.panel'))).not.toContain('No one to suggest');
+    expect(clean(t.q('.panel'))).toContain('Bea I.');
+  });
+
+  it('offers a pressed suggestion its profile and nothing else', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.row__open');
+
+    expect(clean(t.q('.chosen h3'))).toBe('Cal Invented');
+    expect(t.page.querySelectorAll('.chosen .button')).toHaveLength(1);
+    expect(t.q('.chosen a')!.getAttribute('href')).toBe('/open-talent/c');
+
+    await press(t, '[data-slot="LB"]');
+    expect(t.q('.chosen')).toBeNull();
+  });
+
+  it('does nothing yet for a shortlist row', async () => {
+    const t = await ready();
+
+    await press(t, '.row__open');
+
+    expect(t.q('.chosen')).toBeNull();
+  });
+
+  it('selects no slot on a full pitch, until a card is pressed', async () => {
+    const t = await show(SCOUT, full());
+
+    expect(clean(t.q('.panel'))).toContain('Choose a position on the pitch to see suggestions.');
+    expect(t.q('.add')).toBeNull();
+    t.http.expectNone(suggestionsFor('GK'));
+
+    await press(t, '[data-slot="RB"]');
+    await t.reply(suggestionsFor('RB'), suggestions('RB'));
+    expect(heading(t)).toBe('Suggested for RB');
+  });
+
+  it('adds no one new to a full list, and still places the shortlist', async () => {
+    const xi = squad();
+    xi.shortlist = Array.from({ length: 49 }, (_, n) => player(`s${n}`, `Sam${n} Invented`));
+    const t = await ready(xi, CAL);
+
+    const adds = t.page.querySelectorAll<HTMLButtonElement>('.add');
+    expect(clean(t.q('.panel'))).toContain('Your Shadow XI is full.');
+    expect(adds[0].disabled).toBe(true);
+    expect(adds[1].disabled).toBe(false);
+  });
+});
+
+describe('Shadow XI: placing', () => {
+  it('places a suggestion, reads the squad again and moves on to the next empty slot', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    expect(await answer(t, `${XI}/slots/GK`)).toEqual(['PUT', { public_id: 'c' }]);
+    const after = squad();
+    after.slots[0].player = CAL;
+    after.stats.filled = 2;
+    await t.reply(XI, after);
+    await t.reply(suggestionsFor('LB'), suggestions('LB'));
+
+    expect(t.q('[data-slot="GK"]')!.getAttribute('aria-label')).toBe('Cal Invented, GK');
+    expect(heading(t)).toBe('Suggested for LB');
+  });
+
+  it('places a shortlist player in the selected slot', async () => {
+    const t = await ready();
+    await press(t, '[data-slot="ST"]');
+    await t.reply(suggestionsFor('ST'), suggestions('ST'));
+
+    await press(t, '.add');
+
+    expect(await answer(t, `${XI}/slots/ST`)).toEqual(['PUT', { public_id: 'b' }]);
+  });
+
+  it('takes one change at a time', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    await press(t, '.add');
+    chip(t, '4-4-2').click();
+
+    expect(t.http.match(() => true).map((r) => r.request.url)).toEqual([`${XI}/slots/GK`]);
+  });
+
+  it.each([
+    [404, { detail: 'Profile not found.' }],
+    [409, { detail: [{ loc: ['shadow_xi'], code: 'shadow_xi_full', msg: 'x' }] }],
+    [429, { detail: 'Too many attempts.' }],
+  ])('shows what is saved now when a change is refused with %i', async (status, body) => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    await t.reply(`${XI}/slots/GK`, body, status);
+    const now = squad();
+    now.shortlist = [];
+    await t.reply(XI, now);
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(clean(t.q('.panel'))).not.toContain('Bea I.');
+    expect(t.q('[data-slot="GK"] .circle--empty')).not.toBeNull();
+  });
+
+  it('shows the error card if the squad cannot be read after a change', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    await answer(t, `${XI}/slots/GK`);
+    await t.reply(XI, { detail: 'busy' }, 503);
+    await t.reply(XI, { detail: 'busy' }, 503); // the page tries once more
+
+    expect(clean(t.q('h1'))).toBe('Injury break.');
+  });
+
+  it('shows the card when a change is refused because the scout is no longer verified', async () => {
+    const t = await ready(squad(), CAL);
+
+    await press(t, '.add');
+    const refusal = { loc: ['account'], code: 'scout_not_verified', msg: 'x' };
+    await t.reply(`${XI}/slots/GK`, { detail: [refusal] }, 403);
+    await t.answerMe();
+    await t.refresh();
+
+    expect(t.q('mx-scout-verify')).not.toBeNull();
+    t.http.expectNone(XI);
+  });
+});
+
+describe('Shadow XI: the formation', () => {
+  const inFourFourTwo = (): ShadowXi => ({
+    ...squad(),
+    formation: '4-4-2',
+    slots: PITCHES['4-4-2'].map(([slot]) => ({ slot, player: null, fit: null })),
+    shortlist: [player('a', 'Ana Invented'), player('b', 'Bea Invented')],
+    stats: { filled: 0, average_age: null, left_footed: 0 },
+  });
+
+  it('is changed, and says who left the pitch', async () => {
+    const t = await ready();
+
+    chip(t, '4-4-2').click();
+    await t.refresh();
+    expect(await answer(t, `${XI}/formation`)).toEqual(['PUT', { formation: '4-4-2' }]);
+    await t.reply(XI, inFourFourTwo());
+    await t.reply(suggestionsFor('GK'), suggestions('GK'));
+
+    expect(chip(t, '4-4-2').getAttribute('aria-pressed')).toBe('true');
+    expect(t.q('[data-slot="RST"]')).not.toBeNull();
+    // Ana was on the pitch; Bea was on the shortlist already.
+    expect(clean(t.q('.panel'))).toContain('1 player moved to your shortlist.');
+
+    await press(t, '[data-slot="LM"]');
+    expect(clean(t.q('.panel'))).not.toContain('moved to your shortlist');
+    await t.reply(suggestionsFor('LM'), suggestions('LM'));
+  });
+
+  it('asks nothing for the formation that is already chosen', async () => {
+    const t = await ready();
+
+    chip(t, '4-3-3').click();
+    await t.refresh();
+
+    t.http.expectNone(`${XI}/formation`);
+  });
+});

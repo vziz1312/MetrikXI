@@ -22,6 +22,7 @@ const model = (changes: Partial<ShadowViewModel> = {}): ShadowViewModel => ({
   suggestions: [{ ...ana, id: 'b', fit: 70 }],
   shortlist: [{ ...ana, id: 'c' }],
   fitCaption: 'What the percentage is.',
+  suggesting: false,
   card: null,
   listFull: false,
   moved: 0,
@@ -109,6 +110,7 @@ describe('The Shadow XI view', () => {
     slot: 'LCB',
     fit: 74,
     moving: false,
+    saved: true,
     ...changes,
   });
   const actions = (page: HTMLElement) =>
@@ -145,6 +147,19 @@ describe('The Shadow XI view', () => {
     expect(text(page.querySelector('.chosen')!)).not.toContain('Unknown');
   });
 
+  it('offers a suggestion only its profile', () => {
+    const { page } = draw(model({ card: card({ slot: null, fit: null, saved: false }) }));
+
+    expect(actions(page)).toEqual(['View profile']);
+  });
+
+  it('does not say there is no one while the suggestions are on their way', () => {
+    const { page, text } = draw(model({ suggestions: [], suggesting: true }));
+
+    expect(text(page)).toContain('Suggested for LB');
+    expect(text(page)).not.toContain('No one to suggest');
+  });
+
   it('asks for a place while moving, with a way out', () => {
     const { page, text } = draw(model({ card: card({ moving: true }) }));
 
@@ -163,12 +178,12 @@ describe('The Shadow XI view', () => {
     view.stopMove.subscribe(() => asked.push('cancel'));
 
     page.querySelectorAll<HTMLButtonElement>('.chosen button').forEach((button) => button.click());
-    page.querySelector<HTMLButtonElement>('.row__open')!.click();
+    page.querySelectorAll<HTMLButtonElement>('.row__open').forEach((row) => row.click());
     fixture.componentRef.setInput('view', model({ card: card({ moving: true }) }));
     fixture.detectChanges();
     page.querySelector<HTMLButtonElement>('.chosen button')!.click();
 
-    expect(asked).toEqual(['move', 'shortlist', 'remove', 'pick c', 'cancel']);
+    expect(asked).toEqual(['move', 'shortlist', 'remove', 'pick b', 'pick c', 'cancel']);
   });
 
   it('says so for an empty squad and links to Discover', () => {

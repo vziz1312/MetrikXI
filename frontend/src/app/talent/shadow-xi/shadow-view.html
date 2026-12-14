@@ -118,9 +118,11 @@
                 To shortlist
               </button>
             }
-            <button type="button" class="button button--outline" (click)="removeSaved.emit()">
-              Remove
-            </button>
+            @if (card.saved) {
+              <button type="button" class="button button--outline" (click)="removeSaved.emit()">
+                Remove
+              </button>
+            }
           </div>
         }
       </div>
@@ -140,11 +142,13 @@
       }
       @for (player of view().suggestions; track player.id) {
         <div class="row">
-          <div class="avatar avatar--suggested" aria-hidden="true">{{ player.initials }}</div>
-          <div class="row__who">
-            <div class="row__name">{{ player.name }}</div>
-            <div class="row__line">{{ player.line }}</div>
-          </div>
+          <button type="button" class="row__open" (click)="pick.emit(player.id)">
+            <span class="avatar avatar--suggested" aria-hidden="true">{{ player.initials }}</span>
+            <span class="row__who">
+              <span class="row__name">{{ player.name }}</span>
+              <span class="row__line">{{ player.line }}</span>
+            </span>
+          </button>
           @if (player.fit !== null) {
             <div class="fit">{{ player.fit }}%</div>
           }
@@ -160,7 +164,9 @@
           </button>
         </div>
       } @empty {
-        <p class="message">No one to suggest for this position yet.</p>
+        @if (!view().suggesting) {
+          <p class="message">No one to suggest for this position yet.</p>
+        }
       }
     } @else {
       <p class="message">Choose a position on the pitch to see suggestions.</p>

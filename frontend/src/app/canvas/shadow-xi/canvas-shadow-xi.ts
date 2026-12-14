@@ -49,6 +49,7 @@ const VIEW: ShadowViewModel = {
     player('AM', 'Aziz M.', 'CM · 21 · Sousse'),
   ],
   fitCaption: '% is the average of three self-rated skills for this position.',
+  suggesting: false,
   card: null,
   listFull: false,
   moved: 0,

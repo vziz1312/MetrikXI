@@ -16,8 +16,10 @@ export interface ShadowPlayer {
 /** The block for the card or the shortlist row that was pressed. */
 export interface ShadowCard {
   player: ShadowPlayer;
-  /** null for a shortlist row. */
+  /** null for a row: a shortlist player or a suggestion. */
   slot: Slot | null;
+  /** false for a suggestion: there is nothing to move or remove (D23). */
+  saved: boolean;
   /** null for the goalkeeper's slot, or an unrated skill. */
   fit: number | null;
   /** "Move" was pressed: the next place pressed on the pitch gets the player. */
@@ -36,6 +38,8 @@ export interface ShadowViewModel {
   /** The slot that "+" fills and the suggestions are for. */
   selected: Slot | null;
   suggestions: (ShadowPlayer & { fit: number | null })[];
+  /** The suggestions are not in, so an empty list does not mean there are none. */
+  suggesting: boolean;
   shortlist: ShadowPlayer[];
   /** Shown only with a percentage. */
   fitCaption: string;
@@ -64,7 +68,7 @@ export class ShadowView {
   readonly slot = output<Slot>();
   /** "+" on a row: the player's ID. It goes to the selected slot. */
   readonly place = output<string>();
-  /** A shortlist row was pressed: the player's ID. */
+  /** A shortlist row or a suggestion was pressed: the player's ID. */
   readonly pick = output<string>();
   // The buttons of the card block. It is about `view().card`.
   readonly startMove = output<void>();
