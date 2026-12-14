@@ -18,6 +18,7 @@ import { talentProblem } from '../talent-problem';
 import { Formation, Slot } from './pitch';
 import { ShadowApi } from './shadow-api';
 import { squadModel, suggestionRows } from './shadow-model';
+import { ShadowSaves } from './shadow-saves';
 import { ShadowProblem, problemSentence } from './shadow-problem';
 import { ShadowXi } from './shadow-types';
 import { ShadowCard, ShadowView, ShadowViewModel } from './shadow-view';
@@ -169,6 +170,8 @@ export class ShadowPage {
   });
 
   constructor() {
+    // The squad may be changed here: what a profile's button knew is read again.
+    inject(ShadowSaves).forget();
     effect(() => {
       const error = this.answer.error() ?? this.suggested.error();
       if (error) untracked(() => this.holdBack(error));

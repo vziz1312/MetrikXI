@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -10,6 +10,9 @@ import { profileModel } from '../profile-model';
 import { ProfileView } from '../profile-view/profile-view';
 import { ReportProfile } from '../report-profile/report-profile';
 import { ScoutVerify } from '../scout-verify/scout-verify';
+import { ShadowSave } from '../shadow-xi/shadow-save';
+import { ShadowSaves } from '../shadow-xi/shadow-saves';
+import { ShadowSavesNote } from '../shadow-xi/shadow-saves-note';
 import {
   canDiscover,
   canRequest,
@@ -23,8 +26,8 @@ import { talentProblem } from '../talent-problem';
 /**
  * One published profile as someone other than its owner sees it, from the list or
  * from a shared link. The view's `actions` holds "Request contact" (verified scouts,
- * and not for "Not right now") and the way to Talent twins. Save to Shadow XI does not exist yet. "Report
- * profile" goes below.
+ * and not for "Not right now"), "Save to Shadow XI" (verified scouts and admins) and
+ * the way to Talent twins. "Report profile" goes below.
  */
 @Component({
   selector: 'mx-public-profile',
@@ -36,6 +39,8 @@ import { talentProblem } from '../talent-problem';
     ReportProfile,
     RouterLink,
     ScoutVerify,
+    ShadowSave,
+    ShadowSavesNote,
   ],
   styleUrl: './public-profile.scss',
   template: `
@@ -47,6 +52,13 @@ import { talentProblem } from '../talent-problem';
           <a actions class="request mx-pill-link" [routerLink]="['/open-talent', id(), 'request']"
             >Request contact</a
           >
+        }
+        @if (savable(); as player) {
+          <mx-shadow-save actions [playerId]="player.id" [name]="player.name" />
+        }
+        <!-- On its own: a block projects into "actions" only with one element. -->
+        @if (savable()) {
+          <mx-shadow-saves-note actions />
         }
         @if (twins()) {
           <a actions class="twins mx-pill-link" [routerLink]="['/open-talent', id(), 'twins']"
@@ -104,12 +116,29 @@ export class PublicProfile {
     () => canDiscover(this.session.user()) && this.answer.value()?.position !== 'GK',
   );
 
+  /** Who can be saved here: nobody, for anyone who may not save. */
+  protected readonly savable = computed(
+    () => {
+      if (!canDiscover(this.session.user()) || !this.answer.hasValue()) return null;
+      const profile = this.answer.value();
+      return profile ? { id: profile.public_id, name: profile.display_name } : null;
+    },
+    { equal: (a, b) => a?.id === b?.id && a?.name === b?.name },
+  );
+
   protected readonly unconfirmed = computed(() => unconfirmedScout(this.session.user()));
   protected readonly waiting = computed(() => waitingScout(this.session.user()));
 
   constructor() {
     const title = inject(Title);
     const router = inject(Router);
+    const saves = inject(ShadowSaves);
+    // Read once for each profile shown, and only for those who can save.
+    effect(() => {
+      const player = this.savable();
+      this.session.user();
+      if (player) untracked(() => saves.open(player.id, false));
+    });
     effect(() => {
       if (this.problem() !== 'not-found') return;
       title.setTitle('Page not found · MetrikXI');

@@ -5,10 +5,20 @@ import { canRequest } from '../session-check';
 import { TalentProfile } from '../talent-types';
 
 // Every person, ID and number here is invented.
-const SCOUT: Account = { display_name: 'Sam Scout', role: 'scout', email_verified: true, scout_verified: true };
+const SCOUT: Account = {
+  display_name: 'Sam Scout',
+  role: 'scout',
+  email_verified: true,
+  scout_verified: true,
+};
 const UNCONFIRMED: Account = { ...SCOUT, email_verified: false, scout_verified: false };
 const WAITING: Account = { ...SCOUT, scout_verified: false }; // email confirmed, not verified
-const PLAYER: Account = { display_name: 'Ana Invented', role: 'player', email_verified: true, scout_verified: false };
+const PLAYER: Account = {
+  display_name: 'Ana Invented',
+  role: 'player',
+  email_verified: true,
+  scout_verified: false,
+};
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const OTHER = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const PROFILE = `/api/talents/${ID}`;
@@ -79,8 +89,8 @@ describe('Someone else’s profile', () => {
     const t = await show({}, SCOUT);
 
     const buttons = Array.from(t.page.querySelectorAll('button'), (b) => b.textContent!.trim());
-    expect(buttons).toEqual(['Report profile']);
-    for (const words of ['Shadow XI', 'endorsed', 'Form guide', 'Coach']) {
+    expect(buttons).toEqual(['Report profile']); // Save comes with the squad, not before
+    for (const words of ['endorsed', 'Form guide', 'Coach']) {
       expect(t.page.textContent).not.toContain(words);
     }
   });
@@ -108,7 +118,10 @@ describe('Someone else’s profile', () => {
   );
 
   it('offers no "Request contact" for "Not right now", and keeps the badge', async () => {
-    const t = await show({ signal: { ...ZIAD.signal, status: 'not', open_to_trials: false } }, SCOUT);
+    const t = await show(
+      { signal: { ...ZIAD.signal, status: 'not', open_to_trials: false } },
+      SCOUT,
+    );
 
     expect(all(t, '.badge')).toEqual(['Not right now']);
     expect(t.q('a.request')).toBeNull();
