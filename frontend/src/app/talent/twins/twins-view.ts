@@ -1,6 +1,8 @@
-import { Component, booleanAttribute, input, output } from '@angular/core';
+import { Component, booleanAttribute, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
+import { ShadowSave } from '../shadow-xi/shadow-save';
+import { ShadowSavesNote } from '../shadow-xi/shadow-saves-note';
 import { TwinFilters } from '../talent-types';
 
 export interface TwinRow {
@@ -39,11 +41,11 @@ export type FilterChip = keyof TwinFilters;
 /**
  * features/Main-TalentTwins. It shows and asks; TwinsPage does the work. The
  * design build draws it exactly: `drawn` leaves out the sentence the artboard
- * does not have, and puts back the Save buttons, which do nothing yet.
+ * does not have. Its Save buttons are the real ones, with nothing behind them.
  */
 @Component({
   selector: 'mx-twins-view',
-  imports: [MatchdayCard, RouterLink],
+  imports: [MatchdayCard, RouterLink, ShadowSave, ShadowSavesNote],
   styleUrl: './twins-view.scss',
   templateUrl: './twins-view.html',
 })
@@ -55,4 +57,6 @@ export class TwinsView {
 
   readonly toggle = output<FilterChip>();
   readonly retry = output<void>();
+
+  protected readonly players = computed(() => this.view().rows.map((row) => row.id));
 }

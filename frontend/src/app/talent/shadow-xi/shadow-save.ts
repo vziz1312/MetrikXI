@@ -20,7 +20,7 @@ import { ShadowSaves } from './shadow-saves';
   styleUrl: './shadow-save.scss',
   template: `
     @if (state(); as s) {
-      <div class="save">
+      <div class="save" [class.save--row]="filled()">
         @if (s.asking) {
           <p class="words" role="status">Remove {{ name() }} from your Shadow XI?</p>
           <div class="answers">

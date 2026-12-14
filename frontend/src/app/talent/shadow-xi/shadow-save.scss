@@ -13,6 +13,11 @@
   gap: t.$sp-8;
 }
 
+// Beside "View profile": a sentence under the button does not stretch it.
+.save--row {
+  align-items: flex-start;
+}
+
 .answers {
   display: flex;
   flex-wrap: wrap;

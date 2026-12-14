@@ -113,6 +113,7 @@
     } @else if (failed()) {
       <div class="mx-state-row"><mx-matchday-card kind="error" (retry)="retry.emit()" /></div>
     } @else {
+      <mx-shadow-saves-note [players]="players()" />
       @for (twin of view().rows; track twin.id; let first = $first) {
         <div class="twin" [class.twin--best]="first">
           <div class="avatar" [class.avatar--liked]="first" aria-hidden="true">
@@ -139,7 +140,6 @@
           <div class="buttons">
             @if (drawn()) {
               <button type="button" class="button button--outline">View profile</button>
-              <button type="button" class="button">Save</button>
             } @else {
               <a
                 class="button button--outline mx-pill-link"
@@ -148,6 +148,13 @@
                 >View profile</a
               >
             }
+            <mx-shadow-save
+              [playerId]="twin.id"
+              [name]="twin.name"
+              words="Save"
+              filled
+              [explains]="false"
+            />
           </div>
         </div>
       }

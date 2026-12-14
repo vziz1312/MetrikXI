@@ -121,7 +121,7 @@ describe('Talent twins', () => {
     expect(t.q('.twin a')!.getAttribute('href')).toBe(`/open-talent/${OTHER}`);
   });
 
-  it('says what the percentage is, and offers no Save', async () => {
+  it('says what the percentage is, and offers no Save before the squad is read', async () => {
     const t = await show();
 
     expect(t.page.textContent).toContain(
@@ -291,5 +291,135 @@ describe('The way to Talent twins, on a profile', () => {
     const t = await profile(SCOUT, { position: 'GK' });
 
     expect(link(t)).toBeNull();
+  });
+});
+
+const XI = '/api/scout/shadow-xi';
+const THIRD = '3b241101-e2bb-4255-8caf-4136c566a962';
+const two = () => found([twin(), twin({ public_id: THIRD, display_name: 'Karim Invented' })]);
+
+const kept = (public_id: string) => ({
+  public_id,
+  display_name: 'Someone Invented',
+  position: 'LW',
+  strong_foot: 'left',
+  age: 22,
+  city: 'Sfax',
+});
+
+const squad = (pitch: string[] = [], shortlist: string[] = []) => ({
+  source: 'Self-reported',
+  formation: '4-3-3',
+  fit_caption: 'x',
+  slots: pitch.map((id) => ({ slot: 'LW', player: kept(id), fit: null })),
+  shortlist: shortlist.map(kept),
+  stats: { filled: pitch.length, average_age: null, left_footed: 0 },
+});
+
+async function withSquad(xi = squad(), answer = two()) {
+  const t = await show(answer);
+  await t.reply(XI, xi);
+  return t;
+}
+
+const saves = (t: Opened) =>
+  Array.from(t.page.querySelectorAll<HTMLButtonElement>('mx-shadow-save .toggle'));
+const press = async (t: Opened, element: HTMLElement) => {
+  element.click();
+  await t.refresh();
+};
+
+describe('Talent twins: Save', () => {
+  it('has a button on each twin, from one reading of the squad', async () => {
+    const t = await withSquad(squad([], [THIRD]));
+
+    expect(saves(t).map(text)).toEqual(['Save', 'Saved']);
+    expect(saves(t).map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Save: Yassine Invented',
+      'Saved: Karim Invented',
+    ]);
+    await t.expectNoRequest(XI);
+  });
+
+  it('saves one, and removes a shortlisted one at once', async () => {
+    const t = await withSquad(squad([], [THIRD]));
+
+    await press(t, saves(t)[0]);
+    expect((await t.reply(`${XI}/players/${OTHER}`, null, 204)).method).toBe('PUT');
+    await press(t, saves(t)[1]);
+    expect((await t.reply(`${XI}/players/${THIRD}`, null, 204)).method).toBe('DELETE');
+
+    expect(saves(t).map(text)).toEqual(['Saved', 'Save']);
+    await t.expectNoRequest(XI);
+  });
+
+  it('asks before removing one on the pitch', async () => {
+    const t = await withSquad(squad([OTHER]));
+
+    await press(t, saves(t)[0]);
+    expect(text(t.q('mx-shadow-save')!)).toContain('Remove Yassine Invented from your Shadow XI?');
+    await press(t, t.q('mx-shadow-save .remove')!);
+
+    expect((await t.reply(`${XI}/players/${OTHER}`, null, 204)).method).toBe('DELETE');
+    expect(saves(t).map(text)).toEqual(['Save', 'Save']);
+  });
+
+  it('says the list is full once, over the twins, and turns the new ones off', async () => {
+    const fifty = [THIRD, ...Array.from({ length: 49 }, (_, n) => `p${n}`)];
+    const t = await withSquad(squad([], fifty));
+
+    expect(saves(t).map((b) => b.disabled)).toEqual([true, false]);
+    const full = 'Your Shadow XI is full. Remove a player to save another.';
+    expect(t.page.textContent!.split(full)).toHaveLength(2);
+    expect(text(t.q('mx-shadow-saves-note')!)).toBe(full);
+  });
+
+  it('puts a failure by the button that was pressed', async () => {
+    const t = await withSquad();
+
+    await press(t, saves(t)[1]);
+    await t.reply(`${XI}/players/${THIRD}`, { detail: 'x' }, 404);
+
+    const rows = Array.from(t.page.querySelectorAll('.twin'));
+    expect(rows[0].querySelector('[role="alert"]')).toBeNull();
+    expect(text(rows[1].querySelector('[role="alert"]')!)).toBe(
+      'This profile is no longer available.',
+    );
+  });
+
+  it('says once why there are no buttons when the squad cannot be read', async () => {
+    const t = await show(two());
+    await t.reply(XI, { detail: 'x' }, 503);
+
+    expect(saves(t)).toEqual([]);
+    expect(all(t, '[role="alert"]')).toEqual(['Something went wrong. Try again.']);
+    await press(t, t.q('mx-shadow-saves-note .retry')!);
+    await t.reply(XI, squad());
+    expect(saves(t)).toHaveLength(2);
+  });
+
+  it('keeps what it read when a filter changes', async () => {
+    const t = await withSquad();
+
+    await press(t, button(t, 'Has clip'));
+    await t.reply(`${TWINS}?has_clip=true`, two());
+
+    expect(saves(t)).toHaveLength(2);
+    await t.expectNoRequest(XI);
+  });
+
+  it('reads nothing again for the twins of the profile just shown', async () => {
+    const t = await openPage(`/open-talent/${ID}`, SCOUT);
+    await t.reply(PROFILE, AMINE);
+    await t.reply(XI, squad([], [OTHER]));
+
+    await t.router.navigateByUrl(`/open-talent/${ID}/twins`);
+    await t.refresh();
+    await t.reply(PROFILE, AMINE);
+    await t.reply(TWINS, two());
+    await t.until(`/open-talent/${ID}/twins`);
+
+    expect(saves(t).map(text)).toEqual(['Saved', 'Save']);
+    await t.expectNoRequest(XI);
   });
 });

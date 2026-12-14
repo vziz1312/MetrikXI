@@ -3,6 +3,7 @@
 // under 18 and the "Coach endorsed" and "Crossing" chips are drawn, and never
 // come from the API.
 import { Component } from '@angular/core';
+import { SaveState, ShadowSaves } from '../../talent/shadow-xi/shadow-saves';
 import { summaryOf } from '../../talent/twins/twins-model';
 import { TwinRow, TwinsView, TwinsViewModel } from '../../talent/twins/twins-view';
 
@@ -44,9 +45,24 @@ const VIEW: TwinsViewModel = {
   capped: '',
 };
 
+// The Save buttons as drawn: no one saved, and nothing is read or sent.
+const UNSAVED: SaveState = {
+  saved: false,
+  asking: false,
+  busy: false,
+  blocked: false,
+  problem: '',
+};
+const DRAWN_SAVES: Pick<ShadowSaves, 'state' | 'readProblem' | 'press'> = {
+  state: () => UNSAVED,
+  readProblem: (() => '') as ShadowSaves['readProblem'],
+  press: () => undefined,
+};
+
 @Component({
   selector: 'mx-canvas-twins',
   imports: [TwinsView],
+  providers: [{ provide: ShadowSaves, useValue: DRAWN_SAVES }],
   // The artboard's frame is at least this tall (less the header and main's padding).
   styles: ':host { display: flex; flex-direction: column; gap: 28px; min-height: 971px; }',
   template: '<mx-twins-view [view]="view" drawn />',

@@ -286,20 +286,17 @@ R8 was added, approved by the owner, on 13 December 2026.
 
 Approved by the owner. "Twins" is `features/Main-TalentTwins` at `/open-talent/:id/twins`.
 
-**Postponed: Save, until Shadow XI exists.** The artboard draws "Save" on every twin,
-but no artboard draws a place to see what was saved. Step 18 (save and remove, API and
-button) is not built, and the real page shows no "Save". The table
-`talents.saved_twins` stays, unused.
-
-Approved by the owner on 14 December 2026: "Save" returns with Shadow XI, step 9 (see
-"Shadow XI", D20). It saves to the Shadow XI, not to `talents.saved_twins`.
+**Save.** The artboard draws "Save" on every twin. It was left out until there was a
+place to see what was saved. Approved by the owner on 14 December 2026: it returned with
+Shadow XI step 9 (see "Shadow XI", D17, D19 and D20). It saves to the Shadow XI;
+the table `talents.saved_twins` stays, unused.
 
 **% similar** is 100 minus twice the average gap between the skills both players have
 rated (3 at least), rounded down. A twin is above 80% similar, in the same position
 group; goalkeepers have none (`backend/app/talents/twin_rules.py`).
 
 The design build draws the artboard with its mock data (invented people, some under 18),
-its "Save" buttons and without the sentence of difference 6, so it is compared with
+its "Save" buttons (with nothing behind them) and without the sentence of difference 6, so it is compared with
 0 differences, the sentences under "Approved wording" aside. The real page never has an
 under-18 profile.
 
@@ -313,7 +310,7 @@ under-18 profile.
 | 6 | Right card, bottom | (nothing) | "% similar shows how close two players' self-rated skills are." | So the number means what it says |
 | 7 | Twin tags | Includes "Crossing" | Up to two of the five skills (5 points apart or less), then the foot if it is the same | Crossing is not a skill |
 | 8 | Twin, fewer than five skills compared | (undrawn) | "Compared on 4 of 5 skills" | An unknown skill is left out, never 0 |
-| 9 | Every twin | View profile, Save | "View profile" only, until step 9 adds "Save" / "Saved" (Shadow XI, D20) | Saving is postponed |
+| 9 | Every twin | View profile, Save | As drawn; "Save" turns into "Saved" (Shadow XI, D20). Over the list, once, the sentence of D17 when it is full | It saves to the Shadow XI |
 | 10 | Filter chips | Plain labels, "Any region" filled | Buttons, filled when on. "Any region" stays filled and turns into "Same region". The choice is kept in the address | |
 | 11 | Summary card | 4 twins, 94% ring | Every twin counted; the ring is the closest one's score. "1 twin"; an empty ring for "0 twins"; no card for a goalkeeper or too few skills | |
 | 12 | Twin list | Four rows, no paging | The closest 12, then "Showing the 12 closest." | No paging is drawn |
@@ -919,7 +916,7 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
-| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Form guide, Coach's word. Talent twins: Save (returns with step 9), "Coach endorsed". |
+| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Form guide, Coach's word. Talent twins: "Coach endorsed". |
 | 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewritten in step 10b, when the page works: "Drop talents into your Shadow XI.", and it must say the list is private. |
 | 6 | Signal wording | Done: looked at again with item 15. The third card now says "no new requests" (step 15, difference 4); the lead and first card are still true. |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. Rules 04 promises that such an account is removed once we find out: remove it with `python -m app.cli delete_account`, not `disable`, which keeps all their data. The promise holds only while the owner really reads the reports and the report inbox. |
