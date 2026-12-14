@@ -9,6 +9,14 @@ that matter for a slot. It is what the player says about themselves and nothing
 else. An unknown skill is never counted as 0: without all three there is no
 percentage. Goalkeepers have none.
 
+Two choices approved by the owner, both in SLOTS below:
+- Which main positions each slot suggests. A side slot suggests only its own
+  side: LB takes LB and LWB, LWB takes LWB and LB, LM takes LM and LW, LW takes
+  LW and LM, and the same on the right. Centre-back slots take CB, central
+  midfield slots CM, CDM and CAM, striker slots ST and CF, and GK takes GK.
+- LM and RM use the wide attack skills (pace, dribbling, passing), not the
+  midfield ones.
+
 Unknown formations and slots are a mistake of the caller, who checks what was
 sent first: these functions raise KeyError for them.
 """
@@ -57,6 +65,9 @@ SLOTS = {
 
 MOST_SUGGESTED = 2  # the artboard draws two
 MOST_SAVED = 50  # visible saved players, for each person
+
+# Shown with every percentage.
+FIT_CAPTION = "% is the average of three self-rated skills for this position."
 
 
 def change_formation(placed, formation):

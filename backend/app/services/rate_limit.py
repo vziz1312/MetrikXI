@@ -41,7 +41,7 @@ KEEP_FOR = timedelta(hours=2)  # longer than any window above
 # Counters with a window of a day are kept longer, or the sweep in attempt()
 # would empty them after two hours and the day would start again. A rule with
 # such a window must list its action here.
-DAY_ACTIONS = ("contact_request_day", "contact_request_mail")
+DAY_ACTIONS = ("contact_request_day", "contact_request_mail", "shadow_save_day")
 KEEP_DAY_FOR = timedelta(hours=25)  # longer than a day
 
 

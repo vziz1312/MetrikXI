@@ -214,3 +214,48 @@ class OwnProfile(BaseModel):
 
 class OwnTalent(BaseModel):
     profile: OwnProfile | None  # null until the player starts one
+
+
+# --- Shadow XI. A scout's own squad. ----------------------------------------
+
+
+class SlotIn(BaseModel):
+    """Who to put in a slot. Anything that is not a profile's ID is a 404."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    public_id: str
+
+
+class SavedPlayer(BaseModel):
+    """A saved player as the scout sees one. What the list shows, and no more."""
+
+    public_id: UUID
+    display_name: str
+    position: str
+    strong_foot: str
+    age: int
+    city: str
+
+
+class SlotOut(BaseModel):
+    slot: str
+    player: SavedPlayer | None
+    fit: int | None  # null for an empty slot, a goalkeeper's, or an unrated skill
+
+
+class SquadStats(BaseModel):
+    """Of the players on the pitch only."""
+
+    filled: int
+    average_age: float | None
+    left_footed: int
+
+
+class ShadowXI(BaseModel):
+    source: str = SOURCE
+    formation: str
+    fit_caption: str
+    slots: list[SlotOut]
+    shortlist: list[SavedPlayer]
+    stats: SquadStats

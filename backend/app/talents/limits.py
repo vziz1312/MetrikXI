@@ -43,6 +43,15 @@ REQUEST_MAIL_BY_PLAYER = rate_limit.Rule("contact_request_mail", 1, timedelta(da
 REQUEST_ANSWER_BY_USER = rate_limit.Rule("contact_answer_user", 60, timedelta(hours=1))
 
 
+# Shadow XI, for each person. A "save" is an attempt to add a player who is not
+# already saved, whatever it is answered; a day is a calendar day in UTC. Every
+# attempt to change anything counts as a change.
+SHADOW_SAVE_BY_HOUR = rate_limit.Rule("shadow_save_hour", 30, timedelta(hours=1))
+SHADOW_SAVE_BY_DAY = rate_limit.Rule("shadow_save_day", 100, timedelta(days=1))
+SHADOW_CHANGE_BY_USER = rate_limit.Rule("shadow_change_user", 120, timedelta(hours=1))
+SHADOW_READ_BY_USER = rate_limit.Rule("shadow_read_user", 120, timedelta(minutes=1))
+
+
 # Public reading, counted by network address. A name search counts against both.
 PUBLIC_READ_BY_IP = rate_limit.Rule("talent_public_read_ip", 120, timedelta(minutes=1))
 SEARCH_BY_IP = rate_limit.Rule("talent_search_ip", 60, timedelta(minutes=1))

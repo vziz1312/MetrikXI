@@ -42,7 +42,7 @@ from app.database import DatabaseNotConfigured, connect
 from app.dev_guard import Refused, require_dev_database
 from app.repositories import accounts, reports_admin, requests_admin
 from app.services import account_deletion, auth, mail_links
-from app.talents import request_contact_repository, request_rules
+from app.talents import request_contact_repository, request_rules, shadow_repository
 
 
 HANDLED = ("reviewed", "dismissed", "action_taken")
@@ -183,6 +183,8 @@ def set_disabled(connection, raw_email, disabled):
         if user["disabled"] == disabled:
             return f"{user['email']} is already {'disabled' if disabled else 'enabled'}."
         accounts.set_disabled(connection, user["user_id"], disabled)
+        if disabled:
+            shadow_repository.player_hidden(connection, user_id=user["user_id"])
         _record(connection, "disable" if disabled else "enable", user)
     if disabled:
         return f"{user['email']} is disabled: no log-in, no sessions, no public profile."

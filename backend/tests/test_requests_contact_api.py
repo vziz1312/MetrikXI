@@ -367,8 +367,10 @@ def test_only_a_scout_has_a_sent_list(db, client, role):
 
 
 def test_the_scout_routes_are_exactly_these_and_only_read():
+    """All but the Shadow XI, which changes the person's own squad and reads no contact:
+    its routes are listed in test_shadow_pitch_api.py."""
     found = [(path, sorted(methods)) for path, methods in app.openapi()["paths"].items()
-             if path.startswith("/scout")]
+             if path.startswith("/scout") and not path.startswith("/scout/shadow-xi")]
 
     assert found == [("/scout/requests", ["get"]), ("/scout/requests/{request_id}", ["get"])]
 
