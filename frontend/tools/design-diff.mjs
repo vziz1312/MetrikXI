@@ -52,6 +52,7 @@ const SCREENS = [
     board: 'Main',
     ready: 'mx-twins-view .twin',
   },
+  { name: 'shadow-xi', artboard: 'features/ShadowXI', ready: 'mx-shadow-view .pitch' },
   { name: 'quiz', artboard: 'features/Quiz', ready: 'mx-quiz-view .grid' },
   // The artboard's other three picked cards (its script block).
   ...[0, 2, 3].map((pick) => ({

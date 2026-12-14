@@ -628,6 +628,50 @@ Markup, row Public pages wording R8:
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start"><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">01</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What scouts see</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Name, position, foot, age, city, skills, clips and your signal. Nothing else.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">02</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">What nobody sees</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Your phone number, email and exact address. Contact happens inside MetrikXI.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">03</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Scouts are checked</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Every scout passes a VAR check: club or academy, role and official contact.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">04</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Under 18</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">A guardian approves the account and is copied on every request.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">05</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Never pay to play</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">No scout may ask you for money. Report it and they get a red card.</p></section><section style="background:#111A4C;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:40px;color:#FF7A59">06</div><h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:32px;line-height:1;margin:0">Red card rules</h2><p style="margin:0;color:#B7C0F2;line-height:1.55">Fake profiles, harassment or money requests mean a permanent ban.</p></section></div>
 ```
 
+### features/ShadowXI
+
+| Row | Drawn | Used instead |
+|---|---|---|
+| Shadow XI D3 | Scout · Sfax region · U21 squad | Scout · self-reported |
+
+Markup, row Shadow XI D1:
+
+```drawn
+<button style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:700 15px Barlow,sans-serif;text-decoration:none;background:transparent;color:#F5F3EE;border:2px solid #B7C0F2">Share with my club</button>
+```
+
+```built
+```
+
+Markup, row Shadow XI D2:
+
+```drawn
+<div style="flex:1 1 110px;background:#0C1237;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:48px;line-height:1;color:#F5F3EE">7</div><div style="font:700 12px Barlow,sans-serif;letter-spacing:.14em;color:#B7C0F2">COACH ENDORSED</div></div>
+```
+
+```built
+```
+
+Markup, row Shadow XI D5:
+
+```drawn
+<h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;margin:0">Suggested for LB</h2>
+```
+
+```built
+<h2 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;margin:0">Suggested for LB</h2><div style="color:#B7C0F2;font-size:14px">% is the average of three self-rated skills for this position.</div>
+```
+
+Markup, row Shadow XI D9:
+
+```drawn
+<button aria-label="Empty LB slot" style="width:66px;height:66px;border-radius:50%;background:rgba(255,122,89,.12);color:#FF7A59;border:3px dashed #FF7A59;font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px">+</button>
+```
+
+```built
+<button aria-label="Empty LB slot" style="width:66px;height:66px;border-radius:50%;background:rgba(255,122,89,.12);color:#FF7A59;border:3px dashed #FF7A59;font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;outline:3px solid #F5F3EE;outline-offset:3px">+</button>
+```
+
 ### features/Main-TalentTwins
 
 | Row | Drawn | Used instead |

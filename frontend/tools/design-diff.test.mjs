@@ -292,6 +292,7 @@ describe('the list in the document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
     assert.equal(approved['core/Rules'].length, 11);
+    assert.equal(approved['features/ShadowXI'].length, 5);
   });
 
   it('applies every real change to its artboard, HTML checked against its row', () => {

@@ -1,0 +1,137 @@
+<div class="top">
+  <div class="intro">
+    <div class="eyebrow">Scout · self-reported</div>
+    <h1>Shadow <span>XI.</span></h1>
+    <p>
+      Build the team you are scouting for. Drop talents into a formation and see the gaps at a
+      glance.
+    </p>
+  </div>
+  <div class="formations" role="group" aria-label="Formation">
+    @for (formation of formations; track formation) {
+      <button
+        type="button"
+        class="formation"
+        [class.formation--on]="formation === view().formation"
+        [attr.aria-pressed]="formation === view().formation"
+        (click)="this.formation.emit(formation)"
+      >
+        {{ formation }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat__number stat__number--coral">
+      {{ view().filled }}/{{ view().slots.length }}
+    </div>
+    <div class="stat__label">SLOTS FILLED</div>
+  </div>
+  <div class="stat">
+    <div class="stat__number">{{ view().averageAge }}</div>
+    <div class="stat__label">AVERAGE AGE</div>
+  </div>
+  <div class="stat">
+    <div class="stat__number">{{ view().leftFooted }}</div>
+    <div class="stat__label">LEFT-FOOTED</div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="pitch">
+    @for (stripe of stripes; track stripe) {
+      <div
+        class="stripe"
+        aria-hidden="true"
+        [class.stripe--dark]="stripe % 2"
+        [style.top.%]="stripe * 12.5"
+      ></div>
+    }
+    <div class="line line--edge" aria-hidden="true"></div>
+    <div class="line line--half" aria-hidden="true"></div>
+    <div class="line line--circle" aria-hidden="true"></div>
+    <div class="line line--box line--far" aria-hidden="true"></div>
+    <div class="line line--box line--near" aria-hidden="true"></div>
+
+    @for (spot of spots(); track spot.slot) {
+      <button
+        type="button"
+        class="spot"
+        [style.left.%]="spot.left"
+        [style.top.%]="spot.top"
+        [attr.data-slot]="spot.slot"
+        [attr.aria-pressed]="spot.slot === view().selected"
+        [attr.aria-label]="
+          spot.player ? spot.player.fullName + ', ' + spot.label : 'Empty ' + spot.label + ' slot'
+        "
+        (click)="slot.emit(spot.slot)"
+      >
+        @if (spot.player; as player) {
+          <span class="circle" [class.circle--selected]="spot.slot === view().selected">{{
+            player.initials
+          }}</span>
+          <span class="name">{{ player.name }}</span>
+        } @else {
+          <span
+            class="circle circle--empty"
+            [class.circle--selected]="spot.slot === view().selected"
+            >+</span
+          >
+          <span class="vacant">{{ spot.label }} · empty</span>
+        }
+      </button>
+    }
+  </div>
+
+  <section class="panel">
+    @if (selectedLabel(); as label) {
+      <h2>Suggested for {{ label }}</h2>
+      @if (hasFit()) {
+        <div class="caption">{{ view().fitCaption }}</div>
+      }
+      @for (player of view().suggestions; track player.id) {
+        <div class="row">
+          <div class="avatar avatar--suggested" aria-hidden="true">{{ player.initials }}</div>
+          <div class="row__who">
+            <div class="row__name">{{ player.name }}</div>
+            <div class="row__line">{{ player.line }}</div>
+          </div>
+          @if (player.fit !== null) {
+            <div class="fit">{{ player.fit }}%</div>
+          }
+          <button
+            type="button"
+            class="add"
+            [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
+            (click)="place.emit(player.id)"
+          >
+            +
+          </button>
+        </div>
+      }
+    }
+
+    <h2 class="shortlist">Your shortlist</h2>
+    @for (player of view().shortlist; track player.id) {
+      <div class="row">
+        <div class="avatar" aria-hidden="true">{{ player.initials }}</div>
+        <div class="row__who">
+          <div class="row__name">{{ player.name }}</div>
+          <div class="row__line">{{ player.line }}</div>
+        </div>
+        @if (selectedLabel(); as label) {
+          <button
+            type="button"
+            class="add"
+            [attr.aria-label]="'Place ' + player.fullName + ' at ' + label"
+            (click)="place.emit(player.id)"
+          >
+            +
+          </button>
+        }
+      </div>
+    }
+  </section>
+</div>
