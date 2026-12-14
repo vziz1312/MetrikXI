@@ -267,7 +267,7 @@ R8 was added, approved by the owner, on 13 December 2026.
 | W3 | Talents, step 3 | Set your signal and share your trial card. | Set your signal, confirm your email, then publish. |
 | W4 | Talents, step 4 | Accept or decline. Chat stays inside MetrikXI. | Accept or decline. Share a contact only if you choose to. (P31, since contact requests) |
 | W5 | Scouts, step 1 | Get verified / Tell us your club or academy. VAR check takes under a day. | Sign up / Create a scout account. MetrikXI checks each scout by hand before they can search. |
-| W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. |
+| W7 | Scouts, step 3 | Drop talents into your Shadow XI. | Coming later: save talents to your Shadow XI. Until step 10b: then the drawn sentence returns, with one saying the list is private. |
 | W8 | Scouts, step 4 | Send a request with a clear reason, like a trial invite. | As drawn (P32, since contact requests) |
 | W9 | Is it free? | Yes, for every talent. No fees to post, share or receive requests. | Yes, for every talent. No fees to build or publish your profile. |
 | W10 | Who can see my profile? | Verified scouts, and anyone with your link if you share it. You choose what is visible. | Nobody until you publish. Then verified scouts, MetrikXI admins and anyone with your link. You can turn the link off. |
@@ -291,6 +291,9 @@ but no artboard draws a place to see what was saved. Step 18 (save and remove, A
 button) is not built, and the real page shows no "Save". The table
 `talents.saved_twins` stays, unused.
 
+Approved by the owner on 14 December 2026: "Save" returns with Shadow XI, step 9 (see
+"Shadow XI", D20). It saves to the Shadow XI, not to `talents.saved_twins`.
+
 **% similar** is 100 minus twice the average gap between the skills both players have
 rated (3 at least), rounded down. A twin is above 80% similar, in the same position
 group; goalkeepers have none (`backend/app/talents/twin_rules.py`).
@@ -310,7 +313,7 @@ under-18 profile.
 | 6 | Right card, bottom | (nothing) | "% similar shows how close two players' self-rated skills are." | So the number means what it says |
 | 7 | Twin tags | Includes "Crossing" | Up to two of the five skills (5 points apart or less), then the foot if it is the same | Crossing is not a skill |
 | 8 | Twin, fewer than five skills compared | (undrawn) | "Compared on 4 of 5 skills" | An unknown skill is left out, never 0 |
-| 9 | Every twin | View profile, Save | "View profile" only | Saving is postponed |
+| 9 | Every twin | View profile, Save | "View profile" only, until step 9 adds "Save" / "Saved" (Shadow XI, D20) | Saving is postponed |
 | 10 | Filter chips | Plain labels, "Any region" filled | Buttons, filled when on. "Any region" stays filled and turns into "Same region". The choice is kept in the address | |
 | 11 | Summary card | 4 twins, 94% ring | Every twin counted; the ring is the closest one's score. "1 twin"; an empty ring for "0 twins"; no card for a goalkeeper or too few skills | |
 | 12 | Twin list | Four rows, no paging | The closest 12, then "Showing the 12 closest." | No paging is drawn |
@@ -411,7 +414,7 @@ Approved by the owner on 12 December 2026. The boards are `core/ContactRequest`,
 | 8 | TalentInbox | Count chips | Filter buttons with real counts; "New" first, as drawn | |
 | 9 | TalentInbox, footer card | …report it and they get a red card. | P14 | It promised a penalty |
 | 10 | TalentInbox | (undrawn) | Confirmations, accepted and declined cards, sharing, report form, empty states: inline in the card, no pop-up. Screenshots at 1280px and 375px before they are approved for good | |
-| 11 | TalentProfile | Request contact, Save to Shadow XI | "Request contact" for verified scouts only; Save hidden; "Talent twins" below it | |
+| 11 | TalentProfile | Request contact, Save to Shadow XI | "Request contact" for verified scouts only; Save hidden until step 8 adds "Save to Shadow XI" / "Saved" (Shadow XI, D20); "Talent twins" below it | |
 | 12 | ScoutHome | The whole dashboard | Only the "Your requests" card, at `/scout/requests`; no "All" link | The dashboard does not exist |
 | 13 | ScoutHome rows | A trial time; "guardian copied"; three states | Date sent; no guardian; "Expired" added. A scout sees a reported request as "Declined" | |
 | 14 | ScoutHome rows | (nothing) | Rows do not link to the profile | The list has no profile ID |
@@ -508,6 +511,53 @@ drawn, so the design build leaves it out: the screenshots show it.
 Approved by the owner on 12 December 2026. P30 was approved for good after screenshots
 of the Rules card in context. P34 replaces the drawn title: a talent can share their
 account email with a scout, so "nobody" said too much.
+
+## Shadow XI
+
+Approved by the owner on 14 December 2026: D1 to D22 and the two rules under the table.
+The board is `features/ShadowXI`; the page is `/scout/shadow-xi`, for verified scouts and
+admins (`can_discover`). Each row is built in its own step, so a row here is what the page
+must do, not a claim that it already does.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| D1 | Top right | "Share with my club" | The button is removed | Nothing is shared with anyone |
+| D2 | Number boxes | "7 COACH ENDORSED" | The box "7" / "COACH ENDORSED" is removed. The other three share the row | No endorsements |
+| D3 | Eyebrow | Scout · Sfax region · U21 squad | Scout · self-reported | No region or squad is stored, and the data is self-reported |
+| D4 | Header | The feature boards' header | The real scout header (difference 3 at the top). The design build keeps the drawn one | |
+| D5 | Under "Suggested for …" | (nothing) | "% is the average of three self-rated skills for this position." in `color:#B7C0F2;font-size:14px`, the rows' small line. Hidden when there is no percentage, as for a goalkeeper | So the number means what it says |
+| D6 | A placed player's % | None on the pitch | None on the pitch. The tapped card says "74% for LB" with the caption of D5 and the player's own position, or "Unknown" for LB if one of the three skills is unrated. Nothing for a goalkeeper | |
+| D7 | Tapped card | (undrawn) | A block at the top of the right panel, not a pop-up: "View profile", "Move", "To shortlist", "Remove". A tapped shortlist row has "View profile" and "Remove" | |
+| D8 | Move | (undrawn) | "Choose a position on the pitch." and "Cancel" | |
+| D9 | Selected slot | (not marked) | `outline:3px solid #F5F3EE` and `outline-offset:3px` round the circle; the heading follows it. It starts on the first empty slot. With 11 of 11 none is selected: "Choose a position on the pitch to see suggestions." | So it is clear where "+" puts a player |
+| D10 | "+" on a row | "Place on pitch" | Places the player in the selected slot; whoever was there goes to the shortlist. Hidden when no slot is selected | |
+| D11 | Slot labels | LB, ST | LCB and RCB read "CB", LCM and RCM "CM", LST and RST "ST" | |
+| D12 | Names | "Nour A." | The same short form on the pitch and the rows; the full name in the block of D7 and for screen readers | |
+| D13 | Average age, empty pitch | (undrawn) | "—", never 0 | |
+| D14 | Formation chips | Plain chips | Buttons with the drawn look and a 44px touch area | They change the formation |
+| D15 | Empty squad | (undrawn) | "No one saved yet. Save a talent from a profile, or add one from the suggestions." and "Discover talents" | |
+| D16 | No suggestions | (undrawn) | "No one to suggest for this position yet." | |
+| D17 | List full (50 or more) | (undrawn) | "Your Shadow XI is full. Remove a player to save another." Saving someone new is off; moving saved players still works. On a profile that is not saved, "Save to Shadow XI" is disabled, with the same sentence | |
+| D18 | After a formation change | (undrawn) | "2 players moved to your shortlist.", counting only visible players | |
+| D19 | Errors | (undrawn) | "Too many attempts. Try again in about {N minutes / N hours}.", "This profile is no longer available.", "Something went wrong. Try again." | |
+| D20 | Saved buttons | "Save to Shadow XI" (profile), "Save" (twins) | Becomes "Saved", filled periwinkle with navy text. Tapping it removes at once if the player is only on the shortlist, and asks first if they are on the pitch | |
+| D21 | Below 600px | (no phone design) | The pitch first and the panel below; a pitch about 560px tall with 44px circles; long names cut with "…"; a smaller headline and less padding; the number boxes wrap. Tapping a slot moves focus to the panel | No sideways scrolling |
+| D22 | 4-4-2 and 3-5-2 | Only 4-3-3 | The places in the table below | |
+
+The places of D22, left and top in %:
+
+| Formation | Places |
+|---|---|
+| 4-4-2 | GK 50,90 · LB 14,68 · LCB 37,74 · RCB 63,74 · RB 86,68 · LM 14,44 · LCM 37,50 · RCM 63,50 · RM 86,44 · LST 35,16 · RST 65,16 |
+| 3-5-2 | GK 50,90 · LCB 26,73 · CB 50,77 · RCB 74,73 · LWB 12,55 · LCM 31,43 · CM 50,58 · RCM 69,43 · RWB 88,55 · LST 35,16 · RST 65,16 |
+
+Two rules for every word and screen:
+
+- **Nothing may suggest that a talent is told, or that anyone else sees a scout's list.**
+- **How it works must say that the list is private** (with step 10b; the exact sentence is
+  approved then).
+
+Also approved: admins use the page and the Save buttons, with no header link for them.
 
 ## What the design check applies
 
@@ -823,8 +873,8 @@ Look at each one again before launch.
 | 1 | Log in: low contrast on the coral panel | The chalk "XI" of the wordmark on coral is 2.3:1 (3:1 is the minimum for large text; logos are exempt from that rule). |
 | 2 | Scout verification is by hand | How it works (W1, W5, W10, W12) and Rules 03 say scouts are checked by hand. True only while the owner really does it with `app.cli verify_scout` before inviting players. `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts` is set: before launch, send a test email from the scout's card and check that someone reads that inbox. Check that the one-line "A check is not a guarantee" is still the right promise. There is no admin page yet, and no way for a scout to see why they were un-verified. |
 | 3 | Check list_reports every day; there is no email alert | A new report from a profile reaches nobody until `python -m app.cli list_reports` is run. "Report a problem" sends an email to `REPORT_ADDRESS`: send a test one before launch and read that inbox daily too. A report never hides a profile by itself; closing the account is `python -m app.cli disable`. |
-| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Save to Shadow XI, Form guide, Coach's word. Talent twins: Save, "Coach endorsed". |
-| 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewrite it when that works. |
+| 4 | Hidden until the features exist | Home: "More than a profile" (with its "Your signal" card), "See every feature", the scout request card and "Coach endorsed". Footer: Contact and Instagram. Discover: coach, form and abroad filters, "Save as radar", other sorts, match scores. Profile: Save to Shadow XI (returns with Shadow XI step 8), Form guide, Coach's word. Talent twins: Save (returns with step 9), "Coach endorsed". |
+| 5 | "Coming later" lines | How it works, scout step 3: Shadow XI. Rewritten in step 10b, when the page works: "Drop talents into your Shadow XI.", and it must say the list is private. |
 | 6 | Signal wording | Done: looked at again with item 15. The third card now says "no new requests" (step 15, difference 4); the lead and first card are still true. |
 | 7 | Under-18 reports come first | A report that says the person is under 18 must be handled before any other. There are no reasons to sort by, so read each note; the list shows the start of it. Rules 04 promises that such an account is removed once we find out: remove it with `python -m app.cli delete_account`, not `disable`, which keeps all their data. The promise holds only while the owner really reads the reports and the report inbox. |
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
