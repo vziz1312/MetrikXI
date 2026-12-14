@@ -196,7 +196,7 @@ email card comes first.
 | S3 | Eyebrow | Scout account · 2 of 3 | Scout account | The steps are not "2 of 3" any more |
 | S4 | Form | Role chips, club, title, official email, proof link, "What do you scout for?", "Submit for VAR check" | Left out. Instead "Ask to be verified": an email link with a ready-made message (name, club, academy or agency, role, a public page that shows it) | Nothing receives a form. An email is the simplest honest way |
 | S5 | Status | Account created / Role and club (In progress) / Review by MetrikXI (Under a day) | Account created (Done) / Email confirmed (Done) / Review by MetrikXI (Waiting) | The club is not asked at sign-up. No time is promised |
-| S6 | Header | Dashboard, Shadow XI, Briefs, Messages, bell, "Concept, fictional data" | The real header | Those pages do not exist |
+| S6 | Header | Dashboard, Shadow XI, Briefs, Messages, bell, "Concept, fictional data" | The real header. A verified scout's has Shadow XI; this card is for one who is not | The other pages do not exist |
 | S7 | Button | (none) | "Check again" asks the API whether the scout is verified now | So a verified scout does not have to reload |
 | S8 | Link | (none) | "Email MetrikXI" opens a ready-made email to `VERIFICATION_ADDRESS` in `frontend/src/app/site-config.ts`. The owner has set it, so the card says "Email us your name, the club, academy or agency you work for, your role there and a public page that shows it. Write from the address you signed up with." above the link. Were it empty, the card would say "Requests for verification are not open yet." and show no link | The address is the owner's to choose |
 | S9 | Route | /scout/verify | None: the card appears in place | Decided by the owner |

@@ -60,6 +60,10 @@ async function openApp(me: object | null = null) {
       .forEach((request) => request.flush({ items: [], has_next: false }));
     // A scout's requests: none sent.
     http.match('/api/scout/requests').forEach((request) => request.flush({ items: [] }));
+    // Their Shadow XI: not read here, only its address is looked at.
+    http
+      .match('/api/scout/shadow-xi')
+      .forEach((request) => request.flush(null, { status: 500, statusText: 'Error' }));
     await fixture.whenStable();
   };
   await go('/');
@@ -170,6 +174,7 @@ describe('App routes', () => {
     [`/open-talent/${ID}/request`, 'scout'],
     ['/open-talent/requests', 'player'],
     ['/scout/requests', 'scout'],
+    ['/scout/shadow-xi', 'scout'],
   ])('asks search engines not to list %s', async (url, role) => {
     const { go } = await openApp({
       display_name: 'Sam Scout',

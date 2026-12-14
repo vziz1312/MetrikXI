@@ -129,6 +129,44 @@ const inbox = (items) => {
 };
 const FULL = inbox([...WAITING, ...ANSWERED]);
 
+// --- The Shadow XI page, a working squad ---
+
+const player = (number, display_name, position, age, strong_foot = 'right') => ({
+  public_id: `00000000-0000-4000-a000-0000000000${String(number).padStart(2, '0')}`,
+  display_name,
+  position,
+  strong_foot,
+  age,
+  city: 'Sfax',
+});
+const PITCHED = {
+  GK: player(1, 'Walid Invented', 'GK', 23),
+  LCB: player(2, 'Skander Invented', 'CB', 21),
+  RCB: player(3, 'Nizar Invented', 'CB', 26),
+  RB: player(4, 'Hatem Invented', 'RB', 20),
+  LCM: player(5, 'Elyes Invented', 'CM', 22, 'left'),
+  CM: player(6, 'Fares Invented', 'CM', 24),
+  LW: player(7, 'Ziad Invented', 'LW', 19, 'left'),
+  RW: player(8, 'Ines Invented', 'RW', 21),
+};
+const FITS = { LCB: 74, RCB: 71, RB: 68, LCM: 77, CM: 72, LW: 81 };
+const SLOTS = ['GK', 'LB', 'LCB', 'RCB', 'RB', 'LCM', 'CM', 'RCM', 'LW', 'ST', 'RW'];
+const SQUAD = {
+  source: 'Self-reported',
+  formation: '4-3-3',
+  fit_caption: '% is the average of three self-rated skills for this position.',
+  slots: SLOTS.map((slot) => ({ slot, player: PITCHED[slot] ?? null, fit: FITS[slot] ?? null })),
+  shortlist: [
+    player(9, 'Malek Invented', 'ST', 25),
+    player(10, 'Aymen Invented', 'LB', 20, 'left'),
+  ],
+  stats: { filled: 8, average_age: 22.0, left_footed: 2 },
+};
+const SUGGESTED = [
+  { ...player(11, 'Seif Invented', 'LB', 22, 'left'), fit: 73 },
+  { ...player(12, 'Omar Invented', 'LB', 24), fit: null },
+];
+
 const click = (selector) => `document.querySelector('${selector}').click()`;
 const pause = 'await new Promise((done) => setTimeout(done, 100));';
 /** Presses these one after the other. */
@@ -168,6 +206,7 @@ const ONE = [['email', 'amine@example.com']];
 // `post` what sending or answering is answered, `act` what is done on
 // the page and `ready` what to wait for after it.
 const SHOTS = [
+  { name: 'shadow-xi-page', path: '/scout/shadow-xi', ready: 'mx-shadow-view .row' },
   // The Rules page as anyone sees it, for the sentence in card 02.
   { name: 'rules-02', path: '/rules', visitor: true, ready: 'mx-rules .report' },
   { name: 'request-empty', ready: 'mx-request-view textarea' },
@@ -359,6 +398,15 @@ function api(request, response) {
   if (path === '/api/auth/me' && shot.visitor) return answer(401, { detail: 'Not signed in.' });
   if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
   if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
+  if (path === '/api/scout/shadow-xi') return answer(200, SQUAD);
+  if (path === '/api/scout/shadow-xi/suggestions') {
+    return answer(200, {
+      source: 'Self-reported',
+      slot: 'LB',
+      fit_caption: SQUAD.fit_caption,
+      items: SUGGESTED,
+    });
+  }
   if (path === '/api/scout/requests') return answer(200, { items: shot.sent ?? [] });
   if (path.startsWith('/api/scout/requests/')) {
     const { status, body, retryAfter } = shot.detail;
@@ -409,10 +457,9 @@ try {
   await server.close();
 }
 
-// --- Shadow XI ---
-// The real page does not exist yet, so these are the design build's fixtures
-// (src/app/canvas/shadow-xi): run `npm run design:check` first. The header is the
-// artboard's, not the site's.
+// --- Shadow XI, every state ---
+// The design build's fixtures (src/app/canvas/shadow-xi): run `npm run design:check`
+// first. Their header is the artboard's: shadow-xi-page above has the site's.
 
 const design = join(frontend, 'dist/design/browser');
 if (!existsSync(join(design, 'index.html'))) throw new Error('Run `npm run design:check` first.');
