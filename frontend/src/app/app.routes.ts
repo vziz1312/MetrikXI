@@ -168,6 +168,13 @@ export const routes: Routes = [
     canActivate: [roleGuard('scout')], // the unverified get a card that says why
   },
   {
+    path: 'scout/shadow-xi',
+    loadComponent: () => import('./talent/shadow-xi/shadow-page').then((m) => m.ShadowPage),
+    title: 'Shadow XI · MetrikXI',
+    data: { layout: PRIVATE },
+    canActivate: discoverer, // the unverified get a card that says why
+  },
+  {
     path: 'account',
     loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
     title: 'Account · MetrikXI',
