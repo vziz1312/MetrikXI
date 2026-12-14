@@ -31,7 +31,7 @@ export class HowItWorks {
       steps: [
         { title: 'Sign up', line: 'Create a scout account. MetrikXI checks each scout by hand before they can search.' },
         { title: 'Search', line: 'Filter by position, age, foot, city and signal.' },
-        { title: 'Shortlist', line: 'Coming later: save talents to your Shadow XI.' },
+        { title: 'Shortlist', line: 'Drop talents into your Shadow XI. Your list is private.' },
         {
           title: 'Reach out',
           line: 'Send a request with a clear reason, like a trial invite.',

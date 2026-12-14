@@ -37,7 +37,7 @@ MetrikXI also had a **Pro database** of professional players, with a similarity 
 | 2. Open talent profiles | Self-reported profile, publish and unpublish, Talents list and profile, signal, one-question quiz. Always labelled self-reported; contacts never exposed. | Built |
 | 3. Trust and contact | Owner verifies scouts, reports and moderation, contact requests, inbox. | Contact requests, the player's inbox and the scout's list of requests are built. Scouts are verified, and reports handled, by command. An admin page is not built. |
 | 4. Minors | Under-18 profiles, guardian approval, and the date-of-birth handling they need. | **Paused: not to be built before legal advice** |
-| 5. Scout tools | Saved shortlists and scouting reports. | Not started |
+| 5. Scout tools | Saved shortlists and scouting reports. | The Shadow XI (saved players on a pitch) is built. Scouting reports are not started. |
 | 6. Before going public | Privacy review, legal questions, hosting, backups, mail provider, admin 2FA. | Not started |
 
 **Phase 4 is paused (decided 10 December 2026).** Tunisian Law 2004-63, article 28, requires the guardian's consent and the family judge's authorisation to process a child's data, and article 87 makes breaking that rule a criminal offence. Nothing for minors or guardians is to be built until a lawyer has advised. The site stays adults only. The plan, its open decisions and the legal questions are in [docs/phase-4-minors-guardian-plan.md](docs/phase-4-minors-guardian-plan.md).
@@ -58,14 +58,14 @@ Built:
 - **My profile and editor**: build, publish and unpublish; turn the public link on or off.
 - **Signal** and **Pick your side** (a quiz that suggests a position).
 - **Talent twins**: players with close self-rated skills, for scouts and admins.
+- **Shadow XI** (verified scouts and admins): a private list of saved players, placed on a pitch in 4-3-3, 4-4-2 or 3-5-2. A talent is saved from their profile, from a twin or from the suggestions for a position.
 - **Contact requests** (verified scouts): from a player's profile, pick a reason and write a short message with no contact details.
 - **Inbox** (players): accept or decline a request, or report it and block the scout. After accepting, share up to three contacts with that scout, change them or stop.
 - **Your requests** (verified scouts): each request and whether it is waiting, accepted, declined or expired. A shared contact is shown only when the scout asks for it.
 
 Planned:
 
-- **Saving a twin**: postponed until Shadow XI exists.
-- **Shortlists** (Shadow XI) and **scouting reports**.
+- **Scouting reports**.
 
 Not built. The design draws some of these, and the site does not show or promise them:
 
@@ -107,6 +107,16 @@ Rules:
 
 Talent twins (decided): similarity is 100 minus twice the average gap between the skills both players have rated (3 at least), rounded down, and a twin is above 80% similar. Same position group; goalkeepers have none.
 
+Shadow XI (decided, 14 December 2026; the screen rules are D1 to D24 in `design/APPROVED-DIFFERENCES.md`):
+
+- **Who:** admins, and scouts with a confirmed email who are verified. Each sees only their own.
+- **Private:** a talent is never told or shown that they were saved: no email, no count, and no other scout sees a list. The owner of MetrikXI can see how one scout's list is made up, and clear it, by command (`backend/README.md`).
+- **The pitch:** 4-3-3, 4-4-2 or 3-5-2, one player in a slot. The rest wait on the shortlist. A change of formation keeps who it can and moves the others to the shortlist.
+- **The percentage:** the average, rounded down, of three self-rated skills that matter for the slot. None for a goalkeeper, or when one of the three is not rated. It is not a measurement or a rating by MetrikXI.
+- **50 saved players at most.**
+- **Limits per person:** 30 new saves an hour and 100 a day, 120 changes an hour, 120 reads a minute.
+- **Hidden players:** when a talent unpublishes or is disabled, saves of them are kept, shown to no one, and come back with them. To be decided with a lawyer before real users (pre-launch list, 17 to 19).
+
 Open decisions: whether players can be compared side by side.
 
 ## Names and Navigation
@@ -123,6 +133,7 @@ The interface uses these names.
 | Request contact (on a profile, verified scouts) | Request form | `/open-talent/:id/request` |
 | Requests (player) | Inbox | `/open-talent/requests` |
 | Requests (scout) | Your requests | `/scout/requests` |
+| Shadow XI (verified scouts, and admins by address) | Shadow XI | `/scout/shadow-xi` |
 | (account menu) | Account, to delete it | `/account` |
 | How it works | | `/how-it-works` |
 | Rules, "Privacy and rules" | | `/rules` |
@@ -131,7 +142,7 @@ The interface uses these names.
 | not in the nav | Forgot password, reset password, verify email | `/forgot-password`, `/reset-password`, `/verify-email` |
 | (account menu) | Admin placeholder | `/admin` |
 
-- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile and Requests; a scout sees Discover and Requests. A link is not shown until its page works.
+- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile and Requests; a scout sees Discover and Requests, and Shadow XI once verified. An admin reaches Shadow XI by its address. A link is not shown until its page works.
 - Signed in, the name chip opens an account menu: role, Confirm your email, Admin (admins only), Log out.
 - A `?role=` value on `/register` may preselect the role, and the server still checks it.
 - Home shows no counts or testimonials, since none exist. Its example player is labelled as invented.

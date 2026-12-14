@@ -83,6 +83,7 @@ describe('Header links', () => {
     expect(links(page, '.pills')).toEqual([
       ['Discover', '/open-talent'],
       ['Requests', '/scout/requests'],
+      ['Shadow XI', '/scout/shadow-xi'],
     ]);
 
     for (const [url, current] of [
@@ -95,6 +96,38 @@ describe('Header links', () => {
       fixture.detectChanges();
       expect(page.querySelector('.pills a')!.getAttribute('aria-current')).toBe(current);
     }
+  });
+
+  it.each([
+    ['waiting to be verified', { ...SCOUT, scout_verified: false }],
+    ['with an unconfirmed email', { ...SCOUT, email_verified: false, scout_verified: false }],
+    ['verified before an email change', { ...SCOUT, email_verified: false }],
+  ])('has no Shadow XI link for a scout %s', async (_who, me) => {
+    const { page } = await render(me);
+
+    expect(labels(page, '.pills')).toEqual(['Discover', 'Requests']);
+    expect(page.querySelector('a[href="/scout/shadow-xi"]')).toBeNull();
+  });
+
+  it.each([
+    ['/scout/shadow-xi', [null, null, 'page']],
+    ['/scout/requests', [null, 'page', null]],
+  ])('on %s highlights that link of a verified scout', async (url, current) => {
+    const { fixture, page, router } = await render(SCOUT);
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+
+    const pills = Array.from(page.querySelectorAll('.pills a'));
+    expect(pills.map((a) => a.getAttribute('aria-current'))).toEqual(current);
+  });
+
+  it.each([
+    ['a player', PLAYER],
+    ['a visitor', null],
+  ])('has no Shadow XI link for %s', async (_who, me) => {
+    const { page } = await render(me);
+
+    expect(page.textContent).not.toContain('Shadow XI');
   });
 
   it('shows an admin no link yet', async () => {
@@ -113,7 +146,8 @@ describe('Header links', () => {
     const addresses = Array.from(page.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(addresses.filter((href) => href?.startsWith('/pro'))).toEqual([]);
     for (const address of addresses) {
-      const live = ['/', '/open-talent', '/scout/requests', '/account', '/admin', '/verify-email'];
+      const live = ['/', '/open-talent', '/account', '/admin', '/verify-email'];
+      live.push('/scout/requests', '/scout/shadow-xi');
       expect(live).toContain(address);
     }
   });

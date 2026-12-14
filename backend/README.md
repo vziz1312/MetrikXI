@@ -319,7 +319,7 @@ A request holds who asked whom, the reason, the message and the answer. A shared
 
 ### Shadow XI
 
-A scout's own squad of saved talents: a shortlist, and eleven slots on a pitch. The API is built; **there is no page yet**. It needs migration `010_shadow_xi.sql`: until that is applied these endpoints fail, and everything else works.
+A scout's own squad of saved talents: a shortlist, and eleven slots on a pitch. The page is `/scout/shadow-xi`, and profiles and talent twins have Save buttons. It needs migration `010_shadow_xi.sql`: until that is applied these endpoints fail, and everything else works.
 
 Only admins, and scouts who are confirmed and verified, can use it, and each sees only their own. The saved player is never told: no email, no count, and nothing in any answer to a player changes.
 
@@ -361,7 +361,7 @@ Similarity is 100 minus twice the average gap between the skills both players ha
 
 ### Test accounts for development
 
-From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts and profiles in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database). `seed.scout` is verified, `seed.scout.pending` has a confirmed email and waits for verification, and `seed.scout.unconfirmed` has neither.
+From `backend`, `.\.venv\Scripts\python.exe -m scripts.seed_dev` makes fictional accounts, profiles and a demo Shadow XI for `seed.scout` in the local `metrikxi` database and prints the logins; add `--remove` to delete them (it refuses any other database). `seed.scout` is verified, `seed.scout.pending` has a confirmed email and waits for verification, and `seed.scout.unconfirmed` has neither.
 
 ### Limits
 

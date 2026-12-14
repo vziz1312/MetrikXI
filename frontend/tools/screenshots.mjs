@@ -3,6 +3,8 @@
 // and at 375px. Every person, message and number here is made up, and adult.
 //
 //   node tools/screenshots.mjs        -> dist/screenshots/ (ignored by Git)
+//
+// Shadow XI, at the end, also needs the design build (`npm run design:check`).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -127,6 +129,44 @@ const inbox = (items) => {
 };
 const FULL = inbox([...WAITING, ...ANSWERED]);
 
+// --- The Shadow XI page, a working squad ---
+
+const player = (number, display_name, position, age, strong_foot = 'right') => ({
+  public_id: `00000000-0000-4000-a000-0000000000${String(number).padStart(2, '0')}`,
+  display_name,
+  position,
+  strong_foot,
+  age,
+  city: 'Sfax',
+});
+const PITCHED = {
+  GK: player(1, 'Walid Invented', 'GK', 23),
+  LCB: player(2, 'Skander Invented', 'CB', 21),
+  RCB: player(3, 'Nizar Invented', 'CB', 26),
+  RB: player(4, 'Hatem Invented', 'RB', 20),
+  LCM: player(5, 'Elyes Invented', 'CM', 22, 'left'),
+  CM: player(6, 'Fares Invented', 'CM', 24),
+  LW: player(7, 'Ziad Invented', 'LW', 19, 'left'),
+  RW: player(8, 'Ines Invented', 'RW', 21),
+};
+const FITS = { LCB: 74, RCB: 71, RB: 68, LCM: 77, CM: 72, LW: 81 };
+const SLOTS = ['GK', 'LB', 'LCB', 'RCB', 'RB', 'LCM', 'CM', 'RCM', 'LW', 'ST', 'RW'];
+const SQUAD = {
+  source: 'Self-reported',
+  formation: '4-3-3',
+  fit_caption: '% is the average of three self-rated skills for this position.',
+  slots: SLOTS.map((slot) => ({ slot, player: PITCHED[slot] ?? null, fit: FITS[slot] ?? null })),
+  shortlist: [
+    player(9, 'Malek Invented', 'ST', 25),
+    player(10, 'Aymen Invented', 'LB', 20, 'left'),
+  ],
+  stats: { filled: 8, average_age: 22.0, left_footed: 2 },
+};
+const SUGGESTED = [
+  { ...player(11, 'Seif Invented', 'LB', 22, 'left'), fit: 73 },
+  { ...player(12, 'Omar Invented', 'LB', 24), fit: null },
+];
+
 const click = (selector) => `document.querySelector('${selector}').click()`;
 const pause = 'await new Promise((done) => setTimeout(done, 100));';
 /** Presses these one after the other. */
@@ -166,6 +206,7 @@ const ONE = [['email', 'amine@example.com']];
 // `post` what sending or answering is answered, `act` what is done on
 // the page and `ready` what to wait for after it.
 const SHOTS = [
+  { name: 'shadow-xi-page', path: '/scout/shadow-xi', ready: 'mx-shadow-view .row' },
   // The Rules page as anyone sees it, for the sentence in card 02.
   { name: 'rules-02', path: '/rules', visitor: true, ready: 'mx-rules .report' },
   { name: 'request-empty', ready: 'mx-request-view textarea' },
@@ -357,6 +398,15 @@ function api(request, response) {
   if (path === '/api/auth/me' && shot.visitor) return answer(401, { detail: 'Not signed in.' });
   if (path === '/api/auth/me') return answer(200, shot.me ?? SCOUT);
   if (path === `/api/talents/${ID}` && request.method === 'GET') return answer(200, PLAYER);
+  if (path === '/api/scout/shadow-xi') return answer(200, SQUAD);
+  if (path === '/api/scout/shadow-xi/suggestions') {
+    return answer(200, {
+      source: 'Self-reported',
+      slot: 'LB',
+      fit_caption: SQUAD.fit_caption,
+      items: SUGGESTED,
+    });
+  }
   if (path === '/api/scout/requests') return answer(200, { items: shot.sent ?? [] });
   if (path.startsWith('/api/scout/requests/')) {
     const { status, body, retryAfter } = shot.detail;
@@ -405,5 +455,82 @@ try {
 } finally {
   await browser.close();
   await server.close();
+}
+
+// --- Shadow XI, every state ---
+// The design build's fixtures (src/app/canvas/shadow-xi): run `npm run design:check`
+// first. Their header is the artboard's: shadow-xi-page above has the site's.
+
+const design = join(frontend, 'dist/design/browser');
+if (!existsSync(join(design, 'index.html'))) throw new Error('Run `npm run design:check` first.');
+
+const SHADOW = [
+  '433',
+  '442',
+  '352',
+  'empty',
+  'full',
+  'list-full',
+  'card',
+  'card-unknown',
+  'card-move',
+  'card-remove',
+  'failed',
+  'card-shortlist',
+  'moved',
+];
+
+/** Pairs of cards on the pitch that touch, and cards that leave it. */
+const CROWDED = `(() => {
+  const pitch = document.querySelector('.pitch').getBoundingClientRect();
+  const cards = [...document.querySelectorAll('.spot')].map((one) => [
+    one.dataset.slot, one.getBoundingClientRect()]);
+  const found = cards
+    .filter(([, a]) => a.left < pitch.left || a.right > pitch.right
+      || a.top < pitch.top || a.bottom > pitch.bottom)
+    .map(([slot]) => slot + ' leaves the pitch');
+  cards.forEach(([one, a], i) => cards.slice(i + 1).forEach(([other, b]) => {
+    if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+      found.push(one + ' touches ' + other);
+    }
+  }));
+  return found;
+})()`;
+
+const drawn = await serve({ app: design, spec: join(frontend, '../design/canvas-spec') });
+const second = await openBrowser();
+try {
+  for (const state of SHADOW) {
+    // 320px is only checked, not kept.
+    for (const width of [1280, 375, 320]) {
+      const height = width === 1280 ? 900 : 812;
+      await second.open(`${drawn.url}/__design/shadow-xi?state=${state}`, {
+        width,
+        height,
+        ready: 'mx-shadow-view .pitch',
+      });
+      const size = await second.measure('body');
+      const crowded = await second.evaluate(CROWDED);
+      const name = `shadow-${state}-${width}.png`;
+      if (width !== 320) {
+        const png = await second.screenshot({
+          x: 0,
+          y: 0,
+          width,
+          height: Math.max(height, size.pageHeight),
+        });
+        writeFileSync(join(out, name), png);
+      }
+      const sideways = size.pageWidth > width ? `  SCROLLS SIDEWAYS: ${size.pageWidth}px` : '';
+      console.log(
+        `${width === 320 ? `(checked at 320) ${state}` : name}  ` +
+          `${size.pageWidth}x${size.pageHeight}${sideways}` +
+          (crowded.length ? `  CROWDED: ${crowded.join(', ')}` : ''),
+      );
+    }
+  }
+} finally {
+  await second.close();
+  await drawn.close();
 }
 console.log(`\nSaved in ${out}`);

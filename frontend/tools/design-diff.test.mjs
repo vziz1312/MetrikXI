@@ -292,6 +292,18 @@ describe('the list in the document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
     assert.equal(approved['core/Rules'].length, 11);
+    assert.equal(approved['features/ShadowXI'].length, 5);
+  });
+
+  it('has every Shadow XI difference the owner approved, once', () => {
+    const file = new URL('../../design/APPROVED-DIFFERENCES.md', import.meta.url);
+    const section = readFileSync(file, 'utf8')
+      .split(/^## Shadow XI\r?$/m)[1]
+      .split(/^## /m)[0];
+    assert.deepEqual(
+      Array.from(section.matchAll(/^\| (D\d+) \|/gm), (row) => row[1]),
+      Array.from({ length: 24 }, (_, index) => `D${index + 1}`),
+    );
   });
 
   it('applies every real change to its artboard, HTML checked against its row', () => {

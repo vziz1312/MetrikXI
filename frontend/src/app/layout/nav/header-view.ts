@@ -2,6 +2,7 @@
 
 import { Account } from '../../auth/auth-session';
 import { isProfilePath } from '../../talent/public-address';
+import { canDiscover } from '../../talent/session-check';
 import { initials } from '../../talent/talent-labels';
 
 export interface HeaderLink {
@@ -38,6 +39,8 @@ interface PlannedLink {
   within?: (path: string) => boolean;
   /** Turn on in the step that builds the page. A link is not shown before that. */
   live: boolean;
+  /** Only for who can search: a scout not yet verified has nothing to open there. */
+  verified?: boolean;
 }
 
 const planned = (label: string, path: string): PlannedLink => ({ label, path, live: false });
@@ -68,7 +71,8 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
     talents('Discover'),
     built('Requests', '/scout/requests'),
     planned('Dashboard', '/scout/dashboard'),
-    planned('Shadow XI', '/scout/shadow-xi'),
+    // Not in the admin's list: an admin reaches the page by its address.
+    { ...built('Shadow XI', '/scout/shadow-xi'), verified: true },
     planned('Briefs', '/scout/briefs'),
     planned('Messages', '/messages'),
   ],
@@ -79,9 +83,9 @@ export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
   ],
 };
 
-const shown = (links: PlannedLink[]): HeaderLink[] =>
+const shown = (links: PlannedLink[], user: Account | null): HeaderLink[] =>
   links
-    .filter((link) => link.live)
+    .filter((link) => link.live && (!link.verified || canDiscover(user)))
     .map(({ label, path, also, within }) => ({ label, path, also, within }));
 
 /** The chip as drawn: a player's initials and first name; a scout's "SC"; the admin's "AD". */
@@ -96,7 +100,7 @@ export function chipFor(user: Account): Chip {
 
 export function headerFor(ready: boolean, user: Account | null): HeaderView {
   if (!ready) return { links: [], account: null };
-  if (!user) return { links: shown(LINKS.guest), account: 'guest' };
+  if (!user) return { links: shown(LINKS.guest, null), account: 'guest' };
   const account = chipFor(user);
-  return { links: shown(LINKS[account.tone]), account };
+  return { links: shown(LINKS[account.tone], user), account };
 }

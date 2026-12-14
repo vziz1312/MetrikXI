@@ -13,6 +13,7 @@ from talent_helpers import make_talent
 
 from app import database
 from app.services import passwords
+from app.talents import shadow_rules
 from scripts import seed_dev
 
 DEV = {
@@ -189,6 +190,106 @@ def test_running_it_twice_adds_nothing(migrated, db):
 
     assert totals(db) == before
     assert one(db, "SELECT count(DISTINCT city) FROM talents.profiles") == 1  # left as it was
+
+
+# --- The demo Shadow XI ------------------------------------------------------
+
+
+def squad(db):
+    """Who is saved by anyone: (scout's address, slot or None, player's address)."""
+    return set(db.execute(
+        "SELECT scout.email, s.slot, player.email FROM talents.shadow_saves s "
+        "JOIN accounts.users scout ON scout.user_id = s.user_id "
+        "JOIN talents.profiles p ON p.profile_id = s.profile_id "
+        "JOIN accounts.users player ON player.user_id = p.user_id"
+    ))
+
+
+def test_the_scout_gets_nine_placed_and_three_on_the_shortlist(client, db):
+    seed_dev.seed(db)
+
+    assert seed_dev.seed_shadow_xi(db) == (9, 3)
+
+    assert {scout for scout, _, _ in squad(db)} == {"seed.scout@example.com"}
+    browser = new_browser()
+    log_in(browser, "seed.scout@example.com", seed_dev.DEV_PASSWORD)
+    xi = browser.get("/scout/shadow-xi").json()
+    assert xi["formation"] == "4-3-3"
+    assert [slot["slot"] for slot in xi["slots"] if slot["player"] is None] == ["LB", "ST"]
+    assert (xi["stats"]["filled"], len(xi["shortlist"])) == (9, 3)
+    saved = [slot["player"] for slot in xi["slots"] if slot["player"]] + xi["shortlist"]
+    assert all(player["display_name"].endswith(" (fictional)") for player in saved)
+
+
+def test_the_places_are_for_players_of_the_right_position(migrated, db):
+    seed_dev.seed(db)
+    seed_dev.seed_shadow_xi(db)
+
+    positions = dict(db.execute(
+        "SELECT s.slot, p.position FROM talents.shadow_saves s "
+        "JOIN talents.profiles p USING (profile_id) WHERE s.slot IS NOT NULL"
+    ))
+    assert all(position in shadow_rules.positions_for(slot)
+               for slot, position in positions.items())
+
+
+def test_a_second_run_leaves_the_squad_as_it_is(migrated, db):
+    seed_dev.seed(db)
+    seed_dev.seed_shadow_xi(db)
+    db.execute("DELETE FROM talents.shadow_saves WHERE slot = 'GK'")  # by hand
+    before = squad(db)
+
+    assert seed_dev.seed_shadow_xi(db) is None
+
+    assert squad(db) == before
+
+
+def test_a_chosen_formation_is_left_alone(migrated, db):
+    seed_dev.seed(db)
+    db.execute(
+        "INSERT INTO talents.shadow_xis (user_id, formation) "
+        "SELECT user_id, '4-4-2' FROM accounts.users WHERE email = 'seed.scout@example.com'"
+    )
+
+    assert seed_dev.seed_shadow_xi(db) is None
+    assert squad(db) == set()
+
+
+def test_someone_elses_account_on_the_scouts_address_gets_nothing(migrated, db):
+    add_user(db, "seed.scout@example.com", "scout", name="My Own Scout")
+    seed_dev.seed(db)
+
+    assert seed_dev.seed_shadow_xi(db) == (0, 0)
+    assert squad(db) == set()
+
+
+def test_a_player_who_cannot_be_seen_is_left_out(migrated, db):
+    seed_dev.seed(db)
+    db.execute(
+        "UPDATE talents.profiles SET status = 'draft', published_at = NULL WHERE user_id = "
+        "(SELECT user_id FROM accounts.users WHERE email = 'seed.p12@example.com')"
+    )
+
+    assert seed_dev.seed_shadow_xi(db) == (8, 3)
+    assert "seed.p12@example.com" not in {player for _, _, player in squad(db)}
+
+
+def test_the_command_says_what_it_did_and_remove_takes_it_away(tool, db, monkeypatch, capsys):
+    monkeypatch.setattr(seed_dev, "require_dev_database", lambda connection: None)
+
+    tool()
+    assert ("Shadow XI demo for seed.scout@example.com: 9 placed in 4-3-3 "
+            "(LB and ST empty), 3 on the shortlist.\n") in capsys.readouterr().out
+
+    tool()
+    second = capsys.readouterr().out
+    assert second.startswith("Made 0 fictional accounts (38 were there already).\n"
+                             "Shadow XI of seed.scout@example.com left as it is: "
+                             "it has players or a formation already.\n")
+    assert len(squad(db)) == 12
+
+    tool("--remove")
+    assert squad(db) == set()
 
 
 # --- Removing ----------------------------------------------------------------

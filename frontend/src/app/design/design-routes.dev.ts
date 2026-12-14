@@ -9,6 +9,7 @@ import { CanvasQuiz } from '../canvas/quiz/canvas-quiz';
 import { CanvasSignal } from '../canvas/signal/canvas-signal';
 import { CanvasTalentEdit } from '../canvas/talent-edit/canvas-talent-edit';
 import { CanvasScoutRequests } from '../canvas/scout-requests/canvas-scout-requests';
+import { CanvasShadowXi } from '../canvas/shadow-xi/canvas-shadow-xi';
 import { CanvasTalentInbox } from '../canvas/talent-inbox/canvas-talent-inbox';
 import { CanvasTalentProfile } from '../canvas/talent-profile/canvas-talent-profile';
 import { CanvasTwins } from '../canvas/twins/canvas-twins';
@@ -90,6 +91,7 @@ export const designRoutes: Routes = [
   { path: '__design/signal', component: CanvasSignal, data: { layout: FEATURE } },
   { path: '__design/quiz', component: CanvasQuiz, data: { layout: FEATURE } },
   { path: '__design/twins', component: CanvasTwins, data: { layout: FEATURE } },
+  { path: '__design/shadow-xi', component: CanvasShadowXi, data: { layout: FEATURE } },
   {
     path: '__design/talent-edit',
     component: CanvasTalentEdit,

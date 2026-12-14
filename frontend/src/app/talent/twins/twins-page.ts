@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,7 +7,8 @@ import { NotFound } from '../../pages/not-found/not-found';
 import { MatchdayCard } from '../../shared/matchday-card/matchday-card';
 import { ConfirmEmail } from '../confirm-email/confirm-email';
 import { ScoutVerify } from '../scout-verify/scout-verify';
-import { checkSession, unconfirmedScout, waitingScout } from '../session-check';
+import { canDiscover, checkSession, unconfirmedScout, waitingScout } from '../session-check';
+import { ShadowSaves } from '../shadow-xi/shadow-saves';
 import { TalentApi } from '../talent-api';
 import { talentProblem } from '../talent-problem';
 import { TwinFilters } from '../talent-types';
@@ -115,8 +116,21 @@ export class TwinsPage {
     return twinsModel(profile, answer, this.filters());
   });
 
+  /** The player whose twins are listed, for someone who can save them. */
+  private readonly savingFor = computed(() => {
+    if (!canDiscover(this.session.user()) || !this.player.hasValue()) return null;
+    return this.player.value()?.public_id ?? null;
+  });
+
   constructor() {
     const title = inject(Title);
+    const saves = inject(ShadowSaves);
+    // One reading for the whole list, and none at all coming from this profile.
+    effect(() => {
+      const player = this.savingFor();
+      this.session.user();
+      if (player) untracked(() => saves.open(player, true));
+    });
     effect(() => {
       const error = this.player.error();
       if (!error || talentProblem(error).kind !== 'not-found') return;
