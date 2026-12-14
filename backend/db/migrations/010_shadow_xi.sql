@@ -68,8 +68,14 @@ CREATE TABLE talents.shadow_saves (
 CREATE INDEX shadow_saves_profile_idx ON talents.shadow_saves (profile_id);
 
 -- The owner's two Shadow XI commands are logged. A line names the scout's
--- account, never a player, so the account rule of 009 already fits them.
+-- account, never a player, so the account rule of 009 already fits them. It may
+-- also hold how many saved players there were, and only that about them.
 ALTER TABLE accounts.admin_log
+    ADD COLUMN saved_count integer,
+    ADD CONSTRAINT admin_log_saved_count_check CHECK (
+        saved_count IS NULL
+        OR (saved_count >= 0 AND action IN ('show_shadow_xi', 'clear_shadow_xi'))
+    ),
     DROP CONSTRAINT admin_log_action_check,
     ADD CONSTRAINT admin_log_action_check CHECK (action IN (
         'verify_scout', 'unverify_scout', 'disable', 'enable',

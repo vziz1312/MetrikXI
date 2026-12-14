@@ -22,6 +22,8 @@ Run from backend/:
     python -m app.cli show_request_report 3             one report, in full
     python -m app.cli resolve_request_report 3 dismissed
     python -m app.cli purge_request_report 3            delete a handled report
+    python -m app.cli list_shadow_xi sami@example.com   a scout's Shadow XI: slots, no names
+    python -m app.cli clear_shadow_xi sami@example.com  delete it for good; asks first
     python -m app.cli show_log [ana@example.com]        what was done, and when
 
 Every command first checks that it is aimed at the local development database
@@ -40,9 +42,11 @@ from psycopg.rows import dict_row
 from app import settings
 from app.database import DatabaseNotConfigured, connect
 from app.dev_guard import Refused, require_dev_database
-from app.repositories import accounts, reports_admin, requests_admin
+from app.repositories import accounts, reports_admin, requests_admin, shadow_admin
 from app.services import account_deletion, auth, mail_links
-from app.talents import request_contact_repository, request_rules, shadow_repository
+from app.talents import (
+    age, request_contact_repository, request_rules, shadow_repository, shadow_rules,
+)
 
 
 HANDLED = ("reviewed", "dismissed", "action_taken")
@@ -100,12 +104,13 @@ def find_account(connection, raw_email):
     return user
 
 
-def _record(connection, action, user, report_id=None, request_id=None):
+def _record(connection, action, user, report_id=None, request_id=None, saved_count=None):
     """`user` is the account the action is about, or None for an action about no one."""
     accounts.write_admin_log(connection, action=action,
                              user_id=user and user["user_id"], email=user and user["email"],
                              database=accounts.current_database(connection),
-                             report_id=report_id, request_id=request_id)
+                             report_id=report_id, request_id=request_id,
+                             saved_count=saved_count)
 
 
 def _spelled_out(text):
@@ -203,6 +208,8 @@ def _deletion_lines(user, summary):
         "(all deleted with the account)",
         f"  Reports they made:   {summary['reports_made']} (kept, without their name)",
     ]
+    if user["role"] == "scout" or summary["saved_players"]:
+        lines.append(f"  Saved players:       {summary['saved_players']}")
     if opened:
         numbers = ", ".join(str(number) for number in opened)
         lines += [
@@ -234,6 +241,7 @@ def delete_account(connection, raw_email):
         summary = accounts.deletion_summary(connection, user["user_id"])
         summary["request_reports"] = requests_admin.open_reports_lost(
             connection, user_id=user["user_id"])
+        summary["saved_players"] = shadow_admin.saved_count(connection, user["user_id"])
     print("\n".join(_deletion_lines(user, summary)))
     try:
         typed = input("Type the email address again to delete it: ")
@@ -270,6 +278,7 @@ def show_log(connection, raw_email=None):
             f"({row['database']})"
             + (f"  report {row['report_id']}" if row["report_id"] else "")
             + (f"  request {row['request_id']}" if row.get("request_id") else "")
+            + ("" if row.get("saved_count") is None else f"  saved players {row['saved_count']}")
             for row in rows]
 
 
@@ -553,6 +562,77 @@ def purge_request_report(connection, report_id):
     return f"Report {report_id} is deleted. The request and the block stay."
 
 
+# --- Shadow XI ----------------------------------------------------------------
+
+
+def _require_shadow_tables(connection):
+    if not shadow_admin.has_tables(connection):
+        raise CommandError("This database has no Shadow XI tables yet. Run "
+                           "python -m app.migrations first.")
+
+
+def list_shadow_xi(connection, raw_email):
+    """A scout's formation and saved players, without a name among them. Logged."""
+    _require_shadow_tables(connection)
+    born_by = age.latest_birth_date(age.ADULT_AGE, age.today())
+    with connection.transaction():
+        user = _find_scout(connection, raw_email)
+        formation = shadow_admin.formation(connection, user["user_id"])
+        rows = shadow_admin.saved(connection, user["user_id"], born_by=born_by)
+        _record(connection, "show_shadow_xi", user, saved_count=len(rows))
+
+    formation = formation or shadow_rules.DEFAULT_FORMATION
+    order = {slot: number for number, slot in enumerate(shadow_rules.FORMATIONS[formation])}
+    # The pitch first, from the goal; then the rest, still latest saved first.
+    rows.sort(key=lambda row: order.get(row["slot"], len(order)))
+    lines = [
+        f"Account {user['user_id']}: {user['email']}",
+        f"  Formation:     {formation}",
+        f"  Saved players: {len(rows)}",
+    ]
+    lines += [
+        f"    {row['slot'] or 'unplaced':<8}  {row['public_id']}  saved {row['created_at']:%Y-%m-%d}"
+        + ("" if row["visible"] else "  (hidden from the scout)")
+        for row in rows
+    ]
+    return lines
+
+
+def clear_shadow_xi(connection, raw_email):
+    """Delete a scout's formation and saved players, after asking for the address again."""
+    _require_shadow_tables(connection)
+    with connection.transaction():  # nothing stays locked while the owner reads and types
+        user = _find_scout(connection, raw_email)
+        formation = shadow_admin.formation(connection, user["user_id"])
+        count = shadow_admin.saved_count(connection, user["user_id"])
+    nothing = f"{user['email']} has no Shadow XI. Nothing was changed."
+    if formation is None and not count:
+        return nothing
+    print("\n".join([
+        f"Account {user['user_id']}: {user['email']}",
+        f"  Formation:     {formation or shadow_rules.DEFAULT_FORMATION}",
+        f"  Saved players: {count}",
+        "This deletes their formation and saved players for good. It cannot be undone.",
+    ]))
+    try:
+        typed = input("Type the email address again to clear it: ")
+    except EOFError:  # no one there to type it
+        typed = ""
+    if auth.normalize_email(typed) != user["email"]:
+        raise CommandError("That is not the same address. Nothing was changed.")
+
+    with connection.transaction():  # the change and its log line stand or fall together
+        current = _find_scout(connection, user["email"])
+        if current["user_id"] != user["user_id"]:
+            raise CommandError("That account changed while you were reading. Nothing was changed.")
+        had_formation = shadow_admin.formation(connection, current["user_id"]) is not None
+        deleted = shadow_admin.delete_all(connection, current["user_id"])
+        if not deleted and not had_formation:
+            return nothing
+        _record(connection, "clear_shadow_xi", current, saved_count=deleted)
+    return f"The Shadow XI of {current['email']} is cleared. Saved players removed: {deleted}."
+
+
 def confirm_real_database(connection):
     """For --allow-real-database: make the owner type the name of what they are changing."""
     name = accounts.current_database(connection)
@@ -629,6 +709,9 @@ def main(argv=None):
         command.add_argument("report_id", type=int)
         if name == "resolve_request_report":
             command.add_argument("status", choices=HANDLED)
+    for name, text in [("list_shadow_xi", "A scout's Shadow XI, without names."),
+                       ("clear_shadow_xi", "Delete a scout's Shadow XI for good. Asks first.")]:
+        commands.add_parser(name, help=text).add_argument("email")
     commands.add_parser("show_log", help="What was done with this tool.").add_argument(
         "email", nargs="?")
     args = parser.parse_args(argv)
@@ -672,6 +755,10 @@ def main(argv=None):
                 print(resolve_request_report(connection, args.report_id, args.status))
             elif args.command == "purge_request_report":
                 print(purge_request_report(connection, args.report_id))
+            elif args.command == "list_shadow_xi":
+                print("\n".join(list_shadow_xi(connection, args.email)))
+            elif args.command == "clear_shadow_xi":
+                print(clear_shadow_xi(connection, args.email))
             elif args.command == "show_log":
                 print("\n".join(show_log(connection, args.email)))
             else:
