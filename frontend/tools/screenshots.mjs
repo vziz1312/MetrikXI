@@ -3,6 +3,7 @@
 // and at 375px. Every person, message and number here is made up, and adult.
 //
 //   node tools/screenshots.mjs        -> dist/screenshots/ (ignored by Git)
+//   node tools/screenshots.mjs account  -> only the shots whose name starts so
 //
 // Shadow XI, at the end, also needs the design build (`npm run design:check`).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openBrowser, serve } from './browser.mjs';
 
+const only = process.argv[2]; // a name to start with, to take only some shots
 const frontend = fileURLToPath(new URL('..', import.meta.url));
 const app = join(frontend, 'dist/frontend/browser');
 const out = join(frontend, 'dist/screenshots');
@@ -387,6 +389,68 @@ const SHOTS = [
   })),
 ];
 
+// Forgot password, Reset password, Confirm email and the Log in card after sign-up.
+// Invented token and address. Each is also taken at 320px, the narrowest screen.
+const TOKEN = 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v';
+const EMAIL_OFF = 'Request received. Email is not switched on yet, so no link was sent to your inbox.';
+const askReset = `(async () => {
+  const box = document.querySelector('#forgot-email');
+  box.value = 'ana@example.com';
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  ${pause}
+  document.querySelector('button[type="submit"]').click();
+})()`;
+const tooShort = `(async () => {
+  const box = document.querySelector('#reset-password');
+  box.value = 'short';
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  ${pause}
+  document.querySelector('button[type="submit"]').click();
+})()`;
+SHOTS.push(
+  ...[
+    { name: 'account-forgot', path: '/forgot-password', ready: 'mx-forgot-password .card' },
+    {
+      name: 'account-forgot-sent',
+      path: '/forgot-password',
+      ready: 'mx-forgot-password .card',
+      post: { status: 202, body: { message: EMAIL_OFF } },
+      act: askReset,
+      then: '.notice--status',
+    },
+    {
+      name: 'account-reset',
+      path: `/reset-password#token=${TOKEN}`,
+      ready: 'mx-reset-password form',
+    },
+    {
+      name: 'account-reset-too-short',
+      path: `/reset-password#token=${TOKEN}`,
+      ready: 'mx-reset-password form',
+      act: tooShort,
+      then: '.notice--error',
+    },
+    { name: 'account-reset-no-link', path: '/reset-password', ready: 'mx-reset-password .card' },
+    { name: 'account-confirm-signed-out', path: '/verify-email', ready: 'mx-verify-email .submit' },
+    {
+      name: 'account-confirm-signed-in',
+      path: '/verify-email',
+      me: { ...SCOUT, email_verified: false, scout_verified: false },
+      ready: 'mx-verify-email button.submit',
+    },
+    {
+      name: 'account-confirm-asked',
+      path: '/verify-email',
+      me: { ...SCOUT, email_verified: false, scout_verified: false },
+      ready: 'mx-verify-email button.submit',
+      post: { status: 202, body: { message: EMAIL_OFF } },
+      act: press('mx-verify-email button.submit'),
+      then: '.notice--status',
+    },
+    { name: 'account-login-registered', path: '/login?registered=1', ready: 'mx-login .notice' },
+  ].map((one) => ({ visitor: !one.me, account: true, ...one })),
+);
+
 let shot; // the one being taken: the invented API answers for it
 let reads; // how often it has read the inbox
 function api(request, response) {
@@ -426,10 +490,12 @@ mkdirSync(out, { recursive: true });
 const server = await serve({ app, spec: join(frontend, '../design/canvas-spec'), api });
 const browser = await openBrowser();
 try {
-  for (shot of SHOTS) {
-    for (const width of [1280, 375]) {
-      const height = width === 375 ? 812 : 900;
+  for (shot of SHOTS.filter((one) => !only || one.name.startsWith(only))) {
+    for (const width of shot.account ? [1280, 375, 320] : [1280, 375]) {
+      const height = width === 1280 ? 900 : 812;
       reads = 0;
+      // A page that differs only by its #fragment is not loaded again: leave it first.
+      if (shot.path?.includes('#')) await browser.open(server.url + '/rules', { width, height, ready: 'main' });
       await browser.open(server.url + (shot.path ?? REQUEST_PAGE), {
         width,
         height,
@@ -456,6 +522,8 @@ try {
   await browser.close();
   await server.close();
 }
+
+if (only) process.exit(0); // the Shadow XI shots below are for the full run
 
 // --- Shadow XI, every state ---
 // The design build's fixtures (src/app/canvas/shadow-xi): run `npm run design:check`
