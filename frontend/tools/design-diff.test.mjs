@@ -306,6 +306,23 @@ describe('the list in the document', () => {
     );
   });
 
+  it('has every difference of Forgot, Reset and Confirm email the owner approved, once', () => {
+    const file = new URL('../../design/APPROVED-DIFFERENCES.md', import.meta.url);
+    const section = readFileSync(file, 'utf8')
+      .replace(/\r\n/g, '\n')
+      .split(/^## Forgot password, Reset password and Confirm email$/m)[1]
+      .split(/^## /m)[0];
+    const rows = (text) => Array.from(text.matchAll(/^\| ([aeM]\d?|[bcd]) \|/gm), (row) => row[1]);
+    const [approved, pending] = section.split(/^### Not approved yet: /m);
+    assert.deepEqual(rows(approved), [
+      ...['a', 'b', 'c', 'd', 'e'],
+      ...Array.from({ length: 9 }, (_, index) => `M${index + 1}`),
+    ]);
+    // LI5 and Approved wording 7 wait for the owner: they are not in a row of this section.
+    assert.deepEqual(rows(pending), []);
+    assert.match(pending, /^LI5 and Approved wording 7/);
+  });
+
   it('applies every real change to its artboard, HTML checked against its row', () => {
     for (const [artboard, changes] of Object.entries(loadApproved())) {
       const file = new URL(`../../design/canvas-spec/${artboard}.dc.html`, import.meta.url);
