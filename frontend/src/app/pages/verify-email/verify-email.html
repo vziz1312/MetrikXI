@@ -1,56 +1,45 @@
-<mx-account-shell headA="Check your" headB="inbox." line="Confirm your email address." shirtTop="CHECK">
-  <div class="mx-form">
-    <h2>Confirm your email</h2>
+<div class="top">
+  <h1>One more <span>step.</span></h1>
+  <p class="lead">Confirm your email address.</p>
+</div>
 
-    @switch (step()) {
-      @case ('working') {
-        <p class="mx-notice mx-notice--status" role="status">Confirming your email address…</p>
+<div class="card">
+  @switch (step()) {
+    @case ('working') {
+      <p class="notice notice--status" role="status">Confirming your email address…</p>
+    }
+    @case ('done') {
+      <p class="notice notice--status" role="status" tabindex="-1">Email address confirmed.</p>
+      @if (session.signedIn()) {
+        <a class="submit" routerLink="/">Continue</a>
+      } @else {
+        <a class="submit" routerLink="/login">Log in</a>
       }
-      @case ('done') {
-        <p class="mx-notice mx-notice--status" role="status" tabindex="-1">
-          Email address confirmed.
+    }
+    @default {
+      @if (step() === 'failed') {
+        <p class="notice notice--error" role="alert" tabindex="-1">{{ problem() }}</p>
+      } @else {
+        <p class="text">
+          Email is not switched on yet, so MetrikXI cannot send you a confirmation link.
         </p>
-        <div class="mx-form__actions">
-          @if (session.signedIn()) {
-            <a class="mx-button mx-button--primary" routerLink="/">Continue</a>
-          } @else {
-            <a class="mx-button mx-button--primary" routerLink="/login">Log in</a>
-          }
-        </div>
       }
-      @default {
-        @if (step() === 'failed') {
-          <p class="mx-notice mx-notice--error" role="alert" tabindex="-1">{{ problem() }}</p>
-        } @else {
-          <p>Check your inbox to confirm your email.</p>
-        }
 
-        @if (!checking()) {
-          @if (!session.signedIn()) {
-            <div class="mx-form__actions">
-              <a class="mx-button mx-button--primary" routerLink="/login">Log in for a new link</a>
-            </div>
-          } @else if (session.user()?.email_verified) {
-            <p class="mx-notice mx-notice--status" role="status">
-              Your address is already confirmed.
-            </p>
-          } @else {
-            @if (resent()) {
-              <p class="mx-notice mx-notice--status" role="status" tabindex="-1">{{ resent() }}</p>
-            }
-            <div class="mx-form__actions">
-              <button
-                type="button"
-                class="mx-button mx-button--primary"
-                [disabled]="busy()"
-                (click)="resend()"
-              >
-                {{ busy() ? 'Working…' : 'Resend email' }}
-              </button>
-            </div>
+      @if (!checking()) {
+        @if (!session.signedIn()) {
+          <a class="submit" routerLink="/login">Log in for a new link</a>
+        } @else if (session.user()?.email_verified) {
+          <p class="notice notice--status" role="status">Your address is already confirmed.</p>
+        } @else {
+          @if (resent()) {
+            <p class="notice notice--status" role="status" tabindex="-1">{{ resent() }}</p>
           }
+          <button type="button" class="submit" [disabled]="busy()" (click)="resend()">
+            {{ busy() ? 'Working…' : 'Ask for a new link' }}
+          </button>
         }
       }
     }
-  </div>
-</mx-account-shell>
+  }
+  <a class="back" routerLink="/login">Back to Log in</a>
+</div>

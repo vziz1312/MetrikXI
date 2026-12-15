@@ -60,7 +60,7 @@ export class Login implements OnInit {
   protected readonly notice = computed(() => {
     const query = this.query();
     if (query.has('registered')) {
-      return 'Check your inbox to confirm your email, then log in.';
+      return 'Your request was received. You can log in now. Email is not switched on yet, so no confirmation link was sent.';
     }
     if (query.has('reset')) return 'Password changed. Log in with your new password.';
     return '';

@@ -146,17 +146,21 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
     title: 'Reset password · MetrikXI',
+    // Not listed by search engines: a link page, and its link holds a one-time token.
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
   },
   {
     path: 'reset-password',
     loadComponent: () =>
       import('./pages/reset-password/reset-password').then((m) => m.ResetPassword),
     title: 'New password · MetrikXI',
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
   },
   {
     path: 'verify-email',
     loadComponent: () => import('./pages/verify-email/verify-email').then((m) => m.VerifyEmail),
     title: 'Confirm your email · MetrikXI',
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
   },
 
   // Players and scouts only: an admin account is not deleted from the site.

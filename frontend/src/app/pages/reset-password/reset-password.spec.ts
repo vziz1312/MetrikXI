@@ -15,6 +15,19 @@ describe('Reset password page', () => {
     expect(t.q('form')).not.toBeNull();
   });
 
+  it('has empty boxes, the hint under the box and a way back to Log in', async () => {
+    const t = await openPage(`/reset-password#token=${TOKEN}`);
+    expect(t.q('h1')?.textContent?.trim()).toBe('A fresh start.');
+    expect(t.q('.lead')?.textContent?.trim()).toBe('Choose a new password.');
+    const box = t.q<HTMLInputElement>('#reset-password')!;
+    expect(box.value).toBe('');
+    expect(box.getAttribute('placeholder')).toBeNull();
+    expect(t.q('#reset-password-note')?.textContent?.trim()).toBe(
+      'At least 10 characters. Avoid common passwords.',
+    );
+    expect(t.q('a[href="/login"]')?.textContent?.trim()).toBe('Back to Log in');
+  });
+
   it('never shows the token on the page', async () => {
     const t = await openPage(`/reset-password#token=${TOKEN}`);
     expect(t.page.innerHTML).not.toContain(TOKEN);
@@ -64,7 +77,7 @@ describe('Reset password page', () => {
     const t = await openPage(`/reset-password#token=${TOKEN}`);
     await t.fill('#reset-password', 'short');
     await t.submit();
-    expect(t.q('.note--error')?.textContent).toContain('Use at least 10 characters.');
+    expect(t.q('.notice--error')?.textContent).toContain('Use at least 10 characters.');
     await t.expectNoRequest('/api/auth/password-reset/confirm');
   });
 

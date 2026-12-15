@@ -9,7 +9,8 @@ const DETAILS = {
   display_name: 'Ana Invented',
   date_of_birth: '1990-01-31',
 };
-const REPLY = 'If this address can be used, check your inbox to confirm it. You can log in now.';
+const REPLY =
+  'Your request was received. Email is not switched on yet, so no confirmation link was sent. You can log in now.';
 
 type Opened = Awaited<ReturnType<typeof openPage>>;
 
@@ -286,7 +287,7 @@ describe('Sign up page', () => {
     await t.until('/login?registered=1');
     expect(t.router.url).toBe('/login?registered=1');
     expect(t.q('[role="status"]')?.textContent).toBe(
-      'Check your inbox to confirm your email, then log in.',
+      'Your request was received. You can log in now. Email is not switched on yet, so no confirmation link was sent.',
     );
   });
 

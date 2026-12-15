@@ -81,7 +81,7 @@ describe('App routes', () => {
     ['/register', 'Pick your side.'],
     ['/forgot-password', 'Lost the ball?'],
     ['/reset-password', 'A fresh start.'],
-    ['/verify-email', 'Check your inbox.'],
+    ['/verify-email', 'One more step.'],
     ['/no-such-page', 'Offside.'],
   ];
 
@@ -99,7 +99,7 @@ describe('App routes', () => {
   ])('%s has the plain line "%s" under its headline', async (url, line) => {
     const { page, go } = await openApp();
     await go(url);
-    expect(page.querySelector('.art__line')?.textContent?.trim()).toBe(line);
+    expect(page.querySelector('main .lead')?.textContent?.trim()).toBe(line);
   });
 
   it('says exactly what the Log in button and the sign-up link do', async () => {
@@ -188,6 +188,24 @@ describe('App routes', () => {
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
   });
 
+  // A link page carries a one-time token, so it has no reason to be listed (row b).
+  it.each(['/forgot-password', '/reset-password', '/verify-email'])(
+    '%s asks search engines not to list it, and has no footer',
+    async (url) => {
+      const { page, go } = await openApp();
+      const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
+
+      await go('/');
+      expect(robots()).toBeUndefined();
+      await go(url);
+      expect(robots()).toBe('noindex');
+      expect(page.querySelector('main')?.classList).toContain('mx-canvas-main');
+      expect(page.querySelector('mx-footer, mx-canvas-footer')).toBeNull();
+      expect(page.querySelectorAll('h1')).toHaveLength(1);
+      expect(page.querySelector('a[href="/login"]')).not.toBeNull();
+    },
+  );
+
   it('asks search engines not to list the not-found page or Log in', async () => {
     const { go } = await openApp();
     const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
@@ -233,8 +251,13 @@ describe('App routes', () => {
   });
 
   it('keeps the older styles and footer on pages without an artboard', async () => {
-    const { page, go } = await openApp();
-    await go('/forgot-password');
+    // /admin is a placeholder: the Forgot, Reset and Confirm pages were the last with a page of their own.
+    const { page, go } = await openApp({
+      display_name: 'Ada Admin',
+      role: 'admin',
+      email_verified: true,
+    });
+    await go('/admin');
     expect(page.querySelector('main')?.classList).toContain('mx-legacy');
     expect(page.querySelector('main')?.classList).not.toContain('mx-canvas');
     expect(page.querySelector('mx-footer')?.classList).toContain('mx-legacy');

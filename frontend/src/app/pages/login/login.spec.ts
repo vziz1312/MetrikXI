@@ -221,7 +221,10 @@ describe('Login page', () => {
   });
 
   it.each([
-    ['registered=1', 'Check your inbox to confirm your email, then log in.'],
+    [
+      'registered=1',
+      'Your request was received. You can log in now. Email is not switched on yet, so no confirmation link was sent.',
+    ],
     ['reset=1', 'Password changed. Log in with your new password.'],
   ])('explains why the person is here: %s', async (query, text) => {
     const t = await openPage(`/login?${query}`);
