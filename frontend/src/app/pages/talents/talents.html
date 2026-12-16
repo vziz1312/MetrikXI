@@ -1,0 +1,18 @@
+<section class="card">
+  <h1 class="title">Talent search is for <span>scouts.</span></h1>
+  <p class="line">Players publish their profile on MetrikXI.</p>
+  <p class="line">Scouts who are logged in and verified can search them.</p>
+  <p class="line">Want to be found? Join as a talent.</p>
+  <p class="line">
+    Are you a scout? Create your account. MetrikXI checks each scout by hand before you can
+    search.
+  </p>
+
+  <div class="actions">
+    <a class="button button--primary" routerLink="/register" [queryParams]="{ role: 'player' }"
+      >Join as a talent</a
+    >
+    <a class="button" routerLink="/register" [queryParams]="{ role: 'scout' }">I’m a scout</a>
+    <a class="button" routerLink="/login">Log in</a>
+  </div>
+</section>
