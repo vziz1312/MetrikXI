@@ -313,14 +313,35 @@ describe('the list in the document', () => {
       .split(/^## Forgot password, Reset password and Confirm email$/m)[1]
       .split(/^## /m)[0];
     const rows = (text) => Array.from(text.matchAll(/^\| ([aeM]\d?|[bcd]) \|/gm), (row) => row[1]);
-    const [approved, pending] = section.split(/^### Not approved yet: /m);
-    assert.deepEqual(rows(approved), [
+    assert.deepEqual(rows(section), [
       ...['a', 'b', 'c', 'd', 'e'],
       ...Array.from({ length: 9 }, (_, index) => `M${index + 1}`),
     ]);
-    // LI5 and Approved wording 7 wait for the owner: they are not in a row of this section.
-    assert.deepEqual(rows(pending), []);
-    assert.match(pending, /^LI5 and Approved wording 7/);
+    assert.doesNotMatch(section, /Not approved yet/);
+  });
+
+  it('keeps the confirm-email sentences in the document and in the code the same', () => {
+    const root = new URL('../../', import.meta.url);
+    const document = readFileSync(new URL('design/APPROVED-DIFFERENCES.md', root), 'utf8').replace(/\r\n/g, '\n');
+    const source = (path) => readFileSync(new URL(`frontend/src/app/${path}`, root), 'utf8');
+    const rows = Object.fromEntries(
+      Array.from(document.matchAll(/^\| ([WB]\d) \|(.*)\|$/gm), (row) => {
+        const cells = row[2].split('|').map((cell) => cell.trim());
+        return [row[1], { file: cells.find((cell) => cell.startsWith('`')), now: cells.at(-1) }];
+      }),
+    );
+    for (const id of ['W1', 'W2', 'W3', 'W4']) {
+      const file = rows[id].file.replaceAll('`', '');
+      assert.ok(source(file).includes(rows[id].now), `${id} is not in ${file}`);
+    }
+    assert.ok(source('talent/confirm-email/confirm-email.ts').includes('Ask for a new link'));
+    assert.ok(source('talent/profile-editor/editor-view.html').includes('Ask for a new link'));
+    assert.equal(rows.B1.now, 'Ask for a new link (as M6)');
+    // No page may still say a link was sent.
+    for (const path of ['requests/send/request-page.ts', 'requests/sent/sent-page.ts',
+      'talent/report-profile/report-profile.ts', 'talent/confirm-email/confirm-email.ts']) {
+      assert.ok(!source(path).includes('Open the link we sent you'), path);
+    }
   });
 
   it('applies every real change to its artboard, HTML checked against its row', () => {

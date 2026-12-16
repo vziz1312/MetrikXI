@@ -17,7 +17,7 @@ import { describeProblem } from '../../auth/problems';
       <p class="line">{{ line() }}</p>
       <div class="actions">
         <button type="button" class="button send" [disabled]="busy()" (click)="send()">
-          Send the link again
+          Ask for a new link
         </button>
         <button type="button" class="button button--outline done" (click)="check()">
           I’ve confirmed it
@@ -30,7 +30,7 @@ import { describeProblem } from '../../auth/problems';
 export class ConfirmEmail {
   private readonly session = inject(AuthSession);
 
-  readonly line = input('Open the link we sent you. Searching also needs MetrikXI to verify you.');
+  readonly line = input('Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Searching also needs MetrikXI to verify you.');
 
   /** Ask the API again: the address may have been confirmed. */
   readonly confirmed = output<void>();

@@ -27,7 +27,7 @@ type Step = 'link' | 'confirm' | 'form' | 'sent';
       @case ('confirm') {
         <div class="mx-state-row">
           <mx-confirm-email
-            line="Open the link we sent you. Then you can report a profile."
+            line="Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can report a profile."
             (confirmed)="step.set('form')"
           />
         </div>

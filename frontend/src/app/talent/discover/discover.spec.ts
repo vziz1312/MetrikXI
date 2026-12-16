@@ -48,6 +48,8 @@ async function answer(
   );
 }
 
+const ASKED =
+  'Request received. Email is not switched on yet, so no link was sent to your inbox.';
 const all = (t: Opened, selector: string) =>
   Array.from(t.page.querySelectorAll(selector), (e) => e.textContent!.replace(/\s+/g, ' ').trim());
 const button = (t: Opened, label: string) =>
@@ -259,13 +261,13 @@ describe('A scout who has not confirmed their email', () => {
     const t = await refused();
     expect(t.q('h1')?.textContent).toBe('Confirm your email.');
     expect(t.q('.line')?.textContent?.trim()).toBe(
-      'Open the link we sent you. Searching also needs MetrikXI to verify you.',
+      'Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Searching also needs MetrikXI to verify you.',
     );
     expect(t.q('aside, mx-discover-view')).toBeNull();
 
-    await press(t, 'Send the link again');
-    await t.reply('/api/auth/email-verification/request', { message: 'Check your inbox.' }, 202);
-    expect(t.q('.reply')?.textContent).toBe('Check your inbox.');
+    await press(t, 'Ask for a new link');
+    await t.reply('/api/auth/email-verification/request', { message: ASKED }, 202);
+    expect(t.q('.reply')?.textContent).toBe(ASKED);
   });
 
   it('says so when it is still not confirmed', async () => {

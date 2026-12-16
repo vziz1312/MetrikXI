@@ -67,7 +67,7 @@ describe('Request contact: who may open it', () => {
     await t.refresh();
 
     expect(text(t, 'h1')).toBe('Confirm your email.');
-    expect(text(t, '.line')).toBe('Open the link we sent you. Then you can send a request.');
+    expect(text(t, '.line')).toBe('Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request.');
     await t.expectNoRequest(PROFILE);
   });
 

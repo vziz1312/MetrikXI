@@ -54,7 +54,7 @@ both artboards as they are, so they are compared with 0 differences.
 | 24 | Editor, Review | (undrawn) | Rows for height, current club and about you too, each with "Change" | |
 | 25 | Editor, first step | (undrawn) | "Back" opens My profile, or "No profile yet." if nothing was saved | |
 | 26 | Editor, undrawn steps | (undrawn) | Headlines: "Who are you?", "Rate your game.", "Show your best.", "Ready to go live?", and "You are live." once published, each with one line under it | |
-| 27 | Editor | (undrawn) | Errors in the brand's error colour on a chalk box under the field; "Send the link again"; the lines about a saved position the pitch does not draw | |
+| 27 | Editor | (undrawn) | Errors in the brand's error colour on a chalk box under the field; "Ask for a new link" (B2); the lines about a saved position the pitch does not draw | |
 | 28 | Editor, Review | (undrawn) | The "Goal!" card from `features/Offside` appears above the steps after publishing | |
 | 29 | Own view | (undrawn) | "No profile yet." with "Build your profile"; a "No clips yet" tile | |
 | 30 | Own view | (undrawn) | The country is shown in the place chip only when there is no city | |
@@ -175,7 +175,7 @@ whose public link is off (`can_discover` in `backend/app/talents/access.py`). Ad
 not asked. A profile whose public link is on stays open to everyone.
 
 No artboard draws this. In place of the list, or of "Offside." on a profile address, the
-scout sees: "Email not confirmed" / "Confirm your email." / "Open the link we sent you. Then you can search players and open their profiles." with "Send the link again".
+scout sees: "Email not confirmed" / "Confirm your email." / "Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Searching also needs MetrikXI to verify you." with "Ask for a new link" (rows B1 and B2, below).
 
 The title is not "VAR check.": that would suggest a process we do not promise.
 
@@ -228,7 +228,7 @@ a list of reasons. The design check still compares `core/TalentProfile` and
 | 5 | Rules, "Report a problem" | A button that leads nowhere | Opens an email to `REPORT_ADDRESS` in `frontend/src/app/site-config.ts` | Scouts, and anything but a profile, have no form |
 | 6 | Admin | `core/Admin`, the moderation desk, its queue and Approve, Ask more, Red card | Not built; its header links stay hidden. The owner uses `app.cli` (see `backend/README.md`) | No web admin in this step |
 | 7 | Report form | (undrawn) | The heading "Report this profile" and the buttons "Send report" and "Cancel" | |
-| 8 | Confirm-email card, from Report profile | (undrawn) | "Open the link we sent you. Then you can report a profile." | The scout line speaks of searching |
+| 8 | Confirm-email card, from Report profile | (undrawn) | "Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can report a profile." | The scout line speaks of searching |
 | 9 | Report form errors | (undrawn) | "Say what is wrong." and "This profile is no longer available." | |
 | 10 | Report email | (undrawn) | Subject "Report a problem"; it asks what is wrong, where it was seen, and whether the person is under 18 | An under-18 report must be handled first |
 
@@ -244,7 +244,7 @@ Approved by the owner.
 | 4 | Verification | We are reviewing your coach endorsement. Usually under a day. | We are reviewing your account. | No endorsements, and no review time to promise. |
 | 5 | Profile published | Your profile is live. Share your trial card to get the first views. | Your profile is live. Scouts can now find you. | There is no trial card. |
 | 6 | Account banned | This account broke the rules on fake profiles and is off the pitch. | This account broke the rules and is off the pitch. | An account could be blocked for another reason. |
-| 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Open the link we sent you. Searching also needs MetrikXI to verify you. | A confirmed email is no longer enough. |
+| 7 | Scout, email not confirmed | (not drawn) | Email not confirmed / Confirm your email. / Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Searching also needs MetrikXI to verify you. | A confirmed email is no longer enough. Email is off, so no link was sent (W1 to W4). |
 | 8 | About this data (no artboard) | (not drawn) | No longer used: the page was removed with the Pro database. | Kept so the numbers below do not change. |
 | 9 | Scout not yet verified (core/ScoutVerify) | See "A scout MetrikXI has not verified yet", S1 to S9 | Waiting for verification. / MetrikXI checks each scout by hand before they can search players and open their profiles. There is no set time for it. | No promise about time. |
 
@@ -373,7 +373,7 @@ SU2, SU7 and SU9 were changed and SU10 added, approved by the owner, on 13 Decem
 | LI2 | Log in, coral panel | Your profile, your requests and this week’s challenge are waiting. | Log in to pick up where you left off. | No requests or challenges exist |
 | LI3 | Log in | Boxes filled in | Empty, no placeholders | The values are mock data |
 | LI4 | Log in | `h2` "Log in", no `h1` | The same look, as the page's `h1` | A page needs one main heading |
-| LI5 | Log in | (undrawn) | Under the heading: the "Session ended" card, "Check your inbox to confirm your email, then log in.", "Password changed. Log in with your new password." | Existing behaviour |
+| LI5 | Log in | (undrawn) | Under the heading: the "Session ended" card, "Your request was received. You can log in now. Email is not switched on yet, so no confirmation link was sent." (M8), "Password changed. Log in with your new password." | Existing behaviour |
 | SU1 | Sign up | "Step 1 of 3" | Removed | There is no step 2 or 3 for adults |
 | SU2 | Sign up | Under 18? We will ask a parent or guardian to approve your account on the next step. (Talent only) | On both sides: "You must be 18 or over to use MetrikXI." Hidden while the under-18 date error shows, which says the same sentence | Adults only, no guardian |
 | SU3 | Sign up | No name box | A "Full name" box (a label and its `<input>`), first in the row of boxes, drawn like the others | The account cannot be created without a name |
@@ -395,11 +395,11 @@ Kept as drawn: "Find players who fit. Verified accounts only."
 
 ## Forgot password, Reset password and Confirm email
 
-Approved by the owner on 15 December 2026: rows a to e and M1 to M9, as proposed. These three pages have no artboard. They use the Log in and Sign up layout, so the design check does not compare them. M8 and Approved wording 7 wait (see the last part).
+Approved by the owner on 15 December 2026: rows a to e and M1 to M9, as proposed. These three pages have no artboard. They use the Log in and Sign up layout, so the design check does not compare them. M8, LI5 and Approved wording 7 were approved on 16 December 2026 (see the last part).
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
-| a | Forgot, Reset and Confirm pages: frame | No artboard. The nearest is `core/LogIn`. Before, they used the older navy panel with a shirt (`shared/account-shell`) | The Log in and Sign up layout: a themed `h1` and a plain line, one card, the same boxes, buttons and error styles, no footer | Pre-launch 12. The old frame was the only place that still looked like the old design |
+| a | Forgot, Reset and Confirm pages: frame | No artboard. The nearest is `core/LogIn`. Before, they used the older navy panel with a shirt | The Log in and Sign up layout: a themed `h1` and a plain line, one card, the same boxes, buttons and error styles, no footer | Pre-launch 12. The old frame was the only place that still looked like the old design |
 | b | The same three pages: search engines | (undrawn) They set no layout data before | `noindex`, as Log in and Sign up (B6) | A link page has no reason to be listed, and it carries a one-time token |
 | c | Forgot and Reset: boxes | Boxes filled in on the artboards | Empty. No `name@example.com` and no "At least 10 characters" placeholder. The "At least 10 characters. Avoid common passwords." hint stays under the box | Same reason as LI3 and SU6: the values are mock data |
 | d | The three pages: headings | An `h2` inside the card under the shell's `h1` | One themed `h1`. The plain lines stay: "Reset your password.", "Choose a new password.", "Confirm your email address." | Same reason as LI4 |
@@ -423,18 +423,19 @@ Today, mail goes only to a server on the owner's computer, so a real person gets
 | M8 | Log in, card (the LI5 line) | Check your inbox to confirm your email, then log in. | Your request was received. You can log in now. Email is not switched on yet, so no confirmation link was sent. |
 | M9 | Confirm, headline | Check your inbox. | One more step. (the plain line stays "Confirm your email address.") |
 
-### Not approved yet: LI5 and Approved wording 7
+### The four confirm-email cards, and the buttons: LI5 and Approved wording 7
 
-The owner approved M8 as a sentence, but the change to row LI5 (Log in and Sign up) waits for the owner to approve the four sentences below. LI5 still reads as in the Log in and Sign up table until then. M8 is the sentence the Log in card shows now.
+Approved by the owner on 16 December 2026, as proposed. LI5 (Log in and Sign up) now shows M8. Each card says only what is true today: email is not switched on yet. None names or points to the Gmail inbox. When real email works they change back (pre-launch 24).
 
-Four cards still say "Open the link we sent you." That is untrue while email is off. The owner will approve a sentence for each before they change. None may name or point to the Gmail inbox. They may only say what is true today: email is not switched on yet.
-
-| Card | File | Now |
-|---|---|---|
-| Request contact, email not confirmed | `requests/send/request-page.ts` | Open the link we sent you. Then you can send a request. |
-| Your requests, email not confirmed | `requests/sent/sent-page.ts` | Open the link we sent you. Then you can send a request. |
-| Report a profile, email not confirmed | `talent/report-profile/report-profile.ts` | Open the link we sent you. Then you can report a profile. |
-| Scout, email not confirmed (Approved wording 7) | `talent/confirm-email/confirm-email.ts` | Open the link we sent you. Searching also needs MetrikXI to verify you. |
+| # | Where | File | Before | Now |
+|---|---|---|---|---|
+| W1 | Request contact, email not confirmed | `requests/send/request-page.ts` | Open the link we sent you. Then you can send a request. | Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request. |
+| W2 | Your requests, email not confirmed | `requests/sent/sent-page.ts` | Open the link we sent you. Then you can send a request. | Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request. |
+| W3 | Report a profile, email not confirmed | `talent/report-profile/report-profile.ts` | Open the link we sent you. Then you can report a profile. | Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can report a profile. |
+| W4 | Scout, email not confirmed (Approved wording 7; also the default of Discover, Shadow XI, Talent twins and a profile) | `talent/confirm-email/confirm-email.ts` | Open the link we sent you. Searching also needs MetrikXI to verify you. | Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Searching also needs MetrikXI to verify you. |
+| B1 | The card's button (`confirm-email.ts`) | | Send the link again | Ask for a new link (as M6) |
+| B2 | The profile editor's button (`editor-view.html`) | | Send the link again | Ask for a new link (as M6) |
+| B3 | The card's second button | | I’ve confirmed it | Unchanged: it still asks the API whether the address is confirmed, which stays true |
 
 ## Contact requests
 
@@ -475,7 +476,7 @@ Approved by the owner on 12 December 2026. There is no P5.
 | P2 | Under the message | Write dates in words, like 14 March, not 14/03/2027. |
 | P3 | Under that | Do not include email addresses, phone numbers, links or social media names. They are refused. |
 | P4 | Sent | "Request sent." / "If it is not answered within 30 days, it expires." / "Your requests" |
-| P6 | Confirm-email card | Open the link we sent you. Then you can send a request. |
+| P6 | Confirm-email card | Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request. |
 | P7 | 404 when sending | This profile is no longer available. |
 | P8 | No reason chosen | Choose why you are reaching out. |
 | P9 | 429 | Too many attempts. Try again in about {N minutes / N hours}. |
@@ -965,7 +966,7 @@ Look at each one again before launch.
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. What is stored, who sees it and how it goes: `../docs/data-inventory.md`. The questions, with empty answers: `../docs/lawyer-questions.md` (L1, L4, L7, L8). |
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. Question L10 in `../docs/lawyer-questions.md`. |
 | 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
-| 12 | Done: Forgot password, Reset password and Confirm email match the new look | Rebuilt on 15 December 2026 (rows a to e). `shared/account-shell` is no longer used by them. |
+| 12 | Done: Forgot password, Reset password and Confirm email match the new look | Rebuilt on 15 December 2026 (rows a to e). `shared/account-shell` was removed (it was no longer used). |
 | 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. It must say that verified scouts and admins keep private lists of saved talents (17). The notice may only say what `../docs/data-inventory.md` shows the site does; what the lawyer must answer first is in `../docs/lawyer-questions.md` (L2). |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
@@ -977,7 +978,7 @@ Look at each one again before launch.
 | 21 | The Gmail inbox for scouts and reports | "Report a problem" and the scout's "ask to be verified" write to `metrikxi.contact@gmail.com` (`site-config.ts`). What people write sits at Google. The privacy notice does not name this inbox until the lawyer answers (L5). |
 | 22 | Expired sessions are kept until the next log-in | `delete_ended_sessions` runs only at that person's log-in, so a session row of someone who never returns stays (a hash and times, no IP). Ask the lawyer (L9), or add a clean-up later. `../docs/data-inventory.md`, row 2. |
 | 23 | Report copies, requests and the admin log have no retention rule | A report keeps a copy of the reported profile; requests have no timer; the admin log keeps account numbers for ever and addresses until the account is deleted. Together with items 9 (c), 10 and 18. Questions L7 and L8. |
-| 24 | Real email must work before any real user, and these sentences change back | Today MetrikXI sends no real email. Before any real person signs up, a mail server must be chosen (after the lawyer's answer, item 9 (b)) and tested, and then every sentence that says email is off must be changed back, together: M1 to M9 (Forgot, Confirm, Sign up, Log in), the three API constants (`RESET_REQUESTED`, `VERIFICATION_REQUESTED` in `backend/app/routers/recovery.py`, `ACCOUNT_REQUEST_RECEIVED` in `backend/app/routers/auth.py`) with their tests, and the four "Open the link we sent you" cards once the owner has approved their new sentences. Until then no real person can confirm an email, so none can publish a profile or send a request: only the owner's `verify_link` and `reset_link` commands work. Do not point those pages to the Gmail inbox. |
+| 24 | Real email must work before any real user, and these sentences change back | Today MetrikXI sends no real email. Before any real person signs up, a mail server must be chosen (after the lawyer's answer, item 9 (b)) and tested, and then every sentence that says email is off must be changed back, together: M1 to M9 (Forgot, Confirm, Sign up, Log in), the three API constants (`RESET_REQUESTED`, `VERIFICATION_REQUESTED` in `backend/app/routers/recovery.py`, `ACCOUNT_REQUEST_RECEIVED` in `backend/app/routers/auth.py`) with their tests, and the four confirm-email cards (W1 to W4) and the two "Ask for a new link" buttons (B1, B2). Until then no real person can confirm an email, so none can publish a profile or send a request: only the owner's `verify_link` and `reset_link` commands work. Do not point those pages to the Gmail inbox. |
 
 ## Narrow screens (there is no mobile design)
 

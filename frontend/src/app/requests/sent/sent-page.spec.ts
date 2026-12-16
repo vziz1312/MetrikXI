@@ -76,7 +76,7 @@ describe('Your requests: who may open it', () => {
     const t = await openPage(ADDRESS, { ...SCOUT, email_verified: false });
 
     expect(clean(t.q('mx-confirm-email'))).toContain(
-      'Open the link we sent you. Then you can send a request.',
+      'Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request.',
     );
     await t.expectNoRequest(LIST);
   });

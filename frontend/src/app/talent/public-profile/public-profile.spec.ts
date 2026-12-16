@@ -48,6 +48,8 @@ const ZIAD: TalentProfile = {
 type Opened = Awaited<ReturnType<typeof openPage>>;
 const heading = (t: Opened) => t.q('h1')?.textContent?.trim();
 const expired = (path: string) => `/login?returnUrl=${encodeURIComponent(path)}&expired=1`;
+const ASKED =
+  'Request received. Email is not switched on yet, so no link was sent to your inbox.';
 const all = (t: Opened, selector: string) =>
   Array.from(t.page.querySelectorAll(selector), (e) => e.textContent!.replace(/\s+/g, ' ').trim());
 
@@ -265,8 +267,8 @@ describe('A scout who has not confirmed their email', () => {
     expect(heading(t)).toBe('Confirm your email.');
     t.q<HTMLButtonElement>('.send')!.click();
     await t.refresh();
-    await t.reply('/api/auth/email-verification/request', { message: 'Check your inbox.' }, 202);
-    expect(t.q('.reply')?.textContent).toBe('Check your inbox.');
+    await t.reply('/api/auth/email-verification/request', { message: ASKED }, 202);
+    expect(t.q('.reply')?.textContent).toBe(ASKED);
   });
 
   it('still sees a profile whose public link is on', async () => {

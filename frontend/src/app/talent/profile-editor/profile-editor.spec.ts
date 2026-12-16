@@ -225,7 +225,7 @@ describe('Editor: publishing', () => {
 
     expect(text(t)).toContain('Verify your email.');
     expect(text(t)).toContain('Only 18 or over.');
-    expect(button(t, 'Send the link again')).toBeDefined();
+    expect(button(t, 'Ask for a new link')).toBeDefined();
     t.q<HTMLAnchorElement>('.chip--link')!.click();
     await t.until(`${EDIT}?step=basics`);
     expect(t.q('#city')!.parentElement!.textContent).toContain('Needed before you can publish.');

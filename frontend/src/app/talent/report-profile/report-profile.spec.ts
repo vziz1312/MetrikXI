@@ -96,7 +96,7 @@ describe('Report profile', () => {
 
     expect(t.q('mx-confirm-email .title')?.textContent).toBe('Confirm your email.');
     expect(t.q('mx-confirm-email .line')?.textContent?.trim()).toBe(
-      'Open the link we sent you. Then you can report a profile.',
+      'Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can report a profile.',
     );
     expect(t.q('textarea')).toBeNull();
   });
