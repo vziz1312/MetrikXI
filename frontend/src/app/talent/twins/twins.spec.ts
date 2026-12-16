@@ -250,8 +250,11 @@ describe('Talent twins', () => {
     expect(t.q('.twins')).toBeNull();
   });
 
-  it.each(['scout', 'guest'] as const)('is highlighted in the %s header', (who) => {
-    const talents = LINKS[who].find((link) => link.path === '/open-talent')!;
+  it.each([
+    ['scout', '/open-talent'],
+    ['guest', '/talents'],
+  ] as const)('is highlighted in the %s header', (who, path) => {
+    const talents = LINKS[who].find((link) => link.path === path)!;
 
     expect(talents.within!(`/open-talent/${ID}/twins`)).toBe(true);
     expect(talents.within!('/open-talent/profile/edit')).toBe(false);

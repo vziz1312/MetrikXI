@@ -45,16 +45,21 @@ interface PlannedLink {
 
 const planned = (label: string, path: string): PlannedLink => ({ label, path, live: false });
 const built = (label: string, path: string): PlannedLink => ({ label, path, live: true });
-// The Talents list: a visitor is asked to log in. Also highlighted on a profile,
+// The Talents list for a scout. A visitor's "Talents" opens the public explainer at
+// /talents instead (it never calls the profiles API). Also highlighted on a profile,
 // on its Talent twins and on a request to that player.
-const talents = (label: string): PlannedLink => ({
-  ...built(label, '/open-talent'),
-  within: (path) => isProfilePath(path.replace(/\/(twins|request)$/, '')),
+const talents = (label: string, path = '/open-talent'): PlannedLink => ({
+  ...built(label, path),
+  within: (current) => isProfilePath(current.replace(/\/(twins|request)$/, '')),
 });
 
 // Each role's links, in the artboards' order and words.
 export const LINKS: Record<'guest' | Chip['tone'], PlannedLink[]> = {
-  guest: [built('How it works', '/how-it-works'), talents('Talents'), built('Rules', '/rules')],
+  guest: [
+    built('How it works', '/how-it-works'),
+    talents('Talents', '/talents'),
+    built('Rules', '/rules'),
+  ],
   player: [
     planned('Dashboard', '/open-talent/dashboard'),
     {

@@ -58,14 +58,15 @@ describe('Header links', () => {
 
     expect(links(page, '.pills')).toEqual([
       ['How it works', '/how-it-works'],
-      ['Talents', '/open-talent'],
+      ['Talents', '/talents'],
       ['Rules', '/rules'],
     ]);
   });
 
   it.each([
     ['/how-it-works', ['page', null, null]],
-    ['/open-talent', [null, 'page', null]],
+    ['/talents', [null, 'page', null]],
+    ['/open-talent', [null, null, null]],
     ['/open-talent/0f8fad5b-d9cb-469f-a165-70867728950e', [null, 'true', null]],
     ['/rules', [null, null, 'page']],
     ['/', [null, null, null]],
