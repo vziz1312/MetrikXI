@@ -1,3 +1,3 @@
 # Legal texts
 
-The text of each version of a document people accept at sign-up lives here, as `privacy-<version>.md`. The versions the API accepts are listed in one place, `backend/app/consent.py`. The real notice text comes with a later step and the owner's approval; until then the API knows only a placeholder.
+The text of each version of a document people accept at sign-up lives here, as `privacy-<version>.md`. The versions the API accepts are listed in one place, `backend/app/consent.py`. A version in that list without its file here is a mistake, and a backend test fails on it. The list holds `2026-12-16`, whose text is `privacy-2026-12-16.md` (shown at `/privacy`, not yet checked by a lawyer). The frontend names the same version once, `PRIVACY_VERSION` in `frontend/src/app/pages/privacy/privacy-notice.ts`. A changed text is a new file and a new name, never an edit of a version that was live.

@@ -363,9 +363,10 @@ Approved by the owner, the choices made while building the page:
 
 Approved by the owner on 11 December 2026. Both pages are built, and the design check compares them. "Log in" is `core/LogIn` at
 `/login`; "Sign up" is `core/SignUp` at `/register`. Header: differences 2 and 4 above
-apply. Consent is not stored (pre-launch list).
+apply. The box stores which version of the privacy notice was accepted (SU10, pre-launch 11).
 
 SU2, SU7 and SU9 were changed and SU10 added, approved by the owner, on 13 December 2026.
+SU10 was changed again on 16 December 2026 (PR 5), as the owner decided (Q1 a): it names the Rules and the Privacy notice, each with its own link.
 
 | # | Where | Drawn | Built | Why |
 |---|---|---|---|---|
@@ -383,7 +384,7 @@ SU2, SU7 and SU9 were changed and SU10 added, approved by the owner, on 13 Decem
 | SU7 | Sign up | (undrawn) | Under Password: "At least 10 characters. Avoid common passwords." Under Date of birth: "Private. We use it to check you are 18 or over and to show a player’s age. Format: DD/MM/YYYY." | The rules should be known before a try |
 | SU8 | Sign up, Talent card | Show your skills and get found. Free, always. | Show your skills and get found. Free. | No promise about the future |
 | SU9 | Sign up, date errors | (undrawn) | Not typed as DD/MM/YYYY: "Write the date as DD/MM/YYYY, for example 14/03/2007." Impossible, future or too old: "Enter a valid date of birth." Under 18: "You must be 18 or over to use MetrikXI." Empty: "Enter your date of birth." | The format and the age are different mistakes |
-| SU10 | Sign up, consent box | I agree to the Privacy and rules | I am 18 or over and I agree to the Rules (still a link to `/rules`). The words and the link are in one `<span>`, so they flow as one sentence | The person says their age when they agree |
+| SU10 | Sign up, consent box | I agree to the Privacy and rules | I am 18 or over and I agree to the Rules and the Privacy notice. "Rules" links to `/rules` and "Privacy notice" to `/privacy`, each in a new tab. The words and both links are in one `<span>`, so they flow as one sentence. The request sends `consent_version`, the notice's version (`PRIVACY_VERSION`) | The person says their age when they agree, and the version they accepted is stored. "Privacy and rules" no longer exists: the two have their own pages |
 | B1 | Both | No "Show password" | Kept, as a small text button under Password: `align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#B7C0F2;font:700 15px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px` | Existing behaviour |
 | B2 | Both | (undrawn) | Errors under their box and above the button, "Working…" on the button | Existing behaviour |
 | B3 | Both | No footer | No footer (the older one goes) | As drawn; listed because the page changes |
@@ -985,7 +986,7 @@ I agree to the <a href="#">Privacy and rules</a>
 ```
 
 ```built
-<span>I am 18 or over and I agree to the <a href="#">Rules</a></span>
+<span>I am 18 or over and I agree to the <a href="#">Rules</a> and the <a href="#">Privacy notice</a></span>
 ```
 
 ## Pre-launch list
@@ -1004,12 +1005,12 @@ Look at each one again before launch.
 | 8 | Quiz answer: add a remove button | A player can change a saved answer but not remove it on screen. The API already removes it: `PUT /talents/me/quiz` with `{"answers": {}}`. |
 | 9 | Legal advice on personal data, before any real person signs up | Ask a lawyer about Tunisian Law 2004-63, for adults too. (a) **INPDP declaration:** article 7 requires one before personal data is processed, and article 90 punishes processing without it. (b) **Hosting outside Tunisia**, a mail provider included: articles 51 and 52 require an adequate level of protection and the INPDP's authorisation for a transfer. (c) **Retention:** how long accounts, reports, backups and `accounts.admin_log` may be kept. The log keeps email addresses with no time limit until the account is deleted, and a backup keeps everything in it. Under-18s are a separate question and Phase 4 is paused: `../docs/phase-4-minors-guardian-plan.md`. What is stored, who sees it and how it goes: `../docs/data-inventory.md`. The questions, with empty answers: `../docs/lawyer-questions.md` (L1, L4, L7, L8). |
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. Question L10 in `../docs/lawyer-questions.md`. |
-| 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
+| 11 | Store consent | Stored since PR 3 and PR 5 (16 December 2026): the box now says which two pages it means, and each new account gets one `accounts.consents` row with the notice version, the time and `age_confirmed`. Still open: the lawyer has not checked the wording of the box or of the notice (13, L2). |
 | 12 | Done: Forgot password, Reset password and Confirm email match the new look | Rebuilt on 15 December 2026 (rows a to e). `shared/account-shell` was removed (it was no longer used). |
 | 13 | A real privacy notice | **Written on 16 December 2026 (PR 4), not yet checked by a lawyer:** `../docs/legal/privacy-2026-12-16.md`, shown at `/privacy`, with its sources in `../docs/legal/sources/2026-12-16.md`. It says only what `../docs/data-inventory.md` shows the site does, and that verified scouts and admins keep private lists of saved talents (17). Still to ask the lawyer: what it must say and where it is shown (L2), and the open points L17 and L18 (how long records are kept, and a way to contact the owner, which the notice leaves out). A change to the text is a new file and a new version name (L15). |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
-| 16 | Consent box and a privacy page | The privacy page exists (PR 4) and the Rules page is named "Rules" (Q1 a), so the consent box does not say "Privacy and rules" again. PR 5 makes it read "I am 18 or over and I agree to the Rules and the Privacy notice", each a link to its own page (`/rules`, `/privacy`) in a new tab, and stores the notice version. |
+| 16 | Done: consent box and a privacy page | Done in PR 5 (16 December 2026). The box reads "I am 18 or over and I agree to the Rules and the Privacy notice", each a link to its own page (`/rules`, `/privacy`) in a new tab (SU10), and sign-up stores the notice version `PRIVACY_VERSION` (`2026-12-16`). The placeholder version was removed from the API's list. |
 | 17 | Shadow XI: saves are private | A verified scout or admin keeps a list of talents, and the player is never told or shown it: no email, no count. Ask the lawyer whether that is allowed, whether a player may ask who saved them, and add it to the privacy notice (13) and the INPDP declaration (9). "Private" means that no talent and no other scout sees a list: the owner can see how one is made up with `list_shadow_xi` (profile IDs, no names) and can clear it, and the notice must say so. Questions L11 and L12 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
 | 18 | Shadow XI: retention | Saves and formations have no time limit. `accounts.admin_log` lines of `list_shadow_xi` and `clear_shadow_xi` (scout's account and address, a count) have none either. Ask the lawyer how long each may be kept, with item 9 (c). Question L13 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
 | 19 | Shadow XI: hidden saves are kept | When a player unpublishes or is disabled, saves of them stay, unseen, and return with them (`HIDDEN_SAVES = "keep"` in `backend/app/talents/shadow_repository.py`). If the lawyer says they must be deleted, change it to `"delete"` and remove the ones already hidden (the SQL is beside it). Question L13 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
