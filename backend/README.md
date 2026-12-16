@@ -140,6 +140,11 @@ A request that is writing about an account or profile at the moment it is delete
 | Contact requests the person sent (a scout) or received (a player), with their messages. The other person no longer sees them | The admin log's lines about a request: the action, the time, the scout's account number and the request number |
 | Contacts shared on those requests | The admin log's lines about a Shadow XI: the action, the time, the scout's account number and how many saved players |
 | Reports of those requests, open ones too | |
+| The stored consent: which version of the privacy notice they accepted, and when (011) | |
+
+### Stored consent
+
+Migration `011_consents.sql` adds `accounts.consents`: one row per account, document and version, with the time and `age_confirmed`. It stores nothing else: no IP address, no browser details. `POST /auth/register` writes the row in the same transaction as the account, only for a new account, so a taken email writes nothing and gets the same 202. The known versions are one list, `PRIVACY_VERSIONS` in `app/consent.py`; the text of each is kept in `docs/legal/`. Until the real notice is approved the list holds only `placeholder-unapproved`. Accounts made before 011 have no row, and `/auth/me` shows nothing of it. The row goes with its account (cascade), so `delete_account` needs no change and prints nothing new. `011` has to be applied (`python -m app.migrations`) before the API with this change runs against a database: until then sign-up answers 500.
 
 Passwords are handled only by `app/services/passwords.py`: Argon2id hashes (`argon2-cffi`), 10 to 128 characters after Unicode normalisation (NFKC), and a check against `app/data/common-passwords.txt`. That list comes from SecLists under the MIT licence; keep `app/data/SecLists-LICENSE.txt` beside it. Passwords are never logged or printed.
 
@@ -151,7 +156,7 @@ Needs the accounts migration (see above). Everything here is JSON, and the brows
 
 | Endpoint | Does |
 |---|---|
-| `POST /auth/register` | Creates an account. Always answers 202 with the same message, whether or not the address already has one, and never logs anyone in. |
+| `POST /auth/register` | Creates an account. Body: `email`, `password`, `role`, `display_name`, `date_of_birth` and `consent_version`, the version of the privacy notice the person accepted. A version not in `app/consent.py` is a 422 ("Reload the page and try again."), and so is a missing one. The consent row (see "Stored consent") is written in the same transaction as the account, only for a new one. Always answers 202 with the same message, whether or not the address already has one, and never logs anyone in. |
 | `POST /auth/login` | Starts a session (a new token every time) and returns `display_name`, `role`, `email_verified` and `scout_verified` (true only for a scout MetrikXI has verified). A wrong password, an unknown email and a disabled account all get the same 401. |
 | `POST /auth/logout` | Ends this browser's session. Always 204. |
 | `GET /auth/me` | The signed-in person, with their `email`. The only place the address is sent. 401 if not signed in. |
