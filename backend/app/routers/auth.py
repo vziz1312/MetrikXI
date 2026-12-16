@@ -21,8 +21,10 @@ router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(check_or
 Sender = Annotated[mailer.EmailSender, Depends(mailer.get_sender)]
 
 # Said for every sign-up, whether or not the address already has an account.
+# Email is not switched on yet, so it says so (pre-launch list: change it back with real email).
 ACCOUNT_REQUEST_RECEIVED = (
-    "If this address can be used, check your inbox to confirm it. You can log in now."
+    "Your request was received. Email is not switched on yet, "
+    "so no confirmation link was sent. You can log in now."
 )
 
 # After trimming; no control characters, which the database cannot store.

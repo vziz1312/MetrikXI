@@ -191,6 +191,8 @@ Emails are sent after the reply has gone, so a slow or broken mail server cannot
 | Confirmation emails sent again, per person | 3 per hour, and 10 per network address |
 | Links that did not work, per network address | 10 per hour (a link that works gives its attempt back) |
 
+**The words of the replies.** Email is not switched on for real people yet (see the pre-launch list in `design/APPROVED-DIFFERENCES.md`), so the three replies say so and promise nothing. They are constants, and each is the same for every address, so none can tell whether an account exists: `RESET_REQUESTED` and `VERIFICATION_REQUESTED` (`app/routers/recovery.py`, one sentence, `EMAIL_IS_OFF`) and `ACCOUNT_REQUEST_RECEIVED` (`app/routers/auth.py`). `tests/test_recovery_api.py` fixes their exact words. When real email works, the sentences and the pages that show them change back together.
+
 Settings (see `.env.example`): `APP_BASE_URL` (default `http://localhost:4200`; plain http only for this computer), and `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (default: the local Mailpit). A wrong value stops the API with an error rather than a guess. A mail server on any host but this computer must offer STARTTLS, which is required before anything is sent.
 
 ### Admins, and the owner's commands

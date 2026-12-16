@@ -4,13 +4,12 @@ import { RouterLink } from '@angular/router';
 import { AuthSession } from '../../auth/auth-session';
 import { focusFirstProblem, focusMessage } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
-import { AccountShell } from '../../shared/account-shell/account-shell';
-import { LabelledField } from '../../shared/form-field/form-field';
 
 @Component({
   selector: 'mx-forgot-password',
-  imports: [AccountShell, LabelledField, FormField, RouterLink],
+  imports: [FormField, RouterLink],
   templateUrl: './forgot-password.html',
+  styleUrl: '../../shared/account-page/account-page.scss',
 })
 export class ForgotPassword {
   private readonly session = inject(AuthSession);
@@ -49,7 +48,7 @@ export class ForgotPassword {
       this.busy.set(true);
       try {
         this.sent.set(await this.session.requestReset(this.model().email.trim()));
-        focusMessage(this.app, this.host.nativeElement, '.mx-notice--status');
+        focusMessage(this.app, this.host.nativeElement, '.notice--status');
       } catch (error) {
         const problems = describeProblem(error);
         this.general.set(problems.general);

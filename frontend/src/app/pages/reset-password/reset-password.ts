@@ -5,13 +5,12 @@ import { AuthSession } from '../../auth/auth-session';
 import { focusFirstProblem } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
 import { readLinkToken } from '../../auth/link-token';
-import { AccountShell } from '../../shared/account-shell/account-shell';
-import { LabelledField } from '../../shared/form-field/form-field';
 
 @Component({
   selector: 'mx-reset-password',
-  imports: [AccountShell, LabelledField, FormField, RouterLink],
+  imports: [FormField, RouterLink],
   templateUrl: './reset-password.html',
+  styleUrl: '../../shared/account-page/account-page.scss',
 })
 export class ResetPassword {
   private readonly session = inject(AuthSession);

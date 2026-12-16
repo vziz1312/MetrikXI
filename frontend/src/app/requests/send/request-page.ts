@@ -29,7 +29,7 @@ const NO_NOTE = 'Write a message.';
   template: `
     @if (gate() === 'confirm-email') {
       <mx-confirm-email
-        line="Open the link we sent you. Then you can send a request."
+        line="Email is not switched on yet, so MetrikXI cannot send you a confirmation link. Once your email is confirmed, you can send a request."
         (confirmed)="held.set(null)"
       />
     } @else if (gate() === 'verify') {

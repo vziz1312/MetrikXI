@@ -4,6 +4,8 @@ const TOKEN = 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v';
 const LINK_FAILED = 'This link has expired or has already been used.';
 const CONFIRM = '/api/auth/email-verification/confirm';
 const ASK = '/api/auth/email-verification/request';
+// The API's own words, the same for every address (backend: VERIFICATION_REQUESTED).
+const ASKED = 'Request received. Email is not switched on yet, so no link was sent to your inbox.';
 
 describe('Verify email page', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -58,7 +60,12 @@ describe('Verify email page', () => {
 
   it('with no link at all, asks signed-out visitors to log in', async () => {
     const t = await openPage('/verify-email');
-    expect(t.page.textContent).toContain('Check your inbox to confirm your email');
+    expect(t.q('h1')?.textContent?.trim()).toBe('One more step.');
+    expect(t.q('.lead')?.textContent?.trim()).toBe('Confirm your email address.');
+    expect(t.page.textContent).toContain(
+      'Email is not switched on yet, so MetrikXI cannot send you a confirmation link.',
+    );
+    expect(t.page.textContent).not.toContain('inbox');
     expect(t.q('a[href="/login"]')).not.toBeNull();
     expect(t.q('button')).toBeNull();
   });
@@ -66,16 +73,17 @@ describe('Verify email page', () => {
   it('lets a signed-in person ask for a new email', async () => {
     const t = await openPage('/verify-email', ANA);
     const resend = t.q<HTMLButtonElement>('button')!;
-    expect(resend.textContent?.trim()).toBe('Resend email');
+    expect(resend.textContent?.trim()).toBe('Ask for a new link');
     resend.click();
     await t.refresh();
     const request = await t.reply(
       ASK,
-      { message: 'If the address still needs confirming, a link is on its way.' },
+      { message: ASKED },
       202,
     );
     expect(request.body).toEqual({});
-    expect(t.q('[role="status"]')?.textContent).toContain('a link is on its way');
+    expect(t.q('[role="status"]')?.textContent).toBe(ASKED);
+    expect(t.q('a[href="/login"]')).not.toBeNull();
   });
 
   it('shows the wait after too many resends', async () => {

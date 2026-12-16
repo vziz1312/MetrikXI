@@ -4,14 +4,14 @@ import { AuthSession } from '../../auth/auth-session';
 import { focusMessage } from '../../auth/focus';
 import { readLinkToken } from '../../auth/link-token';
 import { describeProblem } from '../../auth/problems';
-import { AccountShell } from '../../shared/account-shell/account-shell';
 
 type Step = 'idle' | 'working' | 'done' | 'failed';
 
 @Component({
   selector: 'mx-verify-email',
-  imports: [AccountShell, RouterLink],
+  imports: [RouterLink],
   templateUrl: './verify-email.html',
+  styleUrl: '../../shared/account-page/account-page.scss',
 })
 export class VerifyEmail {
   protected readonly session = inject(AuthSession);
@@ -44,7 +44,7 @@ export class VerifyEmail {
       await this.session.ensureLoaded();
       if (this.session.signedIn()) await this.session.refresh(); // now shows as confirmed
       this.step.set('done');
-      focusMessage(this.app, this.host.nativeElement, '.mx-notice[tabindex]');
+      focusMessage(this.app, this.host.nativeElement, '.notice[tabindex]');
     } catch (error) {
       this.fail(describeProblem(error).general);
     }
@@ -53,7 +53,7 @@ export class VerifyEmail {
   private fail(message: string): void {
     this.problem.set(message);
     this.step.set('failed');
-    focusMessage(this.app, this.host.nativeElement, '.mx-notice[tabindex]');
+    focusMessage(this.app, this.host.nativeElement, '.notice[tabindex]');
   }
 
   protected async resend(): Promise<void> {
@@ -62,11 +62,11 @@ export class VerifyEmail {
     this.resent.set('');
     try {
       this.resent.set(await this.session.requestVerification());
-      focusMessage(this.app, this.host.nativeElement, '.mx-notice--status[tabindex]');
+      focusMessage(this.app, this.host.nativeElement, '.notice--status[tabindex]');
     } catch (error) {
       this.problem.set(describeProblem(error).general);
       this.step.set('failed');
-      focusMessage(this.app, this.host.nativeElement, '.mx-notice--error[tabindex]');
+      focusMessage(this.app, this.host.nativeElement, '.notice--error[tabindex]');
     } finally {
       this.busy.set(false);
     }

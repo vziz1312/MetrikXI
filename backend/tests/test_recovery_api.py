@@ -602,8 +602,13 @@ def test_an_extra_field_is_refused(client, db, url):
 def test_the_replies_are_short_fixed_sentences_that_never_say_whether_an_account_exists():
     """Each is one constant, so it is the same for every address."""
     assert ACCOUNT_REQUEST_RECEIVED == (
-        "If this address can be used, check your inbox to confirm it. You can log in now.")
-    assert RESET_REQUESTED == "If that address has an account, a reset link is on its way."
-    assert VERIFICATION_REQUESTED == "If the address still needs confirming, a link is on its way."
+        "Your request was received. Email is not switched on yet, "
+        "so no confirmation link was sent. You can log in now.")
+    assert RESET_REQUESTED == (
+        "Request received. Email is not switched on yet, so no link was sent to your inbox.")
+    assert VERIFICATION_REQUESTED == RESET_REQUESTED
     for text in (ACCOUNT_REQUEST_RECEIVED, RESET_REQUESTED, VERIFICATION_REQUESTED):
-        assert text.startswith("If ")  # always conditional, never "we have emailed you"
+        assert "Email is not switched on yet" in text
+        # No promise of an email, and no word about an account: it holds for every address.
+        for promise in ("on its way", "check your inbox", "emailed you", "has an account"):
+            assert promise not in text.lower()

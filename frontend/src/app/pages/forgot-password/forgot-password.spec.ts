@@ -1,16 +1,31 @@
 import { openPage } from '../../auth/page-harness';
 
-const ANSWER = 'If that address has an account, a reset link is on its way.';
+// The API's own words. They are the same for every address (backend: RESET_REQUESTED).
+const ANSWER = 'Request received. Email is not switched on yet, so no link was sent to your inbox.';
 
 describe('Forgot password page', () => {
   it('asks for an email and sends nothing without one', async () => {
     const t = await openPage('/forgot-password');
     await t.submit();
-    expect(t.q('.note--error')?.textContent).toContain('Enter your email address.');
+    expect(t.q('.notice--error')?.textContent).toContain('Enter your email address.');
     await t.fill('#forgot-email', 'nope');
     await t.submit();
-    expect(t.q('.note--error')?.textContent).toContain('valid email');
+    expect(t.q('.notice--error')?.textContent).toContain('valid email');
     await t.expectNoRequest('/api/auth/password-reset/request');
+  });
+
+  it('says in the approved words that email is off, with empty boxes and a way back', async () => {
+    const t = await openPage('/forgot-password');
+    expect(t.q('h1')?.textContent?.trim()).toBe('Lost the ball?');
+    expect(t.q('.lead')?.textContent?.trim()).toBe('Reset your password.');
+    expect(t.q('form .text')?.textContent?.trim()).toBe(
+      'Enter your email address. MetrikXI does not send real email yet, so no link will reach your inbox.',
+    );
+    const box = t.q<HTMLInputElement>('#forgot-email')!;
+    expect(box.value).toBe('');
+    expect(box.getAttribute('placeholder')).toBeNull();
+    expect(t.q('button[type="submit"]')?.textContent?.trim()).toBe('Ask for a reset link');
+    expect(t.q('a[href="/login"]')?.textContent?.trim()).toBe('Back to Log in');
   });
 
   it('shows the API’s answer, and the same words whatever the address', async () => {
@@ -24,6 +39,8 @@ describe('Forgot password page', () => {
     expect(t.page.textContent).not.toContain('nobody@example.com'); // the address is not echoed
     expect(t.q('form')).toBeNull();
     expect(document.activeElement).toBe(status);
+    expect(t.page.textContent).toContain('A link, once there is one, works once and lasts 30 minutes.');
+    expect(t.q('a[href="/login"]')).not.toBeNull();
   });
 
   it('tells the person to wait after too many requests', async () => {
