@@ -5,7 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "layout:check": "node tools/layout-check.mjs",
+    "layout:check": "node --test tools/desktop-scale.test.mjs && node tools/layout-check.mjs",
     "design:check": "node --test tools/design-diff.test.mjs && node tools/design-diff.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

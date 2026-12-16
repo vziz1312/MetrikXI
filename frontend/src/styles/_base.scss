@@ -5,6 +5,19 @@ body {
   background: var(--mx-blue);
 }
 
+// Desktop scale (approved difference 13): from 1440px wide the whole page is zoomed to
+// --mx-zoom. Below 1440px nothing changes. Zoom also shrinks vh, so the window height
+// is divided by the same number to still fill the window.
+@media (min-width: 1440px) {
+  html {
+    zoom: var(--mx-zoom);
+  }
+
+  body {
+    min-height: calc(100vh / var(--mx-zoom));
+  }
+}
+
 // Everything below this line up to the reduced-motion rule is for the pages that
 // have no artboard, which the app wraps in .mx-legacy. :where() adds no weight,
 // so these rules lose and win exactly as they did when they were global.

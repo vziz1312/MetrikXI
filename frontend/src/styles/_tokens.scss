@@ -34,4 +34,8 @@
   --mx-motion-rise: 600ms; // headline and doors arriving
   --mx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --mx-ticker-lap: 24s;
+
+  // Desktop scale: from 1440px wide the page is drawn at this share of its size (zoom),
+  // like a browser at 75%. The rules are in _base.scss and app.scss.
+  --mx-zoom: 0.75;
 }

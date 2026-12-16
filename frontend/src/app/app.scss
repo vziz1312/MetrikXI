@@ -5,6 +5,13 @@
   min-height: 100dvh;
 }
 
+// Desktop scale: the page is zoomed from 1440px wide (see _base.scss), so divide by the same number.
+@media (min-width: 1440px) {
+  :host {
+    min-height: calc(100dvh / var(--mx-zoom));
+  }
+}
+
 // A page without an artboard fills the window, so its footer sits at the bottom.
 // An artboard page is as tall as its content, with the footer right after it.
 main.mx-legacy {
