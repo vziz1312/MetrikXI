@@ -159,7 +159,10 @@
         [formField]="form.agreed"
       />
       <!-- One span, so that the words and the link flow as one sentence. -->
-      <span>I am 18 or over and I agree to the <a routerLink="/rules" target="_blank">Rules</a></span>
+      <span
+        >I am 18 or over and I agree to the <a routerLink="/rules" target="_blank">Rules</a> and the
+        <a routerLink="/privacy" target="_blank">Privacy notice</a></span
+      >
     </label>
     @if (error('agreed')) {
       <p class="notice notice--error" id="register-agreed-note">{{ error('agreed') }}</p>

@@ -1,4 +1,6 @@
 import { openPage } from '../../auth/page-harness';
+import { PRIVACY_VERSION } from '../privacy/privacy-notice';
+import { OLD_PAGE } from './register';
 
 // Every person and password here is invented.
 const PASSWORD = 'a-made-up-passphrase';
@@ -8,6 +10,7 @@ const DETAILS = {
   role: 'player',
   display_name: 'Ana Invented',
   date_of_birth: '1990-01-31',
+  consent_version: PRIVACY_VERSION, // the one constant of the notice, never a copy of its text
 };
 const REPLY =
   'Your request was received. Email is not switched on yet, so no confirmation link was sent. You can log in now.';
@@ -128,17 +131,59 @@ describe('Sign up page', () => {
     expect(t.q<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
   });
 
-  it('asks to confirm the age with the tick, and links "Rules" in a new tab', async () => {
+  it('asks to confirm the age with the tick, and links each page in a new tab (SU10)', async () => {
     const t = await openPage('/register');
-    const link = t.q('.agree a')!;
     expect(t.q('.agree')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
-      'I am 18 or over and I agree to the Rules',
+      'I am 18 or over and I agree to the Rules and the Privacy notice',
     );
-    expect(link.textContent).toBe('Rules');
+    const links = Array.from(t.page.querySelectorAll<HTMLAnchorElement>('.agree a'));
+    expect(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target')])).toEqual([
+      ['Rules', '/rules', '_blank'],
+      ['Privacy notice', '/privacy', '_blank'],
+    ]);
     // Inside one span with the words, or the flex row splits the sentence in two.
-    expect(link.parentElement!.matches('.agree > span')).toBe(true);
-    expect(link.getAttribute('href')).toBe('/rules');
-    expect(link.getAttribute('target')).toBe('_blank');
+    for (const link of links) expect(link.parentElement!.matches('.agree > span')).toBe(true);
+    // The old wording is gone.
+    expect(t.page.textContent).not.toContain('Privacy and rules');
+  });
+
+  it('sends the notice version 2026-12-16, from the constant', async () => {
+    expect(PRIVACY_VERSION).toBe('2026-12-16');
+    const t = await openPage('/register');
+    const request = await send(t, { message: REPLY }, 202);
+    expect(request.body.consent_version).toBe('2026-12-16');
+  });
+
+  it('sends nothing, not even the version, while the box is unticked', async () => {
+    const t = await openPage('/register');
+    await choose(t, 'player');
+    await type(t);
+    await t.submit();
+    await t.expectNoRequest('/api/auth/register');
+  });
+
+  it('says in plain words that the page is out of date when the API refuses the version', async () => {
+    const t = await openPage('/register');
+    await send(
+      t,
+      {
+        detail: [
+          { loc: ['body', 'consent_version'], msg: 'Reload the page and try again.', code: 'invalid_value' },
+        ],
+      },
+      422,
+    );
+    const alert = t.q('[role="alert"]')!;
+    expect(alert.textContent?.trim()).toBe(OLD_PAGE);
+    expect(OLD_PAGE).toBe(
+      'The privacy notice has changed since this page opened. Reload the page, then try again.',
+    );
+    expect(alert.textContent).not.toContain('Something went wrong');
+    expect(document.activeElement).toBe(alert);
+    // Nothing the person typed is lost, and no box is marked wrong.
+    expect(t.q<HTMLInputElement>('#register-email')?.value).toBe('ana@example.com');
+    expect(t.page.querySelectorAll('[aria-invalid="true"]').length).toBe(0);
+    expect(t.router.url).toBe('/register');
   });
 
   it('asks for everything and sends nothing when the form is empty', async () => {
