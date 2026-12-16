@@ -17,8 +17,9 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: t.$sp-20;
-  // Each card keeps its own height: a long section must not stretch its neighbours.
-  align-items: start;
+  // The cards of a row are as tall as the tallest one (a regular grid for a long text).
+  // The Rules page is not like this: there each card keeps its own height.
+  align-items: stretch;
 }
 
 .card {
