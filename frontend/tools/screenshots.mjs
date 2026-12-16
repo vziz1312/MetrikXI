@@ -1,6 +1,6 @@
 // Screenshots of states no artboard draws, for the owner to approve: the real app
 // (run `npm run build` first) with invented answers in place of the API, at 1280px
-// and at 375px. Every person, message and number here is made up, and adult.
+// and at 375px (1920px too, scaled). Every person, message and number here is made up, and adult.
 //
 //   node tools/screenshots.mjs        -> dist/screenshots/ (ignored by Git)
 //   node tools/screenshots.mjs account  -> only the shots whose name starts so
@@ -498,8 +498,9 @@ const server = await serve({ app, spec: join(frontend, '../design/canvas-spec'),
 const browser = await openBrowser();
 try {
   for (shot of SHOTS.filter((one) => !only || one.name.startsWith(only))) {
-    for (const width of shot.account ? [1280, 375, 320] : [1280, 375]) {
-      const height = width === 1280 ? 900 : 812;
+    // 1920 is the desktop scale (difference 13). MX_ZOOM=0.8 tries another scale for one run.
+    for (const width of shot.account ? [1280, 1920, 375, 320] : [1280, 1920, 375]) {
+      const height = width >= 1280 ? 900 : 812;
       reads = 0;
       // A page that differs only by its #fragment is not loaded again: leave it first.
       if (shot.path?.includes('#')) await browser.open(server.url + '/rules', { width, height, ready: 'main' });
@@ -512,6 +513,9 @@ try {
         await browser.evaluate(shot.act);
         await browser.waitFor(shot.then);
       }
+      if (process.env.MX_ZOOM) {
+        await browser.evaluate(`document.documentElement.style.setProperty('--mx-zoom', '${Number(process.env.MX_ZOOM)}')`);
+      }
       const size = await browser.measure('body');
       // The focus ring of a moved-to element is kept: it is part of what a person sees.
       const png = await browser.screenshot({
@@ -520,9 +524,9 @@ try {
         width,
         height: Math.max(height, size.pageHeight),
       });
-      writeFileSync(join(out, `${shot.name}-${width}.png`), png);
+      writeFileSync(join(out, `${shot.name}-${width}${process.env.MX_ZOOM ? `-zoom${process.env.MX_ZOOM}` : ''}.png`), png);
       const sideways = size.pageWidth > width ? `  SCROLLS SIDEWAYS: ${size.pageWidth}px` : '';
-      console.log(`${shot.name}-${width}.png  ${size.pageWidth}x${size.pageHeight}${sideways}`);
+      console.log(`${shot.name}-${width}${process.env.MX_ZOOM ? `-zoom${process.env.MX_ZOOM}` : ''}.png  ${size.pageWidth}x${size.pageHeight}${sideways}`);
     }
   }
 } finally {

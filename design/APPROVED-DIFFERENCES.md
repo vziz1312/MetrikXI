@@ -19,6 +19,7 @@ every time, and only call something approved once the owner has said so.
 | 10 | "Search talents" on the not-found page is for scouts and admins only | A visitor would only reach Log in, and a player has no list. |
 | 11 | An error card, which no artboard draws | Same card, with a "Try again" button. |
 | 12 | "Session ended" is a card on the Log in page | The artboard draws the card, not where it goes. It replaces the old line "You were signed out. Log in again to continue." |
+| 13 | Desktop scale: 75% from 1440px wide | At 1440px and wider the page is scaled to 75% by CSS `zoom` (`--mx-zoom` in `frontend/src/styles/_tokens.scss`, rules in `_base.scss` and `app.scss`), so 100% browser zoom looks like 75% did. Below 1440px it is drawn as the artboard, so `design:check` at 1280 stays at 0 differences. A single step, no ramp. `100vh` and `100dvh` are divided by the same variable. Text under 14px on desktop is accepted (pre-launch 25). |
 
 ## Editor and own profile (step 13)
 
@@ -1037,6 +1038,7 @@ Look at each one again before launch.
 | 22 | Expired sessions are kept until the next log-in | `delete_ended_sessions` runs only at that person's log-in, so a session row of someone who never returns stays (a hash and times, no IP). Ask the lawyer (L9), or add a clean-up later. `../docs/data-inventory.md`, row 2. |
 | 23 | Report copies, requests and the admin log have no retention rule | A report keeps a copy of the reported profile; requests have no timer; the admin log keeps account numbers for ever and addresses until the account is deleted. Together with items 9 (c), 10 and 18. Questions L7 and L8. |
 | 24 | Real email must work before any real user, and these sentences change back | Today MetrikXI sends no real email. Before any real person signs up, a mail server must be chosen (after the lawyer's answer, item 9 (b)) and tested, and then every sentence that says email is off must be changed back, together: M1 to M9 (Forgot, Confirm, Sign up, Log in), the three API constants (`RESET_REQUESTED`, `VERIFICATION_REQUESTED` in `backend/app/routers/recovery.py`, `ACCOUNT_REQUEST_RECEIVED` in `backend/app/routers/auth.py`) with their tests, and the four confirm-email cards (W1 to W4) and the two "Ask for a new link" buttons (B1, B2), and the Email section of the privacy notice, which says "Email is not switched on yet" (a new file and a new version name in `docs/legal`). Until then no real person can confirm an email, so none can publish a profile or send a request: only the owner's `verify_link` and `reset_link` commands work. Do not point those pages to the Gmail inbox. |
+| 25 | Re-check text size on desktop before real users | From 1440px wide the page is scaled to 75% (difference 13), so text drawn at 11 to 18px shows at about 8 to 13.5px. The owner accepted this on 16 December 2026 with no floor. Look at it again with real people before launch. |
 
 ## Narrow screens (there is no mobile design)
 

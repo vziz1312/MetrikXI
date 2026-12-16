@@ -47,26 +47,37 @@ try {
     return browser.evaluate(MEASURE);
   };
 
-  const wide = await look('/privacy', 1280, 'mx-privacy .card');
-  check(wide.rows.length === 3 && wide.rows.every((r) => r.cards.length === 3),
-    'privacy at 1280: three rows of three cards');
-  for (const [index, row] of wide.rows.entries()) {
-    const heights = row.cards.map((card) => card.height);
-    check(Math.max(...heights) - Math.min(...heights) < 1,
-      `privacy at 1280: row ${index + 1} cards have the same height (${heights.map(Math.round)})`);
-  }
-  check(wide.rows.flatMap((r) => r.cards).every((c) => Math.abs(c.gap - wide.rows[0].cards[0].gap) < 1),
-    'privacy at 1280: the number starts at the same distance from the top of every card');
+  // Desktop: 1280 is drawn as the artboard; 1440 and 1920 are scaled to 75% (difference 13).
+  for (const width of [1280, 1440, 1920]) {
+    const wide = await look('/privacy', width, 'mx-privacy .card');
+    check(wide.rows.length === 3 && wide.rows.every((r) => r.cards.length === 3),
+      `privacy at ${width}: three rows of three cards`);
+    for (const [index, row] of wide.rows.entries()) {
+      const heights = row.cards.map((card) => card.height);
+      check(Math.max(...heights) - Math.min(...heights) < 1,
+        `privacy at ${width}: row ${index + 1} cards have the same height (${heights.map(Math.round)})`);
+    }
+    check(wide.rows.flatMap((r) => r.cards).every((c) => Math.abs(c.gap - wide.rows[0].cards[0].gap) < 1),
+      `privacy at ${width}: the number starts at the same distance from the top of every card`);
+    check(!wide.sideways, `privacy at ${width}: no sideways scroll`);
 
-  const rules = await look('/rules', 1280, 'mx-rules .card');
-  check(rules.rows.some((r) => Math.max(...r.cards.map((c) => c.height)) - Math.min(...r.cards.map((c) => c.height)) > 20),
-    'rules at 1280: cards of a row still have their own heights');
+    const rules = await look('/rules', width, 'mx-rules .card');
+    check(rules.rows.some((r) => Math.max(...r.cards.map((c) => c.height)) - Math.min(...r.cards.map((c) => c.height)) > 20),
+      `rules at ${width}: cards of a row still have their own heights`);
+    check(!rules.sideways, `rules at ${width}: no sideways scroll`);
+  }
 
   // The Talents explainer is one card of text: no sideways scroll at any width.
-  for (const width of [1280, 375, 320]) {
+  for (const width of [1920, 1440, 1280, 375, 320]) {
     const talents = await look('/talents', width, 'mx-talents .card');
     check(!talents.sideways, `/talents at ${width}: no sideways scroll`);
+    // A short page is exactly as tall as the window: zoom must not leave it short or make it scroll.
+    if (width >= 1280) {
+      const page = await browser.evaluate('document.documentElement.getBoundingClientRect().height');
+      check(Math.abs(page - 900) < 1, `/talents at ${width}: the page fills the window, no more (${Math.round(page)} of 900)`);
+    }
   }
+
 
   for (const width of [375, 320]) {
     for (const [path, ready] of [['/privacy', 'mx-privacy .card'], ['/rules', 'mx-rules .card']]) {
