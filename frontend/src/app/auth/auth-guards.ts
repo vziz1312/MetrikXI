@@ -34,6 +34,24 @@ export const guestGuard: CanActivateFn = async () => {
   return session.signedIn() ? router.createUrlTree(['/']) : true;
 };
 
+/**
+ * For the public Talents page: only a visitor stays. A scout or an admin goes to
+ * Discover and a player to My profile. Like Log in, it never hangs on a slow API:
+ * after a short wait the page opens for a visitor.
+ */
+export const talentsGuard: CanActivateFn = async () => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  await Promise.race([
+    session.ensureLoaded(),
+    new Promise((done) => setTimeout(done, GUEST_PATIENCE_MS)),
+  ]);
+  const role = session.user()?.role;
+  if (role === 'scout' || role === 'admin') return router.createUrlTree(['/open-talent']);
+  if (role === 'player') return router.createUrlTree(['/open-talent/profile']);
+  return true;
+};
+
 /** A page for some roles only (a convenience: the API enforces the role). */
 export function roleGuard(...roles: string[]): CanActivateFn {
   return async (_route, state) => {
