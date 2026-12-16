@@ -5,6 +5,7 @@ from datetime import date
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 
+from app.consent import PRIVACY_VERSIONS
 from app.main import app
 
 ORIGIN = "http://localhost:4200"
@@ -12,6 +13,7 @@ TODAY = date(2030, 6, 15)
 GOOD = "kV9#xQ2$pL-fish"
 OTHER = "Zq7!other-phrase"
 WEAK_HASHER = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
+KNOWN_VERSION = PRIVACY_VERSIONS[0]
 WRONG_LOGIN = {"detail": "Wrong email or password."}
 
 
@@ -24,6 +26,7 @@ def sign_up(client, **changes):
     body = {
         "email": "ana@example.com", "password": GOOD, "role": "player",
         "display_name": "Ana Invented", "date_of_birth": "1990-01-01",
+        "consent_version": KNOWN_VERSION,
     }
     body.update(changes)
     return client.post("/auth/register", json=body)
