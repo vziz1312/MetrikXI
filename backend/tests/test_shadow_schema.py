@@ -253,7 +253,7 @@ def test_010_drops_an_empty_saved_twins(unmigrated, tmp_path):
     up_to_009(unmigrated, tmp_path)
     assert exists(unmigrated, "talents.saved_twins")
 
-    assert migrations.run_migrations(unmigrated) == ["010_shadow_xi.sql"]
+    assert migrations.run_migrations(unmigrated) == ["010_shadow_xi.sql", "011_consents.sql"]
 
     assert not exists(unmigrated, "talents.saved_twins")
     assert exists(unmigrated, "talents.shadow_saves")
@@ -285,4 +285,4 @@ def test_010_stops_if_saved_twins_has_rows(unmigrated, tmp_path):
 
     # Once the rows are dealt with, it applies.
     unmigrated.execute("DELETE FROM talents.saved_twins")
-    assert migrations.run_migrations(unmigrated) == ["010_shadow_xi.sql"]
+    assert migrations.run_migrations(unmigrated) == ["010_shadow_xi.sql", "011_consents.sql"]
