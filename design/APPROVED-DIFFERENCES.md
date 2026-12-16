@@ -137,7 +137,7 @@ sentences are in "Public pages wording" below.
 | 5 | Home buttons | Buttons and links that go nowhere | Talent buttons open `/register?role=player`, scout buttons `/register?role=scout` | |
 | 6 | Home, signed in | (undrawn) | A player sees one "My profile" button; a scout or admin none. "Pick your side." is left out for all three. Nothing is drawn until the API says who it is | Sign up would send them back to Home |
 | 7 | Rules | "Something wrong?" and "Report a problem" | Shown since step 7 (resolved). The button opens a ready-made email; the line is reworded (R7) | See "Reports (step 7)" |
-| 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" asks a visitor to log in | |
+| 8 | Header, visitor | How it works, Talents, Rules | As drawn since step 11. "Talents" opens the public explainer at `/talents` (changed on 16 December 2026, see "Talents explainer", TX4) | |
 | 9 | Sign up (no artboard yet) | "Search pros, discover new talent and build your shadow XI." | "Discover new talent." | No Pro. There was no Shadow XI then |
 | 10 | Older footer | "About this data" under every older page | No link: only the MetrikXI name. The About this data page was removed with the Pro database | Difference 1 above |
 | 11 | Home, player card | The play picture is named "Amine Trabelsi clip" for screen readers | No name | There is no clip |
@@ -163,7 +163,7 @@ at `/open-talent/:id`. The design build still draws both artboards as they are.
 | 12 | Discover | No paging; no "self-reported" | Previous and Next; "Discover · self-reported" | |
 | 13 | Profile | Coach, contact, Shadow XI, form guide; four clips | As on the own view (step 13, differences 10 to 16); contact and Shadow XI have since been added (Contact requests 11) | Coach and form guide do not exist |
 | 14 | Profile and own view | No About | An "About" card: country, other positions and the player's words, as plain text with their line breaks | Scouts would never see them |
-| 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. No admin link, as drawn | |
+| 15 | Header | Scout "Discover", visitor "Talents" | Shown, and highlighted on a profile. A visitor's "Talents" opens `/talents` (TX4) and is highlighted there and on a profile; a scout's "Discover" opens `/open-talent`. No admin link, as drawn | |
 | 16 | Header, visitor on a profile | "Log in" | Comes back to that profile after logging in. Only a path of this site | A scout may be sent a profile whose public link is off |
 | 17 | Discover | The "to" age box runs out of the filter column, under the cards | It fits inside, at the drawn column width | The drawn box is covered by the cards |
 
@@ -212,6 +212,23 @@ Approved by the owner.
 | 3 | Discover | Loading, empty and error cards sit where the results go, so the filters stay |
 | 4 | Discover | "Whole region" appears once a country is chosen; "Any country" is the empty choice; "Page 1" between Previous and Next |
 | 5 | Discover | A filter change replaces the address; each page is its own step back |
+
+## Talents explainer
+
+Approved by the owner on 16 December 2026. `pages/talents` is `/talents`, the page behind a visitor's "Talents" link. No
+artboard draws it. It is built from the look of `core/LogIn` (a card on the page, pill buttons) and `core/Rules` (the headline and
+its coral last word), so there is nothing to compare it with: the design check does not draw it.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| TX1 | `/talents` | (no artboard) | One `card` (`#111A4C`, radius 22px, padding 44px, at most 760px wide). Headline in Big Shoulders Display 900, 80px, line height 92px, "scouts." in coral. Lines in Barlow 19px, periwinkle. Buttons: 48px high, pill, "Join as a talent" coral, the other two outlined periwinkle. Values are the canvas tokens only | A visitor's "Talents" led to a login wall with no explanation |
+| TX2 | `/talents`, words | (no artboard) | Headline: "Talent search is for scouts." Lines: "Players publish their profile on MetrikXI." "Scouts who are logged in and verified can search them." "Want to be found? Join as a talent." "Are you a scout? Create your account. MetrikXI checks each scout by hand before you can search." Buttons: "Join as a talent", "I’m a scout", "Log in" | "Checked by hand" is the wording of Rules (rule 03) and How it works. "Search", not "profiles": anyone with a profile's public link can still open it |
+| TX3 | `/talents`, links | (no artboard) | "Join as a talent" opens `/register?role=player`, "I’m a scout" `/register?role=scout`, "Log in" `/login` | The same addresses Home uses |
+| TX4 | Header, visitor | "Talents" opens the login wall; a scout's "Discover" and a visitor's "Talents" share `/open-talent` | A visitor's "Talents" opens `/talents` and is highlighted there and on a public profile (as in Talents list, 15). A scout's "Discover" still opens `/open-talent` | |
+| TX5 | `/talents`, signed in | (no artboard) | A scout or an admin who opens it goes to `/open-talent` (Discover). A player goes to `/open-talent/profile` (My profile). Only a visitor stays. Like Log in, the page opens for a visitor after 1.5 seconds if the API has not answered, and a later answer is not acted on | A signed-in person has no use for it. A slow API must not hold a public page |
+| TX6 | `/talents`, narrow screens | (no phone design) | Below 600px a 56px headline, 24px padding and the three buttons one across (same as Log in, B5). The card fills the width down to 320px | No sideways scrolling |
+| TX7 | `/talents`, not visible | (nothing) | Search engines are asked not to list it (`noindex`). No footer, as on Log in | Owner's decision |
+| TX8 | `/talents`, data | (nothing) | Text only. It never calls the profiles API and shows no profile, number or picture, real or invented. A test checks that no request is made | Nothing here may look like a profile |
 
 ## Reports (step 7)
 
