@@ -1,13 +1,37 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Rules, problemLink } from './rules';
 
-function render() {
+function render(drawn = false) {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(Rules);
+  if (drawn) fixture.componentRef.setInput('drawn', true);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('Rules', () => {
+  it('is headed Rules, not Privacy and rules', () => {
+    const heading = render().querySelector('h1')!;
+    expect(heading.textContent!.trim()).toBe('Rules.');
+    expect(heading.querySelector('span')!.textContent).toBe('Rules.');
+  });
+
+  it('points to the privacy notice with an outlined button', () => {
+    const page = render();
+    const link = page.querySelector('a[href="/privacy"]')!;
+    expect(link.textContent).toBe('Read the privacy notice');
+    expect(link.classList).toContain('data__button');
+    expect(page.textContent).toContain('Your data');
+    expect(page.textContent).toContain('What MetrikXI keeps, and who sees it.');
+  });
+
+  it('leaves that card out in the design build, which draws only the artboard', () => {
+    const page = render(true);
+    expect(page.querySelector('a[href="/privacy"]')).toBeNull();
+    expect(page.textContent).not.toContain('Your data');
+  });
+
   it('numbers six rules', () => {
     const numbers = Array.from(render().querySelectorAll('.number'), (n) => n.textContent);
     expect(numbers).toEqual(['01', '02', '03', '04', '05', '06']);

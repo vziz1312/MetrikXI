@@ -74,7 +74,8 @@ describe('App routes', () => {
   const pages = [
     ['/', 'Every talentdeserves a scout.'], // a line break, not a space
     ['/how-it-works', 'How it works.'],
-    ['/rules', 'Privacy and rules.'],
+    ['/rules', 'Rules.'],
+    ['/privacy', 'Privacy notice.'],
     ['/open-talent', 'Log in'], // scouts only: a visitor is asked to log in
     ['/open-talent/profile', 'Pick your side.'], // a visitor is invited to sign up
     ['/login', 'Log in'],
@@ -147,6 +148,8 @@ describe('App routes', () => {
     await go(`/open-talent/${ID}`);
     expect(robots()).toBe('noindex');
     await go('/rules');
+    expect(robots()).toBeUndefined();
+    await go('/privacy');
     expect(robots()).toBeUndefined();
     await go('/open-talent/no-such-page');
     expect(robots()).toBe('noindex');
@@ -268,8 +271,9 @@ describe('App routes', () => {
   it.each([
     ['/', 'MetrikXI'],
     ['/how-it-works', 'How it works · MetrikXI'],
-    ['/rules', 'Privacy and rules · MetrikXI'],
-  ])('%s is titled "%s" and has the canvas footer with its two links', async (url, title) => {
+    ['/rules', 'Rules · MetrikXI'],
+    ['/privacy', 'Privacy notice · MetrikXI'],
+  ])('%s is titled "%s" and has the canvas footer with its three links', async (url, title) => {
     const { page, go } = await openApp();
     await go(url);
 
@@ -281,11 +285,12 @@ describe('App routes', () => {
     ]);
     expect(footer).toEqual([
       ['How it works', '/how-it-works'],
-      ['Privacy and rules', '/rules'],
+      ['Rules', '/rules'],
+      ['Privacy notice', '/privacy'],
     ]);
   });
 
-  it.each(['/', '/how-it-works', '/rules', '/login', '/register'])(
+  it.each(['/', '/how-it-works', '/rules', '/privacy', '/login', '/register'])(
     '%s has no Pro link and no link that goes nowhere',
     async (url) => {
       const { page, go } = await openApp();

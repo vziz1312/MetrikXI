@@ -211,6 +211,9 @@ const SHOTS = [
   { name: 'shadow-xi-page', path: '/scout/shadow-xi', ready: 'mx-shadow-view .row' },
   // The Rules page as anyone sees it, for the sentence in card 02.
   { name: 'rules-02', path: '/rules', visitor: true, ready: 'mx-rules .report' },
+  // The Rules page with its "Your data" card, and the privacy notice, at 1280, 375 and 320.
+  { name: 'rules-page', path: '/rules', visitor: true, account: true, ready: 'mx-rules .data__button' },
+  { name: 'privacy', path: '/privacy', visitor: true, account: true, ready: 'mx-privacy .card' },
   { name: 'request-empty', ready: 'mx-request-view textarea' },
   {
     name: 'request-reason-missing',
