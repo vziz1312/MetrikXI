@@ -1,5 +1,5 @@
 import { CanMatchFn, Route, Routes } from '@angular/router';
-import { guestGuard, roleGuard } from './auth/auth-guards';
+import { guestGuard, roleGuard, talentsGuard } from './auth/auth-guards';
 import { designRoutes } from './design/design-routes';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
@@ -51,6 +51,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/rules/rules').then((m) => m.Rules),
     title: 'Rules · MetrikXI',
     data: { layout: PUBLIC_PAGE },
+  },
+  {
+    path: 'talents',
+    loadComponent: () => import('./pages/talents/talents').then((m) => m.Talents),
+    title: 'Talents · MetrikXI',
+    // Not listed by search engines. No footer, like Log in.
+    data: { layout: { canvas: true, noindex: true } satisfies PageLayout },
+    canActivate: [talentsGuard],
   },
   {
     path: 'privacy',

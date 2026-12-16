@@ -437,6 +437,8 @@ SHOTS.push(
     },
     { name: 'account-reset-no-link', path: '/reset-password', ready: 'mx-reset-password .card' },
     { name: 'account-confirm-signed-out', path: '/verify-email', ready: 'mx-verify-email .submit' },
+    // The public Talents explainer (a visitor), at 1280, 375 and 320.
+    { name: 'talents-explainer', path: '/talents', ready: 'mx-talents .card', account: true },
     {
       name: 'account-confirm-signed-in',
       path: '/verify-email',

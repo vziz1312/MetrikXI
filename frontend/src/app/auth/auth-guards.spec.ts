@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { GUEST_PATIENCE_MS, authGuard, guestGuard, roleGuard } from './auth-guards';
+import { GUEST_PATIENCE_MS, authGuard, guestGuard, roleGuard, talentsGuard } from './auth-guards';
 import { authInterceptor } from './auth-interceptor';
 import { AuthSession, ME_TIMEOUT_MS } from './auth-session';
 import { ANA, settle } from './page-harness';
@@ -79,6 +79,57 @@ describe('route guards', () => {
     await t.harness.navigateByUrl('/');
     await t.harness.navigateByUrl('/private');
     t.http.expectNone('/api/auth/me');
+  });
+});
+
+describe('talentsGuard', () => {
+  async function talentsSetup() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: '', component: Page },
+          { path: 'talents', component: Page, canActivate: [talentsGuard] },
+          { path: 'open-talent', component: Page },
+          { path: 'open-talent/profile', component: Page },
+        ]),
+      ],
+    });
+    return {
+      harness: await RouterTestingHarness.create(),
+      http: TestBed.inject(HttpTestingController),
+      router: TestBed.inject(Router),
+    };
+  }
+
+  it.each([
+    ['a scout', { ...ANA, role: 'scout' }, '/open-talent'],
+    ['an admin', { ...ANA, role: 'admin' }, '/open-talent'],
+    ['a player', { ...ANA, role: 'player' }, '/open-talent/profile'],
+  ])('sends %s away from /talents', async (_who, me, expected) => {
+    const t = await talentsSetup();
+    await visit(t as never, '/talents', me);
+    expect(t.router.url).toBe(expected);
+  });
+
+  it('lets a visitor stay', async () => {
+    const t = await talentsSetup();
+    await visit(t as never, '/talents', null);
+    expect(t.router.url).toBe('/talents');
+  });
+
+  it('opens the page for a visitor when the API is slow, and does not hang', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = await talentsSetup();
+      const opening = t.harness.navigateByUrl('/talents');
+      await vi.advanceTimersByTimeAsync(GUEST_PATIENCE_MS + 10);
+      await opening;
+      expect(t.router.url).toBe('/talents');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
