@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { REPORT_ADDRESS } from '../../site-config';
 
 const SUBJECT = 'Report a problem';
@@ -21,14 +22,19 @@ export function problemLink(address: string): string | null {
 
 /**
  * core/Rules. Most sentences are not the drawn ones, so that they are true today:
- * see design/APPROVED-DIFFERENCES.md. "Report a problem" opens an email.
+ * see design/APPROVED-DIFFERENCES.md. "Report a problem" opens an email. The "Your
+ * data" card is not drawn: the design build leaves it out (`drawn`).
  */
 @Component({
   selector: 'mx-rules',
+  imports: [RouterLink],
   templateUrl: './rules.html',
   styleUrl: './rules.scss',
 })
 export class Rules {
+  /** Only the design build sets it, to compare the page with its artboard. */
+  readonly drawn = input(false, { transform: booleanAttribute });
+
   protected readonly link = problemLink(REPORT_ADDRESS);
 
   protected readonly rules = [

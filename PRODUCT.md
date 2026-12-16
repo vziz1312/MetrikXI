@@ -136,13 +136,14 @@ The interface uses these names.
 | Shadow XI (verified scouts, and admins by address) | Shadow XI | `/scout/shadow-xi` |
 | (account menu) | Account, to delete it | `/account` |
 | How it works | | `/how-it-works` |
-| Rules, "Privacy and rules" | | `/rules` |
+| Rules | | `/rules` |
+| Privacy notice (footer, and the Rules page) | | `/privacy` |
 | Log in | Sign-in | `/login` |
 | Sign up | Registration | `/register` |
 | not in the nav | Forgot password, reset password, verify email | `/forgot-password`, `/reset-password`, `/verify-email` |
 | (account menu) | Admin placeholder | `/admin` |
 
-- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile and Requests; a scout sees Discover and Requests, and Shadow XI once verified. An admin reaches Shadow XI by its address. A link is not shown until its page works.
+- A visitor sees How it works, Talents and Rules, with Log in and Sign up. A player sees My profile and Requests; a scout sees Discover and Requests, and Shadow XI once verified. An admin reaches Shadow XI by its address. A link is not shown until its page works. The footer of the public pages links How it works, Rules and Privacy notice.
 - Signed in, the name chip opens an account menu: role, Confirm your email, Admin (admins only), Log out.
 - A `?role=` value on `/register` may preselect the role, and the server still checks it.
 - Home shows no counts or testimonials, since none exist. Its example player is labelled as invented.

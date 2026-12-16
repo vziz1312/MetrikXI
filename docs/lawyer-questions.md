@@ -29,7 +29,7 @@ who said it. A question with an empty box is still open.
 ### L2. What must the privacy notice say, and where must it be shown?
 
 - **Why it matters:** The notice is built only from what the code does (`docs/data-inventory.md`). The lawyer has to say whether anything else is required, and whether it has to be shown on the sign-up page itself, or only linked.
-- **Where in the code:** Sign-up consent line `frontend/src/app/pages/register/register.html:162`. The notice page does not exist yet.
+- **Where in the code:** Sign-up consent line `frontend/src/app/pages/register/register.html:162`. A first notice exists since 16 December 2026: `docs/legal/privacy-2026-12-16.md`, shown at `/privacy`, with its sources in `docs/legal/sources/2026-12-16.md`. No lawyer has seen it.
 - **Answer:** [ ]
 
 ### L3. Does the notice have to exist in French or Arabic, or only English?
@@ -134,4 +134,33 @@ who said it. A question with an empty box is still open.
 
 - **Why it matters:** The owner decided on 15 December 2026 that the site is for use in Tunisia, with no geo-blocking. But the approved Signal wording (`design/APPROVED-DIFFERENCES.md`, "Your signal", differences 6 and 7) says players are from anywhere, and the country list has about 250 countries. The two do not agree. The owner chose to leave both as they are. The lawyer should say whether a person outside Tunisia using the site changes any answer above.
 - **Where in the code:** `frontend/src/app/talent/countries.ts` and `backend/app/talents/countries.py` (the list), `frontend/src/app/talent/signal/` (the Signal wording and the places).
+- **Answer:** [ ]
+
+
+---
+
+## 7. What the notice leaves out (owner's decisions of 16 December 2026)
+
+### L17. Must the notice say how long records are kept, even if the answer is "no limit"?
+
+- **Why it matters:** The notice says nothing about how long anything is kept. In the code most records have no timer: contact requests (inventory row 10), Shadow XI saves (row 14), the admin log (row 15), report copies (row 12). The sentence "most records have no timer, they stay until the account is deleted" is true, and was left out on purpose until L7 and L8 are answered.
+- **Where in the code:** `docs/data-inventory.md` rows 10, 12, 14 and 15; `docs/legal/privacy-2026-12-16.md` (no such sentence).
+- **Answer:** [ ]
+
+### L18. Must the notice give a way to contact the owner?
+
+- **Why it matters:** The notice has no address, no form and no Contact page, because the only inbox is the Gmail one (L5) and there is no Contact page yet. A person who reads the notice cannot ask a question about it, or ask for their data, from the notice itself.
+- **Where in the code:** `docs/legal/privacy-2026-12-16.md` (no contact line); `frontend/src/app/site-config.ts:8,14`; the Rules page "Report a problem".
+- **Answer:** [ ]
+
+### L19. The web server prints the visitor's address for each request. Does that need to be in the notice?
+
+- **Why it matters:** The notice does not mention it. Checked on 16 December 2026: the API was started with `python -m uvicorn app.main:app --port 8011` (as in `dev.cmd`, without `--reload` and on another port), one request `GET /health?name=ziad-secret-query` was made, and the terminal printed exactly this line (standard output):
+
+  ```
+  INFO:     127.0.0.1:50102 - "GET /health?name=ziad-secret-query HTTP/1.1" 200 OK
+  ```
+
+  That is the client address and port, the method, the path **with its query string**, the HTTP version and the status. There is no time and no browser name in that line. Nothing in the repository writes it to a file: it stays in the window where the server runs. What a host or Docker keeps of that window was not examined. Behind a proxy the address would be the proxy's unless `TRUSTED_PROXIES` is set (`settings.py`). Four other lines, on the error output, only say that the server started. The check made no database call (`/health` does not use it), so nothing was written.
+- **Where in the code:** `backend/dev.cmd` (last line), `backend/README.md:400`, `docs/data-inventory.md` ("Are client IP addresses logged by uvicorn").
 - **Answer:** [ ]

@@ -1,0 +1,66 @@
+@use 'canvas-tokens' as t;
+@use 'public-pages' as p;
+
+// The sections sit straight in <main>, as on the Rules page.
+:host {
+  display: contents;
+}
+
+@include p.page-intro;
+
+.version {
+  @include p.eyebrow;
+  margin: 0;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: t.$sp-20;
+  // The cards of a row are as tall as the tallest one (a regular grid for a long text).
+  // The Rules page is not like this: there each card keeps its own height.
+  align-items: stretch;
+}
+
+.card {
+  @include p.card;
+  // A long word, such as a cookie name, wraps instead of widening the page.
+  overflow-wrap: anywhere;
+}
+
+.number {
+  @include p.headline(t.$fs-40);
+  color: t.$coral;
+}
+
+.section__title {
+  @include p.headline(t.$fs-32);
+  margin: 0;
+  line-height: t.$lh-100;
+}
+
+.section__line,
+.section__list {
+  margin: 0;
+  color: t.$periwinkle;
+  line-height: t.$lh-155;
+}
+
+.section__list {
+  display: flex;
+  flex-direction: column;
+  gap: t.$sp-8;
+  padding-left: t.$sp-20;
+}
+
+@media (max-width: p.$stack) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: p.$phone) {
+  .card {
+    padding: t.$sp-20;
+  }
+}

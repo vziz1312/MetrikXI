@@ -23,12 +23,13 @@ export interface PageLayout {
   header?: HeaderView;
 }
 
-/** Home, How it works and Rules. Contact and Instagram join when they exist. */
+/** Home, How it works, Rules and Privacy notice. Contact and Instagram join when they exist. */
 export const PUBLIC_PAGE: PageLayout = {
   canvas: true,
   footer: true,
   footerLinks: [
     { label: 'How it works', path: '/how-it-works' },
-    { label: 'Privacy and rules', path: '/rules' },
+    { label: 'Rules', path: '/rules' },
+    { label: 'Privacy notice', path: '/privacy' },
   ],
 };

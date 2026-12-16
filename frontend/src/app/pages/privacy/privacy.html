@@ -1,0 +1,25 @@
+<div class="intro">
+  <h1 class="intro__title">{{ titleStart }} <span>{{ titleEnd }}</span></h1>
+  <p class="intro__lead">{{ notice.lead }}</p>
+  <p class="version">Version {{ notice.version }}</p>
+</div>
+
+<div class="sections">
+  @for (section of notice.sections; track section.title) {
+    <section class="card">
+      <div class="number">0{{ $index + 1 }}</div>
+      <h2 class="section__title">{{ section.title }}</h2>
+      @for (block of section.blocks; track $index) {
+        @if ('items' in block) {
+          <ul class="section__list">
+            @for (item of block.items; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="section__line">{{ block.paragraph }}</p>
+        }
+      }
+    </section>
+  }
+</div>

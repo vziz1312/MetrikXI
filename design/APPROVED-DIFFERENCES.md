@@ -14,7 +14,7 @@ every time, and only call something approved once the owner has said so.
 | 5 | Barlow 500 where 600 was used before | Only the 400, 500 and 700 files are loaded. |
 | 6 | Account menu under the name chip | Not drawn. Role, Confirm your email, Account (players and scouts), Admin, Log out. |
 | 7 | A very long first name is cut off with "…" | So it cannot stretch the header. |
-| 8 | The footer shows only links whose pages exist | "How it works" and "Privacy and rules". No Contact page yet, and no Instagram link until the owner gives the real address. |
+| 8 | The footer shows only links whose pages exist | "How it works", "Rules" and "Privacy notice" (changed on 16 December 2026, see "Privacy notice (PR 4)", rows 4). No Contact page yet, and no Instagram link until the owner gives the real address. |
 | 9 | The real not-found page has no "Match-day states" strip | The strip in `features/Offside` shows every state side by side. On a real 404 it would say "Goal!" and "Red card." to anyone. The design build still draws it, so it is compared. |
 | 10 | "Search talents" on the not-found page is for scouts and admins only | A visitor would only reach Log in, and a player has no list. |
 | 11 | An error card, which no artboard draws | Same card, with a "Try again" button. |
@@ -600,6 +600,35 @@ Two rules for every word and screen:
 
 Also approved: admins use the page and the Save buttons, with no header link for them.
 
+## Privacy notice (PR 4)
+
+Approved by the owner on 16 December 2026. The notice is the text of
+`docs/legal/privacy-2026-12-16.md`, shown by `/privacy`. Its sources, sentence by
+sentence, are in `docs/legal/sources/2026-12-16.md`. The design build draws the Rules
+page as its artboard does, so the "Your data" card is left out there and everything is
+still compared with 0 differences, apart from row 2.
+
+| # | Where | Drawn | Built | Why |
+|---|---|---|---|---|
+| 1 | `/privacy` | No artboard. `design/Privacy.dc.html` is the old Pro database concept ("House rules", a guardian approves under-18s) | A page in the Rules style: a headline, a lead, "Version 2026-12-16", and nine numbered cards (01 to 09) with the text of the notice | Nothing drawn fits, and the old page says things that are no longer true |
+| 2 | Rules, headline | Privacy and rules. | Rules. | The privacy part has its own page (Q1 a). The whole word is coral, like the other headlines |
+| 3 | Rules, browser title | Privacy and rules · MetrikXI | Rules · MetrikXI | As row 2 |
+| 4 | Footer | How it works, Privacy and rules | How it works, Rules, Privacy notice | The new page needs a link, and "Privacy and rules" no longer exists |
+| 5 | Rules, a card after the six rules | (undrawn) | "Your data", "What MetrikXI keeps, and who sees it.", and an outlined button "Read the privacy notice" to `/privacy`. Not in the design build | A reader of the Rules must be able to reach the notice |
+| 6 | Privacy page, layout (changed on 16 December 2026, after the owner's test) | The Rules grid: three columns, each card keeping its own height (Rules R8) | On `/privacy` only: three columns where the cards of a row have the same height, the tallest of the row decides, the text stays at the top and the extra space is at the bottom. One column below 900px, where nothing changes, and less card padding below 600px. Rules keeps its own heights | A regular grid for a long page of text |
+| 7 | Privacy page, version | (undrawn) | "Version 2026-12-16" under the lead | The reader sees which text they accepted |
+
+Choices made while building (approved on 16 December 2026):
+
+- The page is indexed by search engines (no `noindex`).
+- The notice says nothing about how long records are kept, nothing about a way to contact
+  the owner, and does not name the Gmail inbox. Each is a question for the lawyer (L17, L18,
+  L5 in `docs/lawyer-questions.md`).
+- "The MetrikXI app never shows another user a date of birth, a password hash or a session token."
+  replaces the first wording of that line.
+- A changed notice is a new file and a new version name; a version that was live is never edited.
+  Sign-up (PR 5) stores the name.
+
 ## What the design check applies
 
 Approved by the owner. `design:check` reads this section and changes its own copy of an
@@ -658,6 +687,16 @@ followed by a ```drawn block (the artboard's exact HTML, found once) and a ```bu
 | Public pages wording R6 | Fake profiles, harassment or money requests mean a permanent ban. | Fake profiles, harassment or money requests are not allowed and can get an account closed. |
 | Public pages wording R7 | Report a profile or a message. We review every report within 24 hours. | Report a profile or a problem. |
 | Public pages wording H6 | Scout the pros. Or get scouted. | Scout talent. Or get scouted. |
+
+Markup, row Privacy notice 2:
+
+```drawn
+<h1 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:80px;line-height:.92;margin:0;text-wrap:balance">Privacy and <span style="color:#FF7A59">rules.</span></h1>
+```
+
+```built
+<h1 style="font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;font-size:80px;line-height:.92;margin:0;text-wrap:balance"><span style="color:#FF7A59">Rules.</span></h1>
+```
 
 Markup, row Public pages wording R8:
 
@@ -967,10 +1006,10 @@ Look at each one again before launch.
 | 10 | Ask the lawyer about deleting while a report is open | Deleting an account also deletes the open reports about it, with their profile copies, so a reported person can remove them. Ask whether that is allowed, or whether a report must be kept for a time. A reported scout can erase the evidence by deleting their account (report and block disappear). Ask the lawyer what to keep and for how long. Question L10 in `../docs/lawyer-questions.md`. |
 | 11 | Store consent | Sign up asks people to agree to Privacy and rules but nothing records it. Store consent (what, when, which text version), after the lawyer fixes the wording. |
 | 12 | Done: Forgot password, Reset password and Confirm email match the new look | Rebuilt on 15 December 2026 (rows a to e). `shared/account-shell` was removed (it was no longer used). |
-| 13 | A real privacy notice | Today the consent line links only to /rules. Ask the lawyer what it must say and where it is shown. It must say that verified scouts and admins keep private lists of saved talents (17). The notice may only say what `../docs/data-inventory.md` shows the site does; what the lawyer must answer first is in `../docs/lawyer-questions.md` (L2). |
+| 13 | A real privacy notice | **Written on 16 December 2026 (PR 4), not yet checked by a lawyer:** `../docs/legal/privacy-2026-12-16.md`, shown at `/privacy`, with its sources in `../docs/legal/sources/2026-12-16.md`. It says only what `../docs/data-inventory.md` shows the site does, and that verified scouts and admins keep private lists of saved talents (17). Still to ask the lawyer: what it must say and where it is shown (L2), and the open points L17 and L18 (how long records are kept, and a way to contact the owner, which the notice leaves out). A change to the text is a new file and a new version name (L15). |
 | 14 | Scout names and dates in requests | Read each scout's name before verifying; the request form must say how to write dates (14 March, not 14/03/2027). |
 | 15 | Done: "Not right now" blocks new requests | The API refuses a new request with the same answer as its other refusals, and "Request contact" is hidden on that profile. Older requests can still be answered. |
-| 16 | Consent box and a privacy page | When a privacy page exists, the consent box must say Privacy and rules again. |
+| 16 | Consent box and a privacy page | The privacy page exists (PR 4) and the Rules page is named "Rules" (Q1 a), so the consent box does not say "Privacy and rules" again. PR 5 makes it read "I am 18 or over and I agree to the Rules and the Privacy notice", each a link to its own page (`/rules`, `/privacy`) in a new tab, and stores the notice version. |
 | 17 | Shadow XI: saves are private | A verified scout or admin keeps a list of talents, and the player is never told or shown it: no email, no count. Ask the lawyer whether that is allowed, whether a player may ask who saved them, and add it to the privacy notice (13) and the INPDP declaration (9). "Private" means that no talent and no other scout sees a list: the owner can see how one is made up with `list_shadow_xi` (profile IDs, no names) and can clear it, and the notice must say so. Questions L11 and L12 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
 | 18 | Shadow XI: retention | Saves and formations have no time limit. `accounts.admin_log` lines of `list_shadow_xi` and `clear_shadow_xi` (scout's account and address, a count) have none either. Ask the lawyer how long each may be kept, with item 9 (c). Question L13 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
 | 19 | Shadow XI: hidden saves are kept | When a player unpublishes or is disabled, saves of them stay, unseen, and return with them (`HIDDEN_SAVES = "keep"` in `backend/app/talents/shadow_repository.py`). If the lawyer says they must be deleted, change it to `"delete"` and remove the ones already hidden (the SQL is beside it). Question L13 in `../docs/lawyer-questions.md`. **A decision is needed before real users.** |
@@ -978,7 +1017,7 @@ Look at each one again before launch.
 | 21 | The Gmail inbox for scouts and reports | "Report a problem" and the scout's "ask to be verified" write to `metrikxi.contact@gmail.com` (`site-config.ts`). What people write sits at Google. The privacy notice does not name this inbox until the lawyer answers (L5). |
 | 22 | Expired sessions are kept until the next log-in | `delete_ended_sessions` runs only at that person's log-in, so a session row of someone who never returns stays (a hash and times, no IP). Ask the lawyer (L9), or add a clean-up later. `../docs/data-inventory.md`, row 2. |
 | 23 | Report copies, requests and the admin log have no retention rule | A report keeps a copy of the reported profile; requests have no timer; the admin log keeps account numbers for ever and addresses until the account is deleted. Together with items 9 (c), 10 and 18. Questions L7 and L8. |
-| 24 | Real email must work before any real user, and these sentences change back | Today MetrikXI sends no real email. Before any real person signs up, a mail server must be chosen (after the lawyer's answer, item 9 (b)) and tested, and then every sentence that says email is off must be changed back, together: M1 to M9 (Forgot, Confirm, Sign up, Log in), the three API constants (`RESET_REQUESTED`, `VERIFICATION_REQUESTED` in `backend/app/routers/recovery.py`, `ACCOUNT_REQUEST_RECEIVED` in `backend/app/routers/auth.py`) with their tests, and the four confirm-email cards (W1 to W4) and the two "Ask for a new link" buttons (B1, B2). Until then no real person can confirm an email, so none can publish a profile or send a request: only the owner's `verify_link` and `reset_link` commands work. Do not point those pages to the Gmail inbox. |
+| 24 | Real email must work before any real user, and these sentences change back | Today MetrikXI sends no real email. Before any real person signs up, a mail server must be chosen (after the lawyer's answer, item 9 (b)) and tested, and then every sentence that says email is off must be changed back, together: M1 to M9 (Forgot, Confirm, Sign up, Log in), the three API constants (`RESET_REQUESTED`, `VERIFICATION_REQUESTED` in `backend/app/routers/recovery.py`, `ACCOUNT_REQUEST_RECEIVED` in `backend/app/routers/auth.py`) with their tests, and the four confirm-email cards (W1 to W4) and the two "Ask for a new link" buttons (B1, B2), and the Email section of the privacy notice, which says "Email is not switched on yet" (a new file and a new version name in `docs/legal`). Until then no real person can confirm an email, so none can publish a profile or send a request: only the owner's `verify_link` and `reset_link` commands work. Do not point those pages to the Gmail inbox. |
 
 ## Narrow screens (there is no mobile design)
 
@@ -990,9 +1029,9 @@ Only to avoid sideways scrolling or a broken row:
 - Editor and own view, below 600px: smaller headlines, the step list takes the full
   width and the card has less padding. Below 420px the pitch spots are 44px, so that
   they do not overlap.
-- Home, How it works and Rules: below 900px the three columns of Home's steps and of the
-  rules stack into one. How it works' two sides wrap as the artboard's own row does.
-- The same three pages, below 600px: smaller headlines (Home 64px, the others 56px,
+- Home, How it works, Rules and the Privacy notice: below 900px the three columns of Home's steps, of the
+  rules and of the notice's cards stack into one. How it works' two sides wrap as the artboard's own row does.
+- The same pages, below 600px (the notice's cards also have less padding): smaller headlines (Home 64px, the others 56px,
   "Pick your side." 56px with 28px padding) and no fixed height on Home's top block.
 
 Quiz (steps 8 and 14): below 760px the four cards are one across; below 600px a

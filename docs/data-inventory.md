@@ -69,9 +69,12 @@ Taken from `services/account_deletion.py` and `backend/README.md` (section "Dele
 - **The server is started** with `.venv\Scripts\python.exe -m uvicorn app.main:app --reload`
   (`dev.cmd`, last line; `backend/README.md:400`). It has no logging option, no log file and
   no `--no-access-log`.
-- **So by uvicorn's own default** (documented behaviour, **not run or tested here**), each
-  request prints a line in that terminal window with the client address, the method and the
-  path, including a query such as a name typed in the Talents search. Nothing in the repository
+- **Checked on 16 December 2026:** uvicorn was started as in `dev.cmd` (without `--reload`, on
+  port 8011) and one request, `GET /health?name=ziad-secret-query`, was made. The terminal
+  printed `INFO:     127.0.0.1:50102 - "GET /health?name=ziad-secret-query HTTP/1.1" 200 OK`:
+  the client address and port, the method, the path with its query, the HTTP version and the
+  status. So each request prints such a line in that window, including a query such as a
+  name typed in the Talents search. No database call was made. See L19 in lawyer-questions.md. Nothing in the repository
   writes it to a file. Behind a proxy the address would be the proxy's, unless
   `TRUSTED_PROXIES` is set (`settings.py`). The email-link tokens are after the `#`, which a
   browser never sends (`mailer.py:144`).
@@ -84,9 +87,12 @@ Taken from `services/account_deletion.py` and `backend/README.md` (section "Dele
   holds only `favicon.svg`.
 - A search of `frontend/src` (not specs) finds no `document.cookie`, `localStorage`,
   `sessionStorage`, `indexedDB`, service worker, beacon, analytics or tracking code.
-- **Not verified:** I read the source. I did not build the site or look at the network
-  traffic of a running page, so a third-party request added by the build tools is ruled
-  out by reading, not by measuring.
+- **Checked on 16 December 2026** with the built site in headless Chrome (invented API
+  answers, no database): Home, How it works, Rules, Log in, Sign up (player and scout),
+  Forgot password, a profile page and the not-found page made no request to another site,
+  set no cookie and used no browser storage. The cookie `mx_session` appears only at
+  log-in (the one `set_cookie` in `backend/app`); a live log-in was not made, because it
+  writes a session row.
 - **External links a person can follow:** the clip links on a profile open YouTube,
   Instagram, TikTok or Vimeo in a new tab. The server never opens them. The sites'
   own privacy rules apply there.
@@ -109,10 +115,9 @@ Taken from `services/account_deletion.py` and `backend/README.md` (section "Dele
 
 ## What I could not verify
 
-- Uvicorn's access-log output: not run, so stated from documentation only (above).
+- What a host or Docker keeps of the window where the server runs: not examined.
 - What Postgres itself logs inside its container, and how long Docker keeps container logs.
   Not examined.
-- A real built page's network traffic (see above).
 - Whether the text of `main.py:71` ("Database unavailable: %s") can ever carry personal data in
   a particular database error. It prints the error as the database driver words it. Not tested.
 - Anything about how the site will be hosted, backed up or mailed once it is public: none of

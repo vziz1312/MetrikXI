@@ -49,7 +49,13 @@ export const routes: Routes = [
   {
     path: 'rules',
     loadComponent: () => import('./pages/rules/rules').then((m) => m.Rules),
-    title: 'Privacy and rules · MetrikXI',
+    title: 'Rules · MetrikXI',
+    data: { layout: PUBLIC_PAGE },
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    title: 'Privacy notice · MetrikXI',
     data: { layout: PUBLIC_PAGE },
   },
 
