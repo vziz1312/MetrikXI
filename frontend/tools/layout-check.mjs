@@ -1,5 +1,5 @@
 // A layout check in a real browser (run `npm run build` first), because the unit tests
-// have no layout: on /privacy the cards of a row are as tall as the tallest, with the text
+// have no layout: /talents does not scroll sideways; on /privacy the cards of a row are as tall as the tallest, with the text
 // at the top; on /rules each card keeps its own height; and neither page scrolls sideways.
 //
 //   npm run layout:check
@@ -61,6 +61,12 @@ try {
   const rules = await look('/rules', 1280, 'mx-rules .card');
   check(rules.rows.some((r) => Math.max(...r.cards.map((c) => c.height)) - Math.min(...r.cards.map((c) => c.height)) > 20),
     'rules at 1280: cards of a row still have their own heights');
+
+  // The Talents explainer is one card of text: no sideways scroll at any width.
+  for (const width of [1280, 375, 320]) {
+    const talents = await look('/talents', width, 'mx-talents .card');
+    check(!talents.sideways, `/talents at ${width}: no sideways scroll`);
+  }
 
   for (const width of [375, 320]) {
     for (const [path, ready] of [['/privacy', 'mx-privacy .card'], ['/rules', 'mx-rules .card']]) {
