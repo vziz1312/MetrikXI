@@ -615,7 +615,7 @@ still compared with 0 differences, apart from row 2.
 | 3 | Rules, browser title | Privacy and rules · MetrikXI | Rules · MetrikXI | As row 2 |
 | 4 | Footer | How it works, Privacy and rules | How it works, Rules, Privacy notice | The new page needs a link, and "Privacy and rules" no longer exists |
 | 5 | Rules, a card after the six rules | (undrawn) | "Your data", "What MetrikXI keeps, and who sees it.", and an outlined button "Read the privacy notice" to `/privacy`. Not in the design build | A reader of the Rules must be able to reach the notice |
-| 6 | Privacy page, layout | (the Rules grid) | Three columns of cards, each keeping its own height. One column below 900px, less card padding below 600px | The same shape as Rules |
+| 6 | Privacy page, layout (changed on 16 December 2026, after the owner's test) | The Rules grid: three columns, each card keeping its own height (Rules R8) | On `/privacy` only: three columns where the cards of a row have the same height, the tallest of the row decides, the text stays at the top and the extra space is at the bottom. One column below 900px, where nothing changes, and less card padding below 600px. Rules keeps its own heights | A regular grid for a long page of text |
 | 7 | Privacy page, version | (undrawn) | "Version 2026-12-16" under the lead | The reader sees which text they accepted |
 
 Choices made while building (approved on 16 December 2026):
