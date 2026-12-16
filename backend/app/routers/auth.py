@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app import settings
+from app import consent, settings
 from app.problems import INVALID_VALUE
 from app.repositories import accounts as repository
 from app.schemas import CurrentUser, Message, SessionUser
@@ -49,6 +49,9 @@ class RegisterRequest(BaseModel):
     # Written 2000-01-31. Read by hand below, so that only this form is accepted
     # (not a number or a date with a time).
     date_of_birth: Annotated[str, Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
+    # The version of the privacy notice the person accepted. Required; checked against
+    # the one list in app/consent.py below.
+    consent_version: Annotated[str, Field(max_length=100)]
 
 
 class LoginRequest(BaseModel):
@@ -98,6 +101,9 @@ def register(body: RegisterRequest, request: Request, connection: Connection,
         problems.append(("date_of_birth", "Enter a valid date of birth."))
     if born and (problem := auth.date_of_birth_problem(born, auth.today())):
         problems.append(("date_of_birth", problem))  # nothing about them is kept
+    if not consent.is_known_privacy_version(body.consent_version):
+        # Nothing of what was sent is repeated. The page is out of date, not the person wrong.
+        problems.append(("consent_version", "Reload the page and try again."))
     if problems:
         refuse(problems)  # cheap and the same for everyone, so it is not counted
 
@@ -112,10 +118,17 @@ def register(body: RegisterRequest, request: Request, connection: Connection,
     except passwords.TooBusy:
         rate_limit.give_back(connection, counted)  # not the person's fault
         raise
-    user_id = repository.create_user(
-        connection, email=email, password_hash=password_hash, role=body.role,
-        display_name=body.display_name, date_of_birth=born,
-    )
+    # The account and its consent stand or fall together. A taken email makes no
+    # account and so writes nothing: the answer is the same either way.
+    with connection.transaction():
+        user_id = repository.create_user(
+            connection, email=email, password_hash=password_hash, role=body.role,
+            display_name=body.display_name, date_of_birth=born,
+        )
+        if user_id is not None:
+            repository.record_consent(
+                connection, user_id, document=consent.PRIVACY, version=body.consent_version,
+            )
     if user_id is not None:  # a new account: ask for the address to be confirmed
         mail_links.queue_link_email(
             connection, background, sender, user_id=user_id, to=email,

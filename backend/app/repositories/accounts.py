@@ -16,6 +16,20 @@ def create_user(connection, *, email, password_hash, role, display_name, date_of
     return row[0] if row else None
 
 
+def record_consent(connection, user_id, *, document, version):
+    """Says that this account accepted this version of a document, now.
+
+    Only for a new account, in the same transaction as create_user. The person
+    passed the sign-up age check in the same request, so age_confirmed is true.
+    Stores nothing else: no IP address, no browser details.
+    """
+    connection.execute(
+        "INSERT INTO accounts.consents (user_id, document, version, age_confirmed) "
+        "VALUES (%s, %s, %s, true)",
+        (user_id, document, version),
+    )
+
+
 def user_for_login(connection, email):
     with connection.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(

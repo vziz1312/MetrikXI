@@ -47,7 +47,7 @@ def test_first_run_applies_the_accounts_migration(unmigrated):
         "006_account_deletion.sql", "007_contact_requests.sql",
         "008_request_contacts.sql",
         "009_request_reports.sql",
-        "010_shadow_xi.sql"]
+        "010_shadow_xi.sql", "011_consents.sql"]
     assert migrations.run_migrations(unmigrated) == applied
 
     assert versions(unmigrated) == applied
@@ -56,7 +56,7 @@ def test_first_run_applies_the_accounts_migration(unmigrated):
         "WHERE table_schema = 'accounts' ORDER BY table_name"
     ).fetchall()
     assert [t[0] for t in tables] == [
-        "admin_log", "auth_attempts", "email_tokens", "sessions", "users"]
+        "admin_log", "auth_attempts", "consents", "email_tokens", "sessions", "users"]
 
 
 def test_second_run_changes_nothing(unmigrated):
@@ -221,6 +221,38 @@ def test_accounts_points_at_no_other_schema(migrated):
     assert links == 0
 
 
+# --- 011: stored consent ----------------------------------------------------
+
+
+def test_011_has_only_the_columns_it_needs(migrated):
+    columns = migrated.execute(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema = 'accounts' AND table_name = 'consents' ORDER BY ordinal_position"
+    ).fetchall()
+
+    # No IP address, no browser details.
+    assert [c[0] for c in columns] == [
+        "user_id", "document", "version", "accepted_at", "age_confirmed"]
+
+
+def test_011_refuses_a_bad_row_and_a_second_acceptance_of_one_version(migrated):
+    user_id = add_user(migrated)
+    insert = ("INSERT INTO accounts.consents (user_id, document, version, age_confirmed) "
+              "VALUES (%s, %s, %s, %s)")
+    migrated.execute(insert, (user_id, "privacy", "v1", True))
+    for row, error in [
+        ((user_id, "privacy", "v1", True), psycopg.errors.UniqueViolation),  # the same again
+        ((user_id, "terms", "v1", True), psycopg.errors.CheckViolation),  # unknown document
+        ((user_id, "privacy", "", True), psycopg.errors.CheckViolation),  # no version
+        ((user_id, "privacy", "x" * 41, True), psycopg.errors.CheckViolation),  # too long
+        ((user_id, "privacy", "v2", None), psycopg.errors.NotNullViolation),  # age not answered
+        ((user_id + 999, "privacy", "v2", True), psycopg.errors.ForeignKeyViolation),
+    ]:
+        with pytest.raises(error):
+            migrated.execute(insert, row)
+    migrated.execute(insert, (user_id, "privacy", "v2", True))  # a later version is fine
+
+
 # --- 003: the signal's choice -----------------------------------------------
 
 
@@ -242,7 +274,7 @@ def test_003_turns_an_existing_yes_into_trials(unmigrated, tmp_path):
         "006_account_deletion.sql", "007_contact_requests.sql",
         "008_request_contacts.sql",
         "009_request_reports.sql",
-        "010_shadow_xi.sql"]
+        "010_shadow_xi.sql", "011_consents.sql"]
 
     rows = unmigrated.execute(
         "SELECT p.display_name, s.status, s.open_to_trials, s.play_areas "
@@ -285,7 +317,7 @@ def test_a_scout_from_before_the_migration_starts_unverified(unmigrated, tmp_pat
         "006_account_deletion.sql", "007_contact_requests.sql",
         "008_request_contacts.sql",
         "009_request_reports.sql",
-        "010_shadow_xi.sql"]
+        "010_shadow_xi.sql", "011_consents.sql"]
 
     assert unmigrated.execute(
         "SELECT scout_verified_at FROM accounts.users").fetchone() == (None,)

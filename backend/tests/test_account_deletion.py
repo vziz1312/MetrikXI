@@ -21,7 +21,7 @@ CLIP = "https://youtu.be/abc"
 # Every table that holds data. A new one must be added here, after deciding what
 # deleting an account does to it.
 TABLES = [
-    "accounts.admin_log", "accounts.auth_attempts", "accounts.email_tokens",
+    "accounts.admin_log", "accounts.auth_attempts", "accounts.consents", "accounts.email_tokens",
     "accounts.sessions", "accounts.users", "talents.clip_links", "talents.contact_requests",
     "talents.profile_reports", "talents.profiles", "talents.quiz_answers", "talents.request_contacts", "talents.request_reports",
     "talents.shadow_saves", "talents.shadow_xis", "talents.signals",
@@ -53,6 +53,8 @@ def add_person(db, email, name):
         "VALUES (%s, %s, 'password_reset', now() + interval '30 minutes')", (token, number))
     db.execute("INSERT INTO talents.quiz_answers (user_id, question_key, answer_key) "
                "VALUES (%s, 'side', 'left')", (number,))
+    db.execute("INSERT INTO accounts.consents (user_id, document, version, age_confirmed) "
+               "VALUES (%s, 'privacy', 'test-version', true)", (number,))
     db.execute("INSERT INTO accounts.auth_attempts (action, key_hash, window_start, attempts) "
                "VALUES ('login', %s, now(), 1)", (token,))
     return number
@@ -136,7 +138,8 @@ def test_everything_of_theirs_goes(people):
 
     for table, column, value in [
         ("accounts.users", "user_id", ana), ("accounts.sessions", "user_id", ana),
-        ("accounts.email_tokens", "user_id", ana), ("talents.profiles", "user_id", ana),
+        ("accounts.email_tokens", "user_id", ana), ("accounts.consents", "user_id", ana),
+        ("talents.profiles", "user_id", ana),
         ("talents.signals", "profile_id", ana_profile),
         ("talents.clip_links", "profile_id", ana_profile),
         ("talents.quiz_answers", "user_id", ana),
@@ -273,7 +276,7 @@ def test_006_keeps_the_log_lines_already_there(unmigrated, tmp_path):
         "006_account_deletion.sql", "007_contact_requests.sql",
         "008_request_contacts.sql",
         "009_request_reports.sql",
-        "010_shadow_xi.sql"]
+        "010_shadow_xi.sql", "011_consents.sql"]
 
     assert log_rows(unmigrated) == before
 

@@ -44,12 +44,13 @@ Paths are from the project root. `001:10` means line 10 of
 | 16 | **Email sent** | Nothing is stored in the database. Sent: reset link, confirmation link, "account deleted" notice, and "new request" notice (no name, no message) | The inbox that receives it. For now that is a mail server on this computer (Mailpit), so no email leaves it. Mailpit keeps messages inside its container only | Gone when the Mailpit container is removed | `services/mailer.py:88,101,113,126`, `backend/compose.yaml` (mailpit), `settings.py:88`, `talents/request_router.py:163-176` |
 | 17 | **Mailbox for scouts and reports** | Not app data. A visitor's own mail program writes to the owner's inbox (`REPORT_ADDRESS`, `VERIFICATION_ADDRESS`, both the same Gmail address). Whatever they write, and their address, sits there | The owner | Not controlled by the app | `frontend/src/app/site-config.ts:8,14`, `pages/rules/rules.ts` (`problemLink`) |
 | 18 | **Backups** | Everything above, as a `pg_dump` file in `data/` (ignored by Git) | The owner | Not deleted by the app. **A restore brings deleted accounts, contacts, requests and saves back**, and the README has a procedure to delete them again | `backend/README.md:42-114` and `128-141` |
+| 19 | **Consent** | Which version of which document (only the privacy notice, for now) the account accepted, when, and `age_confirmed` (true: the person passed the 18-or-over check in the same sign-up). **No IP address, no browser details** (no such column). The text of each version is in `docs/legal/`. Accounts made before this have no row | The owner, by database only: no command shows it and `/auth/me` does not return it | Deleted with the account (cascade, tested). No timer | `011`, `app/consent.py`, `repositories/accounts.py` (`record_consent`), `routers/auth.py` (`register`) |
 
 ### What deleting an account takes and leaves
 
 Taken from `services/account_deletion.py` and `backend/README.md` (section "Deleting an account", lines 128 to 141).
 
-- **Goes:** the account, sessions, emailed links, the profile with signal and clip links,
+- **Goes:** the account, sessions, emailed links, the stored consent, the profile with signal and clip links,
   the quiz answer, reports about the person (with their profile copies), the Shadow XI of a
   scout, every save of the player in anyone's Shadow XI, every request the person sent or
   received with its shared contacts and its reports.
@@ -94,11 +95,11 @@ Taken from `services/account_deletion.py` and `backend/README.md` (section "Dele
 
 ### Is anything stored beyond the table?
 
-- **Tables:** `grep CREATE TABLE` over migrations 001 to 010 lists: `users`, `sessions`,
-  `email_tokens`, `auth_attempts`, `admin_log` (accounts); `profiles`, `signals`,
+- **Tables:** `grep CREATE TABLE` over migrations 001 to 011 lists: `users`, `sessions`,
+  `email_tokens`, `auth_attempts`, `admin_log`, `consents` (accounts); `profiles`, `signals`,
   `clip_links`, `quiz_answers`, `profile_reports`, `contact_requests`, `request_contacts`,
   `request_reports`, `shadow_xis`, `shadow_saves` (talents). `saved_twins` was dropped by 010.
-  Every one is in the table above (rows 1 to 15). Nothing else is stored.
+  Every one is in the table above (rows 1 to 15, and `consents` is row 19). Nothing else is stored.
 - **Counters per account:** besides the sign-in counters, there are counters keyed by a
   hashed account number for profile writes, publishing, clip writes, reports, requests (and
   the daily "new request" email) and Shadow XI saves and reads (`talents/limits.py`). They
