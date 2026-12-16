@@ -291,7 +291,7 @@ describe('the list in the document', () => {
   it('reads the real document', () => {
     const approved = loadApproved();
     assert.equal(approved['core/Home'].length, 4);
-    assert.equal(approved['core/Rules'].length, 11);
+    assert.equal(approved['core/Rules'].length, 12);
     assert.equal(approved['features/ShadowXI'].length, 5);
   });
 
