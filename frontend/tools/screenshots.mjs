@@ -214,6 +214,8 @@ const SHOTS = [
   // The Rules page with its "Your data" card, and the privacy notice, at 1280, 375 and 320.
   { name: 'rules-page', path: '/rules', visitor: true, account: true, ready: 'mx-rules .data__button' },
   { name: 'privacy', path: '/privacy', visitor: true, account: true, ready: 'mx-privacy .card' },
+  // The sign-up consent box (PR 5, SU10): its two links, at 1280, 375 and 320.
+  { name: 'signup-consent', path: '/register', visitor: true, account: true, ready: 'mx-register .agree' },
   { name: 'request-empty', ready: 'mx-request-view textarea' },
   {
     name: 'request-reason-missing',

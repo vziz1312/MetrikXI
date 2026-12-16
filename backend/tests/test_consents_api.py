@@ -20,8 +20,9 @@ def consents(db):
     ).fetchall()
 
 
-def test_the_only_known_version_is_a_clear_placeholder():
-    assert consent.PRIVACY_VERSIONS == ("placeholder-unapproved",)
+def test_the_only_known_version_is_the_real_notice():
+    assert consent.PRIVACY_VERSIONS == ("2026-12-16",)
+    assert KNOWN_VERSION == "2026-12-16"
 
 
 def test_a_new_account_gets_one_row_with_the_version_it_sent(client, db):

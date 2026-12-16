@@ -23,9 +23,17 @@ import { AuthSession } from '../../auth/auth-session';
 import { shapeBirthDate } from '../../auth/date-typing';
 import { focusFirstProblem } from '../../auth/focus';
 import { describeProblem } from '../../auth/problems';
+import { PRIVACY_VERSION } from '../privacy/privacy-notice';
 
 type Field = 'role' | 'display_name' | 'email' | 'password' | 'date_of_birth' | 'agreed';
 type Side = '' | 'player' | 'scout';
+
+/**
+ * The API refuses a notice version it does not know (the page is older than the API).
+ * No box on this page holds that answer, so it is said above the button, in plain words.
+ */
+export const OLD_PAGE =
+  'The privacy notice has changed since this page opened. Reload the page, then try again.';
 
 /** ?role= in the address. "talent" is the artboard's word for a player; Home uses "player". */
 const SIDES: Record<string, Side> = { talent: 'player', player: 'player', scout: 'scout' };
@@ -50,7 +58,7 @@ export class Register implements OnInit {
   readonly drawn = input<{ email: string; password: string; date_of_birth: string }>();
 
   // Field names match the API's, so its messages find their field. The date is
-  // held as typed, DD/MM/YYYY. "agreed" stays here: it is not stored yet.
+  // held as typed, DD/MM/YYYY. "agreed" stays here: only its version is sent.
   protected readonly model = signal({
     // Only a preselection: the API checks the role again and never accepts "admin".
     role: this.wantedSide(),
@@ -148,6 +156,7 @@ export class Register implements OnInit {
           role: m.role as 'scout' | 'player',
           display_name: m.display_name.trim(),
           date_of_birth: isoBirthDate(m.date_of_birth),
+          consent_version: PRIVACY_VERSION,
         });
         // Straight to Log in. The reply is the same for a new and a taken address,
         // so the page cannot say which it was.
@@ -158,8 +167,9 @@ export class Register implements OnInit {
         });
       } catch (error) {
         const problems = describeProblem(error);
-        this.general.set(problems.general);
-        this.server.set(problems.fields);
+        const { consent_version: old, ...fields } = problems.fields;
+        this.general.set(old ? OLD_PAGE : problems.general);
+        this.server.set(fields);
         focusFirstProblem(this.app, this.host.nativeElement);
       } finally {
         this.busy.set(false);

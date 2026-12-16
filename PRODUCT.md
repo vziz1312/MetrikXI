@@ -84,7 +84,7 @@ Accounts (decided, 6 December 2026; built in Phase 1):
 
 - Email and password, with three roles: scout, player and admin. People can self-register only as scout or player. Nobody can self-register as admin; the project owner assigns that role with a local command, and no endpoint changes a role.
 - You must be 18 or over to use MetrikXI. Sign-up asks for the full date of birth, stores it privately and never returns it; under-18s are turned away and nothing about them is kept. The date is declared by the person and not checked against an ID. An account found to be under 18 is removed.
-- Sign-up fields: email, password, role, display name, date of birth. A scout's club, academy or agency is given with the verification request, by email.
+- Sign-up fields: email, password, role, display name, date of birth, and one box: "I am 18 or over and I agree to the Rules and the Privacy notice". Each name is a link to its page. The version of the notice the person accepted is stored with the account (which version, when, and that the 18-or-over box was ticked; no IP address, no browser details). A scout's club, academy or agency is given with the verification request, by email.
 - Passwords: Argon2id (`argon2-cffi`); at least 10 characters, at most 128, no composition rules, checked against a common-passwords list from SecLists (MIT).
 - Sessions: stored in the database, not JWT. The browser holds a random token in an HttpOnly, SameSite cookie (Secure in production); only its hash is stored. Lifetime: 7 days idle, 30 days absolute. A password change or reset ends all sessions.
 - Sign-up with an email that already exists gets the same generic "check your email" message as a new one.

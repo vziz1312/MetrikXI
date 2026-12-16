@@ -20,6 +20,7 @@ export interface SignUp {
   role: 'scout' | 'player';
   display_name: string;
   date_of_birth: string; // 2000-01-31
+  consent_version: string; // the privacy notice the person agreed to
 }
 
 interface Reply {
